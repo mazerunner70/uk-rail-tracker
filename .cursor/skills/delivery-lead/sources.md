@@ -22,6 +22,7 @@ board, space, or doc map changes.
 | Usage | Usage |
 | ADR index | ADR |
 | Sample ADRs | ADR-001 …, ADR-002 … |
+| Roadmap | Roadmap (under Overview) |
 
 Thin/stub pages (templates only, empty “Suggested topics”) count as **gaps**.
 
