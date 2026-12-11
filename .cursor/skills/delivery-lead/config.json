@@ -1,0 +1,29 @@
+{
+  "site": "https://mazer92.atlassian.net",
+  "cloudId": "mazer92.atlassian.net",
+  "jiraProject": "SCRUM",
+  "confluenceSpace": "URT",
+  "staleInProgressDays": 7,
+  "thinPageWordThreshold": 120,
+  "expectedConfluencePages": [
+    { "role": "space-home", "title": "UK Rail Tracker" },
+    { "role": "overview", "title": "Overview" },
+    { "role": "architecture", "title": "Architecture layout" },
+    { "role": "usage", "title": "Usage" },
+    { "role": "adr-index", "title": "ADR" },
+    { "role": "adr", "titlePrefix": "ADR-001" },
+    { "role": "adr", "titlePrefix": "ADR-002" },
+    { "role": "roadmap", "title": "Roadmap" }
+  ],
+  "repoDocs": [
+    "docs/kdd/README.md",
+    "docs/kdd/002-terminology-map.md",
+    "docs/kdd/004-client-backend-data-needs.md",
+    "docs/m0-m1-nearby-plan.md",
+    "docs/milestone-roadmap.md",
+    "docs/impl/local-timetable-android.md",
+    "apps/local-timetable/docs/aws-deployment-plan.md"
+  ],
+  "activeIntentPath": "aidlc/spaces/default/intents/active-intent",
+  "intentStateTemplate": "aidlc/spaces/default/intents/{slug}/aidlc-state.md"
+}

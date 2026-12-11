@@ -13,130 +13,41 @@ classification: read-only
 
 # Delivery lead — session re-entry
 
-Run this when the user starts (or resumes) work after a gap. Behave as a
-delivery lead: verify hygiene and planning surfaces, then brief — do not
-create or mutate Jira/Confluence/git unless the user explicitly asks after
-the report.
+Token-cheap path: run the snapshot script, then only fill judgment.
 
-Load canonical IDs and expected pages from [sources.md](sources.md).
+IDs live in [config.json](config.json). Human notes in [sources.md](sources.md).
 
-## Workflow
+## Steps
 
-Copy and track:
+1. From the workspace root, run:
 
-```
-Session check:
-- [ ] 1. Git hygiene
-- [ ] 2. AIDLC / local plan
-- [ ] 3. Jira board + recent work reminder
-- [ ] 4. Confluence adequacy
-- [ ] 5. Repo docs cross-check
-- [ ] 6. Brief + ask before any fixes
-```
+   ```bash
+   python3 .cursor/skills/delivery-lead/scripts/session_check.py
+   ```
 
-Run steps **1–3 in parallel** where possible, then 4–5, then 6.
+2. **If the output contains `ATLASSIAN_NEEDED`**, enrich with Atlassian MCP only — do **not** re-do git/AIDLC/docs:
+   - Jira open: `project = SCRUM AND statusCategory != Done ORDER BY priority DESC, updated DESC` (`maxResults` ≤ 25)
+   - Jira recent: `project = SCRUM ORDER BY updated DESC` (`maxResults` ≤ 5)
+   - Confluence: CQL `space = URT AND type = page` — titles + lastModified only; **do not** fetch full page bodies
+   - Prefer setting `ATLASSIAN_EMAIL` + `ATLASSIAN_API_TOKEN` next time so the script covers this.
 
-### 1. Git hygiene
+3. From script flags (+ any MCP enrich), write **Recommended next move** and **Gaps (ask before fixing)**. Keep the rest of the brief as the script printed (trim the `<details>` raw block for the user).
 
-From the workspace root:
+4. Stop. Report only — no git/Jira/Confluence creates until the user says yes.
 
-```bash
-git fetch --quiet
-git status -sb
-git rev-parse --abbrev-ref HEAD
-git rev-list --left-right --count @{u}...HEAD 2>/dev/null || true
-git log -5 --oneline --decorate
-```
+## Flag → judgment cheat sheet
 
-Flag:
-
-| Check | Fail when |
+| Flag | Meaning |
 | --- | --- |
-| Dirty tree | Modified / staged / untracked files |
-| Sync | Ahead or behind upstream (or no upstream) |
-| Detached / odd branch | Not on an expected working branch |
-
-Do **not** pull, stash, commit, or push. Report only.
-
-### 2. AIDLC / local plan
-
-1. Read `aidlc/spaces/default/intents/active-intent` → intent slug.
-2. Read that intent's `aidlc-state.md` (Current Stage, last completed, next action if present).
-3. Optionally run `aidlc engine orchestrate next --status` (read-only) if state is unclear.
-4. Note local plan docs under `docs/` and `docs/kdd/` that look current for the active work.
-
-Flag if: no active intent, workflow complete with no next plan, or intent/state missing.
-
-### 3. Jira board + recent-work reminder
-
-Use Atlassian MCP (`cloudId` / site from sources.md).
-
-1. **Board snapshot** — open issues for the project:
-   ```jql
-   project = SCRUM AND statusCategory != Done ORDER BY priority DESC, updated DESC
-   ```
-2. **Most recent work (reminder)** — last touched issues (Done or not):
-   ```jql
-   project = SCRUM ORDER BY updated DESC
-   ```
-   Take the top ~5. Present as: key, summary, status, updated (relative if easy).
-3. **Stale / blocked** — call out In Progress not updated in >7d, or Blocked/Highest open.
-
-Flag if: project empty, no In Progress / planned work, or board looks abandoned vs git/AIDLC activity.
-
-### 4. Confluence adequacy
-
-Search/read space `URT`. Confirm the pages listed in sources.md exist and are not empty stubs.
-
-For each expected page: title, last modified, one-line adequacy (OK / thin / missing / stale vs code).
-
-Flag if Overview, Architecture, or ADR index is missing or obviously placeholder-only.
-
-### 5. Repo docs cross-check
-
-Skim `docs/kdd/README.md` and any plan doc that matches active work. Note mismatches vs Confluence/Jira (e.g. ADR in repo but not linked in URT).
-
-### 6. Brief (report only)
-
-Use this template:
-
-```markdown
-# Session re-entry — UK Rail Tracker
-
-**Away since:** <oldest signal from git/Jira/AIDLC, or "unknown">
-**Overall:** 🟢 ready / 🟡 gaps / 🔴 blocked hygiene
-
-## Recent work (reminder)
-- SCRUM-n — … (status, updated)
-
-## Hygiene
-- Git: <branch; clean|dirty; ahead/behind>
-- AIDLC: <intent>; <stage / complete>
-
-## Plan
-- <present / missing / stale> — sources checked
-
-## Board
-- Open: n · In progress: … · Blockers: …
-
-## Docs
-- Confluence URT: <OK / gaps>
-- Repo KDD/plans: <OK / gaps>
-
-## Recommended next move
-1. …
-2. …
-
-## Gaps (ask before fixing)
-- …
-```
-
-**Always stop after the brief.** For each gap, ask whether to create/update
-(Jira issues, Confluence pages, git sync). Do not act on gaps until the user says yes.
+| `git:dirty` / `git:behind-*` | Hygiene gap; sync/commit before more work |
+| `aidlc:workflow-complete` | Need next intent or explicit ad-hoc |
+| `jira:placeholder-summaries` / `jira:empty-open` | Board not a real plan |
+| `jira:stale-in-progress` | IP tickets >7d untouched |
+| `confluence:gaps` | Expected URT pages missing/thin |
+| `docs:missing-*` | Repo plan/KDD file absent |
 
 ## Rules
 
-- Read-only by default; no silent creates or git mutations.
-- Prefer facts from tools over memory.
-- Keep the brief short enough to read in under a minute.
-- If Atlassian auth fails, report that and still complete git + AIDLC + repo docs.
+- Read-only by default.
+- Do not re-run individual git/status/log commands the script already covered.
+- Keep the user-facing brief under ~1 minute of reading.
