@@ -67,11 +67,14 @@ describe("httpServer", () => {
     }
     const response = await request(address.port, "GET", "/network");
     const map = await request(address.port, "GET", "/network-map");
+    const board = await request(address.port, "GET", "/board?crs=CRE");
     server.close();
     assert.equal(response.status, 503);
     assert.deepEqual(response.json, { reason: "missing" });
     assert.equal(map.status, 503);
     assert.deepEqual(map.json, { reason: "missing" });
+    assert.equal(board.status, 503);
+    assert.deepEqual(board.json, { reason: "missing" });
   });
 
   it("returns network JSON for a fixture database", async () => {
@@ -99,6 +102,50 @@ describe("httpServer", () => {
     assert.equal(response.status, 200);
     const json = response.json as { trains: unknown[] };
     assert.equal(json.trains.length, 1);
+  });
+
+  it("returns board JSON for a fixture CRS", async () => {
+    const { sqlitePath, db } = await createFixtureDb();
+    insertLmJourney(db);
+    db.close();
+    const server = createTimetableHttpServer({
+      sqlitePath,
+      clock: {
+        calendarYyymmdd: () => CALENDAR_YYMMDD,
+        nowHhmm: () => "1000",
+      },
+      load: {
+        startLoad: () => ({ state: "idle", sentence: "idle" }),
+        getLoadProgress: () => ({ state: "idle", sentence: "idle" }),
+      },
+    });
+    await new Promise<void>((resolve) => server.listen(0, resolve));
+    const address = server.address();
+    if (!address || typeof address === "string") {
+      throw new Error("no port");
+    }
+    const missing = await request(address.port, "GET", "/board");
+    const response = await request(address.port, "GET", "/board?crs=CRE");
+    const filtered = await request(
+      address.port,
+      "GET",
+      "/board?crs=CRE&toCrs=BHM",
+    );
+    server.close();
+    assert.equal(missing.status, 400);
+    assert.equal(response.status, 200);
+    const json = response.json as {
+      crs: string;
+      trains: Array<{ serviceGuid: string | null; boardTime: string | null }>;
+    };
+    assert.equal(json.crs, "CRE");
+    assert.equal(json.trains.length, 1);
+    assert.equal(json.trains[0]?.serviceGuid, "lm-guid-1");
+    assert.equal(json.trains[0]?.boardTime, "0925");
+    assert.equal(filtered.status, 200);
+    const filteredJson = filtered.json as { toCrs?: string; trains: unknown[] };
+    assert.equal(filteredJson.toCrs, "BHM");
+    assert.equal(filteredJson.trains.length, 1);
   });
 
   it("returns service detail for a fixture guid", async () => {

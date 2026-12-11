@@ -8,6 +8,7 @@ import {
   type ReadFailureReason,
 } from "./sqliteReader.js";
 import {
+  pickStopTimeHhmm,
   reachedAndNextCrs,
   scheduledHhmm,
   type StopRow,
@@ -104,6 +105,43 @@ export type StationPairAnswer = {
   earlierCrs: string;
   laterCrs: string;
   trains: PairTrainRow[];
+};
+
+export type BoardStopTimes = {
+  publicArr: string | null;
+  publicDep: string | null;
+  forecastArr: string | null;
+  forecastDep: string | null;
+  /** Same merge as NetworkStop: forecast ?? public */
+  arr: string | null;
+  dep: string | null;
+  platform: string | null;
+  platformSuppressed: boolean;
+  trainLength: number | null;
+};
+
+export type BoardTrainRow = {
+  serviceGuid: string | null;
+  trainUid?: string;
+  originCrs: string;
+  destCrs: string;
+  statusLabel: StatusLabel;
+  problem: boolean;
+  delayMinutes: number | null;
+  reachedCrs: string | null;
+  nextCrs: string | null;
+  /** Board clock for this CRS (pickStopTimeHhmm at the matching stop) */
+  boardTime: string | null;
+  board: BoardStopTimes;
+  eventTags: EventTag[];
+  cancellationLabel?: string;
+};
+
+export type BoardAnswer = {
+  calendarDate: string;
+  crs: string;
+  toCrs?: string;
+  trains: BoardTrainRow[];
 };
 
 type PointRow = {
@@ -574,6 +612,156 @@ export function buildStationPairAnswer(
   }
 }
 
+function toBoardStopTimes(point: PointRow): BoardStopTimes {
+  return {
+    publicArr: point.public_arr,
+    publicDep: point.public_dep,
+    forecastArr: point.forecast_arr,
+    forecastDep: point.forecast_dep,
+    arr: trackedHhmm(point.forecast_arr, point.public_arr),
+    dep: trackedHhmm(point.forecast_dep, point.public_dep),
+    platform: point.platform,
+    platformSuppressed: point.platform_suppressed === 1,
+    trainLength: point.train_length,
+  };
+}
+
+function boardTimeSortKey(boardTime: string | null): number {
+  if (!boardTime || boardTime.length < 4) {
+    return Number.POSITIVE_INFINITY;
+  }
+  return minutes(boardTime);
+}
+
+function findBoardPoint(points: PointRow[], crs: string): PointRow | undefined {
+  return points.find((point) => point.crs === crs);
+}
+
+export function buildBoardAnswer(
+  deps: TrainViewDeps & { crs: string; toCrs?: string },
+): BoardAnswer | FailureBody {
+  const clock = deps.clock ?? defaultLondonClock();
+  const calendarDate = clock.calendarYyymmdd();
+  const { crs, toCrs } = deps;
+  const opened = openTimetableReader(deps.sqlitePath, {
+    openDatabase: deps.openDatabase,
+  });
+  if (!opened.ok) {
+    return { reason: opened.reason };
+  }
+  const db = opened.db;
+  try {
+    const nowHhmm = clock.nowHhmm();
+    const eventTagsByGuid = loadEventTagsByGuid(db);
+    const trains: BoardTrainRow[] = [];
+
+    const rows = db
+      .prepare(
+        `SELECT j.service_guid, j.train_uid, j.status, j.origin_crs, j.dest_crs
+         FROM calling_points cp
+         JOIN journeys j ON j.service_guid = cp.service_guid
+         JOIN service_day sd ON sd.service_guid = j.service_guid
+         WHERE sd.calendar_date = ?
+           AND sd.cancelled = 0
+           AND j.toc = 'LM'
+           AND cp.crs = ?`,
+      )
+      .all(calendarDate, crs) as Array<{
+        service_guid: string;
+        train_uid: string;
+        status: string;
+        origin_crs: string;
+        dest_crs: string;
+      }>;
+
+    const seenGuids = new Set<string>();
+    for (const row of rows) {
+      if (seenGuids.has(row.service_guid)) {
+        continue;
+      }
+      seenGuids.add(row.service_guid);
+      const points = loadCallingPoints(db, row.service_guid);
+      if (toCrs && !pairMatchesCallingPoints(points, crs, toCrs)) {
+        continue;
+      }
+      const boardPoint = findBoardPoint(points, crs);
+      if (!boardPoint) {
+        continue;
+      }
+      const stopRows = points.map(mapStopRow);
+      const { reachedCrs, nextCrs } = reachedAndNextCrs(stopRows, nowHhmm);
+      const board = toBoardStopTimes(boardPoint);
+      trains.push({
+        serviceGuid: row.service_guid,
+        trainUid: row.train_uid,
+        originCrs: row.origin_crs,
+        destCrs: row.dest_crs,
+        statusLabel: journeyStatusLabel(row.status, points),
+        problem: journeyHasProblem(row.status, points),
+        delayMinutes: delayMinutesFromPoints(points),
+        reachedCrs,
+        nextCrs,
+        boardTime: pickStopTimeHhmm(mapStopRow(boardPoint)),
+        board,
+        eventTags: eventTagsByGuid.get(row.service_guid) ?? [],
+      });
+    }
+
+    const cancelledRows = db
+      .prepare(
+        `SELECT sd.train_uid, sd.service_guid, j.origin_crs, j.dest_crs
+         FROM service_day sd
+         JOIN journeys j ON j.service_guid = sd.service_guid
+         WHERE sd.calendar_date = ? AND sd.cancelled = 1 AND j.toc = 'LM'`,
+      )
+      .all(calendarDate) as Array<{
+        train_uid: string;
+        service_guid: string | null;
+        origin_crs: string;
+        dest_crs: string;
+      }>;
+
+    for (const row of cancelledRows) {
+      if (!row.service_guid) {
+        continue;
+      }
+      const points = loadCallingPoints(db, row.service_guid);
+      const boardPoint = findBoardPoint(points, crs);
+      if (!boardPoint) {
+        continue;
+      }
+      if (toCrs && !pairMatchesCallingPoints(points, crs, toCrs)) {
+        continue;
+      }
+      trains.push({
+        serviceGuid: null,
+        trainUid: row.train_uid,
+        originCrs: row.origin_crs,
+        destCrs: row.dest_crs,
+        statusLabel: "cancelled",
+        problem: true,
+        delayMinutes: null,
+        reachedCrs: null,
+        nextCrs: null,
+        boardTime: pickStopTimeHhmm(mapStopRow(boardPoint)),
+        board: toBoardStopTimes(boardPoint),
+        eventTags: eventTagsByGuid.get(row.service_guid) ?? [],
+        cancellationLabel: "cancelled",
+      });
+    }
+
+    trains.sort((a, b) => boardTimeSortKey(a.boardTime) - boardTimeSortKey(b.boardTime));
+
+    const answer: BoardAnswer = { calendarDate, crs, trains };
+    if (toCrs !== undefined) {
+      answer.toCrs = toCrs;
+    }
+    return answer;
+  } finally {
+    db.close();
+  }
+}
+
 function loadServiceUpdates(
   db: BetterSqlite3.Database,
   serviceGuid: string,
@@ -668,7 +856,13 @@ export function buildServiceDetailAnswer(
 }
 
 export function isFailureBody(
-  body: NetworkAnswer | StationPairAnswer | ServiceDetailAnswer | FailureBody | { missing: true },
+  body:
+    | NetworkAnswer
+    | StationPairAnswer
+    | BoardAnswer
+    | ServiceDetailAnswer
+    | FailureBody
+    | { missing: true },
 ): body is FailureBody {
   return "reason" in body;
 }

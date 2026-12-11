@@ -206,3 +206,122 @@ describe("trainViews pair", () => {
     assert.equal(before.compare(after), 0);
   });
 });
+
+describe("trainViews board", () => {
+  it("lists LM trains calling at a CRS with board-stop times", async () => {
+    const { sqlitePath, db } = await createFixtureDb();
+    insertLmJourney(db);
+    db.prepare(
+      `UPDATE calling_points SET platform = '3'
+       WHERE service_guid = 'lm-guid-1' AND crs = 'CRE'`,
+    ).run();
+    db.close();
+    const { buildBoardAnswer } = await import("../../src/trainViews.js");
+    const answer = buildBoardAnswer({
+      sqlitePath,
+      crs: "CRE",
+      clock: {
+        calendarYyymmdd: () => CALENDAR_YYMMDD,
+        nowHhmm: () => "1000",
+      },
+    });
+    assert.ok(!("reason" in answer));
+    if ("reason" in answer) {
+      return;
+    }
+    assert.equal(answer.calendarDate, CALENDAR_YYMMDD);
+    assert.equal(answer.crs, "CRE");
+    assert.equal(answer.toCrs, undefined);
+    assert.equal(answer.trains.length, 1);
+    const train = answer.trains[0]!;
+    assert.equal(train.serviceGuid, "lm-guid-1");
+    assert.equal(train.originCrs, "CRE");
+    assert.equal(train.destCrs, "BHM");
+    assert.equal(train.statusLabel, "on time");
+    assert.equal(train.boardTime, "0925");
+    assert.equal(train.board.dep, "0925");
+    assert.equal(train.board.publicDep, "0925");
+    assert.equal(train.board.platform, "3");
+  });
+
+  it("filters by toCrs using pair-match order", async () => {
+    const { sqlitePath, db } = await createFixtureDb();
+    insertLmJourney(db);
+    db.close();
+    const { buildBoardAnswer } = await import("../../src/trainViews.js");
+    const matched = buildBoardAnswer({
+      sqlitePath,
+      crs: "CRE",
+      toCrs: "BHM",
+      clock: {
+        calendarYyymmdd: () => CALENDAR_YYMMDD,
+        nowHhmm: () => "1000",
+      },
+    });
+    assert.ok(!("reason" in matched));
+    if ("reason" in matched) {
+      return;
+    }
+    assert.equal(matched.toCrs, "BHM");
+    assert.equal(matched.trains.length, 1);
+
+    const reversed = buildBoardAnswer({
+      sqlitePath,
+      crs: "BHM",
+      toCrs: "CRE",
+      clock: {
+        calendarYyymmdd: () => CALENDAR_YYMMDD,
+        nowHhmm: () => "1000",
+      },
+    });
+    assert.ok(!("reason" in reversed));
+    if ("reason" in reversed) {
+      return;
+    }
+    assert.equal(reversed.trains.length, 0);
+  });
+
+  it("includes a cancellation row for the board CRS", async () => {
+    const { sqlitePath, db } = await createFixtureDb();
+    insertLmJourney(db, { cancelled: true });
+    db.close();
+    const { buildBoardAnswer } = await import("../../src/trainViews.js");
+    const answer = buildBoardAnswer({
+      sqlitePath,
+      crs: "CRE",
+      clock: {
+        calendarYyymmdd: () => CALENDAR_YYMMDD,
+        nowHhmm: () => "1000",
+      },
+    });
+    assert.ok(!("reason" in answer));
+    if ("reason" in answer) {
+      return;
+    }
+    assert.equal(answer.trains.length, 1);
+    assert.equal(answer.trains[0]?.serviceGuid, null);
+    assert.equal(answer.trains[0]?.statusLabel, "cancelled");
+    assert.equal(answer.trains[0]?.cancellationLabel, "cancelled");
+    assert.equal(answer.trains[0]?.problem, true);
+  });
+
+  it("returns an empty list when no journey calls at the CRS", async () => {
+    const { sqlitePath, db } = await createFixtureDb();
+    insertLmJourney(db);
+    db.close();
+    const { buildBoardAnswer } = await import("../../src/trainViews.js");
+    const answer = buildBoardAnswer({
+      sqlitePath,
+      crs: "XXX",
+      clock: {
+        calendarYyymmdd: () => CALENDAR_YYMMDD,
+        nowHhmm: () => "1000",
+      },
+    });
+    assert.ok(!("reason" in answer));
+    if ("reason" in answer) {
+      return;
+    }
+    assert.equal(answer.trains.length, 0);
+  });
+});

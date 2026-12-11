@@ -1,0 +1,35 @@
+name: local-timetable-android
+
+on:
+  push:
+    paths:
+      - "apps/local-timetable/android/**"
+      - ".github/workflows/local-timetable-android.yml"
+  pull_request:
+    paths:
+      - "apps/local-timetable/android/**"
+      - ".github/workflows/local-timetable-android.yml"
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/local-timetable/android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+          cache-dependency-path: apps/local-timetable/android/**/*.gradle*
+
+      # v3 defaults install the removed `tools` package and fail sdkmanager.
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Domain + app unit tests
+        run: ./gradlew :domain:test :app:testDebugUnitTest --stacktrace

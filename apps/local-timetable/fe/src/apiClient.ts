@@ -1,5 +1,6 @@
 import type {
   AskResult,
+  BoardAnswer,
   FailureBody,
   LoadProgress,
   NetworkAnswer,
@@ -18,6 +19,7 @@ export type ApiClient = {
   getLoadProgress: () => Promise<AskResult<LoadProgress>>;
   getNetwork: (cursor?: NetworkCursor) => Promise<AskResult<NetworkAnswer>>;
   getNetworkMap: () => Promise<AskResult<NetworkDiagram>>;
+  getBoard: (crs: string, toCrs?: string) => Promise<AskResult<BoardAnswer>>;
   getService: (serviceGuid: string) => Promise<AskResult<ServiceDetail>>;
   postPair: (earlierCrs: string, laterCrs: string) => Promise<AskResult<StationPairAnswer>>;
 };
@@ -118,6 +120,13 @@ export function createApiClient(
     },
     getNetworkMap: () =>
       ask<NetworkDiagram>("/network-map", { method: "GET" }, true),
+    getBoard: (crs, toCrs) => {
+      const params = new URLSearchParams({ crs });
+      if (toCrs !== undefined && toCrs !== "") {
+        params.set("toCrs", toCrs);
+      }
+      return ask<BoardAnswer>(`/board?${params}`, { method: "GET" }, true);
+    },
     getService: (serviceGuid: string) => {
       const params = new URLSearchParams({ guid: serviceGuid });
       return ask<ServiceDetail>(`/service?${params}`, { method: "GET" }, true);

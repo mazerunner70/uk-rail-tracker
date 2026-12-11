@@ -1,6 +1,7 @@
 import type { ApiClient } from "./apiClient.js";
 import type {
   AskResult,
+  BoardAnswer,
   EventTag,
   LoadProgress,
   NetworkAnswer,
@@ -33,6 +34,10 @@ import {
   type ResolvedRouteWindow,
   type RouteLiveModel,
 } from "./routeLiveModel.js";
+import {
+  boardCrsForTrack,
+  type BoardMode,
+} from "./stationBoard.js";
 
 export type ScreenPhase = "empty" | "loaded";
 export type ScreenPage = "network" | "pair" | "route";
@@ -74,6 +79,10 @@ export type ScreenViewModel = {
   serviceDetailHeld: ServiceDetail | null;
   /** Immutable route snapshot; panes read this only. Rebuilt on poll / open / select. */
   routeLive: RouteLiveModel | null;
+  /** Station board for the route header (GET /board). */
+  boardHeld: BoardAnswer | null;
+  boardCrs: string | null;
+  boardMode: BoardMode;
   pairFilter: PairFilter;
   emptyMessage: string;
   updatesPerMin: number | null;
@@ -153,6 +162,9 @@ export function createInitialViewModel(): ScreenViewModel {
     routeTrack: null,
     serviceDetailHeld: null,
     routeLive: null,
+    boardHeld: null,
+    boardCrs: null,
+    boardMode: "departures",
     pairFilter: "all",
     emptyMessage: "",
     updatesPerMin: null,
@@ -389,6 +401,7 @@ export type ScreenController = {
   openRouteFromStation: (crs: string) => boolean;
   selectRouteTrain: (serviceGuid: string) => void;
   clearRoute: () => void;
+  toggleBoardMode: () => void;
   setPairFilter: (filter: PairFilter) => void;
   startLoad: () => Promise<void>;
   tick: () => Promise<void>;
@@ -602,6 +615,7 @@ export function createScreenController(api: ApiClient): ScreenController {
         vm.routeTrack = null;
         vm.serviceDetailHeld = null;
         vm.routeLive = null;
+        clearBoard(vm);
       }
       if (page !== "network") {
         vm.routePreview = null;
@@ -639,7 +653,11 @@ export function createScreenController(api: ApiClient): ScreenController {
       vm.routePreview = null;
       vm.serviceDetailHeld = null;
       vm.routeLive = null;
+      clearBoard(vm);
       vm.page = "network";
+    },
+    toggleBoardMode() {
+      vm.boardMode = vm.boardMode === "departures" ? "arrivals" : "departures";
     },
     setPairFilter(filter: PairFilter) {
       vm.pairFilter = filter;
@@ -708,8 +726,10 @@ export function createScreenController(api: ApiClient): ScreenController {
         syncRouteWindowKey(vm);
         await loadServiceDetail(vm, api);
         rebuildRouteLive(vm);
+        await loadBoard(vm, api);
       } else {
         vm.routeLive = null;
+        clearBoard(vm);
       }
     },
     async refreshServiceDetail() {
@@ -717,6 +737,43 @@ export function createScreenController(api: ApiClient): ScreenController {
       rebuildRouteLive(vm);
     },
   };
+}
+
+function clearBoard(vm: ScreenViewModel): void {
+  vm.boardHeld = null;
+  vm.boardCrs = null;
+}
+
+/** CRS for the route LED board: station track, else train next/reached. */
+export function resolveBoardCrs(vm: ScreenViewModel): string | null {
+  const track = vm.routeTrack;
+  if (!track) return null;
+  if (track.kind === "station") {
+    return boardCrsForTrack({ track });
+  }
+  const selected = vm.routeLive?.selected;
+  return boardCrsForTrack({
+    track,
+    nextCrs: selected?.nextCrs ?? null,
+    reachedCrs: selected?.reachedCrs ?? null,
+  });
+}
+
+async function loadBoard(vm: ScreenViewModel, api: ApiClient): Promise<void> {
+  const crs = resolveBoardCrs(vm);
+  if (!crs) {
+    clearBoard(vm);
+    return;
+  }
+  const result = await api.getBoard(crs);
+  if (result.ok) {
+    vm.boardHeld = result.data;
+    vm.boardCrs = crs;
+    vm.commsLost = false;
+  } else if (result.kind === "comms") {
+    vm.commsLost = true;
+    vm.statusLine = "comms is lost";
+  }
 }
 
 async function loadServiceDetail(
@@ -909,7 +966,7 @@ function trainHasTag(train: NetworkTrain, tag: EventTag): boolean {
   return (train.eventTags ?? []).includes(tag);
 }
 
-function cancelledAsNetworkTrain(
+export function cancelledAsNetworkTrain(
   row: RemovedTrain & { stops?: NetworkTrain["stops"] },
 ): NetworkTrain {
   const tags = row.eventTags ?? [];
@@ -920,6 +977,14 @@ function cancelledAsNetworkTrain(
     eventTags: tags.includes("cancelled") ? tags : [...tags, "cancelled"],
     stops: row.stops,
   };
+}
+
+/** Live + cancelled services for corridor heat paint (full Journeys, unfiltered). */
+export function networkServicesForHeat(vm: ScreenViewModel): NetworkTrain[] {
+  return [
+    ...(vm.networkHeld?.trains ?? []),
+    ...vm.cancellationsHeld.map(cancelledAsNetworkTrain),
+  ];
 }
 
 function applyBaseNetworkFilters(

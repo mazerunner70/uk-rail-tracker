@@ -31747,3 +31747,9386 @@
 **Session**: b7a32a3d-51dd-4f9b-94f4-0a771d58126f
 
 ---
+
+## Session Start
+**Timestamp**: 2026-11-15T11:17:24Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T11:19:34Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T11:24:33Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T11:25:29Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T11:39:42Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T12:02:30Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T13:09:44Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T13:30:31Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T14:00:41Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T14:10:01Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T14:16:35Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:19:30Z
+**Event**: SENSOR_FIRED
+**Fire id**: 04801e2b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T14:19:32Z
+**Event**: SENSOR_PASSED
+**Fire id**: 04801e2b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Duration ms**: 2014
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:19:39Z
+**Event**: SENSOR_FIRED
+**Fire id**: c0a52c45
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T14:19:41Z
+**Event**: SENSOR_FAILED
+**Fire id**: c0a52c45
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-c0a52c45.md
+**Findings count**: 8
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:19:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: fa3fbb3c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T14:19:44Z
+**Event**: SENSOR_FAILED
+**Fire id**: fa3fbb3c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-fa3fbb3c.md
+**Findings count**: 7
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:19:46Z
+**Event**: SENSOR_FIRED
+**Fire id**: 69c24e79
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T14:19:47Z
+**Event**: SENSOR_FAILED
+**Fire id**: 69c24e79
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-69c24e79.md
+**Findings count**: 8
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:19:49Z
+**Event**: SENSOR_FIRED
+**Fire id**: d8165c92
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T14:19:51Z
+**Event**: SENSOR_FAILED
+**Fire id**: d8165c92
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-d8165c92.md
+**Findings count**: 7
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:19:58Z
+**Event**: SENSOR_FIRED
+**Fire id**: f504d84b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T14:19:59Z
+**Event**: SENSOR_FAILED
+**Fire id**: f504d84b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-f504d84b.md
+**Findings count**: 6
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:20:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: 163f7302
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T14:20:02Z
+**Event**: SENSOR_FAILED
+**Fire id**: 163f7302
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-163f7302.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:20:04Z
+**Event**: SENSOR_FIRED
+**Fire id**: e3681e8a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T14:20:05Z
+**Event**: SENSOR_FAILED
+**Fire id**: e3681e8a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-e3681e8a.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:20:07Z
+**Event**: SENSOR_FIRED
+**Fire id**: 38871930
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T14:20:08Z
+**Event**: SENSOR_PASSED
+**Fire id**: 38871930
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1309
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:20:17Z
+**Event**: SENSOR_FIRED
+**Fire id**: 98f4c65a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T14:20:18Z
+**Event**: SENSOR_PASSED
+**Fire id**: 98f4c65a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1270
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:20:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: b1e6356f
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T14:20:23Z
+**Event**: SENSOR_FAILED
+**Fire id**: b1e6356f
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-b1e6356f.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:20:25Z
+**Event**: SENSOR_FIRED
+**Fire id**: c0e5a1b3
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T14:20:26Z
+**Event**: SENSOR_FAILED
+**Fire id**: c0e5a1b3
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-c0e5a1b3.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:20:28Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6b55e479
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T14:20:30Z
+**Event**: SENSOR_FAILED
+**Fire id**: 6b55e479
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-6b55e479.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:20:31Z
+**Event**: SENSOR_FIRED
+**Fire id**: afe41497
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T14:20:33Z
+**Event**: SENSOR_FAILED
+**Fire id**: afe41497
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-afe41497.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:20:49Z
+**Event**: SENSOR_FIRED
+**Fire id**: 54af566b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T14:20:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: 54af566b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1526
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:21:07Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4100f41e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:21:09Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6dbbca54
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T14:21:09Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4100f41e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 2016
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T14:21:10Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6dbbca54
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1598
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:21:19Z
+**Event**: SENSOR_FIRED
+**Fire id**: f81a9c03
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T14:21:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: f81a9c03
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+**Duration ms**: 1087
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:21:32Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4f5533d1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T14:21:33Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4f5533d1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+**Duration ms**: 1155
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:21:47Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9faa9456
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T14:21:49Z
+**Event**: SENSOR_FAILED
+**Fire id**: 9faa9456
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-9faa9456.md
+**Findings count**: 2
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:21:59Z
+**Event**: SENSOR_FIRED
+**Fire id**: adce7286
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T14:22:00Z
+**Event**: SENSOR_PASSED
+**Fire id**: adce7286
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1245
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:24:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9c7351af
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T14:24:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9c7351af
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Duration ms**: 1913
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:24:13Z
+**Event**: SENSOR_FIRED
+**Fire id**: dbe2323c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T14:24:14Z
+**Event**: SENSOR_PASSED
+**Fire id**: dbe2323c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Duration ms**: 1172
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:24:56Z
+**Event**: SENSOR_FIRED
+**Fire id**: e95ebf0b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T14:24:57Z
+**Event**: SENSOR_FAILED
+**Fire id**: e95ebf0b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-e95ebf0b.md
+**Findings count**: 2
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:25:04Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1f3903ae
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T14:25:05Z
+**Event**: SENSOR_FAILED
+**Fire id**: 1f3903ae
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-1f3903ae.md
+**Findings count**: 2
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T14:25:18Z
+**Event**: SENSOR_FIRED
+**Fire id**: eb423d95
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T14:25:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: eb423d95
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+**Duration ms**: 1379
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T14:39:34Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T14:41:03Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T14:42:11Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T15:00:54Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:02:41Z
+**Event**: SENSOR_FIRED
+**Fire id**: 43ba3be9
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/serviceLabel.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T15:02:42Z
+**Event**: SENSOR_PASSED
+**Fire id**: 43ba3be9
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/serviceLabel.ts
+**Duration ms**: 1102
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:02:45Z
+**Event**: SENSOR_FIRED
+**Fire id**: 58c6fefa
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T15:02:47Z
+**Event**: SENSOR_PASSED
+**Fire id**: 58c6fefa
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1633
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:02:49Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4f66ade8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T15:02:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4f66ade8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1552
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:02:52Z
+**Event**: SENSOR_FIRED
+**Fire id**: a4bacc83
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T15:02:53Z
+**Event**: SENSOR_FAILED
+**Fire id**: a4bacc83
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-a4bacc83.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:02:58Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6fa12168
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T15:03:00Z
+**Event**: SENSOR_FAILED
+**Fire id**: 6fa12168
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-6fa12168.md
+**Findings count**: 2
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:03:07Z
+**Event**: SENSOR_FIRED
+**Fire id**: c6163013
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T15:03:09Z
+**Event**: SENSOR_FAILED
+**Fire id**: c6163013
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-c6163013.md
+**Findings count**: 3
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:03:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: 61968c73
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T15:03:12Z
+**Event**: SENSOR_FAILED
+**Fire id**: 61968c73
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-61968c73.md
+**Findings count**: 3
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:03:13Z
+**Event**: SENSOR_FIRED
+**Fire id**: 550a8dd4
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T15:03:15Z
+**Event**: SENSOR_FAILED
+**Fire id**: 550a8dd4
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-550a8dd4.md
+**Findings count**: 2
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:03:26Z
+**Event**: SENSOR_FIRED
+**Fire id**: adab59d5
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T15:03:27Z
+**Event**: SENSOR_PASSED
+**Fire id**: adab59d5
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1628
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:03:33Z
+**Event**: SENSOR_FIRED
+**Fire id**: eacac46c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:03:33Z
+**Event**: SENSOR_FIRED
+**Fire id**: b9d75185
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T15:03:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: eacac46c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 2691
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T15:03:36Z
+**Event**: SENSOR_PASSED
+**Fire id**: b9d75185
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 2616
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:03:36Z
+**Event**: SENSOR_FIRED
+**Fire id**: 384005d5
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/serviceLabel.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T15:03:37Z
+**Event**: SENSOR_PASSED
+**Fire id**: 384005d5
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/serviceLabel.test.ts
+**Duration ms**: 1076
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T15:08:12Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T15:12:07Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T15:18:53Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T15:20:16Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T15:26:59Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:29:04Z
+**Event**: SENSOR_FIRED
+**Fire id**: bafbbc78
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematic.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T15:29:05Z
+**Event**: SENSOR_FAILED
+**Fire id**: bafbbc78
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematic.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-bafbbc78.md
+**Findings count**: 2
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:29:07Z
+**Event**: SENSOR_FIRED
+**Fire id**: 07a60092
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematic.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T15:29:08Z
+**Event**: SENSOR_FAILED
+**Fire id**: 07a60092
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematic.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-07a60092.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:29:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: 91934671
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematic.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T15:29:11Z
+**Event**: SENSOR_PASSED
+**Fire id**: 91934671
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematic.ts
+**Duration ms**: 1402
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:29:13Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1a19ca86
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematic.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T15:29:14Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1a19ca86
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematic.ts
+**Duration ms**: 1242
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:29:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: b6b17a88
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematicFile.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T15:29:22Z
+**Event**: SENSOR_FAILED
+**Fire id**: b6b17a88
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematicFile.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-b6b17a88.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:29:25Z
+**Event**: SENSOR_FIRED
+**Fire id**: 214df18a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematicFile.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T15:29:26Z
+**Event**: SENSOR_FAILED
+**Fire id**: 214df18a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematicFile.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-214df18a.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:29:27Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2a318fdb
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/types.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T15:29:29Z
+**Event**: SENSOR_PASSED
+**Fire id**: 2a318fdb
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/types.ts
+**Duration ms**: 1798
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:29:33Z
+**Event**: SENSOR_FIRED
+**Fire id**: dab84084
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T15:29:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: dab84084
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Duration ms**: 1771
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:29:58Z
+**Event**: SENSOR_FIRED
+**Fire id**: 43e16a51
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T15:30:00Z
+**Event**: SENSOR_PASSED
+**Fire id**: 43e16a51
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Duration ms**: 1927
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:30:28Z
+**Event**: SENSOR_FIRED
+**Fire id**: 64f8b306
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T15:30:29Z
+**Event**: SENSOR_PASSED
+**Fire id**: 64f8b306
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+**Duration ms**: 1187
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:30:39Z
+**Event**: SENSOR_FIRED
+**Fire id**: e29130ef
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/timetable-query/networkSchematic.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T15:30:40Z
+**Event**: SENSOR_PASSED
+**Fire id**: e29130ef
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/timetable-query/networkSchematic.test.ts
+**Duration ms**: 897
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:30:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: 0b17e0ad
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/timetable-query/networkSchematic.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T15:30:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: 0b17e0ad
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/timetable-query/networkSchematic.test.ts
+**Duration ms**: 915
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T15:32:56Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-15T15:33:03Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 771d661d-0eb0-4e21-8f4a-74c26e8474ae
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-15T15:33:42Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 809aa9b2-6cf9-4505-94e5-15e776b48a4f
+
+---
+
+## Session End
+**Timestamp**: 2026-11-15T15:33:42Z
+**Event**: SESSION_ENDED
+**Reason**: user_close
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T15:33:42Z
+**Event**: HUMAN_TURN
+**Session**: 809aa9b2-6cf9-4505-94e5-15e776b48a4f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T15:36:27Z
+**Event**: HUMAN_TURN
+**Session**: 809aa9b2-6cf9-4505-94e5-15e776b48a4f
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T15:36:49Z
+**Event**: SENSOR_FIRED
+**Fire id**: a0507830
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematicFile.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T15:36:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: a0507830
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematicFile.ts
+**Duration ms**: 1138
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T15:39:55Z
+**Event**: HUMAN_TURN
+**Session**: 809aa9b2-6cf9-4505-94e5-15e776b48a4f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T15:41:34Z
+**Event**: HUMAN_TURN
+**Session**: 809aa9b2-6cf9-4505-94e5-15e776b48a4f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T16:31:27Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-11-15T16:33:01Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: build-and-test
+**State Validity**: valid
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T16:35:21Z
+**Event**: HUMAN_TURN
+**Session**: 809aa9b2-6cf9-4505-94e5-15e776b48a4f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T16:36:08Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T16:36:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: f08d8310
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T16:36:58Z
+**Event**: SENSOR_PASSED
+**Fire id**: f08d8310
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Duration ms**: 1165
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T16:37:03Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3414adfa
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T16:37:04Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3414adfa
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+**Duration ms**: 1133
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T16:44:56Z
+**Event**: HUMAN_TURN
+**Session**: 809aa9b2-6cf9-4505-94e5-15e776b48a4f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T16:50:03Z
+**Event**: HUMAN_TURN
+**Session**: 809aa9b2-6cf9-4505-94e5-15e776b48a4f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T16:54:27Z
+**Event**: HUMAN_TURN
+**Session**: 809aa9b2-6cf9-4505-94e5-15e776b48a4f
+
+---
+
+## Session End
+**Timestamp**: 2026-11-15T16:56:57Z
+**Event**: SESSION_ENDED
+**Reason**: user_close
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T16:57:47Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T17:00:34Z
+**Event**: HUMAN_TURN
+**Session**: e70cab8d-61c0-4a6e-a8e0-6491437610bc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T17:02:01Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T17:02:18Z
+**Event**: SENSOR_FIRED
+**Fire id**: e53cd383
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T17:02:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: e53cd383
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1720
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T17:02:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5b614542
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T17:02:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: c1b72f62
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T17:02:24Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5b614542
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 2943
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T17:02:24Z
+**Event**: SENSOR_PASSED
+**Fire id**: c1b72f62
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 2984
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T17:02:26Z
+**Event**: SENSOR_FIRED
+**Fire id**: ce603ff1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T17:02:28Z
+**Event**: SENSOR_PASSED
+**Fire id**: ce603ff1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1703
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T17:02:36Z
+**Event**: SENSOR_FIRED
+**Fire id**: 457da55d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T17:02:38Z
+**Event**: SENSOR_PASSED
+**Fire id**: 457da55d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+**Duration ms**: 1231
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T17:02:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: e56371f7
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T17:02:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: e56371f7
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+**Duration ms**: 1197
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T17:02:49Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1452b231
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T17:02:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1452b231
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1388
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T17:03:02Z
+**Event**: SENSOR_FIRED
+**Fire id**: fbe9a117
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T17:03:03Z
+**Event**: SENSOR_PASSED
+**Fire id**: fbe9a117
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+**Duration ms**: 1162
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T17:12:25Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T17:16:49Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T17:22:41Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T17:25:20Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T17:26:48Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T17:29:51Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T17:34:03Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T17:41:34Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T17:43:40Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T17:45:22Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T17:48:44Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T17:55:00Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T17:57:09Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T17:57:31Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T17:59:49Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:01:12Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:05:16Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:06:39Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:09:21Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:15:53Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:18:51Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:20:04Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:20:34Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:21:42Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:23:26Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-11-15T18:23:27Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: build-and-test
+**State Validity**: valid
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:38:26Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:40:17Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:41:26Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:42:23Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:43:22Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:44:12Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:52:34Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:53:23Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T18:56:11Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T19:08:47Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T19:10:39Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T19:14:50Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T19:16:53Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T19:25:27Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T19:28:20Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T19:28:39Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T19:31:38Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T19:35:07Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T20:11:32Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T20:22:15Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T20:23:19Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T20:23:58Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T20:25:05Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T20:26:17Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T20:28:31Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T20:29:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: 30c56d9d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/cognitoAuth.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T20:29:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: 30c56d9d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/cognitoAuth.ts
+**Duration ms**: 1453
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T20:29:17Z
+**Event**: SENSOR_FIRED
+**Fire id**: d5a3b5e2
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/apiClient.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T20:29:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: d5a3b5e2
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/apiClient.ts
+**Duration ms**: 1619
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T20:29:34Z
+**Event**: SENSOR_FIRED
+**Fire id**: adcbbf0c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T20:29:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: adcbbf0c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1376
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T20:29:36Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9904e704
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/cognitoAuth.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T20:29:37Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9904e704
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/cognitoAuth.ts
+**Duration ms**: 1144
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T20:29:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: a2beb5b6
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/cognitoAuth.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T20:29:53Z
+**Event**: SENSOR_FAILED
+**Fire id**: a2beb5b6
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/cognitoAuth.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-a2beb5b6.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T20:29:53Z
+**Event**: SENSOR_FIRED
+**Fire id**: 761c8437
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T20:29:55Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7959ea55
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/cognitoAuth.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T20:29:55Z
+**Event**: SENSOR_PASSED
+**Fire id**: 761c8437
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1404
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T20:29:56Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7959ea55
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/cognitoAuth.ts
+**Duration ms**: 1224
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T20:30:09Z
+**Event**: SENSOR_FIRED
+**Fire id**: ad2b9049
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/apiClient.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T20:30:10Z
+**Event**: SENSOR_PASSED
+**Fire id**: ad2b9049
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/apiClient.test.ts
+**Duration ms**: 1116
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T20:30:14Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2f628648
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T20:30:15Z
+**Event**: SENSOR_FAILED
+**Fire id**: 2f628648
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-2f628648.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T20:30:25Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8a9fd49d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T20:30:26Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8a9fd49d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Duration ms**: 1153
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T20:35:45Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T20:45:02Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T20:51:14Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T20:57:17Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T20:59:07Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T21:06:05Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T21:06:58Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T21:09:34Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T21:12:17Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T21:16:14Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T21:18:42Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T21:20:00Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T21:21:06Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T21:22:10Z
+**Event**: HUMAN_TURN
+**Session**: 18233fc5-41d0-4b60-9ee4-bc0d7b698300
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-15T21:32:37Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T21:32:58Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T21:36:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: 149dac87
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/metroLayoutBridge.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T21:36:36Z
+**Event**: SENSOR_PASSED
+**Fire id**: 149dac87
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/metroLayoutBridge.ts
+**Duration ms**: 1289
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T21:37:04Z
+**Event**: SENSOR_FIRED
+**Fire id**: 946e65f8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematicFile.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T21:37:06Z
+**Event**: SENSOR_FAILED
+**Fire id**: 946e65f8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematicFile.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-946e65f8.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T21:37:07Z
+**Event**: SENSOR_FIRED
+**Fire id**: 681cb551
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematicFile.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T21:37:08Z
+**Event**: SENSOR_PASSED
+**Fire id**: 681cb551
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematicFile.ts
+**Duration ms**: 1139
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T21:38:30Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T21:40:11Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T21:43:57Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T21:47:05Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-15T21:47:37Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T21:47:56Z
+**Event**: SENSOR_FIRED
+**Fire id**: f6c02bdb
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/metroLayoutBridge.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T21:47:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9818a3b8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematicFile.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T21:47:58Z
+**Event**: SENSOR_PASSED
+**Fire id**: f6c02bdb
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/metroLayoutBridge.ts
+**Duration ms**: 1065
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-15T21:47:58Z
+**Event**: SENSOR_FAILED
+**Fire id**: 9818a3b8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematicFile.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-9818a3b8.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-15T21:48:02Z
+**Event**: SENSOR_FIRED
+**Fire id**: 58d7472e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematicFile.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-15T21:48:03Z
+**Event**: SENSOR_PASSED
+**Fire id**: 58d7472e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematicFile.ts
+**Duration ms**: 1007
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T11:46:33Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T17:03:28Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T17:07:24Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T17:10:10Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T17:20:27Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T17:33:56Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T17:37:54Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T17:40:00Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T17:43:24Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-16T17:53:23Z
+**Event**: SENSOR_FIRED
+**Fire id**: a392e6ec
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/metroLayoutBridge.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-16T17:53:24Z
+**Event**: SENSOR_PASSED
+**Fire id**: a392e6ec
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/metroLayoutBridge.ts
+**Duration ms**: 1289
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-16T17:53:31Z
+**Event**: SENSOR_FIRED
+**Fire id**: 88cdc277
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematicFile.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-16T17:53:32Z
+**Event**: SENSOR_PASSED
+**Fire id**: 88cdc277
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/networkSchematicFile.ts
+**Duration ms**: 1015
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T18:06:42Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T18:10:27Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T18:11:19Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T18:16:52Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T18:18:16Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-11-16T18:18:52Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: build-and-test
+**State Validity**: valid
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T18:21:24Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T18:24:21Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T18:27:24Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T18:28:59Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T18:32:12Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T19:48:40Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T19:53:09Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T19:57:48Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T20:10:27Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T20:11:06Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T20:16:44Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T20:24:19Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T20:31:02Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T20:35:09Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T20:37:51Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T20:40:27Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T20:41:22Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T20:46:04Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T20:50:08Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T21:11:14Z
+**Event**: HUMAN_TURN
+**Session**: 8ad88a38-31a6-4f35-91ac-ea13a6f409e8
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-16T21:13:51Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T21:15:06Z
+**Event**: HUMAN_TURN
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-16T21:16:24Z
+**Event**: SENSOR_FIRED
+**Fire id**: a413473d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-16T21:16:26Z
+**Event**: SENSOR_PASSED
+**Fire id**: a413473d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1734
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-16T21:16:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: bd6bd32d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-16T21:16:31Z
+**Event**: SENSOR_PASSED
+**Fire id**: bd6bd32d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1800
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-16T21:16:33Z
+**Event**: SENSOR_FIRED
+**Fire id**: 221c98f0
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-16T21:16:34Z
+**Event**: SENSOR_PASSED
+**Fire id**: 221c98f0
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1533
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-16T21:16:39Z
+**Event**: SENSOR_FIRED
+**Fire id**: ec84ed2a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-16T21:16:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: ec84ed2a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1624
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-16T21:16:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: ad6ab6be
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-16T21:16:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: ad6ab6be
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1541
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-16T21:16:50Z
+**Event**: SENSOR_FIRED
+**Fire id**: eda1c43f
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-16T21:16:52Z
+**Event**: SENSOR_PASSED
+**Fire id**: eda1c43f
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1715
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-16T21:17:17Z
+**Event**: SENSOR_FIRED
+**Fire id**: f5d42f5e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-16T21:17:18Z
+**Event**: SENSOR_FIRED
+**Fire id**: 852040e3
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-16T21:17:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: f5d42f5e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1710
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-16T21:17:20Z
+**Event**: SENSOR_PASSED
+**Fire id**: 852040e3
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1745
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-16T21:17:23Z
+**Event**: SENSOR_FIRED
+**Fire id**: 84e7d0d0
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-16T21:17:24Z
+**Event**: SENSOR_PASSED
+**Fire id**: 84e7d0d0
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1337
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-16T21:17:36Z
+**Event**: SENSOR_FIRED
+**Fire id**: 082d7162
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-16T21:17:37Z
+**Event**: SENSOR_PASSED
+**Fire id**: 082d7162
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1280
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T21:18:24Z
+**Event**: HUMAN_TURN
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T21:20:20Z
+**Event**: HUMAN_TURN
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T21:26:23Z
+**Event**: HUMAN_TURN
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-16T21:27:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: 55c431fb
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-16T21:27:11Z
+**Event**: SENSOR_PASSED
+**Fire id**: 55c431fb
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1498
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-16T21:27:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: d169cb3e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-16T21:27:14Z
+**Event**: SENSOR_PASSED
+**Fire id**: d169cb3e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1715
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-16T21:27:19Z
+**Event**: SENSOR_FIRED
+**Fire id**: 79227307
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-16T21:27:20Z
+**Event**: SENSOR_PASSED
+**Fire id**: 79227307
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1320
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T21:28:10Z
+**Event**: HUMAN_TURN
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T21:37:16Z
+**Event**: HUMAN_TURN
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T21:39:17Z
+**Event**: HUMAN_TURN
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T21:41:42Z
+**Event**: HUMAN_TURN
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T21:52:04Z
+**Event**: HUMAN_TURN
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-16T21:53:30Z
+**Event**: SENSOR_FIRED
+**Fire id**: 74a277a3
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-16T21:53:32Z
+**Event**: SENSOR_PASSED
+**Fire id**: 74a277a3
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1632
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T22:06:14Z
+**Event**: HUMAN_TURN
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T22:08:54Z
+**Event**: HUMAN_TURN
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T22:10:02Z
+**Event**: HUMAN_TURN
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T22:12:18Z
+**Event**: HUMAN_TURN
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T22:15:58Z
+**Event**: HUMAN_TURN
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-16T22:16:54Z
+**Event**: HUMAN_TURN
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T11:09:37Z
+**Event**: HUMAN_TURN
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T11:12:31Z
+**Event**: HUMAN_TURN
+**Session**: f0474ba8-a763-46c3-b92a-04d0a1e299f7
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T11:12:41Z
+**Event**: SENSOR_FIRED
+**Fire id**: 740151bd
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T11:12:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: 740151bd
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1726
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T11:12:48Z
+**Event**: SENSOR_FIRED
+**Fire id**: 0d57c614
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T11:12:49Z
+**Event**: SENSOR_PASSED
+**Fire id**: 0d57c614
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+**Duration ms**: 1524
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-21T11:22:09Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T11:23:28Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T11:30:30Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T11:48:12Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T11:53:18Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T11:59:26Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T12:06:54Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T12:07:01Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T12:07:09Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T12:10:45Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T12:18:05Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T12:20:27Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T12:26:25Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T12:27:56Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T12:29:43Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T12:30:46Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T12:34:10Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T12:37:03Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T12:38:02Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T12:45:42Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T12:46:54Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T12:54:17Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T12:56:57Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T13:00:00Z
+**Event**: HUMAN_TURN
+**Session**: 6c73d196-4eb1-4686-89f0-a0ca0b1458a9
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-21T13:36:32Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: dc7fe7be-a03a-4686-ac87-895e10645d66
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T14:27:59Z
+**Event**: HUMAN_TURN
+**Session**: dc7fe7be-a03a-4686-ac87-895e10645d66
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T14:33:24Z
+**Event**: HUMAN_TURN
+**Session**: dc7fe7be-a03a-4686-ac87-895e10645d66
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T14:40:13Z
+**Event**: HUMAN_TURN
+**Session**: dc7fe7be-a03a-4686-ac87-895e10645d66
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T14:45:09Z
+**Event**: HUMAN_TURN
+**Session**: dc7fe7be-a03a-4686-ac87-895e10645d66
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T14:51:14Z
+**Event**: HUMAN_TURN
+**Session**: dc7fe7be-a03a-4686-ac87-895e10645d66
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T14:52:18Z
+**Event**: HUMAN_TURN
+**Session**: dc7fe7be-a03a-4686-ac87-895e10645d66
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T14:53:03Z
+**Event**: HUMAN_TURN
+**Session**: dc7fe7be-a03a-4686-ac87-895e10645d66
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T14:54:42Z
+**Event**: HUMAN_TURN
+**Session**: dc7fe7be-a03a-4686-ac87-895e10645d66
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:54:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: be61ce6a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/sqliteSchema.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:54:59Z
+**Event**: SENSOR_PASSED
+**Fire id**: be61ce6a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/sqliteSchema.ts
+**Duration ms**: 1471
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:55:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4347e111
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/sqliteSchema.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:55:02Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4347e111
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/sqliteSchema.ts
+**Duration ms**: 1427
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:55:16Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8f99b9c3
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/pushPort.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:55:17Z
+**Event**: SENSOR_FIRED
+**Fire id**: 62d63eec
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/overlayPlan.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:55:18Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8f99b9c3
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/pushPort.ts
+**Duration ms**: 1991
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:55:18Z
+**Event**: SENSOR_FIRED
+**Fire id**: bd9a2fdc
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:55:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: 62d63eec
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/overlayPlan.ts
+**Duration ms**: 1918
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:55:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: bd9a2fdc
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+**Duration ms**: 1417
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:55:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: de8c4e81
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:55:23Z
+**Event**: SENSOR_PASSED
+**Fire id**: de8c4e81
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+**Duration ms**: 1036
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:55:24Z
+**Event**: SENSOR_FIRED
+**Fire id**: f1004a74
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:55:25Z
+**Event**: SENSOR_PASSED
+**Fire id**: f1004a74
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+**Duration ms**: 1098
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:55:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4ac8e5c3
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:55:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4ac8e5c3
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+**Duration ms**: 1250
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:55:46Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7b7c0d50
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:55:47Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7b7c0d50
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+**Duration ms**: 1086
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:55:49Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8344f248
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:55:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8344f248
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+**Duration ms**: 1084
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:56:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: ec2a281c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:56:02Z
+**Event**: SENSOR_PASSED
+**Fire id**: ec2a281c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+**Duration ms**: 1324
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:56:07Z
+**Event**: SENSOR_FIRED
+**Fire id**: 977d0548
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:56:08Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3d6a47ad
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:56:08Z
+**Event**: SENSOR_PASSED
+**Fire id**: 977d0548
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+**Duration ms**: 1619
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:56:09Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3d6a47ad
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+**Duration ms**: 1427
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:56:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5bffa965
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:56:13Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5bffa965
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+**Duration ms**: 1076
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:56:28Z
+**Event**: SENSOR_FIRED
+**Fire id**: abc15a7e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/types.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:56:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: abc15a7e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/types.ts
+**Duration ms**: 2115
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:56:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: cb25bb18
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/types.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:56:47Z
+**Event**: SENSOR_PASSED
+**Fire id**: cb25bb18
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/types.ts
+**Duration ms**: 2154
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:56:48Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5776a262
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/apiClient.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-21T14:56:50Z
+**Event**: SENSOR_FAILED
+**Fire id**: 5776a262
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/apiClient.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-5776a262.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:56:52Z
+**Event**: SENSOR_FIRED
+**Fire id**: 477ee1b0
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/apiClient.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:56:53Z
+**Event**: SENSOR_PASSED
+**Fire id**: 477ee1b0
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/apiClient.ts
+**Duration ms**: 1232
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:56:55Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6c7b5615
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:56:57Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6c7b5615
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Duration ms**: 2029
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:57:09Z
+**Event**: SENSOR_FIRED
+**Fire id**: 134f3db0
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:57:11Z
+**Event**: SENSOR_PASSED
+**Fire id**: 134f3db0
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1402
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:57:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7be374ec
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-21T14:57:14Z
+**Event**: SENSOR_FAILED
+**Fire id**: 7be374ec
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-7be374ec.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:57:18Z
+**Event**: SENSOR_FIRED
+**Fire id**: 186433f0
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-21T14:57:20Z
+**Event**: SENSOR_FAILED
+**Fire id**: 186433f0
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-186433f0.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:57:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: 663da983
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-21T14:57:23Z
+**Event**: SENSOR_FAILED
+**Fire id**: 663da983
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-663da983.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:57:25Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9491d5ad
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-21T14:57:26Z
+**Event**: SENSOR_FAILED
+**Fire id**: 9491d5ad
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-9491d5ad.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:57:28Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3638f212
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-21T14:57:29Z
+**Event**: SENSOR_FAILED
+**Fire id**: 3638f212
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-3638f212.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:57:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: e387e670
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:57:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: e387e670
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1405
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:58:03Z
+**Event**: SENSOR_FIRED
+**Fire id**: d59f4db9
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-21T14:58:05Z
+**Event**: SENSOR_FAILED
+**Fire id**: d59f4db9
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-d59f4db9.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:58:08Z
+**Event**: SENSOR_FIRED
+**Fire id**: a600e4ea
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:58:09Z
+**Event**: SENSOR_PASSED
+**Fire id**: a600e4ea
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1402
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:58:17Z
+**Event**: SENSOR_FIRED
+**Fire id**: 731b4efd
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:58:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: 731b4efd
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1473
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:58:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: f64112ed
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:58:23Z
+**Event**: SENSOR_PASSED
+**Fire id**: f64112ed
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1491
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:58:40Z
+**Event**: SENSOR_FIRED
+**Fire id**: b5c74d64
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:58:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: b5c74d64
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1897
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:59:07Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6dfb1c23
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-21T14:59:09Z
+**Event**: SENSOR_FAILED
+**Fire id**: 6dfb1c23
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-6dfb1c23.md
+**Findings count**: 2
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:59:11Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5d2fd897
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-21T14:59:13Z
+**Event**: SENSOR_FAILED
+**Fire id**: 5d2fd897
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-5d2fd897.md
+**Findings count**: 2
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:59:25Z
+**Event**: SENSOR_FIRED
+**Fire id**: de0dec39
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-21T14:59:27Z
+**Event**: SENSOR_FAILED
+**Fire id**: de0dec39
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-de0dec39.md
+**Findings count**: 2
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:59:28Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3dbfef9c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-21T14:59:31Z
+**Event**: SENSOR_FAILED
+**Fire id**: 3dbfef9c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-3dbfef9c.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:59:32Z
+**Event**: SENSOR_FIRED
+**Fire id**: fddecfcd
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:59:34Z
+**Event**: SENSOR_PASSED
+**Fire id**: fddecfcd
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1876
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:59:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: ab59507f
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/mca-load/schema.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:59:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: ab59507f
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/mca-load/schema.test.ts
+**Duration ms**: 1102
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T14:59:46Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3bd15b06
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/mca-load/schema.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T14:59:47Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3bd15b06
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/mca-load/schema.test.ts
+**Duration ms**: 992
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T15:00:00Z
+**Event**: SENSOR_FIRED
+**Fire id**: 856b5ec7
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/kafka-overlay/overlayWriter.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T15:00:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: 856b5ec7
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/kafka-overlay/overlayWriter.test.ts
+**Duration ms**: 1082
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T15:00:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: a8756836
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/timetable-query/trainViews.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T15:00:02Z
+**Event**: SENSOR_PASSED
+**Fire id**: a8756836
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/timetable-query/trainViews.test.ts
+**Duration ms**: 984
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T15:00:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5d0450d5
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/kafka-overlay/overlayWriter.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T15:00:11Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5d0450d5
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/kafka-overlay/overlayWriter.test.ts
+**Duration ms**: 937
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T15:00:19Z
+**Event**: SENSOR_FIRED
+**Fire id**: d47fff48
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/timetable-query/httpServer.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T15:00:20Z
+**Event**: SENSOR_PASSED
+**Fire id**: d47fff48
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/timetable-query/httpServer.test.ts
+**Duration ms**: 918
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T15:00:25Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1582c0c0
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T15:00:26Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1582c0c0
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+**Duration ms**: 1363
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T15:00:34Z
+**Event**: SENSOR_FIRED
+**Fire id**: c1752ca2
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T15:00:36Z
+**Event**: SENSOR_PASSED
+**Fire id**: c1752ca2
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1350
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T15:00:49Z
+**Event**: SENSOR_FIRED
+**Fire id**: e700de74
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-21T15:00:50Z
+**Event**: SENSOR_FAILED
+**Fire id**: e700de74
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-e700de74.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T15:00:56Z
+**Event**: SENSOR_FIRED
+**Fire id**: ed89b4cf
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-21T15:00:57Z
+**Event**: SENSOR_FAILED
+**Fire id**: ed89b4cf
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-ed89b4cf.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T15:00:59Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5b92d6e6
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T15:01:00Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5b92d6e6
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+**Duration ms**: 1407
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T15:05:49Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1df62a33
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/kafka-overlay/pushPort.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T15:05:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1df62a33
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/kafka-overlay/pushPort.test.ts
+**Duration ms**: 922
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T15:05:50Z
+**Event**: SENSOR_FIRED
+**Fire id**: 16b3ed20
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/kafka-overlay/overlayPlan.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T15:05:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: 16b3ed20
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/kafka-overlay/overlayPlan.test.ts
+**Duration ms**: 821
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T15:07:35Z
+**Event**: HUMAN_TURN
+**Session**: dc7fe7be-a03a-4686-ac87-895e10645d66
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T15:08:47Z
+**Event**: HUMAN_TURN
+**Session**: dc7fe7be-a03a-4686-ac87-895e10645d66
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T16:03:51Z
+**Event**: HUMAN_TURN
+**Session**: dc7fe7be-a03a-4686-ac87-895e10645d66
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T16:06:57Z
+**Event**: HUMAN_TURN
+**Session**: dc7fe7be-a03a-4686-ac87-895e10645d66
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T16:07:25Z
+**Event**: SENSOR_FIRED
+**Fire id**: a6048179
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T16:07:27Z
+**Event**: SENSOR_PASSED
+**Fire id**: a6048179
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1969
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T16:07:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: d0de0faa
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T16:07:36Z
+**Event**: SENSOR_FIRED
+**Fire id**: 47088b54
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T16:07:37Z
+**Event**: SENSOR_PASSED
+**Fire id**: d0de0faa
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 2046
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T16:07:38Z
+**Event**: SENSOR_PASSED
+**Fire id**: 47088b54
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1919
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T16:07:40Z
+**Event**: SENSOR_FIRED
+**Fire id**: 51d1123a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T16:07:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: 51d1123a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1383
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T16:07:52Z
+**Event**: SENSOR_FIRED
+**Fire id**: d47b18cf
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T16:07:53Z
+**Event**: SENSOR_PASSED
+**Fire id**: d47b18cf
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1315
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T16:08:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: d7473f4a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T16:08:23Z
+**Event**: SENSOR_PASSED
+**Fire id**: d7473f4a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1358
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T16:20:54Z
+**Event**: HUMAN_TURN
+**Session**: dc7fe7be-a03a-4686-ac87-895e10645d66
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-21T16:53:43Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 988979d6-0562-4fa0-893d-25b93eced85b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T16:56:37Z
+**Event**: HUMAN_TURN
+**Session**: 988979d6-0562-4fa0-893d-25b93eced85b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T17:28:24Z
+**Event**: HUMAN_TURN
+**Session**: 988979d6-0562-4fa0-893d-25b93eced85b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T17:34:46Z
+**Event**: HUMAN_TURN
+**Session**: 988979d6-0562-4fa0-893d-25b93eced85b
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-21T18:18:51Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 21df8523-a91b-4d63-931b-4a828759a8fe
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T18:21:32Z
+**Event**: HUMAN_TURN
+**Session**: 21df8523-a91b-4d63-931b-4a828759a8fe
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T18:25:33Z
+**Event**: SENSOR_FIRED
+**Fire id**: c5835344
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: /home/william/.cursor/projects/home-william-code-personal-2025-uk-rail-tracker/canvases/euston-turnaround-hour.canvas.tsx
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T18:25:33Z
+**Event**: SENSOR_PASSED
+**Fire id**: c5835344
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: /home/william/.cursor/projects/home-william-code-personal-2025-uk-rail-tracker/canvases/euston-turnaround-hour.canvas.tsx
+**Duration ms**: 727
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T18:33:02Z
+**Event**: HUMAN_TURN
+**Session**: 21df8523-a91b-4d63-931b-4a828759a8fe
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T18:34:19Z
+**Event**: HUMAN_TURN
+**Session**: 21df8523-a91b-4d63-931b-4a828759a8fe
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-21T18:45:21Z
+**Event**: HUMAN_TURN
+**Session**: 21df8523-a91b-4d63-931b-4a828759a8fe
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T18:47:18Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4122ca66
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-21T18:47:20Z
+**Event**: SENSOR_FAILED
+**Fire id**: 4122ca66
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-4122ca66.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T18:47:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8ec40f86
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-21T18:47:24Z
+**Event**: SENSOR_FAILED
+**Fire id**: 8ec40f86
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-8ec40f86.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T18:47:25Z
+**Event**: SENSOR_FIRED
+**Fire id**: e00c9712
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-21T18:47:27Z
+**Event**: SENSOR_FAILED
+**Fire id**: e00c9712
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-e00c9712.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T18:47:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: d831f3fd
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T18:47:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: d831f3fd
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1852
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T18:48:00Z
+**Event**: SENSOR_FIRED
+**Fire id**: eaf32221
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T18:48:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: eaf32221
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1411
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T18:48:04Z
+**Event**: SENSOR_FIRED
+**Fire id**: d68a4b39
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T18:48:05Z
+**Event**: SENSOR_PASSED
+**Fire id**: d68a4b39
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1462
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T18:48:09Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1bac9f24
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T18:48:10Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1bac9f24
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1508
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T18:48:26Z
+**Event**: SENSOR_FIRED
+**Fire id**: 113e914a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T18:48:27Z
+**Event**: SENSOR_FIRED
+**Fire id**: ff861a08
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T18:48:28Z
+**Event**: SENSOR_PASSED
+**Fire id**: 113e914a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1755
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T18:48:29Z
+**Event**: SENSOR_PASSED
+**Fire id**: ff861a08
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+**Duration ms**: 1553
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-21T18:48:31Z
+**Event**: SENSOR_FIRED
+**Fire id**: ee662787
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-21T18:48:32Z
+**Event**: SENSOR_PASSED
+**Fire id**: ee662787
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+**Duration ms**: 1352
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T10:39:09Z
+**Event**: HUMAN_TURN
+**Session**: 21df8523-a91b-4d63-931b-4a828759a8fe
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T10:42:38Z
+**Event**: HUMAN_TURN
+**Session**: 21df8523-a91b-4d63-931b-4a828759a8fe
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T10:49:28Z
+**Event**: SENSOR_FIRED
+**Fire id**: a62f12c7
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T10:49:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: a62f12c7
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+**Duration ms**: 1582
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T10:50:02Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4d89104b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T10:50:03Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4d89104b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+**Duration ms**: 1387
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T10:50:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: 25f2b42d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T10:50:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: 25f2b42d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+**Duration ms**: 1440
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T10:51:14Z
+**Event**: SENSOR_FIRED
+**Fire id**: 32487d69
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T10:51:16Z
+**Event**: SENSOR_PASSED
+**Fire id**: 32487d69
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+**Duration ms**: 1408
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T10:51:46Z
+**Event**: SENSOR_FIRED
+**Fire id**: 59028c2e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T10:51:47Z
+**Event**: SENSOR_PASSED
+**Fire id**: 59028c2e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+**Duration ms**: 1504
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T10:52:16Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9bd0014e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T10:52:17Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9bd0014e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+**Duration ms**: 1478
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T10:52:39Z
+**Event**: SENSOR_FIRED
+**Fire id**: d5f92e98
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T10:52:40Z
+**Event**: SENSOR_PASSED
+**Fire id**: d5f92e98
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+**Duration ms**: 1453
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T10:52:59Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6b3535b9
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T10:53:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6b3535b9
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+**Duration ms**: 1441
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T10:53:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: 476eefa6
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T10:53:36Z
+**Event**: SENSOR_PASSED
+**Fire id**: 476eefa6
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+**Duration ms**: 1440
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T10:54:04Z
+**Event**: SENSOR_FIRED
+**Fire id**: fd7bcb47
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T10:54:06Z
+**Event**: SENSOR_PASSED
+**Fire id**: fd7bcb47
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+**Duration ms**: 1482
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T10:54:19Z
+**Event**: SENSOR_FIRED
+**Fire id**: 719536f1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T10:54:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: 719536f1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+**Duration ms**: 1472
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T10:54:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7912797b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T10:54:24Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7912797b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/marker-bisect.test.ts
+**Duration ms**: 1477
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T10:55:09Z
+**Event**: SENSOR_FIRED
+**Fire id**: ebc76891
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T10:55:11Z
+**Event**: SENSOR_PASSED
+**Fire id**: ebc76891
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1993
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T10:55:48Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7f374817
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T10:55:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7f374817
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 2222
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T10:57:17Z
+**Event**: HUMAN_TURN
+**Session**: 21df8523-a91b-4d63-931b-4a828759a8fe
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T10:57:53Z
+**Event**: SENSOR_FIRED
+**Fire id**: b037f2aa
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T10:57:54Z
+**Event**: SENSOR_PASSED
+**Fire id**: b037f2aa
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1584
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-22T11:20:08Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: a178fa0e-cfe1-48ef-a325-04a3a7fdb24b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T11:21:09Z
+**Event**: HUMAN_TURN
+**Session**: a178fa0e-cfe1-48ef-a325-04a3a7fdb24b
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T11:21:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: 382c5a50
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T11:21:31Z
+**Event**: SENSOR_PASSED
+**Fire id**: 382c5a50
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1776
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T11:21:46Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4c32e640
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T11:21:47Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4c32e640
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1262
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-22T11:28:02Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 3636e277-3c93-43de-9da0-2822b32bad54
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T11:28:40Z
+**Event**: HUMAN_TURN
+**Session**: 3636e277-3c93-43de-9da0-2822b32bad54
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-22T11:35:45Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 64d72aa4-36a3-4037-9b0b-99893c311a51
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T11:36:12Z
+**Event**: HUMAN_TURN
+**Session**: 64d72aa4-36a3-4037-9b0b-99893c311a51
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-22T11:41:58Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: d4ae026b-cb2d-4079-8ab4-132ae4a0edbc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T11:42:23Z
+**Event**: HUMAN_TURN
+**Session**: d4ae026b-cb2d-4079-8ab4-132ae4a0edbc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T11:47:18Z
+**Event**: HUMAN_TURN
+**Session**: d4ae026b-cb2d-4079-8ab4-132ae4a0edbc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T11:55:05Z
+**Event**: HUMAN_TURN
+**Session**: 64d72aa4-36a3-4037-9b0b-99893c311a51
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T11:56:49Z
+**Event**: HUMAN_TURN
+**Session**: 64d72aa4-36a3-4037-9b0b-99893c311a51
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-22T12:02:37Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: cc8c4089-8aa1-4c06-a14d-ced7c9148401
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T12:04:41Z
+**Event**: HUMAN_TURN
+**Session**: cc8c4089-8aa1-4c06-a14d-ced7c9148401
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-22T13:08:35Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 0529fba1-9c69-4772-910d-f723c1cb4f34
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T13:09:56Z
+**Event**: HUMAN_TURN
+**Session**: 0529fba1-9c69-4772-910d-f723c1cb4f34
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T13:15:39Z
+**Event**: HUMAN_TURN
+**Session**: 0529fba1-9c69-4772-910d-f723c1cb4f34
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T13:18:29Z
+**Event**: HUMAN_TURN
+**Session**: 0529fba1-9c69-4772-910d-f723c1cb4f34
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T20:15:58Z
+**Event**: HUMAN_TURN
+**Session**: cc8c4089-8aa1-4c06-a14d-ced7c9148401
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:16:23Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6ff6d113
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:16:25Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6ff6d113
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1675
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:16:28Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9b257875
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:16:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9b257875
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1667
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:16:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: 0a293f5d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:16:37Z
+**Event**: SENSOR_PASSED
+**Fire id**: 0a293f5d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+**Duration ms**: 1159
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:17:08Z
+**Event**: SENSOR_FIRED
+**Fire id**: d4de46ab
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:17:09Z
+**Event**: SENSOR_PASSED
+**Fire id**: d4de46ab
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+**Duration ms**: 1315
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T20:22:11Z
+**Event**: HUMAN_TURN
+**Session**: cc8c4089-8aa1-4c06-a14d-ced7c9148401
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T20:22:51Z
+**Event**: HUMAN_TURN
+**Session**: cc8c4089-8aa1-4c06-a14d-ced7c9148401
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:22:59Z
+**Event**: SENSOR_FIRED
+**Fire id**: bce477b1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:23:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: bce477b1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1370
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T20:26:16Z
+**Event**: HUMAN_TURN
+**Session**: cc8c4089-8aa1-4c06-a14d-ced7c9148401
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T20:27:32Z
+**Event**: HUMAN_TURN
+**Session**: cc8c4089-8aa1-4c06-a14d-ced7c9148401
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:27:52Z
+**Event**: SENSOR_FIRED
+**Fire id**: fc84d14d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:27:54Z
+**Event**: SENSOR_PASSED
+**Fire id**: fc84d14d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1759
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:27:56Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3e8ca736
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:27:57Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3e8ca736
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1610
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:28:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: 21ae2974
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:28:02Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4de44348
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:28:04Z
+**Event**: SENSOR_PASSED
+**Fire id**: 21ae2974
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 2277
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:28:04Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4de44348
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 2153
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:28:18Z
+**Event**: SENSOR_FIRED
+**Fire id**: c1417a27
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:28:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: c1417a27
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1338
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T20:40:48Z
+**Event**: HUMAN_TURN
+**Session**: cc8c4089-8aa1-4c06-a14d-ced7c9148401
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:41:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3226fe6c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:41:31Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3226fe6c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1667
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:41:32Z
+**Event**: SENSOR_FIRED
+**Fire id**: c4d5944b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:41:34Z
+**Event**: SENSOR_PASSED
+**Fire id**: c4d5944b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1581
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:42:02Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4d8266bb
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:42:03Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4d8266bb
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Duration ms**: 1169
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:42:08Z
+**Event**: SENSOR_FIRED
+**Fire id**: d3723592
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:42:09Z
+**Event**: SENSOR_PASSED
+**Fire id**: d3723592
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Duration ms**: 1179
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:42:16Z
+**Event**: SENSOR_FIRED
+**Fire id**: fc8c1732
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:42:18Z
+**Event**: SENSOR_PASSED
+**Fire id**: fc8c1732
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1273
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-22T20:43:05Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 11e9b0a4-0e88-438a-88b6-5d8cf8a11509
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T20:51:23Z
+**Event**: HUMAN_TURN
+**Session**: cc8c4089-8aa1-4c06-a14d-ced7c9148401
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T20:58:16Z
+**Event**: HUMAN_TURN
+**Session**: cc8c4089-8aa1-4c06-a14d-ced7c9148401
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T20:58:55Z
+**Event**: HUMAN_TURN
+**Session**: cc8c4089-8aa1-4c06-a14d-ced7c9148401
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:59:28Z
+**Event**: SENSOR_FIRED
+**Fire id**: e5151da6
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:59:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: e5151da6
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1706
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:59:31Z
+**Event**: SENSOR_FIRED
+**Fire id**: fb7af52e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:59:33Z
+**Event**: SENSOR_PASSED
+**Fire id**: fb7af52e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1678
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T20:59:40Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9389a4fb
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T20:59:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9389a4fb
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1561
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T21:06:54Z
+**Event**: HUMAN_TURN
+**Session**: cc8c4089-8aa1-4c06-a14d-ced7c9148401
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T21:09:39Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1613c583
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T21:09:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1613c583
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Duration ms**: 1241
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T21:09:46Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2db4d98c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-22T21:09:47Z
+**Event**: SENSOR_FAILED
+**Fire id**: 2db4d98c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-2db4d98c.md
+**Findings count**: 2
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T21:10:00Z
+**Event**: SENSOR_FIRED
+**Fire id**: 015fc151
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T21:10:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: 015fc151
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeStrip.test.ts
+**Duration ms**: 1277
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T21:10:25Z
+**Event**: SENSOR_FIRED
+**Fire id**: 0c31d34d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T21:10:27Z
+**Event**: SENSOR_PASSED
+**Fire id**: 0c31d34d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1793
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-22T21:15:34Z
+**Event**: HUMAN_TURN
+**Session**: cc8c4089-8aa1-4c06-a14d-ced7c9148401
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T21:15:54Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6857e8c8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-22T21:15:55Z
+**Event**: SENSOR_FAILED
+**Fire id**: 6857e8c8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-6857e8c8.md
+**Findings count**: 3
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T21:15:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: 44252c8a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-22T21:15:59Z
+**Event**: SENSOR_FAILED
+**Fire id**: 44252c8a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-44252c8a.md
+**Findings count**: 4
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-22T21:16:07Z
+**Event**: SENSOR_FIRED
+**Fire id**: b8a02ca1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-22T21:16:08Z
+**Event**: SENSOR_PASSED
+**Fire id**: b8a02ca1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1618
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T11:06:19Z
+**Event**: HUMAN_TURN
+**Session**: 11e9b0a4-0e88-438a-88b6-5d8cf8a11509
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-23T11:08:08Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: efeef6bb-adb8-4213-9508-1bceb3d3f084
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T11:08:44Z
+**Event**: HUMAN_TURN
+**Session**: efeef6bb-adb8-4213-9508-1bceb3d3f084
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T11:10:06Z
+**Event**: HUMAN_TURN
+**Session**: 11e9b0a4-0e88-438a-88b6-5d8cf8a11509
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T11:10:45Z
+**Event**: HUMAN_TURN
+**Session**: 11e9b0a4-0e88-438a-88b6-5d8cf8a11509
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T11:10:45Z
+**Event**: HUMAN_TURN
+**Session**: efeef6bb-adb8-4213-9508-1bceb3d3f084
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T11:13:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1fa200f8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T11:13:02Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1fa200f8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1287
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T11:13:20Z
+**Event**: SENSOR_FIRED
+**Fire id**: 66efc750
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T11:13:22Z
+**Event**: SENSOR_PASSED
+**Fire id**: 66efc750
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1207
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T11:13:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: f4de2e6a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T11:13:31Z
+**Event**: SENSOR_PASSED
+**Fire id**: f4de2e6a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1217
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T11:18:12Z
+**Event**: HUMAN_TURN
+**Session**: 11e9b0a4-0e88-438a-88b6-5d8cf8a11509
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T11:18:21Z
+**Event**: HUMAN_TURN
+**Session**: efeef6bb-adb8-4213-9508-1bceb3d3f084
+
+---
+
+## Session End
+**Timestamp**: 2026-11-23T11:18:43Z
+**Event**: SESSION_ENDED
+**Reason**: user_close
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T11:18:45Z
+**Event**: SENSOR_FIRED
+**Fire id**: e1823469
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T11:18:47Z
+**Event**: SENSOR_PASSED
+**Fire id**: e1823469
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1594
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T11:22:28Z
+**Event**: HUMAN_TURN
+**Session**: efeef6bb-adb8-4213-9508-1bceb3d3f084
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T11:23:13Z
+**Event**: SENSOR_FIRED
+**Fire id**: 07aad2ee
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T11:23:14Z
+**Event**: SENSOR_FAILED
+**Fire id**: 07aad2ee
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-07aad2ee.md
+**Findings count**: 3
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T11:23:16Z
+**Event**: SENSOR_FIRED
+**Fire id**: fceb8a56
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T11:23:17Z
+**Event**: SENSOR_PASSED
+**Fire id**: fceb8a56
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1258
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T11:34:58Z
+**Event**: HUMAN_TURN
+**Session**: efeef6bb-adb8-4213-9508-1bceb3d3f084
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T11:35:44Z
+**Event**: HUMAN_TURN
+**Session**: 11e9b0a4-0e88-438a-88b6-5d8cf8a11509
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T11:37:10Z
+**Event**: HUMAN_TURN
+**Session**: 11e9b0a4-0e88-438a-88b6-5d8cf8a11509
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T13:29:23Z
+**Event**: HUMAN_TURN
+**Session**: 11e9b0a4-0e88-438a-88b6-5d8cf8a11509
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:31:32Z
+**Event**: SENSOR_FIRED
+**Fire id**: 03284123
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T13:31:33Z
+**Event**: SENSOR_FAILED
+**Fire id**: 03284123
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-03284123.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:31:59Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5d289aab
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T13:32:00Z
+**Event**: SENSOR_FAILED
+**Fire id**: 5d289aab
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-5d289aab.md
+**Findings count**: 12
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:32:11Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5a70c0ac
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T13:32:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5a70c0ac
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+**Duration ms**: 1124
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:32:56Z
+**Event**: SENSOR_FIRED
+**Fire id**: 13eb246b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T13:32:58Z
+**Event**: SENSOR_PASSED
+**Fire id**: 13eb246b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+**Duration ms**: 1168
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:33:04Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7b524984
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T13:33:05Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7b524984
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1253
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:33:07Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3c263f06
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T13:33:09Z
+**Event**: SENSOR_FAILED
+**Fire id**: 3c263f06
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-3c263f06.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:33:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: 12d0ebc0
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T13:33:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: 12d0ebc0
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1230
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:33:25Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6fb91ba1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T13:33:26Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6fb91ba1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1684
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:33:28Z
+**Event**: SENSOR_FIRED
+**Fire id**: f39a6cdf
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T13:33:29Z
+**Event**: SENSOR_PASSED
+**Fire id**: f39a6cdf
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1230
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:33:31Z
+**Event**: SENSOR_FIRED
+**Fire id**: 434169ca
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T13:33:32Z
+**Event**: SENSOR_PASSED
+**Fire id**: 434169ca
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1265
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:33:34Z
+**Event**: SENSOR_FIRED
+**Fire id**: 198d7ddf
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T13:33:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: 198d7ddf
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1294
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:33:37Z
+**Event**: SENSOR_FIRED
+**Fire id**: efc622d2
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T13:33:38Z
+**Event**: SENSOR_PASSED
+**Fire id**: efc622d2
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1319
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:33:48Z
+**Event**: SENSOR_FIRED
+**Fire id**: 0ee082e9
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T13:33:50Z
+**Event**: SENSOR_FAILED
+**Fire id**: 0ee082e9
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-0ee082e9.md
+**Findings count**: 3
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:33:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2e0546be
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T13:33:53Z
+**Event**: SENSOR_FAILED
+**Fire id**: 2e0546be
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-2e0546be.md
+**Findings count**: 5
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:33:56Z
+**Event**: SENSOR_FIRED
+**Fire id**: 933a42cf
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T13:33:58Z
+**Event**: SENSOR_FAILED
+**Fire id**: 933a42cf
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-933a42cf.md
+**Findings count**: 5
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:34:02Z
+**Event**: SENSOR_FIRED
+**Fire id**: d83a12fc
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T13:34:04Z
+**Event**: SENSOR_FAILED
+**Fire id**: d83a12fc
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-d83a12fc.md
+**Findings count**: 6
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:34:05Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4eb7dbea
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T13:34:07Z
+**Event**: SENSOR_FAILED
+**Fire id**: 4eb7dbea
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-4eb7dbea.md
+**Findings count**: 6
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:34:08Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3c9e2d82
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T13:34:10Z
+**Event**: SENSOR_FAILED
+**Fire id**: 3c9e2d82
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-3c9e2d82.md
+**Findings count**: 6
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:34:27Z
+**Event**: SENSOR_FIRED
+**Fire id**: eca25423
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T13:34:28Z
+**Event**: SENSOR_FAILED
+**Fire id**: eca25423
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-eca25423.md
+**Findings count**: 5
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:34:39Z
+**Event**: SENSOR_FIRED
+**Fire id**: c7673ab3
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T13:34:41Z
+**Event**: SENSOR_FAILED
+**Fire id**: c7673ab3
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-c7673ab3.md
+**Findings count**: 6
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:34:56Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1d4d4b87
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T13:34:57Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1d4d4b87
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1550
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:35:08Z
+**Event**: SENSOR_FIRED
+**Fire id**: 12cb80a7
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T13:35:09Z
+**Event**: SENSOR_PASSED
+**Fire id**: 12cb80a7
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1772
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:35:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3f562e44
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T13:35:13Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3f562e44
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1338
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:35:37Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7a3104d8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeLiveModel.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T13:35:38Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7a3104d8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeLiveModel.test.ts
+**Duration ms**: 1167
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:35:52Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7d03a019
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeLiveModel.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T13:35:53Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7d03a019
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeLiveModel.test.ts
+**Duration ms**: 1115
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:35:55Z
+**Event**: SENSOR_FIRED
+**Fire id**: 966c3722
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeLiveModel.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T13:35:57Z
+**Event**: SENSOR_PASSED
+**Fire id**: 966c3722
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/routeLiveModel.test.ts
+**Duration ms**: 1238
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:36:11Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8cfd8999
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T13:36:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8cfd8999
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+**Duration ms**: 1239
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T13:37:40Z
+**Event**: SENSOR_FIRED
+**Fire id**: 08499909
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T13:37:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: 08499909
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+**Duration ms**: 1229
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-23T13:49:39Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: bc110301-6ac0-4376-9ad4-a4009da1bd0d
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T13:53:41Z
+**Event**: HUMAN_TURN
+**Session**: bc110301-6ac0-4376-9ad4-a4009da1bd0d
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T13:57:12Z
+**Event**: HUMAN_TURN
+**Session**: bc110301-6ac0-4376-9ad4-a4009da1bd0d
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T14:01:04Z
+**Event**: HUMAN_TURN
+**Session**: bc110301-6ac0-4376-9ad4-a4009da1bd0d
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T14:07:22Z
+**Event**: HUMAN_TURN
+**Session**: 11e9b0a4-0e88-438a-88b6-5d8cf8a11509
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T14:12:45Z
+**Event**: HUMAN_TURN
+**Session**: 11e9b0a4-0e88-438a-88b6-5d8cf8a11509
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T14:13:27Z
+**Event**: HUMAN_TURN
+**Session**: 11e9b0a4-0e88-438a-88b6-5d8cf8a11509
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-23T14:58:56Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T15:19:37Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T15:22:12Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T15:32:48Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T15:37:15Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T15:37:27Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T15:39:24Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T15:46:42Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T15:54:36Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T15:55:34Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:00:23Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:01:34Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:04:22Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:08:36Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:11:01Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:14:36Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:16:24Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:17:19Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:18:39Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:23:00Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:26:41Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:28:38Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:29:59Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:36:15Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:46:23Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:53:56Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:56:46Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T16:59:08Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:00:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8272f5c6
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:00:22Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8272f5c6
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Duration ms**: 1140
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:00:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: 64217889
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:00:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: 64217889
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Duration ms**: 1365
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:00:41Z
+**Event**: SENSOR_FIRED
+**Fire id**: ad5914e7
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/journeySpine.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:00:42Z
+**Event**: SENSOR_PASSED
+**Fire id**: ad5914e7
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/journeySpine.test.ts
+**Duration ms**: 1140
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:03:23Z
+**Event**: SENSOR_FIRED
+**Fire id**: f8b3749e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:03:24Z
+**Event**: SENSOR_PASSED
+**Fire id**: f8b3749e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+**Duration ms**: 1239
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:03:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: 73695df2
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T17:03:31Z
+**Event**: SENSOR_FAILED
+**Fire id**: 73695df2
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-73695df2.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:03:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: f4f384df
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T17:03:36Z
+**Event**: SENSOR_FAILED
+**Fire id**: f4f384df
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-f4f384df.md
+**Findings count**: 2
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:03:38Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4e5c30c9
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:03:39Z
+**Event**: SENSOR_FIRED
+**Fire id**: e05ee0e6
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T17:03:40Z
+**Event**: SENSOR_FAILED
+**Fire id**: 4e5c30c9
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-4e5c30c9.md
+**Findings count**: 1
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T17:03:41Z
+**Event**: SENSOR_FAILED
+**Fire id**: e05ee0e6
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-e05ee0e6.md
+**Findings count**: 4
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:03:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: b6d0baa6
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T17:03:46Z
+**Event**: SENSOR_FAILED
+**Fire id**: b6d0baa6
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-b6d0baa6.md
+**Findings count**: 2
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:03:48Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5ebf66ea
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:03:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5ebf66ea
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1802
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:03:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: c684d6db
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:03:58Z
+**Event**: SENSOR_PASSED
+**Fire id**: c684d6db
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Duration ms**: 1335
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:04:00Z
+**Event**: SENSOR_FIRED
+**Fire id**: 39086793
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T17:04:02Z
+**Event**: SENSOR_FAILED
+**Fire id**: 39086793
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-39086793.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:04:26Z
+**Event**: SENSOR_FIRED
+**Fire id**: c66b0bff
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:04:28Z
+**Event**: SENSOR_PASSED
+**Fire id**: c66b0bff
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Duration ms**: 1996
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:04:38Z
+**Event**: SENSOR_FIRED
+**Fire id**: dac947ee
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T17:04:40Z
+**Event**: SENSOR_FAILED
+**Fire id**: dac947ee
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-dac947ee.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:04:47Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5b98c113
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:04:48Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5b98c113
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Duration ms**: 1272
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:04:50Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6f594b0c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:04:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6f594b0c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Duration ms**: 1222
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:05:09Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9d1312c8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:05:11Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9d1312c8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1666
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:05:14Z
+**Event**: SENSOR_FIRED
+**Fire id**: cc012c3a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T17:05:15Z
+**Event**: SENSOR_FAILED
+**Fire id**: cc012c3a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-cc012c3a.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:05:17Z
+**Event**: SENSOR_FIRED
+**Fire id**: e938fda1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:05:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: e938fda1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1613
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:05:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: 99b79e69
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:05:37Z
+**Event**: SENSOR_PASSED
+**Fire id**: 99b79e69
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+**Duration ms**: 1181
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:05:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: e7486002
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:05:58Z
+**Event**: SENSOR_PASSED
+**Fire id**: e7486002
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+**Duration ms**: 1198
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:06:03Z
+**Event**: SENSOR_FIRED
+**Fire id**: f3400e2f
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:06:05Z
+**Event**: SENSOR_PASSED
+**Fire id**: f3400e2f
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1849
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T17:10:43Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:11:36Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2e38a756
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:11:37Z
+**Event**: SENSOR_PASSED
+**Fire id**: 2e38a756
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Duration ms**: 1265
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:11:39Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7e967acf
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:11:40Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7e967acf
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Duration ms**: 1371
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T17:24:39Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:29:39Z
+**Event**: SENSOR_FIRED
+**Fire id**: 53c9f068
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:29:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: 53c9f068
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Duration ms**: 1875
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:29:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: b781bf3d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/journeySpine.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:29:53Z
+**Event**: SENSOR_PASSED
+**Fire id**: b781bf3d
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/journeySpine.test.ts
+**Duration ms**: 1140
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:30:36Z
+**Event**: SENSOR_FIRED
+**Fire id**: 31df966a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:30:37Z
+**Event**: SENSOR_PASSED
+**Fire id**: 31df966a
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Duration ms**: 1279
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:30:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5fd9eaa7
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:30:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5fd9eaa7
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Duration ms**: 1266
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-11-23T17:31:47Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: build-and-test
+**State Validity**: valid
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:32:58Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9b1c3407
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:33:00Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9b1c3407
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Duration ms**: 1832
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:33:07Z
+**Event**: SENSOR_FIRED
+**Fire id**: d0020187
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:33:08Z
+**Event**: SENSOR_PASSED
+**Fire id**: d0020187
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Duration ms**: 1214
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T17:33:46Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T17:35:57Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T17:44:30Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:44:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: 15f18a40
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T17:44:45Z
+**Event**: SENSOR_FAILED
+**Fire id**: 15f18a40
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-15f18a40.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:44:49Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8bd3b9fe
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:44:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8bd3b9fe
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Duration ms**: 1260
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T17:44:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: 78933072
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T17:44:53Z
+**Event**: SENSOR_PASSED
+**Fire id**: 78933072
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Duration ms**: 1289
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T17:45:50Z
+**Event**: HUMAN_TURN
+**Session**: 02dacb09-5289-4a61-839d-5c7d6404eb0c
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-23T17:50:40Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 476ba984-1c35-4f5a-a54f-11acf930886c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T17:53:12Z
+**Event**: HUMAN_TURN
+**Session**: 476ba984-1c35-4f5a-a54f-11acf930886c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T17:55:10Z
+**Event**: HUMAN_TURN
+**Session**: 476ba984-1c35-4f5a-a54f-11acf930886c
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-23T17:56:46Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: fe9df26e-136c-443c-893f-6f599203940c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T17:56:52Z
+**Event**: HUMAN_TURN
+**Session**: fe9df26e-136c-443c-893f-6f599203940c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T17:58:43Z
+**Event**: HUMAN_TURN
+**Session**: fe9df26e-136c-443c-893f-6f599203940c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T18:02:02Z
+**Event**: HUMAN_TURN
+**Session**: 476ba984-1c35-4f5a-a54f-11acf930886c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T18:04:01Z
+**Event**: HUMAN_TURN
+**Session**: 476ba984-1c35-4f5a-a54f-11acf930886c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T18:04:36Z
+**Event**: HUMAN_TURN
+**Session**: 476ba984-1c35-4f5a-a54f-11acf930886c
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T18:05:19Z
+**Event**: SENSOR_FIRED
+**Fire id**: 51bb2fdf
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/corridorHeat.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T18:05:20Z
+**Event**: SENSOR_PASSED
+**Fire id**: 51bb2fdf
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/corridorHeat.ts
+**Duration ms**: 1115
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T18:05:27Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6b1270cc
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T18:05:28Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3ee7364e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T18:05:29Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6b1270cc
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 2327
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T18:05:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3ee7364e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 2260
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T18:05:32Z
+**Event**: SENSOR_FIRED
+**Fire id**: 0c1fba24
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T18:05:34Z
+**Event**: SENSOR_PASSED
+**Fire id**: 0c1fba24
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1798
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T18:05:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5032239e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T18:05:37Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5032239e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1594
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T18:05:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: e420b7a8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T18:05:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: e420b7a8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1205
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T18:05:55Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2952eb3f
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/corridorHeat.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T18:05:56Z
+**Event**: SENSOR_PASSED
+**Fire id**: 2952eb3f
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/corridorHeat.test.ts
+**Duration ms**: 1127
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-23T18:11:22Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: ba9d49cf-0414-4359-a304-1ff1047fdd7f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T18:12:20Z
+**Event**: HUMAN_TURN
+**Session**: ba9d49cf-0414-4359-a304-1ff1047fdd7f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T18:15:25Z
+**Event**: HUMAN_TURN
+**Session**: ba9d49cf-0414-4359-a304-1ff1047fdd7f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T18:16:54Z
+**Event**: HUMAN_TURN
+**Session**: ba9d49cf-0414-4359-a304-1ff1047fdd7f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T19:22:32Z
+**Event**: HUMAN_TURN
+**Session**: ba9d49cf-0414-4359-a304-1ff1047fdd7f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T19:27:06Z
+**Event**: HUMAN_TURN
+**Session**: ba9d49cf-0414-4359-a304-1ff1047fdd7f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T19:29:02Z
+**Event**: HUMAN_TURN
+**Session**: ba9d49cf-0414-4359-a304-1ff1047fdd7f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T19:33:37Z
+**Event**: HUMAN_TURN
+**Session**: ba9d49cf-0414-4359-a304-1ff1047fdd7f
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-23T19:37:14Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: bf1390dd-b6d6-4f15-988a-08ed78e01efd
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T19:37:28Z
+**Event**: HUMAN_TURN
+**Session**: bf1390dd-b6d6-4f15-988a-08ed78e01efd
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T19:41:37Z
+**Event**: HUMAN_TURN
+**Session**: bf1390dd-b6d6-4f15-988a-08ed78e01efd
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T19:45:35Z
+**Event**: HUMAN_TURN
+**Session**: bf1390dd-b6d6-4f15-988a-08ed78e01efd
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T19:46:15Z
+**Event**: SENSOR_FIRED
+**Fire id**: 903a2074
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T19:46:16Z
+**Event**: SENSOR_PASSED
+**Fire id**: 903a2074
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+**Duration ms**: 1038
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T19:46:18Z
+**Event**: SENSOR_FIRED
+**Fire id**: f7284a2b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T19:46:20Z
+**Event**: SENSOR_PASSED
+**Fire id**: f7284a2b
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+**Duration ms**: 1256
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T19:46:40Z
+**Event**: SENSOR_FIRED
+**Fire id**: fdfdeed4
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T19:46:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: fdfdeed4
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+**Duration ms**: 1121
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T19:46:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: 325a2a5e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T19:46:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: 325a2a5e
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/trainViews.ts
+**Duration ms**: 1168
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T19:46:49Z
+**Event**: SENSOR_FIRED
+**Fire id**: e652ff80
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T19:46:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: e652ff80
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+**Duration ms**: 1047
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T19:46:54Z
+**Event**: SENSOR_FIRED
+**Fire id**: 65acca10
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T19:46:56Z
+**Event**: SENSOR_PASSED
+**Fire id**: 65acca10
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+**Duration ms**: 1197
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T19:46:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: ea52d6cc
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/sqliteSchema.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T19:46:58Z
+**Event**: SENSOR_PASSED
+**Fire id**: ea52d6cc
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/src/sqliteSchema.ts
+**Duration ms**: 1207
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T19:47:11Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9349e259
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/types.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T19:47:13Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9349e259
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/types.ts
+**Duration ms**: 2162
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T19:47:15Z
+**Event**: SENSOR_FIRED
+**Fire id**: bcf0c6f4
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/apiClient.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-23T19:47:17Z
+**Event**: SENSOR_FAILED
+**Fire id**: bcf0c6f4
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/apiClient.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-bcf0c6f4.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T19:47:18Z
+**Event**: SENSOR_FIRED
+**Fire id**: 46115253
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/apiClient.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T19:47:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: 46115253
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/apiClient.ts
+**Duration ms**: 1190
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T19:47:40Z
+**Event**: SENSOR_FIRED
+**Fire id**: 66a13e20
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/timetable-query/trainViews.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T19:47:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: 66a13e20
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/timetable-query/trainViews.test.ts
+**Duration ms**: 852
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T19:47:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: 27501728
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/timetable-query/httpServer.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T19:47:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: 27501728
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/timetable-query/httpServer.test.ts
+**Duration ms**: 917
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T19:47:48Z
+**Event**: SENSOR_FIRED
+**Fire id**: e7a957b3
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/timetable-query/httpServer.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T19:47:49Z
+**Event**: SENSOR_PASSED
+**Fire id**: e7a957b3
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/server/test/timetable-query/httpServer.test.ts
+**Duration ms**: 929
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T19:47:52Z
+**Event**: SENSOR_FIRED
+**Fire id**: 17e90668
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/apiClient.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T19:47:53Z
+**Event**: SENSOR_PASSED
+**Fire id**: 17e90668
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/apiClient.test.ts
+**Duration ms**: 1119
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-23T19:54:32Z
+**Event**: SENSOR_FIRED
+**Fire id**: a22b4688
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-23T19:54:34Z
+**Event**: SENSOR_PASSED
+**Fire id**: a22b4688
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/controller.test.ts
+**Duration ms**: 1300
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T19:55:36Z
+**Event**: HUMAN_TURN
+**Session**: bf1390dd-b6d6-4f15-988a-08ed78e01efd
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-23T19:56:25Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 47d3f7cb-9994-4efb-84d0-53fba934dc49
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T19:56:37Z
+**Event**: HUMAN_TURN
+**Session**: 47d3f7cb-9994-4efb-84d0-53fba934dc49
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T19:59:47Z
+**Event**: HUMAN_TURN
+**Session**: 47d3f7cb-9994-4efb-84d0-53fba934dc49
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T20:03:47Z
+**Event**: HUMAN_TURN
+**Session**: 47d3f7cb-9994-4efb-84d0-53fba934dc49
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T20:11:31Z
+**Event**: HUMAN_TURN
+**Session**: 47d3f7cb-9994-4efb-84d0-53fba934dc49
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T20:13:07Z
+**Event**: HUMAN_TURN
+**Session**: 47d3f7cb-9994-4efb-84d0-53fba934dc49
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-23T20:13:18Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 26113748-1743-4deb-82e4-16ff9337c3ff
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T20:13:46Z
+**Event**: HUMAN_TURN
+**Session**: 26113748-1743-4deb-82e4-16ff9337c3ff
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-23T20:17:31Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: fd22c9d1-1595-46ea-b7ee-5f5ba1e106ec
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T20:17:39Z
+**Event**: HUMAN_TURN
+**Session**: fd22c9d1-1595-46ea-b7ee-5f5ba1e106ec
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-23T20:24:59Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: e939ca7a-3c94-42fb-bbb9-e2af13b77574
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T20:25:09Z
+**Event**: HUMAN_TURN
+**Session**: e939ca7a-3c94-42fb-bbb9-e2af13b77574
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-23T20:36:10Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: ac455bdb-3dcc-427d-aaa2-999ef02f868e
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T20:36:22Z
+**Event**: HUMAN_TURN
+**Session**: ac455bdb-3dcc-427d-aaa2-999ef02f868e
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-23T20:55:53Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 05d94ef3-927e-4e8e-b259-7975e9287ed7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T20:56:03Z
+**Event**: HUMAN_TURN
+**Session**: 05d94ef3-927e-4e8e-b259-7975e9287ed7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T20:58:58Z
+**Event**: HUMAN_TURN
+**Session**: 05d94ef3-927e-4e8e-b259-7975e9287ed7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T21:08:25Z
+**Event**: HUMAN_TURN
+**Session**: 05d94ef3-927e-4e8e-b259-7975e9287ed7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T21:09:48Z
+**Event**: HUMAN_TURN
+**Session**: 05d94ef3-927e-4e8e-b259-7975e9287ed7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T21:11:30Z
+**Event**: HUMAN_TURN
+**Session**: 05d94ef3-927e-4e8e-b259-7975e9287ed7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T21:13:34Z
+**Event**: HUMAN_TURN
+**Session**: 05d94ef3-927e-4e8e-b259-7975e9287ed7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T21:15:39Z
+**Event**: HUMAN_TURN
+**Session**: 05d94ef3-927e-4e8e-b259-7975e9287ed7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T21:16:16Z
+**Event**: HUMAN_TURN
+**Session**: 05d94ef3-927e-4e8e-b259-7975e9287ed7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T21:18:40Z
+**Event**: HUMAN_TURN
+**Session**: 05d94ef3-927e-4e8e-b259-7975e9287ed7
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-23T21:20:29Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 6491f9a4-6ef4-4a14-94d0-8a8c841410ae
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T21:21:02Z
+**Event**: HUMAN_TURN
+**Session**: 6491f9a4-6ef4-4a14-94d0-8a8c841410ae
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T21:22:49Z
+**Event**: HUMAN_TURN
+**Session**: 6491f9a4-6ef4-4a14-94d0-8a8c841410ae
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T21:23:50Z
+**Event**: HUMAN_TURN
+**Session**: 6491f9a4-6ef4-4a14-94d0-8a8c841410ae
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T21:28:26Z
+**Event**: HUMAN_TURN
+**Session**: 6491f9a4-6ef4-4a14-94d0-8a8c841410ae
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T21:30:01Z
+**Event**: HUMAN_TURN
+**Session**: 6491f9a4-6ef4-4a14-94d0-8a8c841410ae
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T21:40:37Z
+**Event**: HUMAN_TURN
+**Session**: 6491f9a4-6ef4-4a14-94d0-8a8c841410ae
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T21:48:29Z
+**Event**: HUMAN_TURN
+**Session**: 6491f9a4-6ef4-4a14-94d0-8a8c841410ae
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-23T21:51:32Z
+**Event**: HUMAN_TURN
+**Session**: 6491f9a4-6ef4-4a14-94d0-8a8c841410ae
+
+---
+                                                                                                                                
+## Human Turn
+**Timestamp**: 2026-11-23T21:54:52Z
+**Event**: HUMAN_TURN
+**Session**: 6491f9a4-6ef4-4a14-94d0-8a8c841410ae
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-28T13:05:17Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: cae6bb61-831f-41a2-9d7e-2f2058ce2804
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:08:47Z
+**Event**: HUMAN_TURN
+**Session**: 6491f9a4-6ef4-4a14-94d0-8a8c841410ae
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-28T13:20:14Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: b6cf5b67-0f5d-45bd-b343-41a2b8174d4b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:21:39Z
+**Event**: HUMAN_TURN
+**Session**: b6cf5b67-0f5d-45bd-b343-41a2b8174d4b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:30:54Z
+**Event**: HUMAN_TURN
+**Session**: b6cf5b67-0f5d-45bd-b343-41a2b8174d4b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T14:01:52Z
+**Event**: HUMAN_TURN
+**Session**: b6cf5b67-0f5d-45bd-b343-41a2b8174d4b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T14:05:06Z
+**Event**: HUMAN_TURN
+**Session**: b6cf5b67-0f5d-45bd-b343-41a2b8174d4b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T14:36:37Z
+**Event**: HUMAN_TURN
+**Session**: b6cf5b67-0f5d-45bd-b343-41a2b8174d4b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T14:37:49Z
+**Event**: HUMAN_TURN
+**Session**: b6cf5b67-0f5d-45bd-b343-41a2b8174d4b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T14:38:17Z
+**Event**: HUMAN_TURN
+**Session**: b6cf5b67-0f5d-45bd-b343-41a2b8174d4b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T14:40:30Z
+**Event**: HUMAN_TURN
+**Session**: b6cf5b67-0f5d-45bd-b343-41a2b8174d4b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T14:47:43Z
+**Event**: HUMAN_TURN
+**Session**: b6cf5b67-0f5d-45bd-b343-41a2b8174d4b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T15:00:51Z
+**Event**: HUMAN_TURN
+**Session**: b6cf5b67-0f5d-45bd-b343-41a2b8174d4b
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-28T15:09:03Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 4ec4c84e-a0c4-40f7-9756-eb230806e567
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T15:11:51Z
+**Event**: HUMAN_TURN
+**Session**: 4ec4c84e-a0c4-40f7-9756-eb230806e567
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T15:19:16Z
+**Event**: HUMAN_TURN
+**Session**: 4ec4c84e-a0c4-40f7-9756-eb230806e567
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T15:28:33Z
+**Event**: HUMAN_TURN
+**Session**: 4ec4c84e-a0c4-40f7-9756-eb230806e567
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T15:35:22Z
+**Event**: HUMAN_TURN
+**Session**: 4ec4c84e-a0c4-40f7-9756-eb230806e567
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-28T15:57:16Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: dae93819-be76-4fd3-9648-f075893f3bde
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T16:00:35Z
+**Event**: HUMAN_TURN
+**Session**: dae93819-be76-4fd3-9648-f075893f3bde
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T16:06:14Z
+**Event**: HUMAN_TURN
+**Session**: dae93819-be76-4fd3-9648-f075893f3bde
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-28T17:53:09Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: aeb64f8c-f827-41be-92cb-ea042c8a06f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T17:58:41Z
+**Event**: HUMAN_TURN
+**Session**: aeb64f8c-f827-41be-92cb-ea042c8a06f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T18:08:07Z
+**Event**: HUMAN_TURN
+**Session**: aeb64f8c-f827-41be-92cb-ea042c8a06f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T18:19:50Z
+**Event**: HUMAN_TURN
+**Session**: aeb64f8c-f827-41be-92cb-ea042c8a06f7
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:20:59Z
+**Event**: SENSOR_FIRED
+**Fire id**: b2ba7be1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/stationBoard.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T18:21:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: b2ba7be1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/stationBoard.ts
+**Duration ms**: 1771
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:21:14Z
+**Event**: SENSOR_FIRED
+**Fire id**: f0dae8c9
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T18:21:16Z
+**Event**: SENSOR_PASSED
+**Fire id**: f0dae8c9
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1454
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:21:17Z
+**Event**: SENSOR_FIRED
+**Fire id**: bbf96de8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-28T18:21:19Z
+**Event**: SENSOR_FAILED
+**Fire id**: bbf96de8
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-bbf96de8.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:21:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: e44e4305
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T18:21:23Z
+**Event**: SENSOR_PASSED
+**Fire id**: e44e4305
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1437
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:21:24Z
+**Event**: SENSOR_FIRED
+**Fire id**: 92121e57
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-28T18:21:26Z
+**Event**: SENSOR_FAILED
+**Fire id**: 92121e57
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-92121e57.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:21:28Z
+**Event**: SENSOR_FIRED
+**Fire id**: 70fcee29
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-28T18:21:29Z
+**Event**: SENSOR_FAILED
+**Fire id**: 70fcee29
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-70fcee29.md
+**Findings count**: 2
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:21:31Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7a340ab4
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-28T18:21:32Z
+**Event**: SENSOR_FAILED
+**Fire id**: 7a340ab4
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Detail path**: aidlc/spaces/default/intents/261025-local-timetable-viewer/.aidlc-engine/sensors/build-and-test/type-check-7a340ab4.md
+**Findings count**: 2
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:21:34Z
+**Event**: SENSOR_FIRED
+**Fire id**: cdff4724
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T18:21:36Z
+**Event**: SENSOR_PASSED
+**Fire id**: cdff4724
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1776
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:21:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: eaa238f9
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T18:21:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: eaa238f9
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1504
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:21:52Z
+**Event**: SENSOR_FIRED
+**Fire id**: a0a71d98
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T18:21:54Z
+**Event**: SENSOR_PASSED
+**Fire id**: a0a71d98
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 2091
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:22:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: 44142d4c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T18:22:14Z
+**Event**: SENSOR_PASSED
+**Fire id**: 44142d4c
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1903
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:22:55Z
+**Event**: SENSOR_FIRED
+**Fire id**: 412a1ea3
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/stationBoard.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T18:22:57Z
+**Event**: SENSOR_PASSED
+**Fire id**: 412a1ea3
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/stationBoard.test.ts
+**Duration ms**: 1298
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:23:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: 10127854
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T18:23:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: 10127854
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/test/dom.test.ts
+**Duration ms**: 1457
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T18:44:31Z
+**Event**: HUMAN_TURN
+**Session**: aeb64f8c-f827-41be-92cb-ea042c8a06f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T18:58:43Z
+**Event**: HUMAN_TURN
+**Session**: aeb64f8c-f827-41be-92cb-ea042c8a06f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T19:06:21Z
+**Event**: HUMAN_TURN
+**Session**: aeb64f8c-f827-41be-92cb-ea042c8a06f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T19:11:59Z
+**Event**: HUMAN_TURN
+**Session**: aeb64f8c-f827-41be-92cb-ea042c8a06f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T19:12:12Z
+**Event**: HUMAN_TURN
+**Session**: aeb64f8c-f827-41be-92cb-ea042c8a06f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T19:16:38Z
+**Event**: HUMAN_TURN
+**Session**: aeb64f8c-f827-41be-92cb-ea042c8a06f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T19:20:32Z
+**Event**: HUMAN_TURN
+**Session**: aeb64f8c-f827-41be-92cb-ea042c8a06f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T19:25:30Z
+**Event**: HUMAN_TURN
+**Session**: aeb64f8c-f827-41be-92cb-ea042c8a06f7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T19:30:27Z
+**Event**: HUMAN_TURN
+**Session**: aeb64f8c-f827-41be-92cb-ea042c8a06f7
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-28T19:32:15Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 7524c766-f3ae-43f3-b63a-65efb4dcef7c
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-28T19:32:39Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 2cdf9a4e-e7db-4c07-9aea-b3aa2ee55e23
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T19:33:15Z
+**Event**: HUMAN_TURN
+**Session**: 2cdf9a4e-e7db-4c07-9aea-b3aa2ee55e23
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-29T13:01:50Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: ebfb03d9-dc5e-4266-9f47-36419ff65636
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-29T13:03:27Z
+**Event**: HUMAN_TURN
+**Session**: ebfb03d9-dc5e-4266-9f47-36419ff65636
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-29T13:07:22Z
+**Event**: HUMAN_TURN
+**Session**: ebfb03d9-dc5e-4266-9f47-36419ff65636
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-29T13:09:54Z
+**Event**: HUMAN_TURN
+**Session**: ebfb03d9-dc5e-4266-9f47-36419ff65636
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T13:10:37Z
+**Event**: SENSOR_FIRED
+**Fire id**: 28008e8f
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T13:10:39Z
+**Event**: SENSOR_PASSED
+**Fire id**: 28008e8f
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1947
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-29T13:11:11Z
+**Event**: HUMAN_TURN
+**Session**: ebfb03d9-dc5e-4266-9f47-36419ff65636
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-29T13:15:27Z
+**Event**: HUMAN_TURN
+**Session**: ebfb03d9-dc5e-4266-9f47-36419ff65636
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T13:16:05Z
+**Event**: SENSOR_FIRED
+**Fire id**: e3022ad1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T13:16:07Z
+**Event**: SENSOR_PASSED
+**Fire id**: e3022ad1
+**Sensor ID**: type-check
+**Stage slug**: build-and-test
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 2287
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-11T15:06:33Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 0e72d66a-e645-4a60-8d6e-64b5d0ca55fd
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T15:16:36Z
+**Event**: HUMAN_TURN
+**Session**: 0e72d66a-e645-4a60-8d6e-64b5d0ca55fd
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T15:34:20Z
+**Event**: HUMAN_TURN
+**Session**: 0e72d66a-e645-4a60-8d6e-64b5d0ca55fd
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T15:44:57Z
+**Event**: HUMAN_TURN
+**Session**: 0e72d66a-e645-4a60-8d6e-64b5d0ca55fd
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T15:53:41Z
+**Event**: HUMAN_TURN
+**Session**: 0e72d66a-e645-4a60-8d6e-64b5d0ca55fd
+
+---

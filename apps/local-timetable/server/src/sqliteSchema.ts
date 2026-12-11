@@ -78,6 +78,7 @@ CREATE INDEX IF NOT EXISTS idx_journeys_uid_date ON journeys(train_uid, run_date
 CREATE INDEX IF NOT EXISTS idx_service_day_guid ON service_day(service_guid);
 CREATE INDEX IF NOT EXISTS idx_aliases_guid ON service_aliases(service_guid);
 CREATE INDEX IF NOT EXISTS idx_calling_guid ON calling_points(service_guid);
+CREATE INDEX IF NOT EXISTS idx_calling_crs ON calling_points(crs);
 `;
 
 export const TABLE_NAMES = [
