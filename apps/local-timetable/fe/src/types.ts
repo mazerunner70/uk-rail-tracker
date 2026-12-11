@@ -149,6 +149,41 @@ export type StationPairAnswer = {
   trains: PairTrain[];
 };
 
+export type BoardStopTimes = {
+  publicArr: string | null;
+  publicDep: string | null;
+  forecastArr: string | null;
+  forecastDep: string | null;
+  arr: string | null;
+  dep: string | null;
+  platform: string | null;
+  platformSuppressed: boolean;
+  trainLength: number | null;
+};
+
+export type BoardTrain = {
+  serviceGuid: string | null;
+  trainUid?: string;
+  originCrs: string;
+  destCrs: string;
+  statusLabel: StatusLabel;
+  problem: boolean;
+  delayMinutes: number | null;
+  reachedCrs: string | null;
+  nextCrs: string | null;
+  boardTime: string | null;
+  board: BoardStopTimes;
+  eventTags: EventTag[];
+  cancellationLabel?: string;
+};
+
+export type BoardAnswer = {
+  calendarDate: string;
+  crs: string;
+  toCrs?: string;
+  trains: BoardTrain[];
+};
+
 export type FailureBody = { reason: "missing" | "deleted" | "locked" | "older-schema" };
 
 export type AskResult<T> =

@@ -102,7 +102,9 @@ describe("network page", () => {
     assert.match(root.textContent ?? "", /JOURNEY CONTROL CENTRE/);
     assert.doesNotMatch(text(root, "network-overview"), /This panel has no data/);
     assert.match(text(root, "network-overview"), /EUS/);
-    assert.match(text(root, "network-overview"), /Main line/);
+    assert.match(text(root, "network-overview"), /No traffic/);
+    assert.match(text(root, "network-overview"), /Disruption/);
+    assert.ok(root.querySelector(".map-legend .heat-gradient"));
     assert.ok(root.querySelector('[data-testid="network-map"]'));
     assert.ok(root.querySelector('[data-testid="map-reset"]'));
     assert.match(text(root, "network-overview"), /Whole view/);
@@ -744,6 +746,98 @@ describe("route detail page", () => {
     assert.match(text(root, "selected-route"), /Tracking station/);
     assert.match(text(root, "selected-entity-card"), /SELECTED STATION/);
     assert.match(text(root, "selected-entity-card"), /MKC/);
+  });
+
+  it("compacts route meta left and shows a departures board with mode footer", () => {
+    const vm = createInitialViewModel();
+    vm.phase = "loaded";
+    vm.loadSucceeded = true;
+    vm.page = "route";
+    vm.diagramHeld = heldDiagram([["EUS", "WFJ", "MKC", "NMP", "BHM"]]);
+    vm.routeTrack = {
+      kind: "station",
+      crs: "MKC",
+      lastWindowKey: "at:MKC",
+    };
+    vm.networkHeld = {
+      calendarDate: "261106",
+      generation: "g1",
+      revision: 0,
+      full: true,
+      removed: [],
+      trains: [],
+    };
+    vm.boardMode = "departures";
+    vm.boardCrs = "MKC";
+    vm.boardHeld = {
+      calendarDate: "261106",
+      crs: "MKC",
+      trains: [
+        {
+          serviceGuid: "d1",
+          originCrs: "EUS",
+          destCrs: "BHM",
+          statusLabel: "on time",
+          problem: false,
+          delayMinutes: null,
+          reachedCrs: null,
+          nextCrs: null,
+          boardTime: "1330",
+          board: {
+            publicArr: "1328",
+            publicDep: "1330",
+            forecastArr: null,
+            forecastDep: null,
+            arr: "1328",
+            dep: "1330",
+            platform: "5",
+            platformSuppressed: false,
+            trainLength: null,
+          },
+          eventTags: [],
+        },
+        {
+          serviceGuid: "d2",
+          originCrs: "EUS",
+          destCrs: "NMP",
+          statusLabel: "delayed",
+          problem: true,
+          delayMinutes: 3,
+          reachedCrs: null,
+          nextCrs: null,
+          boardTime: "1340",
+          board: {
+            publicArr: null,
+            publicDep: "1340",
+            forecastArr: null,
+            forecastDep: "1343",
+            arr: null,
+            dep: "1343",
+            platform: "6",
+            platformSuppressed: false,
+            trainLength: null,
+          },
+          eventTags: [],
+        },
+      ],
+    };
+    const root = render(vm);
+    assert.ok(root.querySelector(".route-header-meta"));
+    assert.ok(root.querySelector('[data-testid="station-board"]'));
+    assert.match(text(root, "station-board-mode"), /Departures/);
+    assert.match(text(root, "station-board"), /Birmingham/);
+    assert.match(text(root, "station-board"), /13:30/);
+    assert.match(text(root, "station-board"), /On time/);
+    assert.match(text(root, "station-board"), /13:43/);
+    const rowCount = root.querySelectorAll(
+      '[data-testid="station-board"] tbody tr',
+    ).length;
+    assert.ok(rowCount > 0 && rowCount < 5);
+
+    vm.boardMode = "arrivals";
+    const arrivals = render(vm);
+    assert.match(text(arrivals, "station-board-mode"), /Arrivals/);
+    assert.match(text(arrivals, "station-board"), /Euston|London Euston/);
   });
 
   it("draws a side-branch spur for station-tap merged journeys", () => {

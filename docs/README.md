@@ -28,13 +28,21 @@ Toolchain setup, Gradle scaffold, and emulator/phone workflows live under [andro
 
 App design documentation lives under **[kdd/](kdd/)** — that is the home for the design doc for this app.
 
+## Implementation plans
+
+Phased build plans live under **[impl/](impl/)**:
+
+- [Local timetable — native Android](impl/local-timetable-android.md) — new app under `apps/local-timetable/android/` (not an update to root `android/`)
+
 ## Project layout
 
 ```text
 uk-rail-tracker/
 ├── docs/                  # product docs (this directory)
-│   └── kdd/               # design doc / KDD (canonical location)
-├── android/               # Kotlin + Compose Android app
+│   ├── kdd/               # design doc / KDD (canonical location)
+│   └── impl/              # implementation plans
+├── android/               # Kotlin + Compose commute app (UK Rail Tracker)
+├── apps/local-timetable/  # local timetable server + web (+ planned Android)
 ├── stations.xml           # static National Rail station directory (JSON)
 └── README.md
 ```

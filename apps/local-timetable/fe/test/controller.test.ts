@@ -34,6 +34,7 @@ function stubApi(handlers: Partial<ApiClient>): ApiClient {
     getLoadProgress: handlers.getLoadProgress ?? fail,
     getNetwork: handlers.getNetwork ?? fail,
     getNetworkMap: handlers.getNetworkMap ?? fail,
+    getBoard: handlers.getBoard ?? fail,
     getService: handlers.getService ?? fail,
     postPair: handlers.postPair ?? fail,
   };

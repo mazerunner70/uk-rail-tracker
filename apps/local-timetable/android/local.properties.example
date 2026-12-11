@@ -1,0 +1,18 @@
+## Copy to local.properties (gitignored) and fill in values.
+## Bring up emulator + install + launch:
+##   ./scripts/run-emulator.sh
+##   ./scripts/run-emulator.sh --local          # host compose :8080, auth off
+##   ./scripts/run-emulator.sh --aws            # terraform CloudFront + Cognito
+## Or only refresh AWS-backed values:
+##   ./scripts/deploy-emulator-from-terraform.sh
+sdk.dir=/path/to/Android/Sdk
+
+## Local-timetable HTTP API (emulator → host machine compose server default).
+## AWS: https://<cloudfront_domain>/api  (script sets this from terraform)
+API_BASE_URL=http://10.0.2.2:8080
+
+## Cognito Hosted UI (empty domain/clientId = auth off, FE parity).
+COGNITO_DOMAIN=
+COGNITO_CLIENT_ID=
+COGNITO_REDIRECT_URI=com.ukrailtracker.localtimetable://oauth/callback
+COGNITO_LOGOUT_URI=com.ukrailtracker.localtimetable://oauth/logout

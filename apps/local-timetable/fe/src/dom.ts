@@ -25,10 +25,12 @@ import {
   systemAlertsMessage,
   londonHhmm,
   markerVisibleTrains,
+  networkServicesForHeat,
   visibleNetworkTrains,
   visiblePairTrains,
   withLiveFields,
 } from "./controller.js";
+import { paintCorridors } from "./corridorHeat.js";
 import {
   asNetworkTrain,
   type RouteLiveTrain,
@@ -44,6 +46,11 @@ import {
   zoomCamera,
   type Camera,
 } from "./mapCamera.js";
+import {
+  BOARD_ROW_LIMIT,
+  projectStationBoard,
+  type BoardMode,
+} from "./stationBoard.js";
 import {
   markersOn,
   stationBadgeOffset,
@@ -735,10 +742,11 @@ function legendItem(swatch: string, label: string): HTMLElement {
 
 function mapLegend(): HTMLElement {
   return el("ul", { class: "map-legend" }, [
-    legendItem("swatch spine", "Main line"),
-    legendItem("swatch branch", "Branch"),
-    legendItem("swatch on-time", "On time"),
-    legendItem("swatch problem", "Problem"),
+    legendItem("swatch heat-none", "No traffic"),
+    el("li", { class: "heat-scale" }, [
+      el("span", { class: "heat-gradient", "aria-hidden": "true" }, []),
+      "Disruption",
+    ]),
   ]);
 }
 
@@ -1204,9 +1212,14 @@ function networkOverview(vm: ScreenViewModel, now: Date): HTMLElement {
     return panel("Network overview", "network-overview", [el("p", { class: "nodata" }, [message])]);
   }
   const nowHhmm = londonHhmm(now);
+  const heatServices = withLiveFields(networkServicesForHeat(vm), nowHhmm);
+  const diagram = {
+    ...vm.diagramHeld,
+    corridors: paintCorridors(vm.diagramHeld.corridors, heatServices),
+  };
   const live = withLiveFields(vm.networkHeld.trains, nowHhmm);
   const map = markersOn(
-    vm.diagramHeld,
+    diagram,
     markerVisibleTrains(live, nowHhmm, vm.routePreview?.serviceGuid ?? null),
     nowHhmm,
   );
@@ -1217,7 +1230,7 @@ function networkOverview(vm: ScreenViewModel, now: Date): HTMLElement {
     vm.scheduleFocus,
     vm.routePreview?.serviceGuid ?? null,
     spine,
-    vm.diagramHeld,
+    diagram,
     byGuid,
   );
   const preview = previewTrain(vm, now);
@@ -1655,7 +1668,68 @@ function stationsPane(
   return panel("Stations", "route-stations", [list]);
 }
 
-function renderRoute(vm: ScreenViewModel, _now: Date): HTMLElement {
+function stationBoardPane(
+  vm: ScreenViewModel,
+  now: Date,
+): HTMLElement {
+  const mode: BoardMode = vm.boardMode;
+  const placeHeader = mode === "departures" ? "Destination" : "From";
+  const modeLabel = mode === "departures" ? "Departures" : "Arrivals";
+  const nowHhmm = londonHhmm(now);
+  const rows = vm.boardHeld
+    ? projectStationBoard(vm.boardHeld, mode, nowHhmm, BOARD_ROW_LIMIT)
+    : [];
+
+  const bodyRows =
+    rows.length === 0
+      ? [
+          el("tr", { class: "station-board-empty" }, [
+            el("td", { colspan: "4" }, [
+              vm.boardHeld ? "No trains due" : "Board loading…",
+            ]),
+          ]),
+        ]
+      : rows.map((row) =>
+          el("tr", {}, [
+            el("td", { class: "station-board-time" }, [row.scheduledTimeLabel]),
+            el("td", { class: "station-board-place" }, [stationName(row.placeCrs)]),
+            el("td", { class: "station-board-plat" }, [row.platform ?? "—"]),
+            el("td", { class: "station-board-expected" }, [row.expectedLabel]),
+          ]),
+        );
+
+  return el("aside", { class: "station-board", "data-testid": "station-board" }, [
+    el("table", { class: "station-board-table" }, [
+      el("thead", {}, [
+        el("tr", {}, [
+          el("th", {}, ["Time"]),
+          el("th", {}, [placeHeader]),
+          el("th", {}, ["Plat"]),
+          el("th", {}, ["Expected"]),
+        ]),
+      ]),
+      el("tbody", {}, bodyRows),
+    ]),
+    el("div", { class: "station-board-footer" }, [
+      el("span", { class: "station-board-footer-spacer" }, []),
+      el(
+        "button",
+        {
+          type: "button",
+          class: "station-board-mode",
+          "data-testid": "station-board-mode",
+          "aria-label": `Showing ${modeLabel}. Click to toggle arrivals and departures.`,
+        },
+        [modeLabel],
+      ),
+      el("span", { class: "station-board-clock mono", "data-testid": "station-board-clock" }, [
+        formatLondonClock(now),
+      ]),
+    ]),
+  ]);
+}
+
+function renderRoute(vm: ScreenViewModel, now: Date): HTMLElement {
   const track = vm.routeTrack;
   const model = vm.routeLive;
   if (!track || !vm.diagramHeld || !vm.networkHeld) {
@@ -1700,18 +1774,21 @@ function renderRoute(vm: ScreenViewModel, _now: Date): HTMLElement {
       intervalField(vm),
     ]),
     el("div", { class: "route-header" }, [
-      el("p", { class: "route-selected", "data-testid": "selected-route" }, [
-        el("strong", {}, [title]),
-      ]),
-      el("div", { class: "route-stats", "data-testid": "route-stats" }, [
-        el("p", {}, [`Visible trains: ${model.layout.markers.length}`]),
-        el("p", {}, [
-          `Stations: ${model.window.length}`
-          + (model.sideBranches.length > 0
-            ? ` · branches: ${model.sideBranches.length}`
-            : ""),
+      el("div", { class: "route-header-meta" }, [
+        el("p", { class: "route-selected", "data-testid": "selected-route" }, [
+          el("strong", {}, [title]),
+        ]),
+        el("div", { class: "route-stats", "data-testid": "route-stats" }, [
+          el("p", {}, [`Visible trains: ${model.layout.markers.length}`]),
+          el("p", {}, [
+            `Stations: ${model.window.length}`
+            + (model.sideBranches.length > 0
+              ? ` · branches: ${model.sideBranches.length}`
+              : ""),
+          ]),
         ]),
       ]),
+      stationBoardPane(vm, now),
     ]),
     panel("Route & Live Track", "route-track", [
       routeStripSvg(model.layout, model.selectedServiceGuid, byGuid),

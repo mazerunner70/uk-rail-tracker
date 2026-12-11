@@ -40,6 +40,44 @@ describe("apiClient", () => {
     if (result.ok) assert.equal(result.data.state, "running");
   });
 
+  it("maps 503 train failure on board", async () => {
+    const fetchFn = async () =>
+      new Response(JSON.stringify({ reason: "missing" }), {
+        status: 503,
+        headers: { "Content-Type": "application/json" },
+      });
+    const api = createApiClient("http://example", fetchFn as typeof fetch);
+    const result = await api.getBoard("CRE");
+    assert.equal(result.ok, false);
+    if (!result.ok) {
+      assert.equal(result.kind, "train-failure");
+      assert.equal(result.reason, "missing");
+    }
+  });
+
+  it("requests board with crs and optional toCrs", async () => {
+    let seenUrl = "";
+    const fetchFn = async (input: RequestInfo | URL) => {
+      seenUrl = String(input);
+      return new Response(
+        JSON.stringify({
+          calendarDate: "261102",
+          crs: "CRE",
+          toCrs: "BHM",
+          trains: [],
+        }),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        },
+      );
+    };
+    const api = createApiClient("http://example", fetchFn as typeof fetch);
+    const result = await api.getBoard("CRE", "BHM");
+    assert.equal(result.ok, true);
+    assert.equal(seenUrl, "http://example/board?crs=CRE&toCrs=BHM");
+  });
+
   it("prefixes paths with baseUrl and sends Bearer token", async () => {
     let seenUrl = "";
     let seenAuth = "";

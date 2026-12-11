@@ -4,6 +4,7 @@ import type { LoadProgress } from "./loadProgress.js";
 import { readNetworkDiagram } from "./networkSchematicFile.js";
 import { CONTAINER_SQLITE_PATH } from "./paths.js";
 import {
+  buildBoardAnswer,
   buildNetworkAnswer,
   buildServiceDetailAnswer,
   buildStationPairAnswer,
@@ -150,6 +151,28 @@ export function createTimetableHttpServer(
           clock,
           earlierCrs: body.earlierCrs,
           laterCrs: body.laterCrs,
+        });
+        if (isFailureBody(answer)) {
+          sendJson(res, 503, answer, req);
+          return;
+        }
+        sendJson(res, 200, answer, req);
+        return;
+      }
+
+      if (url === "/board" && req.method === "GET") {
+        const crs = requestUrl.searchParams.get("crs")?.trim() ?? "";
+        if (!crs) {
+          sendJson(res, 400, { error: "crs required" }, req);
+          return;
+        }
+        const toCrsRaw = requestUrl.searchParams.get("toCrs")?.trim() ?? "";
+        const toCrs = toCrsRaw !== "" ? toCrsRaw : undefined;
+        const answer = buildBoardAnswer({
+          sqlitePath,
+          clock,
+          crs,
+          toCrs,
         });
         if (isFailureBody(answer)) {
           sendJson(res, 503, answer, req);

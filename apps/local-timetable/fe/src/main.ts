@@ -135,6 +135,10 @@ async function startApp(auth: CognitoAuth | null): Promise<void> {
         controller.setPage("network");
         refresh();
       }
+      if (target.closest('[data-testid="station-board-mode"]')) {
+        controller.toggleBoardMode();
+        refresh();
+      }
       if (target.closest('[data-testid="focus-route"]')) {
         const focus = controller.getView().scheduleFocus;
         if (focus?.kind === "station" && controller.openRouteFromStation(focus.crs)) {

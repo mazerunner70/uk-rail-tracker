@@ -1,0 +1,6 @@
+---
+description: Persist key architectural decisions and core file maps across sessions
+alwaysApply: true
+---
+- At the start of a new task, query the memory MCP for existing architectural decisions and key file locations related to the area you are modifying.
+- Before finishing a multi-file change or architectural decision, record the rationale, affected file paths, and any gotchas in memory.
