@@ -1,48 +1,36 @@
 # Canonical sources
 
-Pinned IDs for the delivery-lead session check. Update this file when the
-board, space, or doc map changes.
+Machine-readable pins: **[config.json](config.json)** (used by `scripts/session_check.py`).
+Keep this file as the human-readable twin; change both when IDs move.
 
 ## Atlassian
 
 | Surface | Value |
 | --- | --- |
 | Site | `https://mazer92.atlassian.net` |
-| cloudId | `mazer92.atlassian.net` (or `642466a7-9a24-4974-922d-dd7bddf9a28c`) |
+| cloudId | `mazer92.atlassian.net` |
 | Jira project | `SCRUM` (RailTeam) |
 | Confluence space | `URT` (UK Rail Tracker) |
 
-## Expected Confluence pages (adequacy set)
+### Optional script credentials
 
-| Role | Title / location |
-| --- | --- |
-| Space home | UK Rail Tracker (space overview) |
-| Product overview | Overview |
-| Architecture | Architecture layout |
-| Usage | Usage |
-| ADR index | ADR |
-| Sample ADRs | ADR-001 …, ADR-002 … |
-| Roadmap | Roadmap (under Overview) |
+If set, the session-check script queries Jira/Confluence without MCP:
 
-Thin/stub pages (templates only, empty “Suggested topics”) count as **gaps**.
+```bash
+export ATLASSIAN_EMAIL='you@example.com'
+export ATLASSIAN_API_TOKEN='…'   # https://id.atlassian.com/manage-profile/security/api-tokens
+```
 
-## Repo plan / design surfaces
+## Expected Confluence pages
 
-| Role | Path |
-| --- | --- |
-| KDD index | `docs/kdd/README.md` |
-| Terminology | `docs/kdd/002-terminology-map.md` |
-| Nearby plans | `docs/*plan*.md`, `apps/**/docs/**/*plan*` |
-| AIDLC active intent | `aidlc/spaces/default/intents/active-intent` |
-| Intent state | `aidlc/spaces/default/intents/<slug>/aidlc-state.md` |
+See `expectedConfluencePages` in config.json (Overview, Architecture layout, Usage, ADR, ADR-001/002, Roadmap, space home).
 
-## Plan of record (all of these)
+Thin/stub pages count as gaps.
 
-A healthy session has evidence in **all**:
+## Repo / AIDLC
 
-1. Jira `SCRUM` — backlog / in-progress work
-2. Confluence `URT` — project description + architecture + ADRs
-3. Repo docs — KDD / plan docs for active themes
-4. AIDLC — active intent (or an explicit “no intent; ad-hoc” note from the user)
+See `repoDocs`, `activeIntentPath`, `intentStateTemplate` in config.json.
 
-Missing any one is a **gap** in the brief, not an automatic create.
+## Plan of record
+
+Healthy session needs evidence in **all**: Jira `SCRUM`, Confluence `URT`, repo KDD/plans, AIDLC active intent (or explicit ad-hoc).
