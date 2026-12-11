@@ -26,7 +26,10 @@ jobs:
           cache: gradle
           cache-dependency-path: apps/local-timetable/android/**/*.gradle*
 
-      - uses: android-actions/setup-android@v3
+      # v3 defaults install the removed `tools` package and fail sdkmanager.
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
 
       - name: Domain + app unit tests
         run: ./gradlew :domain:test :app:testDebugUnitTest --stacktrace
