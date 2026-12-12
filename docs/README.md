@@ -28,6 +28,14 @@ Toolchain setup, Gradle scaffold, and emulator/phone workflows live under [andro
 
 App design documentation lives under **[kdd/](kdd/)** — that is the home for the design doc for this app.
 
+## Product planning (Confluence)
+
+Release scope, feature analysis, release epics and competitor analysis are canonical in Confluence (space URT), not in this repo:
+
+- [Release 1.0 scope](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5537816) (releases 0.5 to 1.0), with [Feature analysis (F1-F18)](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5472277) and [Release 0.5 — Stations & boards](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5701634)
+- [Competitor analysis (KDD-005)](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5767169) and its 11 dossiers
+- [Ways of working — Jira](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5341186) (includes the "Where documents live" rule)
+
 ## Implementation plans
 
 Phased build plans live under **[impl/](impl/)**:

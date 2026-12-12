@@ -17,3 +17,14 @@ Put architecture, product/design decisions, and related KDD material here — no
 | [KDD-002](002-terminology-map.md) | Project terminology map (Station → adjacent → Segment/Route → JunctionSegment → Journey; canon) |
 | [KDD-003](003-journey-window-station-chart.md) | Live-track chart Stations — **implemented**: merge Journeys through S → ±5 + Junction side branches |
 | [KDD-004](004-client-backend-data-needs.md) | Client UI data needs vs backend supply (volumes, fallbacks, cache/TTL) |
+| [KDD-006](006-octilinear-network-layout.md) | Octilinear network layout via PuLP + HiGHS (moved from Confluence ADR-001) |
+| [KDD-007](007-aws-deployment.md) | Least-cost AWS deployment for always-on server and Darwin Kafka client (moved from Confluence ADR-002) |
+
+### Moved to Confluence
+
+Product planning material (competitor analysis, feature analysis, release scope and epics) is canonical in Confluence (space URT), not here. KDD-005 (competitor analysis) is now the Confluence page tree:
+
+- [Competitor analysis (KDD-005)](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5767169) with 11 dossiers as children
+- [Release 1.0 scope](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5537816) with [Feature analysis (F1-F18)](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5472277) and [Release 0.5 — Stations & boards](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5701634) (feature breakdown, UX deep dive, Jira epics)
+
+KDD number 005 is retired in the repo; do not reuse it. The station-boards mock PNG lives at [`../assets/station-boards-mock.png`](../assets/station-boards-mock.png).
