@@ -1,0 +1,68 @@
+{
+  "caseId": "after-and-before-equal-cutover",
+  "description": "after=0400 is key 0 and before=0400 is key 1440, so both equal to the cutover is the whole service day (not an empty window, not a 400). The same three calls as before-equals-cutover, including 03:55 at key 1435. A second request has after equal to before at a clock time inside the day (1200 and 1200): an empty 200, with hasMoreBefore true and hasMoreAfter true.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-c", "trainUid": "U-C", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "2350", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0355", "publicDep": "0355", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0420", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-a", "trainUid": "U-A", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0750", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0805", "publicDep": "0805", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0830", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-b", "trainUid": "U-B", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "1150", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "1205", "publicDep": "1205", "platform": "2" },
+        { "crs": "WVH", "kind": "call", "publicArr": "1230", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures", "after": "0400", "before": "0400" },
+    { "kind": "board", "crs": "SOL", "mode": "departures", "after": "1200", "before": "1200" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": false,
+          "hasMoreAfter": false,
+          "earlierCount": 0,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-a", "trainUid": "U-A", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0805", "board": { "publicArr": "0805", "publicDep": "0805", "forecastArr": null, "forecastDep": null, "arr": "0805", "dep": "0805", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0830" }] },
+            { "serviceGuid": "g-b", "trainUid": "U-B", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "1205", "board": { "publicArr": "1205", "publicDep": "1205", "forecastArr": null, "forecastDep": null, "arr": "1205", "dep": "1205", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1230" }] },
+            { "serviceGuid": "g-c", "trainUid": "U-C", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0355", "board": { "publicArr": "0355", "publicDep": "0355", "forecastArr": null, "forecastDep": null, "arr": "0355", "dep": "0355", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0420" }] }
+          ]
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": true,
+          "hasMoreAfter": true,
+          "earlierCount": 1,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": []
+        }
+      }
+    ]
+  }
+}

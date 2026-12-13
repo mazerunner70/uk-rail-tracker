@@ -1,0 +1,30 @@
+{
+  "caseId": "known-station-no-calls-client",
+  "description": "Client side of known-station-no-calls: an empty answer gives no rows and the provisional empty-state result no-data (the final name is fixed in U4/U5 Functional Design; until then clients map an empty 200 for a known station to this value).",
+  "scope": ["android"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "rows": {
+    "answer": {
+      "calendarDate": "261214",
+      "serviceDate": "261214",
+      "cutover": "0400",
+      "crs": "SOL",
+      "hasMoreBefore": false,
+      "hasMoreAfter": false,
+      "earlierCount": 0,
+      "appliedLimit": 200,
+      "ceilingCut": false,
+      "trains": []
+    }
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures" }
+  ],
+  "expected": {
+    "android": {
+      "rows": [],
+      "emptyState": "no-data"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "caseId": "missing-expected",
+  "description": "Names scopes server and android but gives expected values for server only.",
+  "scope": ["server", "android"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "rows": { "services": [] },
+  "requests": [{ "kind": "board", "crs": "SOL", "mode": "departures" }],
+  "expected": { "server": [{ "status": 200, "body": {} }] }
+}

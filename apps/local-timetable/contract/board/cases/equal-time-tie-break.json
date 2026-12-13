@@ -1,0 +1,58 @@
+{
+  "caseId": "equal-time-tie-break",
+  "description": "Four calls at 10:00 with the same effective key. Selection order breaks the tie by destination CRS (LIC before WVH), then platform ('1' before '2'), then serviceGuid (g-t3 before g-t4), then callIndex. The services are listed out of order on purpose.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0930" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-t1", "trainUid": "U-T1", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0945", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "1000", "publicDep": "1000", "platform": "2" },
+        { "crs": "WVH", "kind": "call", "publicArr": "1030", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-t4", "trainUid": "U-T4", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0945", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "1000", "publicDep": "1000", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "1030", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-t2", "trainUid": "U-T2", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0945", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "1000", "publicDep": "1000", "platform": "1" },
+        { "crs": "LIC", "kind": "call", "publicArr": "1030", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-t3", "trainUid": "U-T3", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0945", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "1000", "publicDep": "1000", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "1030", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": false,
+          "hasMoreAfter": false,
+          "earlierCount": 0,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-t2", "trainUid": "U-T2", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "LIC", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "1000", "board": { "publicArr": "1000", "publicDep": "1000", "forecastArr": null, "forecastDep": null, "arr": "1000", "dep": "1000", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "LIC", "time": "1030" }] },
+            { "serviceGuid": "g-t3", "trainUid": "U-T3", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "1000", "board": { "publicArr": "1000", "publicDep": "1000", "forecastArr": null, "forecastDep": null, "arr": "1000", "dep": "1000", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1030" }] },
+            { "serviceGuid": "g-t4", "trainUid": "U-T4", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "1000", "board": { "publicArr": "1000", "publicDep": "1000", "forecastArr": null, "forecastDep": null, "arr": "1000", "dep": "1000", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1030" }] },
+            { "serviceGuid": "g-t1", "trainUid": "U-T1", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "1000", "board": { "publicArr": "1000", "publicDep": "1000", "forecastArr": null, "forecastDep": null, "arr": "1000", "dep": "1000", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1030" }] }
+          ]
+        }
+      }
+    ]
+  }
+}

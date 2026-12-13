@@ -1,0 +1,45 @@
+{
+  "caseId": "service-no-run-date",
+  "description": "/service with no runDate shows the stored live values whatever their run date (the legacy behaviour, kept): g-u has a forecast recorded for 261215 and the request names no run date, so the forecast, platform and length are shown (delay 25). The same service is on the board only for 261214 in update-for-next-run-date, where run-date rules apply.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-u", "trainUid": "U-U", "runDates": ["261214", "261215"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0750", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0805", "publicDep": "0805", "platform": "1", "live": { "runDate": "261215", "forecastArr": "0830", "forecastDep": "0830", "platform": "3", "trainLength": 6 } },
+        { "crs": "WVH", "kind": "call", "publicArr": "0830", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "service", "guid": "g-u" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "serviceGuid": "g-u",
+          "originCrs": "BHM",
+          "destCrs": "WVH",
+          "reachedCrs": null,
+          "nextCrs": "BHM",
+          "scheduledTime": "0750",
+          "problem": true,
+          "statusLabel": "delayed",
+          "delayMinutes": 25,
+          "trainLength": 6,
+          "stops": [
+            { "crs": "BHM", "publicArr": null, "publicDep": "0750", "forecastArr": null, "forecastDep": null, "platform": null, "platformSuppressed": false, "trainLength": null },
+            { "crs": "SOL", "publicArr": "0805", "publicDep": "0805", "forecastArr": "0830", "forecastDep": "0830", "platform": "3", "platformSuppressed": false, "trainLength": 6 },
+            { "crs": "WVH", "publicArr": "0830", "publicDep": null, "forecastArr": null, "forecastDep": null, "platform": null, "platformSuppressed": false, "trainLength": null }
+          ],
+          "updates": [],
+          "eventTags": []
+        }
+      }
+    ]
+  }
+}

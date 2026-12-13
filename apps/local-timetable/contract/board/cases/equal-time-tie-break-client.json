@@ -1,0 +1,47 @@
+{
+  "caseId": "equal-time-tie-break-client",
+  "description": "Client side of equal-time-tie-break: rows with the same scheduled time are displayed by destination CRS, then platform, then row key. The answer is given in a shuffled order on purpose; the display order is LIC, WVH platform 1 (g-t3, g-t4), WVH platform 2.",
+  "scope": ["android", "web"],
+  "now": { "date": "261214", "time": "0930" },
+  "cutover": "0400",
+  "rows": {
+    "answer": {
+      "calendarDate": "261214",
+      "serviceDate": "261214",
+      "cutover": "0400",
+      "crs": "SOL",
+      "hasMoreBefore": false,
+      "hasMoreAfter": false,
+      "earlierCount": 0,
+      "appliedLimit": 200,
+      "ceilingCut": false,
+      "trains": [
+        { "serviceGuid": "g-t1", "trainUid": "U-T1", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "1000", "board": { "publicArr": "1000", "publicDep": "1000", "forecastArr": null, "forecastDep": null, "arr": "1000", "dep": "1000", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1030" }] },
+        { "serviceGuid": "g-t4", "trainUid": "U-T4", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "1000", "board": { "publicArr": "1000", "publicDep": "1000", "forecastArr": null, "forecastDep": null, "arr": "1000", "dep": "1000", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1030" }] },
+        { "serviceGuid": "g-t3", "trainUid": "U-T3", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "1000", "board": { "publicArr": "1000", "publicDep": "1000", "forecastArr": null, "forecastDep": null, "arr": "1000", "dep": "1000", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1030" }] },
+        { "serviceGuid": "g-t2", "trainUid": "U-T2", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "LIC", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "1000", "board": { "publicArr": "1000", "publicDep": "1000", "forecastArr": null, "forecastDep": null, "arr": "1000", "dep": "1000", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "LIC", "time": "1030" }] }
+      ]
+    }
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures" }
+  ],
+  "expected": {
+    "android": {
+      "rows": [
+        { "key": "g-t2:0", "scheduledHhmm": "1000", "expectedHhmm": null, "effectiveKey": 360, "cancelled": false, "upcoming": true, "section": "upcoming" },
+        { "key": "g-t3:0", "scheduledHhmm": "1000", "expectedHhmm": null, "effectiveKey": 360, "cancelled": false, "upcoming": true, "section": "upcoming" },
+        { "key": "g-t4:0", "scheduledHhmm": "1000", "expectedHhmm": null, "effectiveKey": 360, "cancelled": false, "upcoming": true, "section": "upcoming" },
+        { "key": "g-t1:0", "scheduledHhmm": "1000", "expectedHhmm": null, "effectiveKey": 360, "cancelled": false, "upcoming": true, "section": "upcoming" }
+      ]
+    },
+    "web": {
+      "rows": [
+        { "key": "g-t2:0", "boardTime": "1000", "cancelled": false, "upcoming": true },
+        { "key": "g-t3:0", "boardTime": "1000", "cancelled": false, "upcoming": true },
+        { "key": "g-t4:0", "boardTime": "1000", "cancelled": false, "upcoming": true },
+        { "key": "g-t1:0", "boardTime": "1000", "cancelled": false, "upcoming": true }
+      ]
+    }
+  }
+}

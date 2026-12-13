@@ -1,0 +1,47 @@
+{
+  "caseId": "early-forecast-null-time",
+  "description": "An early forecast across midnight must not create a false rollover: g-z1 is scheduled 00:05 and forecast 23:58, which is 7 minutes early the short way round, not 23 hours 53 late. The delay at the call is 0 (an early train is not delayed, D14), so the effective key is the scheduled key 1205 and the row keeps its place. delayMinutes (the service's largest lateness) is -7 and statusLabel is delayed, as today's code reports. g-z2 has a live record with no forecast times (null-time stop) and a pass-through stop with no times; neither creates a delay, and the pass is not a row or a nextCall.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "2330" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-z2", "trainUid": "U-Z2", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "2335", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0010", "publicDep": "0010", "platform": null, "live": { "runDate": "261214", "forecastArr": null, "forecastDep": null, "platform": "2", "trainLength": null } },
+        { "crs": "LIC", "kind": "pass", "publicArr": null, "publicDep": null, "platform": null },
+        { "crs": "WVH", "kind": "call", "publicArr": "0035", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-z1", "trainUid": "U-Z1", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "2340", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0005", "publicDep": "0005", "platform": "1", "live": { "runDate": "261214", "forecastArr": "2358", "forecastDep": "2358", "platform": "1", "trainLength": null } },
+        { "crs": "WVH", "kind": "call", "publicArr": "0030", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": false,
+          "hasMoreAfter": false,
+          "earlierCount": 0,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-z1", "trainUid": "U-Z1", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "delayed", "problem": true, "delayMinutes": -7, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "2358", "board": { "publicArr": "0005", "publicDep": "0005", "forecastArr": "2358", "forecastDep": "2358", "arr": "2358", "dep": "2358", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0030" }] },
+            { "serviceGuid": "g-z2", "trainUid": "U-Z2", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0010", "board": { "publicArr": "0010", "publicDep": "0010", "forecastArr": null, "forecastDep": null, "arr": "0010", "dep": "0010", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0035" }] }
+          ]
+        }
+      }
+    ]
+  }
+}

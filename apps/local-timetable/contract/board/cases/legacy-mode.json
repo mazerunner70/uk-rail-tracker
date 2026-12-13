@@ -1,0 +1,57 @@
+{
+  "caseId": "legacy-mode",
+  "description": "Legacy mode: a request with none of mode, after, before or limit gets today's answer with three changes: serviceDate (equal to calendarDate), cutover and a per-row runDate are added; a service that only passes the station is dropped (g-y4); and live values recorded for another run date no longer show. Rows are one per service, ordered by board time, with no callIndex, no nextCalls and no paging fields; only today's calendar date is read, so g-y5 (run date 261215) is not returned. A cancelled row keeps a null serviceGuid and its cancellationLabel. An unknown crs in this mode is an empty 200 (see unknown-crs).",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-y3", "trainUid": "U-Y3", "runDates": ["261214"], "cancelledOn": ["261214"], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0900", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0915", "publicDep": "0915", "platform": "3" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0940", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-y1", "trainUid": "U-Y1", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0750", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0805", "publicDep": "0805", "platform": "1", "live": { "runDate": "261215", "forecastArr": "0830", "forecastDep": "0830", "platform": "9", "trainLength": 8 } },
+        { "crs": "WVH", "kind": "call", "publicArr": "0830", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-y2", "trainUid": "U-Y2", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0640", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0655", "publicDep": "0655", "platform": null, "live": { "runDate": "261214", "forecastArr": "0705", "forecastDep": "0705", "platform": "2", "trainLength": null } },
+        { "crs": "WVH", "kind": "call", "publicArr": "0720", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-y4", "trainUid": "U-Y4", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0850", "platform": null },
+        { "crs": "SOL", "kind": "pass", "publicArr": null, "publicDep": null, "platform": null },
+        { "crs": "WVH", "kind": "call", "publicArr": "0920", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-y5", "trainUid": "U-Y5", "runDates": ["261215"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0800", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0815", "publicDep": "0815", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0840", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "trains": [
+            { "serviceGuid": "g-y2", "trainUid": "U-Y2", "runDate": "261214", "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "delayed", "problem": true, "delayMinutes": 10, "reachedCrs": "BHM", "nextCrs": "SOL", "boardTime": "0705", "board": { "publicArr": "0655", "publicDep": "0655", "forecastArr": "0705", "forecastDep": "0705", "arr": "0705", "dep": "0705", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [] },
+            { "serviceGuid": "g-y1", "trainUid": "U-Y1", "runDate": "261214", "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0805", "board": { "publicArr": "0805", "publicDep": "0805", "forecastArr": null, "forecastDep": null, "arr": "0805", "dep": "0805", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [] },
+            { "serviceGuid": null, "trainUid": "U-Y3", "runDate": "261214", "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "cancelled", "problem": true, "delayMinutes": null, "reachedCrs": null, "nextCrs": null, "boardTime": "0915", "board": { "publicArr": "0915", "publicDep": "0915", "forecastArr": null, "forecastDep": null, "arr": "0915", "dep": "0915", "platform": "3", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "cancellationLabel": "cancelled" }
+          ]
+        }
+      }
+    ]
+  }
+}

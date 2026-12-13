@@ -1,0 +1,10 @@
+{
+  "caseId": "rows-neither",
+  "description": "Holds neither services nor answer in rows.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "rows": {},
+  "requests": [{ "kind": "board", "crs": "SOL", "mode": "departures" }],
+  "expected": { "server": [{ "status": 200, "body": {} }] }
+}

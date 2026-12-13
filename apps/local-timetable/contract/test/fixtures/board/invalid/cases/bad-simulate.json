@@ -1,0 +1,11 @@
+{
+  "caseId": "bad-simulate",
+  "description": "Simulates an unavailable reason that is not in reasons.json.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "simulate": { "unavailable": "on-fire" },
+  "rows": { "services": [] },
+  "requests": [{ "kind": "board", "crs": "SOL", "mode": "departures" }],
+  "expected": { "server": [{ "status": 503, "body": { "reason": "on-fire" } }] }
+}

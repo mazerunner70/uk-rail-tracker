@@ -1,0 +1,38 @@
+{
+  "caseId": "known-station-no-calls",
+  "description": "SOL is a known station (in the geo file) with no calls in the service day: the answer is an empty 200, not a 400. The paging fields are all zero or false.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "stations": { "geo": ["BHM", "SOL", "WVH"], "timetable": ["BHM", "WVH"] },
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-nc", "trainUid": "U-NC", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0750", "platform": null },
+        { "crs": "WVH", "kind": "call", "publicArr": "0830", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": false,
+          "hasMoreAfter": false,
+          "earlierCount": 0,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": []
+        }
+      }
+    ]
+  }
+}

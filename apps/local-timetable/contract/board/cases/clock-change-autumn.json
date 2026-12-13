@@ -1,0 +1,56 @@
+{
+  "caseId": "clock-change-autumn",
+  "description": "Last Sunday of October 2027 (31 Oct), clocks go back at 02:00 (BST) so 01:00 to 01:59 happens twice. Times and keys are wall-clock and cannot tell the two passes apart. 'Next 60 min' at the first 01:30 (after=0130, before=0231) holds wall-clock 01:30 to 02:31, so it includes the 02:15 call, which is more than 60 real minutes ahead (01:30 BST to 02:15 GMT is 105 minutes). KNOWN DIVERGENCE (D15, accepted): the expected value records the wall-clock behaviour, not the real-time one.",
+  "scope": ["server"],
+  "now": { "date": "271031", "time": "0130" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-a3", "trainUid": "U-A3", "runDates": ["271031"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0220", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0240", "publicDep": "0240", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0305", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-a0", "trainUid": "U-A0", "runDates": ["271031"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0040", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0100", "publicDep": "0100", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0120", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-a2", "trainUid": "U-A2", "runDates": ["271031"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0155", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0215", "publicDep": "0215", "platform": "2" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0235", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-a1", "trainUid": "U-A1", "runDates": ["271031"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0125", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0145", "publicDep": "0145", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0205", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures", "after": "0130", "before": "0231" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "271031",
+          "serviceDate": "271030",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": true,
+          "hasMoreAfter": true,
+          "earlierCount": 1,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-a1", "trainUid": "U-A1", "runDate": "271031", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": "BHM", "nextCrs": "SOL", "boardTime": "0145", "board": { "publicArr": "0145", "publicDep": "0145", "forecastArr": null, "forecastDep": null, "arr": "0145", "dep": "0145", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0205" }] },
+            { "serviceGuid": "g-a2", "trainUid": "U-A2", "runDate": "271031", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0215", "board": { "publicArr": "0215", "publicDep": "0215", "forecastArr": null, "forecastDep": null, "arr": "0215", "dep": "0215", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0235" }] }
+          ]
+        }
+      }
+    ]
+  }
+}

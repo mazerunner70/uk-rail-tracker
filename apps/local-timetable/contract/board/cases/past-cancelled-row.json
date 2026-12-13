@@ -1,0 +1,52 @@
+{
+  "caseId": "past-cancelled-row",
+  "description": "A cancelled call is kept in the answer even when its time is already past (08:30 at now 09:00). A cancelled row has serviceGuid null, trainUid present, problem true, no delay and reached/next null (a cancelled service has no live position). Cancellation comes from the schedule for that run date.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0900" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-p1", "trainUid": "U-P1", "runDates": ["261214"], "cancelledOn": ["261214"], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0815", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0830", "publicDep": "0830", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0855", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-p2", "trainUid": "U-P2", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0915", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0930", "publicDep": "0930", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0955", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-p3", "trainUid": "U-P3", "runDates": ["261214"], "cancelledOn": ["261214"], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0925", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0940", "publicDep": "0940", "platform": "2" },
+        { "crs": "WVH", "kind": "call", "publicArr": "1005", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": false,
+          "hasMoreAfter": false,
+          "earlierCount": 0,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": null, "trainUid": "U-P1", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "cancelled", "problem": true, "delayMinutes": null, "reachedCrs": null, "nextCrs": null, "boardTime": "0830", "board": { "publicArr": "0830", "publicDep": "0830", "forecastArr": null, "forecastDep": null, "arr": "0830", "dep": "0830", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "cancellationLabel": "cancelled", "nextCalls": [{ "crs": "WVH", "time": "0855" }] },
+            { "serviceGuid": "g-p2", "trainUid": "U-P2", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0930", "board": { "publicArr": "0930", "publicDep": "0930", "forecastArr": null, "forecastDep": null, "arr": "0930", "dep": "0930", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0955" }] },
+            { "serviceGuid": null, "trainUid": "U-P3", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "cancelled", "problem": true, "delayMinutes": null, "reachedCrs": null, "nextCrs": null, "boardTime": "0940", "board": { "publicArr": "0940", "publicDep": "0940", "forecastArr": null, "forecastDep": null, "arr": "0940", "dep": "0940", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "cancellationLabel": "cancelled", "nextCalls": [{ "crs": "WVH", "time": "1005" }] }
+          ]
+        }
+      }
+    ]
+  }
+}

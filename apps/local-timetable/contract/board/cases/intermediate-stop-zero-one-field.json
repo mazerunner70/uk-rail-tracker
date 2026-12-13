@@ -1,0 +1,46 @@
+{
+  "caseId": "intermediate-stop-zero-one-field",
+  "description": "An intermediate stop with a 0000 in one field only (Data rule 1, Rule B). g-m1 at SOL has arrival 2201 and departure 0000: the 0000 field is no time (publicDep null), the stop is a public call by its arrival, and it sorts at 22:01, not at 00:00. g-m2 at SOL has arrival 2359 and departure 0000: the 0000 is a real midnight departure and is kept, so the row is at 00:00 (key 1200) after g-m1. The request has no mode, so a call uses its departure if it has one, else its arrival.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "2100" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-m2", "trainUid": "U-M2", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "2340", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "2359", "publicDep": "0000", "platform": "2" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0020", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-m1", "trainUid": "U-M1", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "2150", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "2201", "publicDep": "0000", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "2230", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "limit": "10" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": false,
+          "hasMoreAfter": false,
+          "earlierCount": 0,
+          "appliedLimit": 10,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-m1", "trainUid": "U-M1", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "2201", "board": { "publicArr": "2201", "publicDep": null, "forecastArr": null, "forecastDep": null, "arr": "2201", "dep": null, "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "2230" }] },
+            { "serviceGuid": "g-m2", "trainUid": "U-M2", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0000", "board": { "publicArr": "2359", "publicDep": "0000", "forecastArr": null, "forecastDep": null, "arr": "2359", "dep": "0000", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0020" }] }
+          ]
+        }
+      }
+    ]
+  }
+}

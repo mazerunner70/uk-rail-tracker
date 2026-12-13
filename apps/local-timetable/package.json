@@ -16,7 +16,9 @@
     "mca-sync:aws": "bash scripts/mca-sync-aws.sh",
     "mca-upload:aws": "bash scripts/mca-upload-aws.sh",
     "schematic-process:aws": "bash scripts/schematic-process-aws.sh",
-    "logs:server": "bash scripts/show-server-logs.sh"
+    "logs:server": "bash scripts/show-server-logs.sh",
+    "check:catalogue": "pnpm --dir contract check:catalogue",
+    "test:contract": "pnpm --dir contract test"
   },
   "license": "ISC"
 }

@@ -1,0 +1,45 @@
+{
+  "caseId": "delayed-0355-at-0400",
+  "description": "A 03:55 train expected 04:05 (run date 261214, effective key 1445) belongs to the service day that ends at the 04:00 cutover. At now 04:00 on 15 Dec the service day is 261215 and the train is no longer on the board (selection is by the scheduled physical time of the call, ADR-017). Only the 08:30 train of 15 Dec is returned. See delayed-0355-at-0400-client for the view at 03:58, before the cutover.",
+  "scope": ["server"],
+  "now": { "date": "261215", "time": "0400" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-k1", "trainUid": "U-K1", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "2350", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0355", "publicDep": "0355", "platform": "1", "live": { "runDate": "261214", "forecastArr": "0405", "forecastDep": "0405", "platform": "1", "trainLength": null } },
+        { "crs": "WVH", "kind": "call", "publicArr": "0420", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-k2", "trainUid": "U-K2", "runDates": ["261215"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0815", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0830", "publicDep": "0830", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0855", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261215",
+          "serviceDate": "261215",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": false,
+          "hasMoreAfter": false,
+          "earlierCount": 0,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-k2", "trainUid": "U-K2", "runDate": "261215", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0830", "board": { "publicArr": "0830", "publicDep": "0830", "forecastArr": null, "forecastDep": null, "arr": "0830", "dep": "0830", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0855" }] }
+          ]
+        }
+      }
+    ]
+  }
+}

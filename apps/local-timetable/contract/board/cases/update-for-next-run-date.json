@@ -1,0 +1,86 @@
+{
+  "caseId": "update-for-next-run-date",
+  "description": "A live update recorded for the next run date (261215) must not touch the earlier run date. g-u runs on 261214 and 261215 and has a forecast of 08:30 (platform 3, 6 coaches) recorded for 261215 only. The board at 07:00 on 261214 shows the 261214 row on time with scheduled times, the planned platform and no length; /service with runDate 261214 shows the same; /service with runDate 261215 shows the forecast, the platform and the length (delay 25).",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-u", "trainUid": "U-U", "runDates": ["261214", "261215"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0750", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0805", "publicDep": "0805", "platform": "1", "live": { "runDate": "261215", "forecastArr": "0830", "forecastDep": "0830", "platform": "3", "trainLength": 6 } },
+        { "crs": "WVH", "kind": "call", "publicArr": "0830", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures" },
+    { "kind": "service", "guid": "g-u", "runDate": "261214" },
+    { "kind": "service", "guid": "g-u", "runDate": "261215" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": false,
+          "hasMoreAfter": false,
+          "earlierCount": 0,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-u", "trainUid": "U-U", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0805", "board": { "publicArr": "0805", "publicDep": "0805", "forecastArr": null, "forecastDep": null, "arr": "0805", "dep": "0805", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0830" }] }
+          ]
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "serviceGuid": "g-u",
+          "originCrs": "BHM",
+          "destCrs": "WVH",
+          "reachedCrs": null,
+          "nextCrs": "BHM",
+          "scheduledTime": "0750",
+          "problem": false,
+          "statusLabel": "on time",
+          "delayMinutes": null,
+          "trainLength": null,
+          "stops": [
+            { "crs": "BHM", "publicArr": null, "publicDep": "0750", "forecastArr": null, "forecastDep": null, "platform": null, "platformSuppressed": false, "trainLength": null },
+            { "crs": "SOL", "publicArr": "0805", "publicDep": "0805", "forecastArr": null, "forecastDep": null, "platform": "1", "platformSuppressed": false, "trainLength": null },
+            { "crs": "WVH", "publicArr": "0830", "publicDep": null, "forecastArr": null, "forecastDep": null, "platform": null, "platformSuppressed": false, "trainLength": null }
+          ],
+          "updates": [],
+          "eventTags": []
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "serviceGuid": "g-u",
+          "originCrs": "BHM",
+          "destCrs": "WVH",
+          "reachedCrs": null,
+          "nextCrs": "BHM",
+          "scheduledTime": "0750",
+          "problem": true,
+          "statusLabel": "delayed",
+          "delayMinutes": 25,
+          "trainLength": 6,
+          "stops": [
+            { "crs": "BHM", "publicArr": null, "publicDep": "0750", "forecastArr": null, "forecastDep": null, "platform": null, "platformSuppressed": false, "trainLength": null },
+            { "crs": "SOL", "publicArr": "0805", "publicDep": "0805", "forecastArr": "0830", "forecastDep": "0830", "platform": "3", "platformSuppressed": false, "trainLength": 6 },
+            { "crs": "WVH", "publicArr": "0830", "publicDep": null, "forecastArr": null, "forecastDep": null, "platform": null, "platformSuppressed": false, "trainLength": null }
+          ],
+          "updates": [],
+          "eventTags": []
+        }
+      }
+    ]
+  }
+}

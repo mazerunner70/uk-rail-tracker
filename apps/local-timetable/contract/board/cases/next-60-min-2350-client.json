@@ -1,0 +1,39 @@
+{
+  "caseId": "next-60-min-2350-client",
+  "description": "Client side of next-60-min-2350: the answer for the window 2350 to 0051 projects to four rows in service-day order, all upcoming at now 23:50 (effective key 1190 is at the key of now, so 'at or after' holds). The window is now to now+61 minutes, so now+60 (00:50) is shown and now+61 (00:51) is not in the answer.",
+  "scope": ["android"],
+  "now": { "date": "261214", "time": "2350" },
+  "cutover": "0400",
+  "rows": {
+    "answer": {
+      "calendarDate": "261214",
+      "serviceDate": "261214",
+      "cutover": "0400",
+      "crs": "SOL",
+      "hasMoreBefore": true,
+      "hasMoreAfter": true,
+      "earlierCount": 2,
+      "appliedLimit": 200,
+      "ceilingCut": false,
+      "trains": [
+        { "serviceGuid": "g-w1", "trainUid": "U-W1", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": "SOL", "nextCrs": "WVH", "boardTime": "2350", "board": { "publicArr": "2350", "publicDep": "2350", "forecastArr": null, "forecastDep": null, "arr": "2350", "dep": "2350", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0010" }] },
+        { "serviceGuid": "g-w2", "trainUid": "U-W2", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": "BHM", "nextCrs": "SOL", "boardTime": "0020", "board": { "publicArr": "0020", "publicDep": "0020", "forecastArr": null, "forecastDep": null, "arr": "0020", "dep": "0020", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0040" }] },
+        { "serviceGuid": "g-w3", "trainUid": "U-W3", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": "BHM", "nextCrs": "SOL", "boardTime": "0049", "board": { "publicArr": "0049", "publicDep": "0049", "forecastArr": null, "forecastDep": null, "arr": "0049", "dep": "0049", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0109" }] },
+        { "serviceGuid": "g-w4", "trainUid": "U-W4", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": "BHM", "nextCrs": "SOL", "boardTime": "0050", "board": { "publicArr": "0050", "publicDep": "0050", "forecastArr": null, "forecastDep": null, "arr": "0050", "dep": "0050", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0110" }] }
+      ]
+    }
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures", "after": "2350", "before": "0051" }
+  ],
+  "expected": {
+    "android": {
+      "rows": [
+        { "key": "g-w1:0", "scheduledHhmm": "2350", "expectedHhmm": null, "effectiveKey": 1190, "cancelled": false, "upcoming": true, "section": "upcoming" },
+        { "key": "g-w2:0", "scheduledHhmm": "0020", "expectedHhmm": null, "effectiveKey": 1220, "cancelled": false, "upcoming": true, "section": "upcoming" },
+        { "key": "g-w3:0", "scheduledHhmm": "0049", "expectedHhmm": null, "effectiveKey": 1249, "cancelled": false, "upcoming": true, "section": "upcoming" },
+        { "key": "g-w4:0", "scheduledHhmm": "0050", "expectedHhmm": null, "effectiveKey": 1250, "cancelled": false, "upcoming": true, "section": "upcoming" }
+      ]
+    }
+  }
+}

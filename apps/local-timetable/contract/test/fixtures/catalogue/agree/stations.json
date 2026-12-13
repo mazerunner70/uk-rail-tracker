@@ -1,0 +1,7 @@
+{
+  "stations": [
+    { "name": "Alpha Town", "crsCode": "AAA", "location": { "latitude": 51.5, "longitude": -0.1 } },
+    { "name": "Beta Cross", "crsCode": "BBB", "location": { "latitude": 52.25, "longitude": -1.5 } },
+    { "name": "Gamma Road", "crsCode": "CCC", "location": { "latitude": 53, "longitude": -2 } }
+  ]
+}

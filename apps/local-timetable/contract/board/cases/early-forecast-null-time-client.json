@@ -1,0 +1,41 @@
+{
+  "caseId": "early-forecast-null-time-client",
+  "description": "Client side of early-forecast-null-time: the 00:05 train forecast 23:58 keeps effective key 1205 (the early forecast adds no delay and does not roll over to the next day), so it stays in front of the 00:10 train, and both are upcoming at 23:30 (key of now 1170). expectedHhmm keeps the forecast (2358) apart from the scheduled time (0005).",
+  "scope": ["android", "web"],
+  "now": { "date": "261214", "time": "2330" },
+  "cutover": "0400",
+  "rows": {
+    "answer": {
+      "calendarDate": "261214",
+      "serviceDate": "261214",
+      "cutover": "0400",
+      "crs": "SOL",
+      "hasMoreBefore": false,
+      "hasMoreAfter": false,
+      "earlierCount": 0,
+      "appliedLimit": 200,
+      "ceilingCut": false,
+      "trains": [
+        { "serviceGuid": "g-z1", "trainUid": "U-Z1", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "delayed", "problem": true, "delayMinutes": -7, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "2358", "board": { "publicArr": "0005", "publicDep": "0005", "forecastArr": "2358", "forecastDep": "2358", "arr": "2358", "dep": "2358", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0030" }] },
+        { "serviceGuid": "g-z2", "trainUid": "U-Z2", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0010", "board": { "publicArr": "0010", "publicDep": "0010", "forecastArr": null, "forecastDep": null, "arr": "0010", "dep": "0010", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0035" }] }
+      ]
+    }
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures" }
+  ],
+  "expected": {
+    "android": {
+      "rows": [
+        { "key": "g-z1:0", "scheduledHhmm": "0005", "expectedHhmm": "2358", "effectiveKey": 1205, "cancelled": false, "upcoming": true, "section": "upcoming" },
+        { "key": "g-z2:0", "scheduledHhmm": "0010", "expectedHhmm": null, "effectiveKey": 1210, "cancelled": false, "upcoming": true, "section": "upcoming" }
+      ]
+    },
+    "web": {
+      "rows": [
+        { "key": "g-z1:0", "boardTime": "2358", "cancelled": false, "upcoming": true },
+        { "key": "g-z2:0", "boardTime": "0010", "cancelled": false, "upcoming": true }
+      ]
+    }
+  }
+}

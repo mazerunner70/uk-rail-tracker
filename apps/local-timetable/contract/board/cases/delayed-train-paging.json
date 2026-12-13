@@ -1,0 +1,98 @@
+{
+  "caseId": "delayed-train-paging",
+  "description": "AC5.2.4. Now is 18:45 (key 885). g-q2 is scheduled 18:30 and expected 18:50: effective key 890, so it is in the page [1845,1855) and never in the strip (before=1845). g-q3 is scheduled 18:45 and expected 18:40 (early): the delay at the call is 0, so its effective key is 885 and it is in the same page, not the strip. Across the three requests (strip, first page, next page) every train appears exactly once. delayMinutes is the largest lateness anywhere on the service, which is -5 for the early train (statusLabel delayed, as today).",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "1845" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-q5", "trainUid": "U-Q5", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "1845", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "1900", "publicDep": "1900", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "1925", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-q2", "trainUid": "U-Q2", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "1815", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "1830", "publicDep": "1830", "platform": "1", "live": { "runDate": "261214", "forecastArr": "1850", "forecastDep": "1850", "platform": "1", "trainLength": null } },
+        { "crs": "WVH", "kind": "call", "publicArr": "1855", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-q4", "trainUid": "U-Q4", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "1840", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "1855", "publicDep": "1855", "platform": "2" },
+        { "crs": "WVH", "kind": "call", "publicArr": "1920", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-q1", "trainUid": "U-Q1", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "1825", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "1840", "publicDep": "1840", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "1905", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-q3", "trainUid": "U-Q3", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "1830", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "1845", "publicDep": "1845", "platform": "2", "live": { "runDate": "261214", "forecastArr": "1840", "forecastDep": "1840", "platform": "2", "trainLength": null } },
+        { "crs": "WVH", "kind": "call", "publicArr": "1910", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures", "before": "1845" },
+    { "kind": "board", "crs": "SOL", "mode": "departures", "after": "1845", "before": "1855" },
+    { "kind": "board", "crs": "SOL", "mode": "departures", "after": "1855" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": false,
+          "hasMoreAfter": true,
+          "earlierCount": 0,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-q1", "trainUid": "U-Q1", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": "SOL", "nextCrs": "WVH", "boardTime": "1840", "board": { "publicArr": "1840", "publicDep": "1840", "forecastArr": null, "forecastDep": null, "arr": "1840", "dep": "1840", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1905" }] }
+          ]
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": true,
+          "hasMoreAfter": true,
+          "earlierCount": 1,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-q3", "trainUid": "U-Q3", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "delayed", "problem": true, "delayMinutes": -5, "reachedCrs": "SOL", "nextCrs": "WVH", "boardTime": "1840", "board": { "publicArr": "1845", "publicDep": "1845", "forecastArr": "1840", "forecastDep": "1840", "arr": "1840", "dep": "1840", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1910" }] },
+            { "serviceGuid": "g-q2", "trainUid": "U-Q2", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "delayed", "problem": true, "delayMinutes": 20, "reachedCrs": "BHM", "nextCrs": "SOL", "boardTime": "1850", "board": { "publicArr": "1830", "publicDep": "1830", "forecastArr": "1850", "forecastDep": "1850", "arr": "1850", "dep": "1850", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1855" }] }
+          ]
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": true,
+          "hasMoreAfter": false,
+          "earlierCount": 3,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-q4", "trainUid": "U-Q4", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": "BHM", "nextCrs": "SOL", "boardTime": "1855", "board": { "publicArr": "1855", "publicDep": "1855", "forecastArr": null, "forecastDep": null, "arr": "1855", "dep": "1855", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1920" }] },
+            { "serviceGuid": "g-q5", "trainUid": "U-Q5", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": "BHM", "nextCrs": "SOL", "boardTime": "1900", "board": { "publicArr": "1900", "publicDep": "1900", "forecastArr": null, "forecastDep": null, "arr": "1900", "dep": "1900", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1925" }] }
+          ]
+        }
+      }
+    ]
+  }
+}

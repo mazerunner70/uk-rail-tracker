@@ -1,0 +1,18 @@
+{
+  "caseId": "to-crs-equals-crs",
+  "description": "toCrs equal to crs is 400 in service-day mode (a train cannot be filtered to calls after itself). The wording of the error is not part of the contract.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "rows": {
+    "services": []
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures", "toCrs": "SOL" }
+  ],
+  "expected": {
+    "server": [
+      { "status": 400, "body": { "error": "toCrs must differ from crs" } }
+    ]
+  }
+}

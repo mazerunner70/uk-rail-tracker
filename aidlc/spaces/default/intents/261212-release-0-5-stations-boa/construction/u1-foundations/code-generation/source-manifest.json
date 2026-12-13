@@ -1,0 +1,30 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-foundations",
+  "version": 1,
+  "writes": [
+    { "path": ".editorconfig" },
+    { "path": ".github/workflows/local-timetable-ci.yml" },
+    { "path": ".github/workflows/local-timetable-android.yml" },
+    { "path": "docs/kdd/008-board-contract.md" },
+    { "path": "docs/kdd/README.md" },
+    { "path": "apps/local-timetable/contract/package.json" },
+    { "path": "apps/local-timetable/contract/tsconfig.json" },
+    { "path": "apps/local-timetable/contract/pnpm-lock.yaml" },
+    { "path": "apps/local-timetable/contract/README.md" },
+    { "path": "apps/local-timetable/contract/catalogue-known-issues.md" },
+    { "path": "apps/local-timetable/contract/src/" },
+    { "path": "apps/local-timetable/contract/scripts/" },
+    { "path": "apps/local-timetable/contract/test/" },
+    { "path": "apps/local-timetable/contract/board/" },
+    { "path": "apps/local-timetable/package.json" },
+    { "path": "apps/local-timetable/fe/package.json" },
+    { "path": "apps/local-timetable/fe/tsconfig.typecheck.json" },
+    { "path": "apps/local-timetable/server/package.json" },
+    { "path": "apps/local-timetable/android/domain/build.gradle.kts" },
+    { "path": "apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/contract/BoardContractFixtureReadTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/mapper/StationMappers.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/data/mapper/StationMappersTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/data/local/parse/StationsAssetVersionTest.kt" }
+  ]
+}

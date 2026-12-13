@@ -14,6 +14,7 @@
   },
   "scripts": {
     "build": "tsc",
+    "typecheck": "tsc --noEmit",
     "start": "node dist/main.js",
     "test": "METRO_LAYOUT_ENGINE=geo node --import tsx --test test/mca-load/*.test.ts test/timetable-query/*.test.ts test/kafka-overlay/*.test.ts",
     "test:mca-load": "METRO_LAYOUT_ENGINE=geo node --import tsx --test test/mca-load/*.test.ts",

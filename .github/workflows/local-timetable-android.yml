@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - "apps/local-timetable/android/**"
+      - "apps/local-timetable/contract/**"
       - ".github/workflows/local-timetable-android.yml"
   pull_request:
     paths:
       - "apps/local-timetable/android/**"
+      - "apps/local-timetable/contract/**"
       - ".github/workflows/local-timetable-android.yml"
 
 jobs:

@@ -1,0 +1,11 @@
+{
+  "case": {
+    "now": { "date": "261214", "time": "0700" },
+    "cutover": "0400",
+    "rows": { "services": [] }
+  },
+  "request": { "path": "/service", "query": { "guid": "g-none", "runDate": "261214" } },
+  "status": 404,
+  "statusKind": "not-found",
+  "body": { "error": "service not found" }
+}

@@ -1,0 +1,65 @@
+{
+  "caseId": "known-station-via-timetable",
+  "description": "ALE is not in the geo file but has a public call in the loaded timetable, so it is a known station and answers 200, both as crs and as toCrs (Data rule 2). A code that is in neither list (ZZZ) is not known and answers 400 (error wording is not part of the contract).",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "stations": { "geo": ["BHM", "SOL", "WVH"], "timetable": ["ALE", "BHM", "WVH"] },
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-k", "trainUid": "U-K", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0750", "platform": null },
+        { "crs": "ALE", "kind": "call", "publicArr": "0805", "publicDep": "0805", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0830", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "ALE", "mode": "departures" },
+    { "kind": "board", "crs": "BHM", "mode": "departures", "toCrs": "ALE" },
+    { "kind": "board", "crs": "ZZZ", "mode": "departures" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "ALE",
+          "hasMoreBefore": false,
+          "hasMoreAfter": false,
+          "earlierCount": 0,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-k", "trainUid": "U-K", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0805", "board": { "publicArr": "0805", "publicDep": "0805", "forecastArr": null, "forecastDep": null, "arr": "0805", "dep": "0805", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0830" }] }
+          ]
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "BHM",
+          "toCrs": "ALE",
+          "hasMoreBefore": false,
+          "hasMoreAfter": false,
+          "earlierCount": 0,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-k", "trainUid": "U-K", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0750", "board": { "publicArr": null, "publicDep": "0750", "forecastArr": null, "forecastDep": null, "arr": null, "dep": "0750", "platform": null, "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "ALE", "time": "0805" }, { "crs": "WVH", "time": "0830" }] }
+          ]
+        }
+      },
+      {
+        "status": 400,
+        "body": { "error": "unknown crs" }
+      }
+    ]
+  }
+}

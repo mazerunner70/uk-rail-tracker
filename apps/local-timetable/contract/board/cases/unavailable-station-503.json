@@ -1,0 +1,28 @@
+{
+  "caseId": "unavailable-station-503",
+  "description": "With the timetable unreadable (simulate unavailable: locked): a code that is not in the geo file (ALE) answers 503, not 400, because the server cannot tell; a code in the geo file (SOL) also answers 503 because the request reaches the database; a code in no list (ZZZ) answers 503 too for the same reason; an invalid mode still answers 400, because parameter validation runs before the 503 check; /service answers 503 as well.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "stations": { "geo": ["BHM", "SOL", "WVH"], "timetable": ["ALE", "BHM", "WVH"] },
+  "simulate": { "unavailable": "locked" },
+  "rows": {
+    "services": []
+  },
+  "requests": [
+    { "kind": "board", "crs": "ALE", "mode": "departures" },
+    { "kind": "board", "crs": "SOL", "mode": "departures" },
+    { "kind": "board", "crs": "ZZZ", "mode": "departures" },
+    { "kind": "board", "crs": "SOL", "mode": "sideways" },
+    { "kind": "service", "guid": "g-any", "runDate": "261214" }
+  ],
+  "expected": {
+    "server": [
+      { "status": 503, "body": { "reason": "locked" } },
+      { "status": 503, "body": { "reason": "locked" } },
+      { "status": 503, "body": { "reason": "locked" } },
+      { "status": 400, "body": { "error": "invalid mode" } },
+      { "status": 503, "body": { "reason": "locked" } }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "caseId": "service-leaves-pass-through-out",
+  "description": "/service for a service with a pass-through leaves the pass-through out of stops, whether it is marked pass (LIC) or stored with the raw 0000/0000 of an older database (SMW). The reached and next stops and scheduledTime are worked out from the public calls only.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-sp", "trainUid": "U-SP", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0750", "platform": null },
+        { "crs": "LIC", "kind": "pass", "publicArr": null, "publicDep": null, "platform": null },
+        { "crs": "SMW", "kind": "call", "publicArr": "0000", "publicDep": "0000", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0805", "publicDep": "0806", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0830", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "service", "guid": "g-sp", "runDate": "261214" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "serviceGuid": "g-sp",
+          "originCrs": "BHM",
+          "destCrs": "WVH",
+          "reachedCrs": null,
+          "nextCrs": "BHM",
+          "scheduledTime": "0750",
+          "problem": false,
+          "statusLabel": "on time",
+          "delayMinutes": null,
+          "trainLength": null,
+          "stops": [
+            { "crs": "BHM", "publicArr": null, "publicDep": "0750", "forecastArr": null, "forecastDep": null, "platform": null, "platformSuppressed": false, "trainLength": null },
+            { "crs": "SOL", "publicArr": "0805", "publicDep": "0806", "forecastArr": null, "forecastDep": null, "platform": "1", "platformSuppressed": false, "trainLength": null },
+            { "crs": "WVH", "publicArr": "0830", "publicDep": null, "forecastArr": null, "forecastDep": null, "platform": null, "platformSuppressed": false, "trainLength": null }
+          ],
+          "updates": [],
+          "eventTags": []
+        }
+      }
+    ]
+  }
+}
