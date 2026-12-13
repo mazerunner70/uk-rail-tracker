@@ -1,0 +1,82 @@
+{
+  "caseId": "loop-calls-twice",
+  "description": "A looping service calls at SOL twice (08:05 and 08:35), so it gives two rows with callIndex 0 and 1 and the keys g-l:0 and g-l:1. callIndex is counted before any filter. toCrs=WVH keeps only the first call (the train calls at WVH after it, not after the second); toCrs=LIC keeps both. nextCalls is not changed by the filter.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-l", "trainUid": "U-L", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0750", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0805", "publicDep": "0805", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0820", "publicDep": "0820", "platform": "3" },
+        { "crs": "SOL", "kind": "call", "publicArr": "0835", "publicDep": "0835", "platform": "2" },
+        { "crs": "LIC", "kind": "call", "publicArr": "0850", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures" },
+    { "kind": "board", "crs": "SOL", "mode": "departures", "toCrs": "WVH" },
+    { "kind": "board", "crs": "SOL", "mode": "departures", "toCrs": "LIC" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": false,
+          "hasMoreAfter": false,
+          "earlierCount": 0,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-l", "trainUid": "U-L", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "LIC", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0805", "board": { "publicArr": "0805", "publicDep": "0805", "forecastArr": null, "forecastDep": null, "arr": "0805", "dep": "0805", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0820" }, { "crs": "SOL", "time": "0835" }, { "crs": "LIC", "time": "0850" }] },
+            { "serviceGuid": "g-l", "trainUid": "U-L", "runDate": "261214", "callIndex": 1, "originCrs": "BHM", "destCrs": "LIC", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0835", "board": { "publicArr": "0835", "publicDep": "0835", "forecastArr": null, "forecastDep": null, "arr": "0835", "dep": "0835", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "LIC", "time": "0850" }] }
+          ]
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "toCrs": "WVH",
+          "hasMoreBefore": false,
+          "hasMoreAfter": false,
+          "earlierCount": 0,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-l", "trainUid": "U-L", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "LIC", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0805", "board": { "publicArr": "0805", "publicDep": "0805", "forecastArr": null, "forecastDep": null, "arr": "0805", "dep": "0805", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0820" }, { "crs": "SOL", "time": "0835" }, { "crs": "LIC", "time": "0850" }] }
+          ]
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "toCrs": "LIC",
+          "hasMoreBefore": false,
+          "hasMoreAfter": false,
+          "earlierCount": 0,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-l", "trainUid": "U-L", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "LIC", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0805", "board": { "publicArr": "0805", "publicDep": "0805", "forecastArr": null, "forecastDep": null, "arr": "0805", "dep": "0805", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0820" }, { "crs": "SOL", "time": "0835" }, { "crs": "LIC", "time": "0850" }] },
+            { "serviceGuid": "g-l", "trainUid": "U-L", "runDate": "261214", "callIndex": 1, "originCrs": "BHM", "destCrs": "LIC", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0835", "board": { "publicArr": "0835", "publicDep": "0835", "forecastArr": null, "forecastDep": null, "arr": "0835", "dep": "0835", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "LIC", "time": "0850" }] }
+          ]
+        }
+      }
+    ]
+  }
+}

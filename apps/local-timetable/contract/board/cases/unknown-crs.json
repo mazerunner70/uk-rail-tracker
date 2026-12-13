@@ -1,0 +1,25 @@
+{
+  "caseId": "unknown-crs",
+  "description": "A code that is not a known station is 400 in service-day mode, for crs and for toCrs; a missing and an empty crs are 400 too. In legacy mode (no mode, after, before or limit) an unknown crs gives an empty 200, as today. Error wording is not part of the contract.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "stations": { "geo": ["BHM", "SOL", "WVH"], "timetable": ["BHM", "WVH"] },
+  "rows": {
+    "services": []
+  },
+  "requests": [
+    { "kind": "board", "crs": "ZZZ", "mode": "departures" },
+    { "kind": "board", "crs": "SOL", "mode": "departures", "toCrs": "ZZZ" },
+    { "kind": "board", "crs": "", "mode": "departures" },
+    { "kind": "board", "crs": "ZZZ" }
+  ],
+  "expected": {
+    "server": [
+      { "status": 400, "body": { "error": "unknown crs" } },
+      { "status": 400, "body": { "error": "unknown toCrs" } },
+      { "status": 400, "body": { "error": "crs required" } },
+      { "status": 200, "body": { "calendarDate": "261214", "serviceDate": "261214", "cutover": "0400", "crs": "ZZZ", "trains": [] } }
+    ]
+  }
+}

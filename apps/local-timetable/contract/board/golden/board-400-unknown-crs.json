@@ -1,0 +1,7 @@
+{
+  "case": "unknown-crs",
+  "request": { "path": "/board", "query": { "crs": "ZZZ", "mode": "departures" } },
+  "status": 400,
+  "statusKind": "bad-request",
+  "body": { "error": "unknown crs" }
+}

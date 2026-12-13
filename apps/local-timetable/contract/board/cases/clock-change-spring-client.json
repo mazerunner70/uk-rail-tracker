@@ -1,0 +1,33 @@
+{
+  "caseId": "clock-change-spring-client",
+  "description": "Client side of clock-change-spring (28 Mar 2027, clocks forward): the key of now (00:30) is 1230 and the one row in the window, 00:45, is upcoming with key 1245. KNOWN DIVERGENCE (D15, accepted): keys are wall-clock minutes since 04:00, so the day is treated as 24 hours long although it has 23. The 02:15 train is not in this window (see the server case).",
+  "scope": ["android"],
+  "now": { "date": "270328", "time": "0030" },
+  "cutover": "0400",
+  "rows": {
+    "answer": {
+      "calendarDate": "270328",
+      "serviceDate": "270327",
+      "cutover": "0400",
+      "crs": "SOL",
+      "hasMoreBefore": true,
+      "hasMoreAfter": true,
+      "earlierCount": 1,
+      "appliedLimit": 200,
+      "ceilingCut": false,
+      "trains": [
+        { "serviceGuid": "g-c1", "trainUid": "U-C1", "runDate": "270328", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": "BHM", "nextCrs": "SOL", "boardTime": "0045", "board": { "publicArr": "0045", "publicDep": "0045", "forecastArr": null, "forecastDep": null, "arr": "0045", "dep": "0045", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0110" }] }
+      ]
+    }
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures", "after": "0030", "before": "0131" }
+  ],
+  "expected": {
+    "android": {
+      "rows": [
+        { "key": "g-c1:0", "scheduledHhmm": "0045", "expectedHhmm": null, "effectiveKey": 1245, "cancelled": false, "upcoming": true, "section": "upcoming" }
+      ]
+    }
+  }
+}

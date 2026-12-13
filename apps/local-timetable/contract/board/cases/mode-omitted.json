@@ -1,0 +1,50 @@
+{
+  "caseId": "mode-omitted",
+  "description": "With mode omitted (service-day mode because limit is present) every public call is kept, as today's board does. A call uses its public departure if it has one, else its public arrival: g-s1 and g-s2 use their departures (10:00, 10:11), g-s3 (terminating) uses its arrival (10:20). nextCalls is the next 3 calls after the call (none for the terminating call). limit 10 is applied as given.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0930" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-s3", "trainUid": "U-S3", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0955", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "1020", "publicDep": null, "platform": "3" }
+      ] },
+      { "serviceGuid": "g-s1", "trainUid": "U-S1", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "SOL", "kind": "call", "publicArr": null, "publicDep": "1000", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "1030", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-s2", "trainUid": "U-S2", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0950", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "1010", "publicDep": "1011", "platform": "2" },
+        { "crs": "WVH", "kind": "call", "publicArr": "1040", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "limit": "10" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": false,
+          "hasMoreAfter": false,
+          "earlierCount": 0,
+          "appliedLimit": 10,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-s1", "trainUid": "U-S1", "runDate": "261214", "callIndex": 0, "originCrs": "SOL", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "SOL", "boardTime": "1000", "board": { "publicArr": null, "publicDep": "1000", "forecastArr": null, "forecastDep": null, "arr": null, "dep": "1000", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1030" }] },
+            { "serviceGuid": "g-s2", "trainUid": "U-S2", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "1011", "board": { "publicArr": "1010", "publicDep": "1011", "forecastArr": null, "forecastDep": null, "arr": "1010", "dep": "1011", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1040" }] },
+            { "serviceGuid": "g-s3", "trainUid": "U-S3", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "SOL", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "1020", "board": { "publicArr": "1020", "publicDep": null, "forecastArr": null, "forecastDep": null, "arr": "1020", "dep": null, "platform": "3", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [] }
+          ]
+        }
+      }
+    ]
+  }
+}

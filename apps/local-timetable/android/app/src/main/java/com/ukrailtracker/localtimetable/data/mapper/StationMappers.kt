@@ -27,7 +27,8 @@ fun StationEntity.toDomain(): Station {
     }
     return Station(
         crsCode = crsCode,
-        name = name,
+        // Six bundled names carry a trailing space; trim the ends only, keep internal spacing (AC5.5.1).
+        name = name.trim(),
         latitude = latitude,
         longitude = longitude,
         operatorName = operatorName,

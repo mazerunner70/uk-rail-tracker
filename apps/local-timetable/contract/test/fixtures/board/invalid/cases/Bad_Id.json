@@ -1,0 +1,10 @@
+{
+  "caseId": "Bad_Id",
+  "description": "Has a caseId that is not lowercase words joined by hyphens.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "rows": { "services": [] },
+  "requests": [{ "kind": "board", "crs": "SOL", "mode": "departures" }],
+  "expected": { "server": [{ "status": 200, "body": {} }] }
+}

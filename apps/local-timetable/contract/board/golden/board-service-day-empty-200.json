@@ -1,0 +1,22 @@
+{
+  "case": {
+    "now": { "date": "261214", "time": "0700" },
+    "cutover": "0400",
+    "rows": { "services": [] }
+  },
+  "request": { "path": "/board", "query": { "crs": "SOL", "mode": "departures" } },
+  "status": 200,
+  "statusKind": "empty",
+  "body": {
+    "calendarDate": "261214",
+    "serviceDate": "261214",
+    "cutover": "0400",
+    "crs": "SOL",
+    "hasMoreBefore": false,
+    "hasMoreAfter": false,
+    "earlierCount": 0,
+    "appliedLimit": 200,
+    "ceilingCut": false,
+    "trains": []
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "caseId": "past-cancelled-row-client",
+  "description": "Client side of past-cancelled-row: the cancelled 08:30 row is kept, is not upcoming at now 09:00 and sits in the earlier section; the cancelled 09:40 row is upcoming. Cancelled rows are keyed by trainUid because serviceGuid is null. Cancelled rows have no delay, so the effective key is the scheduled key.",
+  "scope": ["android", "web"],
+  "now": { "date": "261214", "time": "0900" },
+  "cutover": "0400",
+  "rows": {
+    "answer": {
+      "calendarDate": "261214",
+      "serviceDate": "261214",
+      "cutover": "0400",
+      "crs": "SOL",
+      "hasMoreBefore": false,
+      "hasMoreAfter": false,
+      "earlierCount": 0,
+      "appliedLimit": 200,
+      "ceilingCut": false,
+      "trains": [
+        { "serviceGuid": null, "trainUid": "U-P1", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "cancelled", "problem": true, "delayMinutes": null, "reachedCrs": null, "nextCrs": null, "boardTime": "0830", "board": { "publicArr": "0830", "publicDep": "0830", "forecastArr": null, "forecastDep": null, "arr": "0830", "dep": "0830", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "cancellationLabel": "cancelled", "nextCalls": [{ "crs": "WVH", "time": "0855" }] },
+        { "serviceGuid": "g-p2", "trainUid": "U-P2", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0930", "board": { "publicArr": "0930", "publicDep": "0930", "forecastArr": null, "forecastDep": null, "arr": "0930", "dep": "0930", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0955" }] },
+        { "serviceGuid": null, "trainUid": "U-P3", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "cancelled", "problem": true, "delayMinutes": null, "reachedCrs": null, "nextCrs": null, "boardTime": "0940", "board": { "publicArr": "0940", "publicDep": "0940", "forecastArr": null, "forecastDep": null, "arr": "0940", "dep": "0940", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "cancellationLabel": "cancelled", "nextCalls": [{ "crs": "WVH", "time": "1005" }] }
+      ]
+    }
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures" }
+  ],
+  "expected": {
+    "android": {
+      "rows": [
+        { "key": "U-P1:0", "scheduledHhmm": "0830", "expectedHhmm": null, "effectiveKey": 270, "cancelled": true, "upcoming": false, "section": "earlier" },
+        { "key": "g-p2:0", "scheduledHhmm": "0930", "expectedHhmm": null, "effectiveKey": 330, "cancelled": false, "upcoming": true, "section": "upcoming" },
+        { "key": "U-P3:0", "scheduledHhmm": "0940", "expectedHhmm": null, "effectiveKey": 340, "cancelled": true, "upcoming": true, "section": "upcoming" }
+      ]
+    },
+    "web": {
+      "rows": [
+        { "key": "U-P1:0", "boardTime": "0830", "cancelled": true, "upcoming": false },
+        { "key": "g-p2:0", "boardTime": "0930", "cancelled": false, "upcoming": true },
+        { "key": "U-P3:0", "boardTime": "0940", "cancelled": true, "upcoming": true }
+      ]
+    }
+  }
+}

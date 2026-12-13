@@ -1,0 +1,36 @@
+{
+  "caseId": "strict-modes-arrivals-client",
+  "description": "Android projector, Arrivals: the origin call g-s1 (no public arrival) is dropped; g-s2 and the terminating g-s3 are shown by their public arrivals (10:10, 10:20).",
+  "scope": ["android"],
+  "now": { "date": "261214", "time": "0930" },
+  "cutover": "0400",
+  "rows": {
+    "answer": {
+      "calendarDate": "261214",
+      "serviceDate": "261214",
+      "cutover": "0400",
+      "crs": "SOL",
+      "hasMoreBefore": false,
+      "hasMoreAfter": false,
+      "earlierCount": 0,
+      "appliedLimit": 10,
+      "ceilingCut": false,
+      "trains": [
+        { "serviceGuid": "g-s1", "trainUid": "U-S1", "runDate": "261214", "callIndex": 0, "originCrs": "SOL", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "SOL", "boardTime": "1000", "board": { "publicArr": null, "publicDep": "1000", "forecastArr": null, "forecastDep": null, "arr": null, "dep": "1000", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [] },
+        { "serviceGuid": "g-s2", "trainUid": "U-S2", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "1011", "board": { "publicArr": "1010", "publicDep": "1011", "forecastArr": null, "forecastDep": null, "arr": "1010", "dep": "1011", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "BHM", "time": "0950" }] },
+        { "serviceGuid": "g-s3", "trainUid": "U-S3", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "SOL", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "1020", "board": { "publicArr": "1020", "publicDep": null, "forecastArr": null, "forecastDep": null, "arr": "1020", "dep": null, "platform": "3", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "BHM", "time": "0955" }] }
+      ]
+    }
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "arrivals", "limit": "10" }
+  ],
+  "expected": {
+    "android": {
+      "rows": [
+        { "key": "g-s2:0", "scheduledHhmm": "1010", "expectedHhmm": null, "effectiveKey": 370, "cancelled": false, "upcoming": true, "section": "upcoming" },
+        { "key": "g-s3:0", "scheduledHhmm": "1020", "expectedHhmm": null, "effectiveKey": 380, "cancelled": false, "upcoming": true, "section": "upcoming" }
+      ]
+    }
+  }
+}

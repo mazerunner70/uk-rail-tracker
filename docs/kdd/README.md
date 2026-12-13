@@ -19,6 +19,7 @@ Put architecture, product/design decisions, and related KDD material here — no
 | [KDD-004](004-client-backend-data-needs.md) | Client UI data needs vs backend supply (volumes, fallbacks, cache/TTL) |
 | [KDD-006](006-octilinear-network-layout.md) | Octilinear network layout via PuLP + HiGHS (moved from Confluence ADR-001) |
 | [KDD-007](007-aws-deployment.md) | Least-cost AWS deployment for always-on server and Darwin Kafka client (moved from Confluence ADR-002) |
+| [KDD-008](008-board-contract.md) | Board contract (Release 0.5): `GET /board` service-day and legacy modes, `GET /service`, shared fixture folder, catalogue check, saved board copy |
 
 ### Moved to Confluence
 

@@ -1,0 +1,7 @@
+{
+  "case": "one-case",
+  "request": { "path": "/board", "query": { "crs": "SOL", "mode": "departures" } },
+  "status": 200,
+  "statusKind": "empty",
+  "body": { "trains": [] }
+}

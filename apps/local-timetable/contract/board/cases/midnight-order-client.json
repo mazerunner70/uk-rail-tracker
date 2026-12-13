@@ -1,0 +1,51 @@
+{
+  "caseId": "midnight-order-client",
+  "description": "Client side of midnight-order: the board answer for 23:50, 00:10 and 00:30 is shown in that order (service-day key, not clock digits). Now is 23:30, so all three are upcoming. The explore projector keeps the same order from now.",
+  "scope": ["android", "web", "explore"],
+  "now": { "date": "261214", "time": "2330" },
+  "cutover": "0400",
+  "rows": {
+    "answer": {
+      "calendarDate": "261214",
+      "serviceDate": "261214",
+      "cutover": "0400",
+      "crs": "SOL",
+      "hasMoreBefore": false,
+      "hasMoreAfter": false,
+      "earlierCount": 0,
+      "appliedLimit": 200,
+      "ceilingCut": false,
+      "trains": [
+        { "serviceGuid": "g-m1", "trainUid": "U-M1", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": "BHM", "nextCrs": "SOL", "boardTime": "2350", "board": { "publicArr": "2350", "publicDep": "2350", "forecastArr": null, "forecastDep": null, "arr": "2350", "dep": "2350", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0015" }] },
+        { "serviceGuid": "g-m2", "trainUid": "U-M2", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": "BHM", "nextCrs": "SOL", "boardTime": "0010", "board": { "publicArr": "0010", "publicDep": "0010", "forecastArr": null, "forecastDep": null, "arr": "0010", "dep": "0010", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0040" }] },
+        { "serviceGuid": "g-m3", "trainUid": "U-M3", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0030", "board": { "publicArr": "0030", "publicDep": "0030", "forecastArr": null, "forecastDep": null, "arr": "0030", "dep": "0030", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0055" }] }
+      ]
+    }
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures" }
+  ],
+  "expected": {
+    "android": {
+      "rows": [
+        { "key": "g-m1:0", "scheduledHhmm": "2350", "expectedHhmm": null, "effectiveKey": 1190, "cancelled": false, "upcoming": true, "section": "upcoming" },
+        { "key": "g-m2:0", "scheduledHhmm": "0010", "expectedHhmm": null, "effectiveKey": 1210, "cancelled": false, "upcoming": true, "section": "upcoming" },
+        { "key": "g-m3:0", "scheduledHhmm": "0030", "expectedHhmm": null, "effectiveKey": 1230, "cancelled": false, "upcoming": true, "section": "upcoming" }
+      ]
+    },
+    "web": {
+      "rows": [
+        { "key": "g-m1:0", "boardTime": "2350", "cancelled": false, "upcoming": true },
+        { "key": "g-m2:0", "boardTime": "0010", "cancelled": false, "upcoming": true },
+        { "key": "g-m3:0", "boardTime": "0030", "cancelled": false, "upcoming": true }
+      ]
+    },
+    "explore": {
+      "rows": [
+        { "key": "g-m1:0", "hhmm": "2350" },
+        { "key": "g-m2:0", "hhmm": "0010" },
+        { "key": "g-m3:0", "hhmm": "0030" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "caseId": "clock-change-spring",
+  "description": "Last Sunday of March 2027 (28 Mar), clocks go forward at 01:00 (GMT) so 01:00 to 01:59 does not exist. Times and keys are wall-clock, so 'Next 60 min' at 00:30 (after=0030, before=0131) holds wall-clock 00:30 to 01:30 only. KNOWN DIVERGENCE (D15, accepted): the real next 60 minutes from 00:30 GMT end at 02:30 BST, so the 02:15 train (key 1335) is inside the real hour but is outside this window and only counted by hasMoreAfter. The expected value below records the wall-clock behaviour, not the real-time one.",
+  "scope": ["server"],
+  "now": { "date": "270328", "time": "0030" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-c2", "trainUid": "U-C2", "runDates": ["270328"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0200", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0215", "publicDep": "0215", "platform": "2" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0240", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-c0", "trainUid": "U-C0", "runDates": ["270327"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "2350", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0010", "publicDep": "0010", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0030", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-c1", "trainUid": "U-C1", "runDates": ["270328"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0015", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0045", "publicDep": "0045", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0110", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures", "after": "0030", "before": "0131" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "270328",
+          "serviceDate": "270327",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": true,
+          "hasMoreAfter": true,
+          "earlierCount": 1,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-c1", "trainUid": "U-C1", "runDate": "270328", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": "BHM", "nextCrs": "SOL", "boardTime": "0045", "board": { "publicArr": "0045", "publicDep": "0045", "forecastArr": null, "forecastDep": null, "arr": "0045", "dep": "0045", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0110" }] }
+          ]
+        }
+      }
+    ]
+  }
+}

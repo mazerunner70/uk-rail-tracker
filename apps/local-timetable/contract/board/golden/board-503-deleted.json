@@ -1,0 +1,8 @@
+{
+  "case": { "now": { "date": "261214", "time": "0700" }, "cutover": "0400" },
+  "simulate": { "unavailable": "deleted" },
+  "request": { "path": "/board", "query": { "crs": "SOL", "mode": "departures" } },
+  "status": 503,
+  "statusKind": "unavailable",
+  "body": { "reason": "deleted" }
+}

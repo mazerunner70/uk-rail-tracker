@@ -1,0 +1,10 @@
+{
+  "caseId": "one-case",
+  "description": "The smallest valid server case: no services, one board request, an empty 200.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "rows": { "services": [] },
+  "requests": [{ "kind": "board", "crs": "SOL", "mode": "departures" }],
+  "expected": { "server": [{ "status": 200, "body": { "trains": [] } }] }
+}

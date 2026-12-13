@@ -1,0 +1,44 @@
+{
+  "caseId": "no-platform-client",
+  "description": "Client side of no-platform: a row with no platform is kept and displayed after the rows that have one ('3', '4', then null) when the scheduled time, destination and effective key are equal.",
+  "scope": ["android", "web"],
+  "now": { "date": "261214", "time": "1000" },
+  "cutover": "0400",
+  "rows": {
+    "answer": {
+      "calendarDate": "261214",
+      "serviceDate": "261214",
+      "cutover": "0400",
+      "crs": "SOL",
+      "hasMoreBefore": false,
+      "hasMoreAfter": false,
+      "earlierCount": 0,
+      "appliedLimit": 200,
+      "ceilingCut": false,
+      "trains": [
+        { "serviceGuid": "g-n1", "trainUid": "U-N1", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "1100", "board": { "publicArr": "1100", "publicDep": "1100", "forecastArr": null, "forecastDep": null, "arr": "1100", "dep": "1100", "platform": null, "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1130" }] },
+        { "serviceGuid": "g-n3", "trainUid": "U-N3", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "1100", "board": { "publicArr": "1100", "publicDep": "1100", "forecastArr": null, "forecastDep": null, "arr": "1100", "dep": "1100", "platform": "3", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1130" }] },
+        { "serviceGuid": "g-n2", "trainUid": "U-N2", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "1100", "board": { "publicArr": "1100", "publicDep": "1100", "forecastArr": null, "forecastDep": null, "arr": "1100", "dep": "1100", "platform": "4", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1130" }] }
+      ]
+    }
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures" }
+  ],
+  "expected": {
+    "android": {
+      "rows": [
+        { "key": "g-n3:0", "scheduledHhmm": "1100", "expectedHhmm": null, "effectiveKey": 420, "cancelled": false, "upcoming": true, "section": "upcoming" },
+        { "key": "g-n2:0", "scheduledHhmm": "1100", "expectedHhmm": null, "effectiveKey": 420, "cancelled": false, "upcoming": true, "section": "upcoming" },
+        { "key": "g-n1:0", "scheduledHhmm": "1100", "expectedHhmm": null, "effectiveKey": 420, "cancelled": false, "upcoming": true, "section": "upcoming" }
+      ]
+    },
+    "web": {
+      "rows": [
+        { "key": "g-n3:0", "boardTime": "1100", "cancelled": false, "upcoming": true },
+        { "key": "g-n2:0", "boardTime": "1100", "cancelled": false, "upcoming": true },
+        { "key": "g-n1:0", "boardTime": "1100", "cancelled": false, "upcoming": true }
+      ]
+    }
+  }
+}

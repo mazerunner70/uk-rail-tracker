@@ -1,0 +1,67 @@
+{
+  "caseId": "one-train-two-favourites",
+  "description": "One train (g-f1) calls at both favourites WVH and LIC after SOL, so the per-favourite requests toCrs=WVH and toCrs=LIC both return it with the same row key g-f1:0. A second train (g-f2) goes to LIC only. A client that merges the two answers shows g-f1 once (key g-f1:0) and g-f2 once.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-f2", "trainUid": "U-F2", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0900", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0915", "publicDep": "0915", "platform": "2" },
+        { "crs": "LIC", "kind": "call", "publicArr": "0955", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-f1", "trainUid": "U-F1", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0850", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0905", "publicDep": "0905", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0930", "publicDep": "0931", "platform": "4" },
+        { "crs": "LIC", "kind": "call", "publicArr": "0945", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures", "toCrs": "WVH" },
+    { "kind": "board", "crs": "SOL", "mode": "departures", "toCrs": "LIC" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "toCrs": "WVH",
+          "hasMoreBefore": false,
+          "hasMoreAfter": false,
+          "earlierCount": 0,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-f1", "trainUid": "U-F1", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "LIC", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0905", "board": { "publicArr": "0905", "publicDep": "0905", "forecastArr": null, "forecastDep": null, "arr": "0905", "dep": "0905", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0930" }, { "crs": "LIC", "time": "0945" }] }
+          ]
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "toCrs": "LIC",
+          "hasMoreBefore": false,
+          "hasMoreAfter": false,
+          "earlierCount": 0,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-f1", "trainUid": "U-F1", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "LIC", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0905", "board": { "publicArr": "0905", "publicDep": "0905", "forecastArr": null, "forecastDep": null, "arr": "0905", "dep": "0905", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0930" }, { "crs": "LIC", "time": "0945" }] },
+            { "serviceGuid": "g-f2", "trainUid": "U-F2", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "LIC", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0915", "board": { "publicArr": "0915", "publicDep": "0915", "forecastArr": null, "forecastDep": null, "arr": "0915", "dep": "0915", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "LIC", "time": "0955" }] }
+          ]
+        }
+      }
+    ]
+  }
+}

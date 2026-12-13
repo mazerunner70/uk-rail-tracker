@@ -1,0 +1,81 @@
+name: local-timetable-ci
+
+on:
+  push:
+    paths:
+      - "apps/local-timetable/server/**"
+      - "apps/local-timetable/fe/**"
+      - "apps/local-timetable/contract/**"
+      - "stations.xml"
+      - ".github/workflows/local-timetable-ci.yml"
+  pull_request:
+    paths:
+      - "apps/local-timetable/server/**"
+      - "apps/local-timetable/fe/**"
+      - "apps/local-timetable/contract/**"
+      - "stations.xml"
+      - ".github/workflows/local-timetable-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/local-timetable/server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: apps/local-timetable/server/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      # test:metro-layout stays out of CI: it needs Python.
+      - run: pnpm test
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/local-timetable/fe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: apps/local-timetable/fe/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  contract:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/local-timetable/contract
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: apps/local-timetable/contract/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      # Fails when the web name map, the server geo file and stations.xml disagree (C5).
+      - run: pnpm check:catalogue

@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "node esbuild.config.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
     "test": "node --import ./test/register-hooks.ts --import tsx --test test/*.test.ts"
   },
   "devDependencies": {

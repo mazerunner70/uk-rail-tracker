@@ -1,0 +1,11 @@
+{
+  "case": {
+    "now": { "date": "261214", "time": "0700" },
+    "cutover": "0400",
+    "rows": { "services": [] }
+  },
+  "request": { "path": "/board", "query": { "crs": "SOL", "mode": "sideways" } },
+  "status": 400,
+  "statusKind": "bad-request",
+  "body": { "error": "invalid mode" }
+}

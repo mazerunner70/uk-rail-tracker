@@ -1,0 +1,10 @@
+{
+  "caseId": "bad-scope",
+  "description": "Names a scope that does not exist.",
+  "scope": ["server", "desktop"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "rows": { "services": [] },
+  "requests": [{ "kind": "board", "crs": "SOL", "mode": "departures" }],
+  "expected": { "server": [{ "status": 200, "body": {} }] }
+}

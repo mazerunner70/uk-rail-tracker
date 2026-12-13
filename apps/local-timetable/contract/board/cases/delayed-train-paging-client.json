@@ -1,0 +1,41 @@
+{
+  "caseId": "delayed-train-paging-client",
+  "description": "Client side of delayed-train-paging, first page [1845,1855) at now 18:45 (key 885). g-q2 (scheduled 18:30, expected 18:50) has effective key 890 and is upcoming, not in the earlier section. g-q3 (scheduled 18:45, expected 18:40, early) has effective key 885 (the delay at the call is 0) and is upcoming. Display order is by scheduled time (D1), so the delayed g-q2 is listed before g-q3: a delayed train can sit slightly out of order across a page boundary.",
+  "scope": ["android", "web"],
+  "now": { "date": "261214", "time": "1845" },
+  "cutover": "0400",
+  "rows": {
+    "answer": {
+      "calendarDate": "261214",
+      "serviceDate": "261214",
+      "cutover": "0400",
+      "crs": "SOL",
+      "hasMoreBefore": true,
+      "hasMoreAfter": true,
+      "earlierCount": 1,
+      "appliedLimit": 200,
+      "ceilingCut": false,
+      "trains": [
+        { "serviceGuid": "g-q3", "trainUid": "U-Q3", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "delayed", "problem": true, "delayMinutes": -5, "reachedCrs": "SOL", "nextCrs": "WVH", "boardTime": "1840", "board": { "publicArr": "1845", "publicDep": "1845", "forecastArr": "1840", "forecastDep": "1840", "arr": "1840", "dep": "1840", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1910" }] },
+        { "serviceGuid": "g-q2", "trainUid": "U-Q2", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "delayed", "problem": true, "delayMinutes": 20, "reachedCrs": "BHM", "nextCrs": "SOL", "boardTime": "1850", "board": { "publicArr": "1830", "publicDep": "1830", "forecastArr": "1850", "forecastDep": "1850", "arr": "1850", "dep": "1850", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "1855" }] }
+      ]
+    }
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures", "after": "1845", "before": "1855" }
+  ],
+  "expected": {
+    "android": {
+      "rows": [
+        { "key": "g-q2:0", "scheduledHhmm": "1830", "expectedHhmm": "1850", "effectiveKey": 890, "cancelled": false, "upcoming": true, "section": "upcoming" },
+        { "key": "g-q3:0", "scheduledHhmm": "1845", "expectedHhmm": "1840", "effectiveKey": 885, "cancelled": false, "upcoming": true, "section": "upcoming" }
+      ]
+    },
+    "web": {
+      "rows": [
+        { "key": "g-q2:0", "boardTime": "1850", "cancelled": false, "upcoming": true },
+        { "key": "g-q3:0", "boardTime": "1840", "cancelled": false, "upcoming": true }
+      ]
+    }
+  }
+}

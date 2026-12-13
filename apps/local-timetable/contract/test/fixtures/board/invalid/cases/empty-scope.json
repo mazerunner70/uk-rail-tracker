@@ -1,0 +1,10 @@
+{
+  "caseId": "empty-scope",
+  "description": "Has an empty scope list.",
+  "scope": [],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "rows": { "services": [] },
+  "requests": [{ "kind": "board", "crs": "SOL", "mode": "departures" }],
+  "expected": {}
+}

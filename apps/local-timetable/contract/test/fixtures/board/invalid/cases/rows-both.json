@@ -1,0 +1,10 @@
+{
+  "caseId": "rows-both",
+  "description": "Holds both services and answer in rows.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "rows": { "services": [], "answer": { "trains": [] } },
+  "requests": [{ "kind": "board", "crs": "SOL", "mode": "departures" }],
+  "expected": { "server": [{ "status": 200, "body": {} }] }
+}

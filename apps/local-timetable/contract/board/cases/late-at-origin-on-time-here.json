@@ -1,0 +1,46 @@
+{
+  "caseId": "late-at-origin-on-time-here",
+  "description": "A train 12 minutes late at its origin and back on time at SOL has a delay of 0 at this call (so its effective key is the scheduled key) while delayMinutes, the largest lateness at any call of the service, stays 12 and statusLabel stays delayed. g-lo is scheduled 08:05 at SOL and so sorts before g-nx (08:10), and it is not placed by the 12-minute lateness of its origin.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "0700" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-nx", "trainUid": "U-NX", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0755", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "0810", "publicDep": "0810", "platform": "2" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0840", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-lo", "trainUid": "U-LO", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "0750", "platform": null, "live": { "runDate": "261214", "forecastArr": null, "forecastDep": "0802", "platform": null, "trainLength": null } },
+        { "crs": "SOL", "kind": "call", "publicArr": "0805", "publicDep": "0805", "platform": "1", "live": { "runDate": "261214", "forecastArr": "0805", "forecastDep": "0805", "platform": "1", "trainLength": null } },
+        { "crs": "WVH", "kind": "call", "publicArr": "0830", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": false,
+          "hasMoreAfter": false,
+          "earlierCount": 0,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-lo", "trainUid": "U-LO", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "delayed", "problem": true, "delayMinutes": 12, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0805", "board": { "publicArr": "0805", "publicDep": "0805", "forecastArr": "0805", "forecastDep": "0805", "arr": "0805", "dep": "0805", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0830" }] },
+            { "serviceGuid": "g-nx", "trainUid": "U-NX", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0810", "board": { "publicArr": "0810", "publicDep": "0810", "forecastArr": null, "forecastDep": null, "arr": "0810", "dep": "0810", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0840" }] }
+          ]
+        }
+      }
+    ]
+  }
+}

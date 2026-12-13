@@ -1,0 +1,38 @@
+{
+  "caseId": "delayed-0355-at-0400-client",
+  "description": "Client side of delayed-0355-at-0400, the view at 03:58 (before the cutover) of service day 261214: the 03:55 train expected 04:05 has effective key 1445, above the key of now (1438), so it is still upcoming even though its scheduled time has passed. At 04:00 it leaves the board with the service day (see the server case).",
+  "scope": ["android", "web"],
+  "now": { "date": "261215", "time": "0358" },
+  "cutover": "0400",
+  "rows": {
+    "answer": {
+      "calendarDate": "261215",
+      "serviceDate": "261214",
+      "cutover": "0400",
+      "crs": "SOL",
+      "hasMoreBefore": false,
+      "hasMoreAfter": false,
+      "earlierCount": 0,
+      "appliedLimit": 200,
+      "ceilingCut": false,
+      "trains": [
+        { "serviceGuid": "g-k1", "trainUid": "U-K1", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "delayed", "problem": true, "delayMinutes": 10, "reachedCrs": "BHM", "nextCrs": "SOL", "boardTime": "0405", "board": { "publicArr": "0355", "publicDep": "0355", "forecastArr": "0405", "forecastDep": "0405", "arr": "0405", "dep": "0405", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0420" }] }
+      ]
+    }
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures" }
+  ],
+  "expected": {
+    "android": {
+      "rows": [
+        { "key": "g-k1:0", "scheduledHhmm": "0355", "expectedHhmm": "0405", "effectiveKey": 1445, "cancelled": false, "upcoming": true, "section": "upcoming" }
+      ]
+    },
+    "web": {
+      "rows": [
+        { "key": "g-k1:0", "boardTime": "0405", "cancelled": false, "upcoming": true }
+      ]
+    }
+  }
+}

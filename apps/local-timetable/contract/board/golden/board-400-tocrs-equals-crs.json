@@ -1,0 +1,7 @@
+{
+  "case": "to-crs-equals-crs",
+  "request": { "path": "/board", "query": { "crs": "SOL", "mode": "departures", "toCrs": "SOL" } },
+  "status": 400,
+  "statusKind": "bad-request",
+  "body": { "error": "toCrs must differ from crs" }
+}

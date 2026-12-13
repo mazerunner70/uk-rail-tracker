@@ -1,0 +1,50 @@
+{
+  "caseId": "delayed-call-past-before",
+  "description": "A delayed call at or past before is out of the window on its effective key, although its scheduled time is inside. At now 23:00 with before=2340 (key 1180): g-y2 (scheduled 23:35, key 1175) is in; g-y1 (scheduled 23:30, expected 23:50, key 1170 + 20 = 1190) is out; g-y3 (23:45, key 1185) is out. hasMoreAfter is true because the two later rows exist.",
+  "scope": ["server"],
+  "now": { "date": "261214", "time": "2300" },
+  "cutover": "0400",
+  "rows": {
+    "services": [
+      { "serviceGuid": "g-y3", "trainUid": "U-Y3", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "2330", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "2345", "publicDep": "2345", "platform": "1" },
+        { "crs": "WVH", "kind": "call", "publicArr": "0010", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-y1", "trainUid": "U-Y1", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "2315", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "2330", "publicDep": "2330", "platform": "1", "live": { "runDate": "261214", "forecastArr": "2350", "forecastDep": "2350", "platform": "1", "trainLength": null } },
+        { "crs": "WVH", "kind": "call", "publicArr": "2355", "publicDep": null, "platform": null }
+      ] },
+      { "serviceGuid": "g-y2", "trainUid": "U-Y2", "runDates": ["261214"], "cancelledOn": [], "deactivated": [], "eventTags": [], "stops": [
+        { "crs": "BHM", "kind": "call", "publicArr": null, "publicDep": "2315", "platform": null },
+        { "crs": "SOL", "kind": "call", "publicArr": "2335", "publicDep": "2335", "platform": "2" },
+        { "crs": "WVH", "kind": "call", "publicArr": "2355", "publicDep": null, "platform": null }
+      ] }
+    ]
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures", "before": "2340" }
+  ],
+  "expected": {
+    "server": [
+      {
+        "status": 200,
+        "body": {
+          "calendarDate": "261214",
+          "serviceDate": "261214",
+          "cutover": "0400",
+          "crs": "SOL",
+          "hasMoreBefore": false,
+          "hasMoreAfter": true,
+          "earlierCount": 0,
+          "appliedLimit": 200,
+          "ceilingCut": false,
+          "trains": [
+            { "serviceGuid": "g-y2", "trainUid": "U-Y2", "runDate": "261214", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "2335", "board": { "publicArr": "2335", "publicDep": "2335", "forecastArr": null, "forecastDep": null, "arr": "2335", "dep": "2335", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "2355" }] }
+          ]
+        }
+      }
+    ]
+  }
+}

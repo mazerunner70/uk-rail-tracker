@@ -1,0 +1,35 @@
+{
+  "caseId": "clock-change-autumn-client",
+  "description": "Client side of clock-change-autumn (31 Oct 2027, clocks back): the key of now (01:30) is 1290. Both rows of the window, 01:45 (1305) and 02:15 (1335), are upcoming. KNOWN DIVERGENCE (D15, accepted): keys are wall-clock minutes since 04:00, so the repeated hour 01:00 to 01:59 counts once and the day is treated as 24 hours long although it has 25.",
+  "scope": ["android"],
+  "now": { "date": "271031", "time": "0130" },
+  "cutover": "0400",
+  "rows": {
+    "answer": {
+      "calendarDate": "271031",
+      "serviceDate": "271030",
+      "cutover": "0400",
+      "crs": "SOL",
+      "hasMoreBefore": true,
+      "hasMoreAfter": true,
+      "earlierCount": 1,
+      "appliedLimit": 200,
+      "ceilingCut": false,
+      "trains": [
+        { "serviceGuid": "g-a1", "trainUid": "U-A1", "runDate": "271031", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": "BHM", "nextCrs": "SOL", "boardTime": "0145", "board": { "publicArr": "0145", "publicDep": "0145", "forecastArr": null, "forecastDep": null, "arr": "0145", "dep": "0145", "platform": "1", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0205" }] },
+        { "serviceGuid": "g-a2", "trainUid": "U-A2", "runDate": "271031", "callIndex": 0, "originCrs": "BHM", "destCrs": "WVH", "statusLabel": "on time", "problem": false, "delayMinutes": null, "reachedCrs": null, "nextCrs": "BHM", "boardTime": "0215", "board": { "publicArr": "0215", "publicDep": "0215", "forecastArr": null, "forecastDep": null, "arr": "0215", "dep": "0215", "platform": "2", "platformSuppressed": false, "trainLength": null }, "eventTags": [], "nextCalls": [{ "crs": "WVH", "time": "0235" }] }
+      ]
+    }
+  },
+  "requests": [
+    { "kind": "board", "crs": "SOL", "mode": "departures", "after": "0130", "before": "0231" }
+  ],
+  "expected": {
+    "android": {
+      "rows": [
+        { "key": "g-a1:0", "scheduledHhmm": "0145", "expectedHhmm": null, "effectiveKey": 1305, "cancelled": false, "upcoming": true, "section": "upcoming" },
+        { "key": "g-a2:0", "scheduledHhmm": "0215", "expectedHhmm": null, "effectiveKey": 1335, "cancelled": false, "upcoming": true, "section": "upcoming" }
+      ]
+    }
+  }
+}

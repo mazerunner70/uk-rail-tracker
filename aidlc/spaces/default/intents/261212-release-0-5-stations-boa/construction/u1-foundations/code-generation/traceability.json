@@ -1,0 +1,42 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-foundations",
+  "upstream_ids": [
+    "AC5.1.1",
+    "AC5.1.2",
+    "AC5.1.3",
+    "AC5.1.4",
+    "AC5.1.5",
+    "AC5.9.1",
+    "AC5.9.2",
+    "AC5.9.3",
+    "AC5.5.1",
+    "AC5.5.2",
+    "AC5.5.3",
+    "AC5.5.4",
+    "AC5.7.1",
+    "AC5.7.2",
+    "AC5.7.3",
+    "AC5.7.4",
+    "AC5.7.5"
+  ],
+  "coverage": [
+    { "id": "AC5.1.1", "status": "N/A", "target": "u2-server-board" },
+    { "id": "AC5.1.2", "status": "OK", "target": "docs/kdd/008-board-contract.md" },
+    { "id": "AC5.1.3", "status": "N/A", "target": "u2-server-board" },
+    { "id": "AC5.1.4", "status": "OK", "target": "apps/local-timetable/contract/board/reasons.json" },
+    { "id": "AC5.1.5", "status": "N/A", "target": "u2-server-board" },
+    { "id": "AC5.9.1", "status": "OK", "target": "apps/local-timetable/contract/test/boardFixtureContent.test.ts" },
+    { "id": "AC5.9.2", "status": "OK", "target": "apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/contract/BoardContractFixtureReadTest.kt" },
+    { "id": "AC5.9.3", "status": "OK", "target": "apps/local-timetable/contract/test/boardFixture.test.ts" },
+    { "id": "AC5.5.1", "status": "OK", "target": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/data/mapper/StationMappersTest.kt" },
+    { "id": "AC5.5.2", "status": "OK", "target": "apps/local-timetable/contract/test/catalogueCheck.test.ts" },
+    { "id": "AC5.5.3", "status": "OK", "target": "apps/local-timetable/contract/test/checkCatalogueCli.test.ts" },
+    { "id": "AC5.5.4", "status": "OK", "target": "apps/local-timetable/contract/catalogue-known-issues.md" },
+    { "id": "AC5.7.1", "status": "OK", "target": "apps/local-timetable/fe/tsconfig.typecheck.json" },
+    { "id": "AC5.7.2", "status": "OK", "target": ".github/workflows/local-timetable-ci.yml" },
+    { "id": "AC5.7.3", "status": "OK", "target": ".editorconfig" },
+    { "id": "AC5.7.4", "status": "OK", "target": "aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u1-foundations/code-generation/code-summary.md" },
+    { "id": "AC5.7.5", "status": "OK", "target": "aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u1-foundations/code-generation/code-summary.md" }
+  ]
+}
