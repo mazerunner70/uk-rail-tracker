@@ -21,9 +21,9 @@
 //                      never artifact/contribution/question/memory bodies)
 //
 // Packaging is best-effort and dependency-free: the canonical directory is the
-// contract; a `.tar.gz` is produced when a system `tar` is available, else the
-// directory is retained with manual-share instructions. No bespoke tar writer,
-// no archive parser, no new package dependency.
+// contract; a `.tar.gz` of it is written with AI-DLC's own tar writer
+// (aidlc-archive.ts), else the directory is retained with manual-share
+// instructions. No new package dependency.
 //
 // SAFETY: redaction runs before any file is written. Home → ~, project root →
 // <project>, intent/unit ids → stable short hashes, and every emitted string is
@@ -44,7 +44,6 @@ import {
   readdirSync,
   realpathSync,
   rmSync,
-  statSync,
   type Stats,
   writeFileSync,
 } from "node:fs";
@@ -55,9 +54,13 @@ import {
   activeSpace,
   auditBlockField,
   auditShardDir,
+  findStageBySlug,
   harnessDir,
   hooksHealthReadDir,
   isoTimestamp,
+  isPerUnitStage,
+  isStageOrGateEvent,
+  isTeamUnitOwnership,
   listIntentDirs,
   listSpaces,
   parseCheckboxes,
@@ -65,18 +68,19 @@ import {
   readAllAuditShards,
   readRegularFileNoFollowOrThrow,
   recordDir,
-  recoveryFilePath,
   relativeRecordDir,
   runtimeGraphPath,
   stateFilePath,
   stopHookDir,
 } from "./aidlc-lib.ts";
-import { aidlcToolInvocation } from "./aidlc-runtime-paths.ts";
+import { SECRET_SHAPES } from "./aidlc-audit.ts";
+import { aidlcToolInvocation, entrySkillInvocation, workspaceEngineFile } from "./aidlc-runtime-paths.ts";
 import { AIDLC_VERSION } from "./aidlc-version.ts";
+import { type ArchiveEntry, createTarGz } from "./aidlc-archive.ts";
 
 // The bundle format version — bumped when the report/manifest/evidence SHAPE
 // changes so a maintainer reading an old bundle knows what to expect.
-export const BUNDLE_SCHEMA_VERSION = "1";
+export const BUNDLE_SCHEMA_VERSION = "2";
 
 // Caps. A diagnostic bundle should never approach the size of the thing it is
 // meant to replace; a runaway audit or a pathological graph is truncated with a
@@ -118,6 +122,7 @@ export interface LegacyDoctorResult {
   fix?: string;
   id?: string;
   severity?: Severity | "warn";
+  exportLabel?: string;
 }
 
 // Derive a stable, slug-shaped finding id from a legacy label. The label's
@@ -133,8 +138,9 @@ export function findingIdFromLabel(label: string): string {
 }
 
 // Lift a live row into the shared model. Explicit id/severity win; legacy rows
-// derive them from pass/label. A recovery-bypass remedy (names an AIDLC_DISABLE_*
-// env or "archive your workspace") is never safe to automate.
+// derive them from pass/label; a row's exportLabel replaces its label as the
+// summary. A recovery-bypass remedy (names an AIDLC_DISABLE_* env or "archive
+// your workspace") is never safe to automate.
 export function adaptLegacyResult(r: LegacyDoctorResult): DoctorFinding {
   const advisory = /\(advisory\)/i.test(r.label);
   const explicit: Severity | undefined =
@@ -145,7 +151,7 @@ export function adaptLegacyResult(r: LegacyDoctorResult): DoctorFinding {
   return {
     id: r.id ?? findingIdFromLabel(r.label),
     severity,
-    summary: r.label,
+    summary: r.exportLabel ?? r.label,
     evidence: {},
     remedy,
     safeToAutomate: !isRecoveryBypass(remedy),
@@ -192,14 +198,14 @@ export function newRedactionContext(projectDir: string): RedactionContext {
   };
 }
 
-// Secret-like token shapes. Deliberately broad: AWS keys, bearer/JWT-ish
-// blobs, generic `key=`/`token=`/`secret=`/`password=` assignments, and long
-// hex/base64 runs. A false positive redacts a harmless string (acceptable); a
-// miss leaks a secret (not). Applied to every emitted string.
+// Secret-like token shapes: the shapes AI-DLC's committed record masks
+// (SECRET_SHAPES, aidlc-audit.ts), then this bundle's broader rules, since a
+// bundle leaves the machine: any Bearer run, any value after a secret's name,
+// and long hex/base64 runs. A false positive redacts a harmless string
+// (acceptable); a miss leaks a secret (not). Applied to every emitted string.
 const SECRET_PATTERNS: Array<{ rule: string; re: RegExp; replace: string }> = [
-  { rule: "aws-access-key", re: /\b(AKIA|ASIA)[A-Z0-9]{16}\b/g, replace: "<redacted-aws-key>" },
+  ...SECRET_SHAPES.map(({ rule, re, doctor }) => ({ rule, re, replace: doctor })),
   { rule: "bearer-token", re: /\bBearer\s+[A-Za-z0-9._~+/=-]{12,}\b/g, replace: "Bearer <redacted-token>" },
-  { rule: "jwt", re: /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, replace: "<redacted-jwt>" },
   {
     // Matches `password=hunter2`, JSON-shaped `"password": "hunter2"`, AND the
     // JSON-ESCAPED form `{\"password\":\"hunter2\"}` that arises when a secret
@@ -337,12 +343,12 @@ export const UNKNOWN = "unknown";
 export interface StageTimelineEntry {
   slug: string;
   startedRaw: string | typeof UNKNOWN;
-  completedRaw: string | typeof UNKNOWN;
+  completedRaw: string | typeof UNKNOWN; // a skip ends the attempt too, flagged "skipped"
   durationMs: number | null; // null when either endpoint is unknown
   gate: "approved" | "rejected" | "unresolved" | "none";
   revisionCount: number | null;
   gapFromPrevMs: number | null; // time between previous stage's end and this start
-  abnormal: string[]; // e.g. ["long-duration"], ["incomplete"]
+  abnormal: string[]; // e.g. ["long-duration"], ["incomplete"], ["skipped"]
 }
 
 export interface Timeline {
@@ -350,8 +356,11 @@ export interface Timeline {
   workflowStartedRaw: string | typeof UNKNOWN;
   workflowStatus: string; // from state file, or "unknown"
   // True when the LATEST run (the scoped slice, not the whole buffer) recorded a
-  // WORKFLOW_COMPLETED. Rule 3 (state/audit drift) reads this so it never fires
-  // on an old completion left in the buffer by a completed-then-restarted run.
+  // WORKFLOW_COMPLETED that nothing reopened since (a later STAGE_STARTED, or a
+  // Unit's reopen). Rule 3 (state/audit drift) reads this so it never fires on
+  // an old completion left in the buffer by a completed-then-restarted run, on
+  // finished work a scope change reopened at the stage it added (#2261), nor on
+  // a Unit's redo after the finish (#3608).
   workflowCompleted: boolean;
   notes: string[];
 }
@@ -399,8 +408,9 @@ export function reconstructTimeline(audit: string, stateContent: string): Timeli
     byStage.get(slug)!.push(e);
   }
 
-  const checkboxes = stateContent ? parseCheckboxes(stateContent) : [];
-  const checkboxBySlug = new Map(checkboxes.map((c) => [c.slug, c]));
+  // First-wins, the same resolution the drift rule and setCheckbox use: a
+  // repeated slug's FIRST line is the one the engine flips.
+  const checkboxBySlug = stateContent ? checkboxStateBySlug(stateContent) : new Map<string, string>();
 
   // Render in CURRENT-ATTEMPT chronological order, not first-seen order. A stage
   // jumped back to (alpha → beta → alpha) has its latest attempt start LATER
@@ -427,16 +437,18 @@ export function reconstructTimeline(audit: string, stateContent: string): Timeli
     // Pair CHRONOLOGICALLY, scoped to the CURRENT attempt: a stage jumped back
     // to (aidlc-jump re-emits STAGE_STARTED after a completion) must not read as
     // completed with a stale duration. The current attempt begins at the LAST
-    // STAGE_STARTED; it is complete only if a STAGE_COMPLETED follows that start
-    // (events are timestamp-sorted with ledger tie-break above). A completion
-    // that predates the latest start belongs to an earlier attempt and is
-    // ignored, so a re-worked stage correctly reads incomplete/in-progress.
+    // STAGE_STARTED; it ends at the first STAGE_COMPLETED or STAGE_SKIPPED
+    // after that start (events are timestamp-sorted with ledger tie-break
+    // above). An end that predates the latest start belongs to an earlier
+    // attempt and is ignored, so a re-worked stage correctly reads
+    // incomplete/in-progress. A skip ends the attempt because the engine skips
+    // a started stage on the conditional-skip path, and that stage is settled,
+    // not unfinished.
     const startIdx = lastEventIndex(evs, "STAGE_STARTED");
     const started = startIdx >= 0 ? evs[startIdx] : undefined;
+    const isEnd = (e: AuditEvent) => e.event === "STAGE_COMPLETED" || e.event === "STAGE_SKIPPED";
     const completed =
-      startIdx >= 0
-        ? evs.slice(startIdx).find((e) => e.event === "STAGE_COMPLETED")
-        : lastEvent(evs, "STAGE_COMPLETED");
+      startIdx >= 0 ? evs.slice(startIdx).find(isEnd) : evs.findLast(isEnd);
     const startedMs = started?.timestampMs ?? NaN;
     const completedMs = completed?.timestampMs ?? NaN;
 
@@ -448,7 +460,7 @@ export function reconstructTimeline(audit: string, stateContent: string): Timeli
     // Gate: the last gate-resolution event for this stage, else "unresolved"
     // when the stage started but never completed and its checkbox is awaiting
     // approval, else "none".
-    const gate = gateOutcome(evs, checkboxBySlug.get(slug)?.state);
+    const gate = gateOutcome(evs, checkboxBySlug.get(slug));
 
     // Revision count: STAGE_REVISING occurrences, or the state field when the
     // stage is the current one. Null when neither is available.
@@ -461,6 +473,7 @@ export function reconstructTimeline(audit: string, stateContent: string): Timeli
     const abnormal: string[] = [];
     if (durationMs !== null && durationMs > LONG_STAGE_MS) abnormal.push("long-duration");
     if (started && !completed) abnormal.push("incomplete");
+    if (completed?.event === "STAGE_SKIPPED") abnormal.push("skipped");
 
     stages.push({
       slug,
@@ -476,22 +489,25 @@ export function reconstructTimeline(audit: string, stateContent: string): Timeli
     if (Number.isFinite(completedMs)) prevEndMs = completedMs;
   }
 
-  if (events.length === 0) notes.push("No audit events found — timeline is empty.");
-  if (stateContent === "") notes.push("No state file — status and checkbox cross-checks skipped.");
+  if (events.length === 0) notes.push("No audit events found - timeline is empty.");
+  if (stateContent === "") notes.push("No state file - status and checkbox cross-checks skipped.");
 
   return {
     stages,
     workflowStartedRaw: workflowStarted?.timestampRaw ?? UNKNOWN,
     workflowStatus: status,
-    workflowCompleted: events.some((e) => e.event === "WORKFLOW_COMPLETED"),
+    // Completed unless something reopened the run since: a stage started, or
+    // a Unit's step reopened (aidlc-jump reopen writes its GATE_REJECTED rows
+    // with Reopen and no STAGE_STARTED, so only those Units start it over).
+    workflowCompleted: lastEventIndex(events, "WORKFLOW_COMPLETED") !== -1 &&
+      lastEventIndex(events, "WORKFLOW_COMPLETED") > Math.max(
+        lastEventIndex(events, "STAGE_STARTED"),
+        events.findLastIndex((e) => e.event === "GATE_REJECTED" && auditBlockField(e.block, "Reopen") !== null),
+      ),
     notes,
   };
 }
 
-function lastEvent(evs: AuditEvent[], name: string): AuditEvent | undefined {
-  for (let i = evs.length - 1; i >= 0; i--) if (evs[i].event === name) return evs[i];
-  return undefined;
-}
 function lastEventIndex(evs: AuditEvent[], name: string): number {
   for (let i = evs.length - 1; i >= 0; i--) if (evs[i].event === name) return i;
   return -1;
@@ -500,6 +516,80 @@ function lastEventIndex(evs: AuditEvent[], name: string): number {
 function extractStatus(stateContent: string): string {
   const m = stateContent.match(/^- \*\*Status\*\*:\s*(\S+)/m);
   return m ? m[1] : UNKNOWN;
+}
+
+// The state field where `intent archive` keeps the Status it replaced.
+export const ARCHIVED_FROM_FIELD = "Archived From";
+
+// Whether the state agrees with a recorded WORKFLOW_COMPLETED: Completed, or a
+// completed workflow the person archived. Both doctor surfaces read it, and so
+// does the finished-work window (keptSinceFinished), whose finish it picks.
+export function stateShowsCompletion(stateContent: string): boolean {
+  const status = extractStatus(stateContent);
+  if (status === "Completed") return true;
+  const from = stateContent.match(new RegExp(`^- \\*\\*${ARCHIVED_FROM_FIELD}\\*\\*:\\s*(\\S+)`, "m"))?.[1];
+  return status === "Archived" && from === "Completed";
+}
+
+function extractCurrentStage(stateContent: string): string {
+  const m = stateContent.match(/^- \*\*Current Stage\*\*:\s*(\S+)/m);
+  return m ? m[1] : UNKNOWN;
+}
+
+// The checkbox the orchestrator routes on, per stage. First-wins: a state file
+// carrying more than one per-unit Stage Progress block repeats a slug, and
+// setCheckbox flips the FIRST match, so a last-wins map would read a stage the
+// engine considers complete as pending.
+function checkboxStateBySlug(stateContent: string): Map<string, string> {
+  const bySlug = new Map<string, string>();
+  for (const line of parseCheckboxes(stateContent)) {
+    if (!bySlug.has(line.slug)) bySlug.set(line.slug, line.state);
+  }
+  return bySlug;
+}
+
+// Stages the ledger says are underway or done in the CURRENT attempt.
+// Scoped from the latest WORKFLOW_STARTED *or* STAGE_JUMPED: a backward jump
+// resets the downstream checkboxes to pending on purpose while their earlier
+// STAGE_STARTED/STAGE_COMPLETED rows stay in the buffer, so flooring only at
+// WORKFLOW_STARTED would read a routine jump as drift. Isolated `--single`
+// runs are dropped for the same reason they are dropped everywhere else: they
+// deliberately leave the main workflow's checkboxes untouched.
+export function ledgerStageActivity(audit: string): { started: Set<string>; completed: Set<string> } {
+  const events = parseAuditEvents(audit);
+  let floor = 0;
+  for (let i = events.length - 1; i >= 0; i--) {
+    if (events[i].event === "WORKFLOW_STARTED" || events[i].event === "STAGE_JUMPED") {
+      floor = i;
+      break;
+    }
+  }
+  const started = new Set<string>();
+  const completed = new Set<string>();
+  for (const event of events.slice(floor)) {
+    if (event.event !== "STAGE_STARTED" && event.event !== "STAGE_COMPLETED") continue;
+    if ((auditBlockField(event.block, "Workflow") ?? "").startsWith("single-stage:")) continue;
+    const slug = auditBlockField(event.block, "Stage") ?? auditBlockField(event.block, "Slug");
+    if (!slug) continue;
+    (event.event === "STAGE_STARTED" ? started : completed).add(slug);
+  }
+  return { started, completed };
+}
+
+// Under team Unit Ownership a per-unit Construction checkbox is a derived
+// projection of the Unit Progress grid, not a record of the stage: each `next`
+// runs refresh-unit-progress, which rewrites it from unit evidence and reads
+// `[ ]` until some unit checkpoints, even after the stage started. A pending
+// box there is routine, and a hand edit is undone by the next refresh.
+export function checkboxIsUnitProjection(stateContent: string, slug: string): boolean {
+  return isTeamUnitOwnership(stateContent) && isPerUnitStage(findStageBySlug(slug) ?? { slug });
+}
+
+// The exact Stage Progress line edit that brings a pending checkbox back in
+// line with the audit: `[x]` for a stage the audit completed, `[-]` for one it
+// only started.
+function checkboxEdit(slug: string, target: "started" | "completed"): string {
+  return `change \`- [ ] ${slug}\` to \`- [${target === "completed" ? "x" : "-"}] ${slug}\``;
 }
 
 // Gate outcome for a stage: the LATEST gate event wins, honouring order. `evs`
@@ -517,6 +607,9 @@ function gateOutcome(
     if (e.event === "GATE_APPROVED") latest = "approved";
     else if (e.event === "GATE_REJECTED") latest = "rejected";
     else if (e.event === "STAGE_AWAITING_APPROVAL") latest = "awaiting";
+    // A stage skipped while its gate was open (a forward jump or a scope
+    // change) has no gate left to answer.
+    else if (e.event === "STAGE_SKIPPED" && latest === "awaiting") latest = null;
   }
   if (latest === "approved") return "approved";
   if (latest === "rejected") return "rejected";
@@ -544,8 +637,6 @@ export interface DiagnosisInput {
   recordAbsDir: string | null; // for structural contribution-file checks
   hooksHealth: HookHealthSnapshot;
   runtimeGraphExists: boolean;
-  runtimeGraphMtimeMs: number | null;
-  authoredInputsNewestMtimeMs: number | null; // newest stage-source mtime
   markers: MarkerSnapshot;
 }
 
@@ -566,13 +657,13 @@ export interface HookHealthSnapshot {
 export interface MarkerSnapshot {
   planExists: boolean;
   planParseable: boolean | null; // null when absent
-  recoveryExists: boolean;
   stopHookDirExists: boolean;
 }
 
-// Freshness window past which a heartbeat is "frozen" relative to the newest
-// recorded audit activity. A hook that has not fired since well before the last
-// stage transition is the cold-hook signal (#571's rebuild-stage-graph case).
+// Freshness window past which the hooks read "frozen" relative to the newest
+// recorded work (newestWorkAuditMs): even the newest heartbeat across hooks is
+// older than this (#571's rebuild-stage-graph case). One hook's own old beat is
+// no signal, since hooks fire on different events (Rule 5).
 export const FROZEN_HEARTBEAT_MS = 24 * 60 * 60 * 1000;
 
 // Run every diagnosis rule. Order is severity-stable (errors first) only after
@@ -585,19 +676,20 @@ export function runDiagnosis(input: DiagnosisInput): DoctorFinding[] {
     recordAbsDir,
     hooksHealth,
     runtimeGraphExists,
-    runtimeGraphMtimeMs,
-    authoredInputsNewestMtimeMs,
     markers,
     stateContent,
+    audit,
   } = input;
 
-  // Rule 1 — open / unresolved gates. A stage whose gate never resolved is the
-  // single most common "it will not advance" cause.
+  // Rule 1 - open / unresolved gates. A stage waiting at its gate is waiting
+  // for the person, which the live report calls healthy waiting (the
+  // "Approval gate pending" row in collectDoctorReport), so it rides at info:
+  // the report keeps it beside the timeline, and no warning says otherwise.
   const unresolved = timeline.stages.filter((s) => s.gate === "unresolved");
   for (const s of unresolved) {
     findings.push({
       id: "gate-unresolved",
-      severity: "error",
+      severity: "info",
       summary: `Stage "${hashSlugForDisplay(s.slug)}" has an unresolved approval gate.`,
       evidence: {
         stage: hashSlugForDisplay(s.slug),
@@ -606,7 +698,7 @@ export function runDiagnosis(input: DiagnosisInput): DoctorFinding[] {
         completed: s.completedRaw,
       },
       remedy:
-        "The workflow is waiting at an approval gate. Resolve it with `/aidlc` " +
+        `The workflow is waiting at an approval gate. Resolve it with \`${entrySkillInvocation()}\` ` +
         "(answer the open question / approve or reject the stage), then continue.",
       safeToAutomate: false,
     });
@@ -681,7 +773,7 @@ export function runDiagnosis(input: DiagnosisInput): DoctorFinding[] {
   // reconstructTimeline's latest-run scoping guards against).
   if (timeline.workflowCompleted && stateContent) {
     const status = extractStatus(stateContent);
-    if (status !== "Completed" && status !== UNKNOWN) {
+    if (status !== UNKNOWN && !stateShowsCompletion(stateContent)) {
       findings.push({
         id: "state-audit-drift",
         severity: "error",
@@ -695,53 +787,101 @@ export function runDiagnosis(input: DiagnosisInput): DoctorFinding[] {
     }
   }
 
-  // Rule 4 — runtime graph older than its authored inputs. A stale graph means
-  // a recompile did not run (the #571 cold-hook downstream). Only when both
-  // mtimes are known.
+  // Rule 3b — per-stage state / audit divergence. Rule 3 above compares exactly
+  // one pair (WORKFLOW_COMPLETED vs Status); nothing compared the per-stage
+  // checkboxes, which are what the orchestrator routes on and what `--status`
+  // and the statusline render. A lost state write therefore left the ledger and
+  // every status surface disagreeing in silence, and `report` refused the stage
+  // as "still pending" with no diagnostic naming the cause (#1190).
+  if (stateContent) {
+    const boxes = checkboxStateBySlug(stateContent);
+    const ledger = ledgerStageActivity(audit);
+    const uncheckedRecord = (slug: string): boolean =>
+      boxes.get(slug) === "pending" && !checkboxIsUnitProjection(stateContent, slug);
+    const completedButPending = [...ledger.completed].filter(uncheckedRecord);
+    const startedButPending = [...ledger.started].filter(
+      (slug) => uncheckedRecord(slug) && !ledger.completed.has(slug),
+    );
+    const named = [...completedButPending, ...startedButPending].sort();
+    if (named.length > 0) {
+      const outcome = (slug: string): "started" | "completed" =>
+        ledger.completed.has(slug) ? "completed" : "started";
+      findings.push({
+        id: "stage-state-audit-drift",
+        severity: "warning",
+        summary:
+          named.length === 1
+            ? `aidlc-state.md shows ${named[0]} as not started, but the audit log shows it ${outcome(named[0])}.`
+            : `aidlc-state.md shows ${named.length} stages as not started, but the audit log shows them ` +
+              `underway or done: ${named.map((slug) => `${slug} (${outcome(slug)})`).join(", ")}.`,
+        evidence: { completedButPending, startedButPending },
+        remedy:
+          "aidlc-state.md most likely missed an update after the audit was written. Until the two " +
+          "agree, the workflow can refuse to finish a stage it already ran, and the status view and " +
+          "statusline show less progress than was made. To fix it, edit aidlc-state.md: " +
+          `${named.map((slug) => checkboxEdit(slug, outcome(slug))).join("; ")}. Then continue the workflow.`,
+        safeToAutomate: false,
+      });
+    }
+
+    // The same divergence, without needing the ledger: Current Stage naming a
+    // stage whose checkbox never left pending is the exact state `report` keys
+    // on when it refuses. A hand-corrected state file reaches this shape with
+    // no STAGE_STARTED of its own, so the ledger comparison above stays silent.
+    // When that comparison already named the stage, one cause stays one warning.
+    // The one state verb that writes this shape by design, `finalize` (cursor
+    // moved, next stage left `[ ]`), has no engine caller and the
+    // state-transition guard refuses it as a direct call, so a hit here is not
+    // a routine pause between stages unless a human lowered that guard.
+    const currentStage = extractCurrentStage(stateContent);
+    if (currentStage !== UNKNOWN && uncheckedRecord(currentStage) && !named.includes(currentStage)) {
+      findings.push({
+        id: "current-stage-not-started",
+        severity: "warning",
+        summary: `aidlc-state.md names ${currentStage} as the current stage but shows it as not started.`,
+        evidence: { currentStage, checkbox: "pending" },
+        remedy:
+          `The workflow refuses to finish ${currentStage} while it shows as not started. If ` +
+          `${currentStage} is the stage you are working on, edit aidlc-state.md: ` +
+          `${checkboxEdit(currentStage, "started")}. Otherwise set Current Stage to the stage ` +
+          "the workflow is actually on.",
+        safeToAutomate: false,
+      });
+    }
+  }
+
+  // No staleness rule: the compile reads the state, the audit and the memory
+  // files, never <harness>/aidlc-common/stages, which every refresh rewrites, so
+  // those mtimes say nothing about the graph. Hooks that stop compiling are
+  // hookLiveness's to report.
   if (
-    runtimeGraphExists &&
-    runtimeGraphMtimeMs !== null &&
-    authoredInputsNewestMtimeMs !== null &&
-    authoredInputsNewestMtimeMs > runtimeGraphMtimeMs
-  ) {
-    findings.push({
-      id: "runtime-graph-stale",
-      severity: "warning",
-      summary: "runtime-graph.json is older than its authored stage inputs.",
-      evidence: {
-        runtimeGraphMtime: new Date(runtimeGraphMtimeMs).toISOString(),
-        authoredInputsNewestMtime: new Date(authoredInputsNewestMtimeMs).toISOString(),
-      },
-      remedy:
-        `The compiled runtime graph is out of date. Re-run \`${
-          aidlcToolInvocation("graph")
-        } compile\`; if this recurs, the ` +
-        "rebuild-stage-graph hook may not be firing on this harness (check hook heartbeats).",
-      safeToAutomate: true,
-    });
-  } else if (
     !runtimeGraphExists &&
     (stateContent !== "" ||
-      timeline.stages.length > 0 ||
+      timeline.stages.some((s) => s.startedRaw !== UNKNOWN || s.completedRaw !== UNKNOWN) ||
       timeline.workflowStartedRaw !== UNKNOWN)
   ) {
-    // Only warn about a missing runtime graph when a workflow actually exists.
-    // A fresh install (no intent, no state, empty timeline) has no graph to
-    // compile yet, so the warning would be a false alarm (Arden round-3 #7).
+    // Only warn about a missing runtime graph when a workflow actually exists:
+    // a state file, a recorded start, or a stage the trail shows starting or
+    // ending. A row that only names a stage is no workflow: with no work in
+    // hand doctor reads the space's own audit, where handleIntentDelete
+    // (aidlc-utility.ts) records the stage the deleted work stood at. A fresh
+    // install (no intent, no state, empty timeline) has no graph to compile yet.
     findings.push({
       id: "runtime-graph-missing",
       severity: "warning",
       summary: "runtime-graph.json is missing for the active workflow.",
       evidence: { runtimeGraphExists: false },
       remedy:
-        `No compiled runtime graph. Re-run \`${aidlcToolInvocation("graph")} compile\`. ` +
-        "If it never appears, the rebuild-stage-graph hook is not firing on this harness.",
+        `No compiled runtime graph. Re-run \`${aidlcToolInvocation("runtime")} compile\`. ` +
+        "If it goes missing again, AI-DLC's hooks are not running here: doctor's hooks check says what to do.",
       safeToAutomate: true,
     });
   }
 
-  // Rule 5 — frozen / missing hook heartbeats. A registered hook that has not
-  // fired since well before the latest audit activity is cold.
+  // Rule 5 - frozen / missing hook heartbeats. Hooks fire on different events
+  // (on Claude Code validate-state only before a compaction), so one hook's
+  // old beat says nothing while another beat since: the hooks are cold only
+  // when the newest beat is, as hookLiveness reads them for the live row.
   if (!hooksHealth.dirExists) {
     findings.push({
       id: "hooks-never-fired",
@@ -752,7 +892,9 @@ export function runDiagnosis(input: DiagnosisInput): DoctorFinding[] {
       safeToAutomate: true,
     });
   } else {
-    for (const hb of hooksHealth.heartbeats) {
+    const ages = hooksHealth.heartbeats.flatMap((hb) => hb.ageMs === null ? [] : [hb.ageMs]);
+    const cold = ages.length > 0 && Math.min(...ages) > FROZEN_HEARTBEAT_MS;
+    for (const hb of cold ? hooksHealth.heartbeats : []) {
       if (hb.ageMs !== null && hb.ageMs > FROZEN_HEARTBEAT_MS) {
         findings.push({
           id: "hook-heartbeat-frozen",
@@ -760,8 +902,10 @@ export function runDiagnosis(input: DiagnosisInput): DoctorFinding[] {
           summary: `Hook "${hb.hook}" has not fired in over ${Math.floor(hb.ageMs / (60 * 60 * 1000))}h.`,
           evidence: { hook: hb.hook, lastFired: hb.timestampRaw, ageMs: hb.ageMs },
           remedy:
-            "A cold hook silently skips its side effects (audit, sensors, runtime " +
-            "compile). Verify the hook is wired and firing on this harness.",
+            "A hook that last fired long ago is expected on an intent nobody is working on, " +
+            "but work on this intent was recorded more than a day after this hook last fired. " +
+            "A hook that does not run skips its side effects (audit, sensors, runtime compile): " +
+            "check the hook is wired and firing on this harness.",
           safeToAutomate: true,
         });
       }
@@ -789,7 +933,7 @@ export function runDiagnosis(input: DiagnosisInput): DoctorFinding[] {
       summary: ".aidlc-engine/plan.json is present but not parseable.",
       evidence: { planExists: true, planParseable: false },
       remedy:
-        "The resolve output is corrupt. Re-run the resolve step (`/aidlc` will " +
+        `The resolve output is corrupt. Re-run the resolve step (\`${entrySkillInvocation()}\` will ` +
         "recompute the plan), or remove .aidlc-engine/plan.json to force a fresh resolve.",
       safeToAutomate: false,
     });
@@ -867,6 +1011,8 @@ function firstLineIsMarker(file: string, agent: string): boolean {
 
 // Selected state fields needed for routing + gate diagnosis. Naming these
 // explicitly is the allowlist — a field not listed here never leaves the box.
+// A paused Unit's Reason and Next Action are the agent's own text, which can
+// quote the person, so they stay off it; Unit State says the Unit is paused.
 const STATE_ALLOWLIST = [
   "State Version",
   "Status",
@@ -880,10 +1026,14 @@ const STATE_ALLOWLIST = [
   "Parked",
   "Parked At Stage",
   "Active Unit",
+  "Unit Stage",
   "Unit State",
-  "Unit Pause Reason",
-  "Unit Next Action",
+  "Construction Autonomy Mode",
+  "Construction Iteration",
 ] as const;
+
+// State fields that hold only a Unit name (hashed whole, see hashUnitNames).
+const STATE_UNIT_FIELDS = ["Active Unit"] as const;
 
 // Audit event types that carry routing/gate signal. Other event types (and all
 // free-text Details/Request fields) are dropped.
@@ -909,13 +1059,29 @@ const AUDIT_EVENT_ALLOWLIST = new Set([
   "DOCUMENT_INDEXED",
   "DOCUMENT_UPDATED",
   "DOCUMENT_REMOVED",
+  "STAGE_JUMPED",
+  "UNIT_STARTED",
+  "UNIT_PAUSED",
+  "UNIT_RESUMED",
+  "UNIT_COMPLETED",
+  "UNIT_SKIPPED",
+  "UNIT_MERGED",
+  "UNIT_SENT_BACK",
+  "UNIT_MERGE_TAKEN_BACK",
+  "UNIT_OWNERSHIP_SET",
+  "UNIT_GATE_RHYTHM_SET",
+  "LEAD_SIGN_OFF_SET",
+  "LEAD_HERE_SET",
+  "AUTONOMY_MODE_SET",
+  "CONSTRUCTION_POLICY_SET",
 ]);
 
 // Audit block fields kept per event (structural only — no Details/Request/
 // Reason free text, which can carry paths or decisions).
 // Document identity and digest fields are safe structural evidence. `Source`
 // and `Last Path` are deliberately excluded: they carry customer-chosen
-// filenames, while the diagnostic bundle is redacted by design.
+// filenames, while the diagnostic bundle is redacted by design. `Unit` is
+// hashed before it is written (hashUnitNames).
 const AUDIT_FIELD_ALLOWLIST = [
   "Event",
   "Timestamp",
@@ -927,7 +1093,21 @@ const AUDIT_FIELD_ALLOWLIST = [
   "Change",
   "Digest",
   "Last Digest",
+  "Unit",
 ];
+
+// Fields kept on one event only, because another event uses the same name for
+// a filename (`Source` on DOCUMENT_*) or a file path (`Target` on a guard's
+// refusal row, recordGuardBlockedRow). Each value here is a stage slug or one
+// of its setter's fixed values.
+const AUDIT_EVENT_FIELDS: Readonly<Record<string, readonly string[]>> = {
+  STAGE_JUMPED: ["Direction", "Source", "Target"],
+  STAGE_SKIPPED: ["Skip Kind"],
+  AUTONOMY_MODE_SET: ["Mode"],
+  UNIT_OWNERSHIP_SET: ["Mode"],
+  UNIT_GATE_RHYTHM_SET: ["Rhythm"],
+  CONSTRUCTION_POLICY_SET: ["Field", "Value", "Previous Value"],
+};
 
 export interface NormalizedEvidence {
   state: Record<string, string>;
@@ -955,7 +1135,7 @@ export function extractAuditEvents(audit: string): Array<Record<string, string>>
   for (const e of parseAuditEvents(audit)) {
     if (!AUDIT_EVENT_ALLOWLIST.has(e.event)) continue;
     const row: Record<string, string> = {};
-    for (const f of AUDIT_FIELD_ALLOWLIST) {
+    for (const f of [...AUDIT_FIELD_ALLOWLIST, ...(AUDIT_EVENT_FIELDS[e.event] ?? [])]) {
       const v = auditBlockField(e.block, f);
       if (v !== null) row[f] = v;
     }
@@ -1012,6 +1192,7 @@ function seedCustomIdentifiers(
   coreAgents: Set<string>,
   graphStages: GraphStageLite[],
   timeline: Timeline,
+  unitNames: readonly string[],
 ): void {
   const seed = (id: string): void => {
     // Defense-in-depth: a corrupt graph (valid JSON, wrong element types) can
@@ -1044,6 +1225,33 @@ function seedCustomIdentifiers(
   }
   // Any stage slug the timeline surfaced (covers audit-only slugs not in graph).
   for (const s of timeline.stages) seed(s.slug);
+  // Every Unit name the evidence holds, so a mention in another field hashes too.
+  for (const u of unitNames) seed(u);
+}
+
+// A Unit's name is the person's own name for a piece of their work, so it
+// leaves the box as its short hash, the way an intent id does. A field that
+// holds only a Unit name is hashed whole here: a legacy name that is short or
+// has a dot never meets redactString's token scan whole. Returns the names for
+// seedCustomIdentifiers.
+function hashUnitNames(
+  ctx: RedactionContext,
+  state: Record<string, string>,
+  rows: Array<Record<string, string>>,
+): string[] {
+  const names: string[] = [];
+  const hashed = (name: string): string => {
+    names.push(name);
+    ctx.rulesApplied.add("unit-name");
+    return `<id:${shortHash(name)}>`;
+  };
+  for (const field of STATE_UNIT_FIELDS) {
+    if (state[field]) state[field] = hashed(state[field]);
+  }
+  for (const row of rows) {
+    if (row.Unit) row.Unit = hashed(row.Unit);
+  }
+  return names;
 }
 
 // Run the fresh analysis. Reads through symlink-rejecting safeRead; seeds all
@@ -1065,11 +1273,10 @@ export function runDoctorAnalysis(projectDir: string): DoctorAnalysis {
 
   const rgPath = runtimeGraphPath(projectDir);
   const runtimeGraphExists = existsSync(rgPath) && !isSymlink(rgPath);
-  const runtimeGraphMtimeMs = runtimeGraphExists ? safeMtime(rgPath) : null;
   const graphStages = runtimeGraphExists ? readGraphStages(rgPath) : [];
 
-  // Core allowlists from the SHIPPED graph (always present) — the stale/missing
-  // runtime graph is the very thing we diagnose, so never seed core ids from it.
+  // Core allowlists come from the SHIPPED graph (always present), never from
+  // the runtime graph, which is the very thing doctor diagnoses.
   const shippedStages = readShippedStageGraph(projectDir);
   const coreSlugs = new Set(shippedStages.map((s) => s.slug));
   const coreAgents = new Set<string>();
@@ -1080,17 +1287,19 @@ export function runDoctorAnalysis(projectDir: string): DoctorAnalysis {
   const stagesForDiagnosis = graphStages.length > 0 ? graphStages : shippedStages;
   setCoreSlugs(coreSlugs);
 
-  const authoredNewest = newestStageSourceMtime(projectDir);
   const hooksHealth = readHookHealth(projectDir, audit);
   const markers = readMarkers(projectDir);
   const timeline = reconstructTimeline(audit, stateContent);
+  const state = extractStateFields(stateContent);
+  const auditEvents = extractAuditEvents(audit);
+  const unitNames = hashUnitNames(ctx, state, auditEvents);
 
   // Seed the active intent + every other custom id BEFORE serialization.
   if (intentSlug) {
     ctx.idHashes.set(intentSlug, intentHash);
     ctx.rulesApplied.add("intent-id");
   }
-  seedCustomIdentifiers(ctx, projectDir, coreSlugs, coreAgents, stagesForDiagnosis, timeline);
+  seedCustomIdentifiers(ctx, projectDir, coreSlugs, coreAgents, stagesForDiagnosis, timeline, unitNames);
 
   const findings = runDiagnosis({
     projectDir,
@@ -1101,14 +1310,12 @@ export function runDoctorAnalysis(projectDir: string): DoctorAnalysis {
     recordAbsDir: recordDir(projectDir),
     hooksHealth,
     runtimeGraphExists,
-    runtimeGraphMtimeMs,
-    authoredInputsNewestMtimeMs: authoredNewest,
     markers,
   });
 
   const evidence: NormalizedEvidence = {
-    state: extractStateFields(stateContent),
-    auditEvents: extractAuditEvents(audit),
+    state,
+    auditEvents,
     graph: runtimeGraphExists ? { stageCount: graphStages.length, stages: graphStages } : null,
     hooks: hooksHealth,
     markers,
@@ -1157,7 +1364,7 @@ export function buildBundle(
   writeBundleDir(bundleDir, staged);
 
   // Best-effort archive.
-  const { archivePath, manualShareNote } = tryArchive(bundleDir, outParentDir, tsToken, intentHash);
+  const { archivePath, manualShareNote } = tryArchive(bundleDir, outParentDir, tsToken, intentHash, staged);
 
   return { bundleDir, archivePath, findings, manualShareNote };
 }
@@ -1174,7 +1381,7 @@ function truncatePlaceholder(relPath: string, originalBytes: number, reason: str
   if (relPath.endsWith(".json")) {
     return JSON.stringify({ truncated: true, reason, originalBytes }, null, 2);
   }
-  return `[TRUNCATED: ${reason} — original ${originalBytes} bytes]\n`;
+  return `[TRUNCATED: ${reason} - original ${originalBytes} bytes]\n`;
 }
 
 function stage(relPath: string, rawContent: string, ctx: RedactionContext): StagedFile {
@@ -1280,37 +1487,42 @@ function writeBundleDir(bundleDir: string, staged: StagedFile[]): void {
   }
 }
 
-// --- archive (best-effort, dependency-free) --------------------------------
+// --- archive ---------------------------------------------------------------
 
-// Package the canonical dir as a .tar.gz using the system tar (present on
-// macOS/Linux, and Windows 10+ ships bsdtar). No bespoke tar writer, no
-// package dependency. On any failure the directory is retained and a manual-
-// share note is returned instead.
+// Package the canonical dir as a .tar.gz with AI-DLC's own tar writer, so no
+// system tar is needed and no entry carries the OS account's user or group
+// name (a system tar writes both into every header). Entries are owner-only
+// (folders 0700, files 0600). On any failure the directory is retained and a
+// manual-share note is returned instead.
 function tryArchive(
   bundleDir: string,
   outParentDir: string,
   tsToken: string,
   intentHash: string,
+  staged: readonly StagedFile[],
 ): { archivePath: string | null; manualShareNote: string | null } {
   const archiveName = `aidlc-diagnostic-report-${tsToken}-${intentHash}.tar.gz`;
   const archivePath = join(outParentDir, archiveName);
   try {
     const dirName = basename(bundleDir);
-    const res = Bun.spawnSync(["tar", "-czf", archivePath, "-C", outParentDir, dirName], {
-      stdout: "ignore",
-      stderr: "pipe",
-    });
-    if (res.exitCode === 0 && existsSync(archivePath)) {
-      tryChmod(archivePath, 0o600);
-      return { archivePath, manualShareNote: null };
+    const dirs = new Set<string>([dirName]);
+    const entries: ArchiveEntry[] = [];
+    for (const f of staged) {
+      const parts = [dirName, ...f.relPath.split(/[\\/]/)];
+      for (let i = 2; i < parts.length; i++) dirs.add(parts.slice(0, i).join("/"));
+      entries.push({ path: parts.join("/"), type: "file", mode: 0o600, data: Buffer.from(f.content, "utf-8") });
     }
+    for (const dir of dirs) entries.push({ path: dir, type: "directory", mode: 0o700, data: Buffer.alloc(0) });
+    writeFileSync(archivePath, createTarGz(entries), { mode: 0o600 });
+    tryChmod(archivePath, 0o600);
+    return { archivePath, manualShareNote: null };
   } catch {
     // fall through to the directory-retained path
   }
   return {
     archivePath: null,
     manualShareNote:
-      `Archiving is unavailable on this system. The diagnostic report directory was kept at:\n  ${bundleDir}\n` +
+      `The archive could not be written. The diagnostic report directory was kept at:\n  ${bundleDir}\n` +
       `Compress it yourself (zip or tar) before sharing.`,
   };
 }
@@ -1345,7 +1557,7 @@ function renderReportMd(timeline: Timeline, findings: DoctorFinding[], intentHas
       L.push("");
       if (f.remedy) {
         L.push(`Remedy: ${f.remedy}`);
-        if (!f.safeToAutomate) L.push(`(Not safe to automate — run this yourself after confirming.)`);
+        if (!f.safeToAutomate) L.push(`(Not safe to automate - run this yourself after confirming.)`);
         L.push("");
       }
     }
@@ -1432,38 +1644,14 @@ function readGraphStages(rgPath: string): GraphStageLite[] {
   }
 }
 
-// Newest mtime across the authored stage source (aidlc-common/stages/**.md) —
-// the "authored inputs" the runtime graph is compiled from.
-function newestStageSourceMtime(projectDir: string): number | null {
-  const root = join(projectDir, harnessDir(), "aidlc-common", "stages");
-  let newest: number | null = null;
-  const walk = (dir: string): void => {
-    let entries: string[];
-    try {
-      entries = readdirSync(dir);
-    } catch {
-      return;
-    }
-    for (const e of entries) {
-      const abs = join(dir, e);
-      const st = safeLstat(abs);
-      if (!st) continue;
-      if (st.isDirectory()) walk(abs);
-      else if (e.endsWith(".md") && (newest === null || st.mtimeMs > newest)) newest = st.mtimeMs;
-    }
-  };
-  walk(root);
-  return newest;
-}
-
 function readHookHealth(projectDir: string, audit: string): HookHealthSnapshot {
   const dir = hooksHealthReadDir(projectDir);
   const dirExists = existsSync(dir);
   const heartbeats: HookHealthSnapshot["heartbeats"] = [];
   const degradedDrops: HookHealthSnapshot["degradedDrops"] = [];
-  // Age is measured against the newest audit timestamp (the run's own clock),
-  // not wall-clock — a bundle produced days later must not flag every hook.
-  const latestAudit = newestAuditMs(audit);
+  // Age is measured against the newest recorded work (the run's own clock),
+  // not wall-clock: a bundle produced days later must not flag every hook.
+  const latestAudit = newestWorkAuditMs(audit);
   if (dirExists) {
     let files: string[] = [];
     try {
@@ -1499,21 +1687,25 @@ function readMarkers(projectDir: string): NormalizedEvidence["markers"] {
     }
   }
   const stopDir = stopHookDir(projectDir);
-  const turnCounterPath = join(projectDir, "aidlc", ".aidlc-turn-counter");
-  const latchPath = join(projectDir, "aidlc", ".aidlc-readonly-latch");
+  const turnCounterPath = workspaceEngineFile(projectDir, "sessions/kiro-turn-counter");
+  const latchPath = workspaceEngineFile(projectDir, "sessions/kiro-readonly-latch");
   return {
     planExists,
     planParseable,
-    recoveryExists: existsSync(recoveryFilePath(projectDir)),
     stopHookDirExists: existsSync(stopDir),
     turnCounter: existsSync(turnCounterPath) ? safeRead(turnCounterPath).trim() : null,
     readonlyLatch: existsSync(latchPath),
   };
 }
 
-function newestAuditMs(audit: string): number | null {
+// The newest stage or gate row. Opening a chat to run doctor records its
+// session start and the person's prompt, and doctor records its own rows,
+// before the analysis reads the audit: counting any of them would date every
+// idle intent's newest work to now and read all of its hooks as frozen.
+function newestWorkAuditMs(audit: string): number | null {
   let newest: number | null = null;
   for (const e of parseAuditEvents(audit)) {
+    if (!isStageOrGateEvent(e.event)) continue;
     if (Number.isFinite(e.timestampMs) && (newest === null || e.timestampMs > newest)) {
       newest = e.timestampMs;
     }
@@ -1570,14 +1762,6 @@ function safeRead(path: string): string {
     return content;
   } catch {
     return "";
-  }
-}
-
-function safeMtime(path: string): number | null {
-  try {
-    return statSync(path).mtimeMs;
-  } catch {
-    return null;
   }
 }
 

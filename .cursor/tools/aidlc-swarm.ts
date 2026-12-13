@@ -12,18 +12,18 @@
 // this tool owns the convergence verdict + merge + audit (determinism); the human
 // grants autonomy and takes the baton on the envelope (judgement).
 //
-// THREE SUBCOMMANDS (no retry counter or retry cap):
+// FOUR SUBCOMMANDS (no retry counter or retry cap):
 //   prepare  --batch <n> --units <a,b,c> [--base <branch>] [--concurrency <n>]
 //            [--degraded-from <subagent|ultracode>] [--repo <name>] [--resume-existing]
 //       Fork an isolated git worktree per unit (aidlc-worktree create +
 //       aidlc-bolt start --worktree) and emit SWARM_STARTED once for the units
 //       whose worktrees were successfully prepared.
-//       --repo (P7) selects the sibling repo the batch's worktrees fork inside (a
+//       --repo selects the sibling repo the batch's worktrees fork inside (a
 //       multi-repo intent requires it; single-repo infers the lone repo); the
 //       resolved name is forwarded to every aidlc-worktree create + bolt start.
-//       The anti-tamper baseline is each worktree's OWN git fork (HEAD) — nothing
-//       is stored; check/finalize re-derive the pristine bytes with `git diff
-//       --quiet HEAD`. Runs before any worker, so it cannot fold into check.
+//       The anti-tamper baseline is each worktree's OWN HEAD: nothing is stored;
+//       check/finalize re-derive the pristine bytes with `git diff --quiet HEAD`.
+//       Runs before any worker, so it cannot fold into check.
 //       --degraded-from records a loud downgrade (AIDLC_USE_SWARM=1 but the
 //       Workflow tool was unavailable, so the conductor ran the subagent floor):
 //       emits SWARM_DEGRADED. The driver-SELECTION read (AIDLC_USE_SWARM) is
@@ -33,39 +33,52 @@
 //       creates a new child when native source landing removed the old one.
 //       Both paths require current Plan Approval or a protected continuation
 //       under a lowered plan-approval fence before dispatch.
-//   check <unit> [--check-cmd <cmd>] [--test-file <path>]
-//       Stateless single-unit verdict: the authorized Construction Verification
-//       Command under checkpoints; a required --check-cmd under legacy autonomy
-//       (exit 0 = green,
+//   check <unit> [--check-cmd <cmd>] [--test-file <path>] [--show-output] [--timeout-ms <ms>]
+//       Single-unit verdict: the authorized Construction Verification Command,
+//       with or without checkpoints (a supplied --check-cmd must match it)
+//       (--show-output: the command's own output on stderr as it runs, for a
+//       worker or reviewer running the Unit's tests; exit 0 = green,
 //       the AUTHORITATIVE signal — a worker's own success claim is never trusted)
-//       plus an anti-tamper compare of the protected file against its forked-git
-//       baseline. Prints {unit, converged, tampered, reason}; exits 0 iff the unit
-//       is GENUINELY converged (green AND untampered), non-zero otherwise. Emits
-//       no audit — it informs the conductor's retry decision (knowledge), it does
-//       not commit anything. Same input → same verdict, however many times called.
+//       plus an anti-tamper compare of the protected file against its content at
+//       HEAD. The command is stopped after 30 minutes unless --timeout-ms sets
+//       another limit; a stopped run reports reason "error" and says so in
+//       detail. Prints {unit, converged, tampered, reason}; exits 0 iff the unit is
+//       GENUINELY converged (green AND no blocking tamper), non-zero otherwise.
+//       Emits no audit - it informs the conductor's retry decision (knowledge), it
+//       does not commit anything. Same input -> same verdict, however many times
+//       called.
 //   finalize --batch <n> --units <a,b,c> --claimed <a,b> [--check-cmd <cmd>]
-//            [--test-file <path>] [--reasons <unit>=<reason>,...]
+//            [--test-file <path>] [--reasons <unit>=<reason>,...] [--timeout-ms <ms>]
 //       The AUTHORITATIVE gate. The conductor's claimed-converged set is an
 //       explicit input and the only thing finalize trusts from it. For each
-//       claimed unit, RE-RUN the check (green + untampered) and, when the current
-//       stage declares a reviewer, require that unit's matching post-BOLT_STARTED
-//       REVIEW_COMPLETED receipt before any merge. A unit named in --claimed but
-//       red or unreviewed on disk is refused the merge and lands in the failure
-//       envelope (the lying-conductor guard). Serialised HOLD-MERGE merge-back of
-//       the genuine passes only, then emit the full SWARM_* audit trail + the typed
-//       envelope + exit 0/2. --reasons carries the conductor's
+//       claimed unit, RE-RUN the check (green + no blocking tamper) and, when the
+//       current stage declares a reviewer, require that unit's matching
+//       post-BOLT_STARTED REVIEW_COMPLETED receipt before any merge. A unit named
+//       in --claimed but red or unreviewed on disk is refused the merge and lands
+//       in the failure envelope (the lying-conductor guard). Serialised HOLD-MERGE
+//       merge-back of the genuine passes only, then emit the full SWARM_* audit
+//       trail + the typed envelope + exit 0/2. --reasons carries the conductor's
 //       typed attribution for a DECLINED (unclaimed) unit — unsatisfiable /
 //       budget-exhausted / cap-exhausted — recorded faithfully (the conductor
 //       judges WHY a unit gave up; the tool only records it, never for a claimed
 //       unit, whose reason is always the tool's own re-verify verdict).
+//   take-over --batch <n> --message <id>
+//       The person asked this chat to build a side-by-side batch another chat
+//       started: proves the message, records SWARM_TAKEN_OVER with their words
+//       and this chat, and `next` hands this chat the batch from then on.
+//   allow-change <file>... --message <id>
+//       The person asked for files in the main checkout to change while the
+//       Units are built, which a strict Guard Policy holds for the landings:
+//       proves the message, records MAIN_CHECKOUT_CHANGE_ALLOWED with their
+//       words for the current attempt, and prints the one line they hear.
 //
 // WHY STATELESS / NO CAP CONSTANT. "The cap" is three jobs on three concerns — the
 // verdict (determinism -> check), the retry decision (knowledge -> the conductor,
 // which judges "one more try vs unsatisfiable"), and the runaway backstop
-// (determinism -> the harness 8-block Stop-hook ceiling). A per-unit counter here
-// would make determinism do the knowledge job and is redundant on the other
-// drivers (the ultracode script's cap is its `for`-bound; /goal's is its
-// turn-clause). So this tool holds none of it: check is advisory, finalize is
+// (determinism -> the harness's run-mode-aware Stop-hook ceiling). A per-unit
+// counter here would make determinism do the knowledge job and is redundant on
+// the other drivers (the ultracode script's cap is its `for`-bound; /goal's is
+// its turn-clause). So this tool holds none of it: check is advisory, finalize is
 // authoritative (re-verifies at the merge gate), so a red unit cannot merge even
 // if the conductor lies or misremembers.
 //
@@ -79,13 +92,21 @@
 //   - aidlc-bolt fail              -> close a failed unit's Bolt lifecycle
 //     (BOLT_FAILED paired with the BOLT_STARTED that `start --worktree` emitted).
 
+import { reviewedSourceMoved } from "./aidlc-swarm-source.ts";
+import { projectDirFlag, settleClaudeTurnsFirst } from "./aidlc-claude-turn-pending.ts";
+import { DEFAULT_SUBPROCESS_TIMEOUT_MS, LONG_SUBPROCESS_TIMEOUT_MS, EXTENDED_SUBPROCESS_TIMEOUT_MS } from "./aidlc-runtime-budget.ts";
 import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync } from "node:fs";
+import { type Dirent, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { appendAuditEntry } from "./aidlc-audit.ts";
+import { gitCommonDirOf } from "./aidlc-git.ts";
+import { commandChat } from "./aidlc-questions.ts";
+import { hostNamesThisChat } from "./aidlc-record-core.ts";
+import { swarmBuildingChat } from "./aidlc-swarm-checkpoints.ts";
+import { verificationTimeoutMs } from "./aidlc-construction-checkpoints.ts";
 import {
   assertNoSymlinkInChainOrThrow,
   activeIntentUuid,
@@ -93,21 +114,32 @@ import {
   auditBlockField,
   auditShardDir,
   authorizedVerificationCommand,
+  boltWorktreeBaseCommit,
+  ENGINE_DIR,
+  unitPlainName,
   withdrawProtectedQuestions,
-  constructionCheckpointsApply,
   boltSlugForUnit,
   BoltIdentityError,
   filterProducesByKind,
   filteredRawIndexEntries,
   findAllEvents,
   getField,
+  guardPolicyAcceptsChanges,
+  recordAcceptedChanges,
+  renderChangedPaths,
+  type AcceptedChange,
   isRegularFile,
   latestMainWorkflowStageRunFloor,
   latestMainWorkflowStageRunFloorForProject,
   legacyBoltIdentity,
+  mainCheckoutChangeRefusal,
+  mainCheckoutChangeRunFloor,
+  mainCheckoutHeldByTeam,
+  mainCheckoutPathKey,
   maximalAttemptEvents,
   parseArgs,
   parseRefsList,
+  personsWordsText,
   parseSourceListing,
   readAuditShardEvents,
   readActiveDirectiveMarker,
@@ -132,18 +164,25 @@ import {
   sourceListingSha256,
   stateFilePath,
   setFieldStrict,
+  recordedSourceListingUnderCurrentBoundary,
+  sameWorkspaceSource,
   shapeSourceSnapshotIndex,
+  sourceRawDiffNameExcludedPaths,
   sourceClaimCovers,
   sourceListingEntriesEqual,
   type SourceClaimModel,
+  toPosix,
   UNBINDABLE_FINGERPRINT,
+  unclaimableIgnoredSourceKeys,
   validateUnitName,
   verificationCommandDetails,
-  VERIFICATION_COMMAND_RECOVERY,
+  verificationCommandRecovery,
   worktreeAuditFilePath,
   worktreeRuntimeGraphPath,
   workspaceSourceEmbeddedGitPaths,
   workspaceSourceFingerprint as worktreeSourceFingerprint,
+  workspaceSourceState,
+  readWorkspaceSourceSnapshot,
   workspaceSourceListing,
   workspaceSourceSnapshotPaths,
   worktreeStateFilePath,
@@ -154,17 +193,26 @@ import {
   type AuditShardEvent,
   type BoltIdentity,
   type WorkflowSelection,
+  committedTextSha256,
+  currentFingerprintForm,
 } from "./aidlc-lib.ts";
-import { compiledExecutable } from "./aidlc-runtime-paths.ts";
+import { messagesSince, proveMessage, requestMessageStep } from "./aidlc-message-store.ts";
+import { codeGenerationPlanNamedPaths } from "./aidlc-plan-approval-ask.ts";
+import { quoted } from "./aidlc-recorded-switches.ts";
+import { aidlcDispatcherInvocation, bunLaunchFlags, compiledExecutable } from "./aidlc-runtime-paths.ts";
 import {
   beginCodeGeneration,
   bindCodeGenerationWorktreeApproval,
   codeGenerationDiscardedBase,
   codeGenerationExecutionAllowed,
+  codeGenerationRecordDir,
   evaluateCodeGenerationApproval,
+  questionsFileApprovalFingerprint,
   readCodeGenerationWorktreeSourceBaseline,
   validateCodeGenerationWorktreeApproval,
   validateCodeGenerationForkApproval,
+  UnitsNotBuiltAtOnceError,
+  WorktreeHoldsItsOwnWorkError,
 } from "./aidlc-testing-posture.ts";
 
 const TOOLS_DIR = dirname(fileURLToPath(import.meta.url));
@@ -191,6 +239,8 @@ interface UnitResult {
   reason?: FailureReason;
   detail?: string;
   tampered?: boolean;
+  /** Lines for the person: a change kept under relaxed or off, a record edit that could not be merged. */
+  change_notices?: string[];
 }
 
 interface SourceBinding {
@@ -202,7 +252,13 @@ interface ReceiptCheck {
   error: string | null;
   artifactFingerprint?: string;
   sourceFingerprint?: string;
+  /** The worktree's fingerprint finalize checked, when it binds the reviewed one past ignored files. */
+  checkedSourceFingerprint?: string;
   unitSourceFingerprint?: string;
+  /** Changes kept under a relaxed or off Guard Policy, recorded once at finalize. */
+  accepted?: AcceptedChange[];
+  /** The Unit's manifest changed after its review and the review was kept. */
+  manifestKept?: boolean;
 }
 
 interface ReviewedRecordSnapshotEntry {
@@ -210,8 +266,18 @@ interface ReviewedRecordSnapshotEntry {
   bytes: Buffer | null;
 }
 
+/** A record file the worker changed outside the stage folders, as it started and as the Unit left it. */
+interface RecordEdit {
+  logicalPath: string;
+  base: Buffer | null;
+  unit: Buffer | null;
+}
+
 interface ReviewedRecordSnapshot {
   entries: ReviewedRecordSnapshotEntry[];
+  edits: RecordEdit[];
+  /** The Unit's own stage folder, where a version that could not be merged is saved. */
+  stageFolder: string;
 }
 
 interface SwarmAttemptStamp {
@@ -232,11 +298,11 @@ function runTool(toolFile: string, args: string[], projectDir: string): ToolRun 
   const noun = toolFile.replace(/^aidlc-/, "").replace(/\.ts$/, "");
   const command = executable
     ? [executable, "engine", noun, ...args, "--project-dir", projectDir]
-    : [process.execPath, join(TOOLS_DIR, toolFile), "--project-dir", projectDir, ...args];
+    : [process.execPath, ...bunLaunchFlags(), join(TOOLS_DIR, toolFile), "--project-dir", projectDir, ...args];
   const result = spawnSync(command[0], command.slice(1), {
     encoding: "utf-8",
     cwd: projectDir,
-    timeout: 60_000,
+    timeout: LONG_SUBPROCESS_TIMEOUT_MS,
     env: { ...process.env, AIDLC_PROJECT_DIR: projectDir },
   });
   return {
@@ -253,72 +319,111 @@ function runTool(toolFile: string, args: string[], projectDir: string): ToolRun 
 // claim of success is never trusted (it could fake a pass).
 //
 // Run via a shell rather than a hardcoded `bash` argv, because `bash` is ENOENT
-// on native Windows PowerShell — the old form launched bash with a -c argument
-// and made every convergence check spuriously fail there. We pick the shell so the
-// command runs on every platform AND keeps its original interpreter on POSIX:
+// on native Windows PowerShell: launching bash with a -c argument makes every
+// convergence check spuriously fail there. We pick the shell so the command
+// runs on every platform AND keeps its original interpreter on POSIX:
 //   - win32: shell:true → cmd.exe (bash is unavailable; there is no other
 //     choice, and a Construction check command on Windows is written for it).
 //   - POSIX with /bin/bash present: shell:"/bin/bash" → preserves the exact
-//     bash interpreter the old code used, so a bash-only check command
-//     (`[[ ]]`, process substitution, arrays) keeps working. Bare shell:true
-//     would route through /bin/sh, which on dash-default distros (Debian/Ubuntu)
-//     would regress those bashisms — so we keep bash where it exists.
+//     bash interpreter, so a bash-only check command (`[[ ]]`, process
+//     substitution, arrays) keeps working. Bare shell:true would route through
+//     /bin/sh, which on dash-default distros (Debian/Ubuntu) would regress
+//     those bashisms - so we keep bash where it exists.
 //   - POSIX without /bin/bash: shell:true → /bin/sh (best available).
-// Exit-code semantics (0 = converged) and the 60s timeout are unchanged across
+// Exit-code semantics (0 = converged) and the project-check backstop agree across
 // all three.
 //
 // Shell interpretation is intentional only after command authorization has been
-// resolved from the parent intent. Legacy autonomy retains its supplied command.
-function checkConverged(cwd: string, checkCmd: string): boolean {
+// resolved from the parent intent.
+// With `showOutput` the command's own output goes to this tool's stderr as it
+// runs, so a worker sees its tests as if it had run them; stdout keeps the one
+// verdict line. Without it the output goes nowhere: the verdict reads only the
+// exit status, and held output over spawnSync's buffer limit would stop a
+// passing command and lose its status.
+// `timedOut` says the run hit `timeoutMs` and was stopped before it finished:
+// its output just ends, so without it a long suite read as a failing project.
+function checkConverged(
+  cwd: string,
+  checkCmd: string,
+  showOutput = false,
+  timeoutMs = EXTENDED_SUBPROCESS_TIMEOUT_MS,
+): { converged: boolean; timedOut: boolean } {
   const shell =
     process.platform !== "win32" && existsSync("/bin/bash")
       ? "/bin/bash"
       : true;
   const result = spawnSync(checkCmd, {
     cwd,
-    encoding: "utf-8",
-    timeout: 60_000,
+    timeout: timeoutMs,
     shell,
+    stdio: showOutput ? ["ignore", 2, 2] : "ignore",
   });
-  return result.status === 0;
+  return {
+    converged: result.status === 0,
+    timedOut: (result.error as NodeJS.ErrnoException | undefined)?.code === "ETIMEDOUT",
+  };
 }
 
-function swarmCheckCommand(projectDir: string, supplied: string | undefined, action: string): { command: string; sha256?: string } {
-  // Legacy stateless checks can run without a workflow. An existing unreadable
-  // state must still fail closed rather than silently selecting legacy policy.
-  const state = existsSync(stateFilePath(projectDir)) ? readStateFile(projectDir) : "";
-  if (!constructionCheckpointsApply(state)) {
-    if (!supplied) fail(`${action} requires --check-cmd <shell command; exit 0 = converged>`);
-    return { command: supplied };
+// The limit a check runs under: --timeout-ms when given, read and validated
+// exactly as `bolt checkpoint --action verify` reads its own, else the
+// 30-minute default.
+function swarmCheckTimeout(flags: Record<string, string>): number {
+  const raw = flags["timeout-ms"] as string | undefined;
+  try {
+    return verificationTimeoutMs(raw === undefined ? undefined : Number(raw));
+  } catch (error) {
+    fail(error instanceof Error ? error.message : String(error));
   }
+}
+
+// How long a limit is, as the person reads it.
+function limitText(ms: number): string {
+  if (ms % 60_000 === 0) return `${ms / 60_000} minute${ms === 60_000 ? "" : "s"}`;
+  if (ms % 1_000 === 0) return `${ms / 1_000} second${ms === 1_000 ? "" : "s"}`;
+  return `${ms} ms`;
+}
+
+function stoppedCheckDetail(ms: number, rerun: "check" | "finalize"): string {
+  return `the check command was stopped after ${limitText(ms)}, before it finished, so this is no verdict on the Unit's code; ` +
+    `run ${rerun} again with --timeout-ms <milliseconds> to give it longer`;
+}
+
+// Every check runs the Construction Verification Command the person approved
+// for this workflow, with or without Construction checkpoints; the person is
+// asked once, through the consent procedure the refusal names.
+function swarmCheckCommand(projectDir: string, supplied: string | undefined, action: string): { command: string; sha256?: string } {
+  if (!existsSync(stateFilePath(projectDir))) {
+    fail(`${action} needs an active workflow: it runs only the Construction Verification Command the person approved for it.`);
+  }
+  const state = readStateFile(projectDir);
   const authorization = authorizedVerificationCommand(projectDir, state);
   if (!authorization) {
-    fail(`${action} requires an authorized Construction Verification Command. ${VERIFICATION_COMMAND_RECOVERY}`);
+    fail(`${action} requires an authorized Construction Verification Command. ${verificationCommandRecovery()}`);
   }
   if (supplied !== undefined) {
     let digest: string;
     try {
       digest = verificationCommandDetails(supplied).sha256;
     } catch (error) {
-      fail(`${error instanceof Error ? error.message : String(error)} ${VERIFICATION_COMMAND_RECOVERY}`);
+      fail(`${error instanceof Error ? error.message : String(error)} ${verificationCommandRecovery()}`);
     }
     if (digest !== authorization.sha256) {
-      fail(`--check-cmd does not match the authorized Construction Verification Command. Omit --check-cmd to use it, or authorize the replacement with set-construction-verification-command. ${VERIFICATION_COMMAND_RECOVERY}`);
+      fail(`--check-cmd does not match the authorized Construction Verification Command. Omit --check-cmd to use it, or authorize the replacement with set-construction-verification-command. ${verificationCommandRecovery()}`);
     }
   }
   return authorization;
 }
 
-// Anti-tamper, re-derived from the worktree's own git fork (stateless): the
-// protected file's pristine bytes are its content at HEAD (the fork point), so a
+// Anti-tamper, re-derived from the worktree's own HEAD (stateless): the
+// protected file's pristine bytes are its content at HEAD, so an uncommitted
 // worker edit shows as a working-tree change. `git diff --quiet HEAD -- <path>`
-// exits 0 when unchanged, 1 when changed; any other status (e.g. 128 — path not
-// tracked at HEAD) is not a confirmed tamper, so only status 1 trips the guard.
+// exits 0 when unchanged, 1 when changed; any other status (e.g. 128 - invalid
+// HEAD) is not a confirmed tamper, so only status 1 trips the guard.
 function fileTampered(cwd: string, relPath: string): boolean {
   const result = spawnSync("git", ["diff", "--quiet", "HEAD", "--", relPath], {
     cwd,
     encoding: "utf-8",
-    timeout: 60_000,
+    timeout: DEFAULT_SUBPROCESS_TIMEOUT_MS,
   });
   return result.status === 1;
 }
@@ -327,7 +432,11 @@ interface Verdict {
   exists: boolean;
   converged: boolean;
   tampered: boolean;
+  /** The limit the check command was stopped at, before it finished. */
+  timedOutMs?: number;
   confineError?: string;
+  /** Under relaxed or off a changed protected test file is said, not refused. */
+  tamperNotice?: string;
 }
 
 function requiresCodeGenerationApproval(state: string): boolean {
@@ -344,7 +453,9 @@ function verdictFor(
   projectDir: string,
   identity: BoltIdentity,
   checkCmd: string,
-  testFile?: string
+  testFile?: string,
+  showOutput = false,
+  timeoutMs = EXTENDED_SUBPROCESS_TIMEOUT_MS,
 ): Verdict {
   const wt = identity.dir;
   if (!existsSync(wt)) {
@@ -368,9 +479,10 @@ function verdictFor(
       };
     }
   }
-  const converged = checkConverged(wt, checkCmd);
+  const { converged, timedOut } = checkConverged(wt, checkCmd, showOutput, timeoutMs);
   let tampered = false;
   let confineError: string | undefined;
+  let tamperNotice: string | undefined;
   if (testFile) {
     // Confine the path inside the unit's worktree — a `../` escape would point
     // the guard at a file the worker never touched and silently DISABLE it, so
@@ -381,9 +493,17 @@ function verdictFor(
       confineError = `--test-file resolves outside the unit worktree: ${testFile}`;
     } else {
       tampered = fileTampered(wt, testFile);
+      if (tampered && guardPolicyAcceptsChanges(projectDir)) {
+        tampered = false;
+        tamperNotice = `Unit ${unit} changed its protected test file ${renderChangedPaths([testFile])}; its check passed with that change.`;
+      }
     }
   }
-  return { exists: true, converged, tampered, confineError };
+  return {
+    exists: true, converged, tampered, confineError,
+    ...(timedOut ? { timedOutMs: timeoutMs } : {}),
+    ...(tamperNotice ? { tamperNotice } : {}),
+  };
 }
 
 interface ReviewerRequirement {
@@ -558,6 +678,11 @@ function reviewerReceiptError(
   }
 
   const definition = resolveStage(stage);
+  const accepted: AcceptedChange[] = [];
+  let manifestKept = false;
+  // Under relaxed or off, what changed after a real review is kept and said
+  // once; under strict the Unit goes back for a fresh review.
+  const acceptsChanges = guardPolicyAcceptsChanges(projectDir);
   const recordedArtifactFp = auditBlockField(latestTerminal.block, "Artifact Fingerprint");
   const currentArtifactFp = definition
     ? reviewArtifactFingerprint(wt, definition, unit, {
@@ -567,8 +692,7 @@ function reviewerReceiptError(
   if (
     recordedArtifactFp === null ||
     !/^sha256:[0-9a-f]{64}$/.test(recordedArtifactFp) ||
-    currentArtifactFp === null ||
-    recordedArtifactFp !== currentArtifactFp
+    currentArtifactFp === null
   ) {
     return {
       error:
@@ -576,17 +700,38 @@ function reviewerReceiptError(
         `unit "${unit}", reviewer "${reviewer}" with a current artifact fingerprint exists after this Bolt started`,
     };
   }
+  const documents = `${definition?.name ?? stage} documents`;
+  // A receipt taken over raw line endings binds what it reviewed in its current form.
+  let artifactFingerprint = currentFingerprintForm(recordedArtifactFp) ?? recordedArtifactFp;
+  if (artifactFingerprint !== currentArtifactFp) {
+    if (!acceptsChanges) {
+      return {
+        error:
+          `claimed converged but unit "${unit}"'s ${documents} changed after its review; ` +
+          `re-invoke the reviewer against the current documents and record a fresh verdict before finalizing`,
+      };
+    }
+    accepted.push({
+      checkpoint: "review-receipt", stage, unit, changed: null,
+      recorded: recordedArtifactFp, current: currentArtifactFp,
+      notice: `The ${unitPlainName(unit)} Unit's ${documents} changed after it was reviewed. Kept them.`,
+    });
+    artifactFingerprint = currentArtifactFp;
+  }
+  const keptOnly = (): ReceiptCheck => ({
+    error: null, artifactFingerprint, ...(accepted.length > 0 ? { accepted } : {}),
+  });
 
   if (!definition?.workspace_requires) {
-    return { error: null, artifactFingerprint: recordedArtifactFp };
+    return keptOnly();
   }
   const recordedSourceFp = auditBlockField(latestTerminal.block, "Source Fingerprint");
   if (process.env.AIDLC_SKIP_SOURCE_FRESHNESS === "1") {
-    return { error: null, artifactFingerprint: recordedArtifactFp };
+    return keptOnly();
   }
   if (recordedSourceFp === null) {
     if (baseCommit === null) {
-      return { error: null, artifactFingerprint: recordedArtifactFp };
+      return keptOnly();
     }
     return {
       error:
@@ -594,11 +739,19 @@ function reviewerReceiptError(
         `re-run the reviewer in the worktree and record a fresh verdict before finalizing`,
     };
   }
-  const currentSourceFp = worktreeSourceFingerprint(wt);
+  const currentSource = workspaceSourceState(wt);
+  const currentSourceFp = currentSource?.fingerprint ?? null;
+  const sourceChanged = recordedSourceFp !== UNBINDABLE_FINGERPRINT && currentSourceFp !== null &&
+    !sameWorkspaceSource(recordedSourceFp, currentSourceFp);
+  // Under every policy, a move only in files Git ignores and HEAD does not
+  // track since the listing the review's request kept is no change: the review
+  // stands as it was, and nothing is said.
+  const ignoredOnly = sourceChanged && currentSource !== null &&
+    !reviewedSourceMoved(wt, stage, readWorkspaceSourceSnapshot(wt, stage, recordedSourceFp), currentSource).moved;
   if (
     recordedSourceFp === UNBINDABLE_FINGERPRINT ||
     currentSourceFp === null ||
-    currentSourceFp !== recordedSourceFp
+    (sourceChanged && !acceptsChanges && !ignoredOnly)
   ) {
     return {
       error:
@@ -608,16 +761,23 @@ function reviewerReceiptError(
         `verdict before finalizing`,
     };
   }
+  // The kept code is what finalize binds and lands.
+  let sourceFingerprint = recordedSourceFp;
+  if (sourceChanged && !ignoredOnly) {
+    accepted.push({
+      checkpoint: "review-receipt", stage, unit, changed: null,
+      recorded: recordedSourceFp, current: currentSourceFp,
+      notice: `The ${unitPlainName(unit)} Unit's code changed after it was reviewed. Kept the change.`,
+    });
+    sourceFingerprint = currentSourceFp;
+  }
 
   // Pre-upgrade worktrees have no attested base commit and retain migration
   // fail-open behavior. Modern worktrees must validate the exact unit binding
   // that the reviewer saw before trusting its claims for footprint coverage.
   let unitSourceFingerprint: string | undefined;
   if (baseCommit !== null) {
-    const recordedUnitFp = auditBlockField(
-      latestTerminal.block,
-      "Unit Source Fingerprint",
-    );
+    const recordedUnitFp = auditBlockField(latestTerminal.block, "Unit Source Fingerprint");
     const bindingBypass =
       auditBlockField(latestTerminal.block, "Unit Source Binding Bypass") ===
       "true";
@@ -633,10 +793,22 @@ function reviewerReceiptError(
       worktreeRelative: true,
     });
     const snapshot = readUnitSourceSnapshot(wt, stage, unit, recordedUnitFp);
+    // Under relaxed or off the review stands when the Unit's manifest changed
+    // after it or its review copy is not on this machine; the change is kept.
     if (
+      acceptsChanges && manifest.ok &&
+      (snapshot === null || currentFingerprintForm(snapshot.manifestSha256) !== manifest.rawBytesSha256)
+    ) {
+      manifestKept = true;
+      accepted.push({
+        checkpoint: "review-receipt", stage, unit, changed: null,
+        recorded: snapshot?.manifestSha256 ?? recordedUnitFp, current: manifest.rawBytesSha256,
+        notice: `The ${unitPlainName(unit)} Unit's list of files changed after it was reviewed. Kept the review.`,
+      });
+    } else if (
       !manifest.ok ||
       snapshot === null ||
-      snapshot.manifestSha256 !== manifest.rawBytesSha256
+      currentFingerprintForm(snapshot.manifestSha256) !== manifest.rawBytesSha256
     ) {
       return {
         error:
@@ -670,22 +842,26 @@ function reviewerReceiptError(
       if (tree.status !== 0 || !tree.stdout.trim()) return { error: `claimed converged but the worktree footprint tree could not be written for unit "${unit}"` };
       const diff = git([
         "diff",
-        "--name-only",
+        "--raw",
         "-z",
         "--no-renames",
         baseCommit,
         tree.stdout.trim(),
       ]);
       if (diff.status !== 0) return { error: `claimed converged but the worktree footprint could not be compared for unit "${unit}"` };
+      // A file the source walk excludes by name (a stray .DS_Store, a coverage
+      // database) is not a write the Unit has to claim.
+      const excludedByName = new Set(sourceRawDiffNameExcludedPaths(diff.stdout));
       const outside = new Set(
         diff.stdout
           .split("\0")
-          .filter(Boolean),
+          .filter((token, index) => index % 2 === 1 && token.length > 0 && !excludedByName.has(token)),
       );
       const currentListing = workspaceSourceListing(wt);
       if (verifiedBaseListing === null || currentListing === null) {
         return { error: `claimed converged but raw-aware worktree footprint evidence is unavailable for unit "${unit}"` };
       }
+      verifiedBaseListing = recordedSourceListingUnderCurrentBoundary(verifiedBaseListing, currentListing);
       // A verified approval transfer may have fast-forwarded this preserved
       // worktree to the already-approved parent source. Those pre-existing
       // paths are the execution baseline, not new writes by this Unit.
@@ -711,16 +887,29 @@ function reviewerReceiptError(
       for (const path of currentListing.keys()) {
         if (!verifiedBaseListing.has(path)) outside.add(path.slice(path.indexOf("\0") + 1));
       }
+      // A file Git ignores, HEAD does not track and no registry names (a test
+      // run's output) rides no Source Commit and is no write a Unit could claim;
+      // whatever the Source Commit does change against the base is still named.
+      const committed = new Set(diff.stdout.split("\0").filter((token, index) => index % 2 === 1 && token.length > 0));
+      const ignored = unclaimableIgnoredSourceKeys(wt, [...outside].filter((path) => !committed.has(path)).map((path) => `\0${path}`), false);
       const outsideClaims = [...outside]
-        .filter((path) => !sourceClaimCovers(`\0${path}`, reviewedClaims));
-      if (outsideClaims.length > 0) {
+        .filter((path) => !ignored.has(`\0${path}`) && !sourceClaimCovers(`\0${path}`, reviewedClaims));
+      if (outsideClaims.length > 0 && acceptsChanges) {
+        // Under relaxed or off the files stay and merge; they are named once.
+        accepted.push({
+          checkpoint: "review-receipt", stage, unit, changed: outsideClaims.sort(),
+          recorded: recordedUnitFp,
+          current: `sha256:${createHash("sha256").update(outsideClaims.join("\n")).digest("hex")}`,
+          notice: `The ${unitPlainName(unit)} Unit also changed ${renderChangedPaths(outsideClaims)} outside its planned files. Kept them.`,
+        });
+      } else if (outsideClaims.length > 0) {
         const rendered = outsideClaims.slice(0, 10).join(", ") +
           (outsideClaims.length > 10 ? ` … and ${outsideClaims.length - 10} more` : "");
         return {
           error:
             `claimed converged but the worktree wrote application-source paths outside unit "${unit}"'s ` +
-            `source manifest (${rendered}); update construction/${unit}/code-generation/source-manifest.json ` +
-            `in the worktree, re-run the reviewer there, and record a fresh verdict before finalizing`,
+            `source manifest (${rendered}); update ${toPosix(join(codeGenerationRecordDir(wt, unit), "source-manifest.json"))}, ` +
+            `re-run the reviewer in the worktree, and record a fresh verdict before finalizing`,
         };
       }
     } finally {
@@ -729,13 +918,17 @@ function reviewerReceiptError(
   }
   return {
     error: null,
-    artifactFingerprint: recordedArtifactFp,
-    sourceFingerprint: recordedSourceFp,
+    artifactFingerprint,
+    sourceFingerprint,
+    ...(ignoredOnly ? { checkedSourceFingerprint: currentSourceFp } : {}),
     unitSourceFingerprint,
+    ...(accepted.length > 0 ? { accepted } : {}),
+    ...(manifestKept ? { manifestKept } : {}),
   };
 }
 
 function captureReviewedRecordSnapshot(
+  projectDir: string,
   identity: BoltIdentity,
   unit: string,
   stage: NonNullable<ReturnType<typeof resolveStage>>,
@@ -793,10 +986,11 @@ function captureReviewedRecordSnapshot(
       unit,
       receipt.unitSourceFingerprint,
     );
+    // A manifest change kept at the receipt check lands as it is now, beside
+    // the evidence of what was reviewed.
     if (
       !manifest.ok ||
-      snapshot === null ||
-      snapshot.manifestSha256 !== manifest.rawBytesSha256
+      (!receipt.manifestKept && (snapshot === null || currentFingerprintForm(snapshot.manifestSha256) !== manifest.rawBytesSha256))
     ) {
       return {
         error:
@@ -824,10 +1018,7 @@ function captureReviewedRecordSnapshot(
     } catch {
       return { error: `cannot capture reviewed source evidence for unit "${unit}"` };
     }
-    if (
-      createHash("sha256").update(manifestBytes).digest("hex") !==
-        manifest.rawBytesSha256
-    ) {
+    if (committedTextSha256(manifestBytes) !== manifest.rawBytesSha256) {
       return {
         error:
           `reviewed source evidence changed while finalizing unit "${unit}"; ` +
@@ -872,10 +1063,17 @@ function captureReviewedRecordSnapshot(
         // retain these exact, receipt-bound bytes in .aidlc-engine/source-review.
         // Promote them into the transferred snapshot so an in-flight swarm can
         // finish after upgrading without weakening the new provenance record.
+        if (snapshot === null) {
+          return { error: `cannot capture reviewed source evidence for unit "${unit}"` };
+        }
         evidenceBytes = Buffer.from(snapshot.serialized, "utf-8");
       }
     }
-    if (createHash("sha256").update(evidenceBytes).digest("hex") !== hex) {
+    // A checkout with CRLF line endings holds the same evidence.
+    if (
+      createHash("sha256").update(evidenceBytes).digest("hex") !== hex &&
+      committedTextSha256(evidenceBytes) !== hex
+    ) {
       return {
         error:
           `reviewed source evidence changed while finalizing unit "${unit}"; ` +
@@ -892,13 +1090,215 @@ function captureReviewedRecordSnapshot(
     );
   }
 
-  return { snapshot: { entries } };
+  const edits = workerRecordEdits(projectDir, wt, stage.slug);
+  if (edits === null) {
+    return { error: `cannot read the record edits unit "${unit}" made outside its stage folder` };
+  }
+  return { snapshot: { entries, edits, stageFolder: `construction/${unit}/${stage.slug}` } };
 }
 
+// The intent's records a side-by-side Unit carries, by path in the record (a
+// folder asked with a trailing slash): all but the state and the audit, which
+// have their own merges, the runtime graph and `.aidlc-*` files, which are the
+// engine's own, and every Unit's own folder for the stage, which lands through
+// its snapshot. Prepare copies these into a new Unit folder, and finalize
+// brings the Unit's edits to them home.
+function unitCarriesRecord(path: string, stageSlug: string): boolean {
+  const segments = path.split("/");
+  return !(
+    path === "aidlc-state.md" || path === "runtime-graph.json" || segments[0] === "audit" ||
+    segments.some((segment) => segment.startsWith(".aidlc-")) ||
+    (segments[0] === "construction" && segments.length > 3 && segments[2] === stageSlug)
+  );
+}
+
+/** The regular files under `root` a Unit carries, by posix path; a link is never followed. */
+function carriedRecordFiles(root: string, stageSlug: string): string[] {
+  const found: string[] = [];
+  const walk = (dir: string, prefix: string): void => {
+    let entries: Dirent[];
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const path = `${prefix}${entry.name}`;
+      if (entry.isDirectory() && unitCarriesRecord(`${path}/`, stageSlug)) walk(join(dir, entry.name), `${path}/`);
+      else if (entry.isFile() && unitCarriesRecord(path, stageSlug)) found.push(path);
+    }
+  };
+  walk(root, "");
+  return found;
+}
+
+const UNIT_START_RECORDS = "unit-start-records.json";
+
+// A new Unit folder holds the records as last committed, or none in a
+// workspace of several repositories, while a team may leave them uncommitted.
+// So the folder gets the intent's records as the project has them: each that
+// differs is written, or taken out where the project has none. What the Unit
+// started with for those is kept in its record's engine folder, written last
+// so a failed copy leaves none, and finalize measures the Unit's edits to them
+// from there. A link, a folder or a file either side cannot read stays as it
+// is. Nothing is copied unless the folder's record is the one finalize reads.
+function copyIntentRecords(projectDir: string, selection: WorkflowSelection, wt: string, stageSlug: string): void {
+  const intent = selection.intent ?? undefined;
+  const from = recordDir(projectDir, intent, selection.space);
+  const prefix = relativeRecordDir(projectDir, intent, selection.space);
+  const to = recordDir(wt);
+  if (from === null || prefix === null || to === null || resolve(to) !== resolve(wt, ...prefix.split("/"))) return;
+  if (!existsSync(from) || !existsSync(to)) return;
+  const fromAnchor = realpathSync(from);
+  const toAnchor = realpathSync(to);
+  const started: Record<string, string | null> = {};
+  const paths = new Set([...carriedRecordFiles(from, stageSlug), ...carriedRecordFiles(to, stageSlug)]);
+  for (const path of [...paths].sort()) {
+    let project: Buffer | null;
+    let target: string;
+    let unit: Buffer | null;
+    try {
+      project = presentRecordBytes(assertNoSymlinkInChainOrThrow(fromAnchor, path), path);
+      target = assertNoSymlinkInChainOrThrow(toAnchor, path);
+      unit = presentRecordBytes(target, path);
+    } catch {
+      continue;
+    }
+    if (sameRecordBytes(project, unit)) continue;
+    if (process.env.AIDLC_TEST === "1" && process.env.AIDLC_TEST_RECORD_COPY_FAIL === path) {
+      throw new Error(`injected copy failure for ${path}`);
+    }
+    if (project === null) {
+      rmSync(target, { force: true });
+    } else {
+      mkdirSync(dirname(target), { recursive: true });
+      writeBufferAtomic(target, project);
+    }
+    started[path] = project === null ? null : project.toString("base64");
+  }
+  if (Object.keys(started).length === 0) return;
+  const startFile = assertNoSymlinkInChainOrThrow(toAnchor, `${ENGINE_DIR}/${UNIT_START_RECORDS}`);
+  mkdirSync(dirname(startFile), { recursive: true });
+  writeBufferAtomic(startFile, Buffer.from(`${JSON.stringify({ version: 1, records: started })}\n`, "utf-8"));
+}
+
+/** What the Unit started with for the records prepare copied, by path; none when nothing was copied. */
+function unitStartRecords(anchor: string): Map<string, Buffer | null> {
+  const started = new Map<string, Buffer | null>();
+  try {
+    const path = assertNoSymlinkInChainOrThrow(anchor, `${ENGINE_DIR}/${UNIT_START_RECORDS}`);
+    const parsed = JSON.parse(readRegularFileNoFollowOrThrow(path, "unit start records").toString("utf-8")) as {
+      version?: unknown;
+      records?: Record<string, unknown>;
+    };
+    if (parsed.version !== 1 || typeof parsed.records !== "object" || parsed.records === null) return started;
+    for (const [logicalPath, bytes] of Object.entries(parsed.records)) {
+      if (bytes === null || typeof bytes === "string") {
+        started.set(logicalPath, bytes === null ? null : Buffer.from(bytes, "base64"));
+      }
+    }
+  } catch {
+    // Nothing copied, or a file nobody can read: the Unit's edits are measured from git.
+  }
+  return started;
+}
+
+// The worker's edits to the rest of the intent's record, which an inline build
+// of the same plan would have made on main. Git says what changed, ignored
+// records included (a team may ignore its records), against the commit the
+// Unit and the project share: prepare's approval transfer may fast-forward a
+// kept worktree past its recorded base commit, and counting the project's own
+// commits as the Unit's would clash where git merges cleanly. The recorded base
+// stands in where the project checkout is not the Unit's repository (a
+// workspace of several repositories). A record prepare copied into the folder
+// is measured from what the Unit started with instead.
+function workerRecordEdits(projectDir: string, wt: string, stageSlug: string): RecordEdit[] | null {
+  const record = recordDir(wt);
+  if (record === null || !existsSync(record)) return [];
+  const git = (args: string[]) => spawnSync("git", ["-C", record, ...args], { maxBuffer: 512 * 1024 * 1024 });
+  const projectHead = spawnSync("git", ["-C", projectDir, "rev-parse", "--verify", "HEAD^{commit}"], { encoding: "utf-8" });
+  const shared = projectHead.status === 0 ? git(["merge-base", "HEAD", projectHead.stdout.trim()]) : null;
+  const base = shared?.status === 0 ? shared.stdout.toString().trim() : boltWorktreeBaseCommit(wt);
+  if (!base) return [];
+  const changed = git(["diff", "--name-only", "-z", "--no-renames", "--relative", base, "--", "."]);
+  const added = git(["ls-files", "-z", "--others", "--", "."]);
+  if (changed.status !== 0 || added.status !== 0) return null;
+  const anchor = realpathSync(record);
+  const started = unitStartRecords(anchor);
+  const paths = new Set([
+    ...`${changed.stdout.toString()}\0${added.stdout.toString()}`.split("\0").filter(Boolean),
+    ...started.keys(),
+  ]);
+  const edits: RecordEdit[] = [];
+  for (const path of [...paths].sort()) {
+    if (!unitCarriesRecord(path, stageSlug)) continue;
+    let baseBytes = started.get(path) ?? null;
+    if (!started.has(path)) {
+      // As a checkout writes it, so a CRLF checkout compares and merges as on
+      // disk; none when the base has no file there (nothing, a folder, or a file
+      // git cannot show).
+      const kind = git(["cat-file", "-t", `${base}:./${path}`]);
+      const shown = kind.status === 0 && kind.stdout.toString().trim() === "blob"
+        ? git(["cat-file", "--filters", `${base}:./${path}`])
+        : null;
+      baseBytes = shown?.status === 0 ? shown.stdout : null;
+    }
+    let unitBytes: Buffer | null;
+    try {
+      unitBytes = presentRecordBytes(assertNoSymlinkInChainOrThrow(anchor, path), path);
+    } catch {
+      continue; // A link, a folder or a file that cannot be read is no edit to carry.
+    }
+    if (sameRecordBytes(baseBytes, unitBytes)) continue;
+    edits.push({ logicalPath: path, base: baseBytes, unit: unitBytes });
+  }
+  return edits;
+}
+
+/** The file's bytes, null when nothing is there; throws when it is not a regular file. */
+function presentRecordBytes(path: string, logicalPath: string): Buffer | null {
+  try {
+    lstatSync(path);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+  return readRegularFileNoFollowOrThrow(path, `record file ${logicalPath}`);
+}
+
+function sameRecordBytes(left: Buffer | null, right: Buffer | null): boolean {
+  return left === null ? right === null : right !== null && left.equals(right);
+}
+
+// The project's copy with the Unit's edit merged in, line by line as git
+// merges: "same" when it already holds the Unit's version, null to remove it,
+// undefined when the two clash.
+function mergedRecord(edit: RecordEdit, current: Buffer | null): Buffer | null | "same" | undefined {
+  if (sameRecordBytes(current, edit.unit)) return "same";
+  if (sameRecordBytes(current, edit.base)) return edit.unit;
+  if (current === null || edit.unit === null) return undefined;
+  const dir = mkdtempSync(join(tmpdir(), "aidlc-record-merge-"));
+  try {
+    const [ours, base, theirs] = ["project", "base", "unit"].map((name) => join(dir, name));
+    writeFileSync(ours, current);
+    writeFileSync(base, edit.base ?? Buffer.alloc(0));
+    writeFileSync(theirs, edit.unit);
+    const merged = spawnSync("git", ["merge-file", "-p", ours, base, theirs], { maxBuffer: 512 * 1024 * 1024 });
+    return merged.status === 0 ? merged.stdout : undefined;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// Lands the snapshot in the main record as one transaction and returns null, or
+// what failed. A worker's edit that cannot be merged leaves the project's copy as
+// it is, saves the Unit's version in its stage folder and adds a line for the
+// person to `notices`; that is not a failure.
 function mergeReviewedRecordSnapshot(
   projectDir: string,
   unit: string,
   snapshot: ReviewedRecordSnapshot,
+  notices: string[],
 ): string | null {
   const record = recordDir(projectDir);
   if (record === null) return `cannot resolve the main record directory for unit "${unit}"`;
@@ -945,6 +1345,51 @@ function mergeReviewedRecordSnapshot(
         `${error instanceof Error ? error.message : String(error)}`
       );
     }
+  }
+
+  const shown = (logicalPath: string) => toPosix(relative(projectDir, join(record, logicalPath)));
+  const lines: string[] = [];
+  for (const edit of snapshot.edits) {
+    let target: string | null;
+    let current: Buffer | null = null;
+    try {
+      target = assertNoSymlinkInChainOrThrow(root, edit.logicalPath);
+      current = presentRecordBytes(target, edit.logicalPath);
+    } catch {
+      target = null; // Not a plain file in the project: it stays as it is.
+    }
+    const merged = target === null ? undefined : mergedRecord(edit, current);
+    if (merged === "same") continue;
+    if (merged !== undefined) {
+      operations.push({ target: target!, logicalPath: edit.logicalPath, next: merged, previous: current });
+      continue;
+    }
+    if (edit.unit === null) {
+      lines.push(
+        `The ${unitPlainName(unit)} Unit removed ${shown(edit.logicalPath)}, but your project's copy differs ` +
+          "from what the Unit started with, so it stays as it is.",
+      );
+      continue;
+    }
+    const savedPath = `${snapshot.stageFolder}/not-merged/${edit.logicalPath}`;
+    try {
+      const savedTarget = assertNoSymlinkInChainOrThrow(root, savedPath);
+      operations.push({
+        target: savedTarget,
+        logicalPath: savedPath,
+        next: edit.unit,
+        previous: presentRecordBytes(savedTarget, savedPath),
+      });
+    } catch (error) {
+      return (
+        `record artifact preflight failed for ${savedPath}: ` +
+        `${error instanceof Error ? error.message : String(error)}`
+      );
+    }
+    lines.push(
+      `The ${unitPlainName(unit)} Unit's version of ${shown(edit.logicalPath)} could not be merged into your ` +
+        `project's copy, so your copy is unchanged; the Unit's version is saved at ${shown(savedPath)}.`,
+    );
   }
 
   const applied: typeof operations = [];
@@ -1003,15 +1448,10 @@ function mergeReviewedRecordSnapshot(
         : "")
     );
   }
+  notices.push(...lines);
   return null;
 }
 
-// Materialize the reviewed application bytes as an immutable commit without
-// moving the Bolt branch. The temporary index starts from HEAD, overlays the
-// worktree, then restores framework-owned paths from HEAD so the later source
-// merge carries application source only. Recompute the fingerprint after the
-// object is written to close a concurrent-edit window; the validated value is
-// the one carried to the convergence row.
 function recoverableSubmoduleUrls(
   repoDir: string,
 ): Map<string, string> | null {
@@ -1137,8 +1577,8 @@ function resolveRelativeSubmoduleUrl(
   return resolve(parentUrl, metadataUrl);
 }
 
-const NEW_GITLINK_RECOVERY_BUDGET_MS = 30_000;
-const NEW_GITLINK_RECOVERY_COMMAND_TIMEOUT_MS = 15_000;
+const NEW_GITLINK_RECOVERY_BUDGET_MS = EXTENDED_SUBPROCESS_TIMEOUT_MS;
+const NEW_GITLINK_RECOVERY_COMMAND_TIMEOUT_MS = LONG_SUBPROCESS_TIMEOUT_MS;
 const NEW_GITLINK_RECOVERY_PROOF_CAP = 32;
 
 interface NewGitlinkRecoveryBudget {
@@ -1523,10 +1963,23 @@ function initializedSubmoduleSourceError(
   return null;
 }
 
+// Materialize the reviewed application bytes as an immutable commit without
+// moving the Bolt branch. The temporary index starts from HEAD, overlays the
+// worktree, then restores framework-owned paths (shapeSourceSnapshotIndex) so
+// the later source merge carries application source only: AI-DLC's records
+// from the commit the Bolt shares with `landingBranch`, which prepare
+// recorded, so records a Bolt commit carried stay behind; without it, from
+// HEAD. Recompute the fingerprint after the object is written to close a
+// concurrent-edit window: it must equal the one finalize checked. The
+// convergence row carries `fingerprint`, the reviewed one when finalize found
+// only files Git ignores moved.
 function bindReviewedSource(
   identity: BoltIdentity,
   fingerprint: string,
   recoveryBudget: NewGitlinkRecoveryBudget,
+  landingBranch: string | null,
+  // The fingerprint finalize checked, when the binding is the reviewed one.
+  checked = fingerprint,
 ): { binding?: SourceBinding; error?: string } {
   const wt = identity.dir;
   const idx = join(tmpdir(), `aidlc-swarm-source-${process.pid}-${randomUUID().slice(0, 8)}`);
@@ -1564,7 +2017,11 @@ function bindReviewedSource(
       initialGitlinkPaths.add(record.slice(tab + 1).replace(/\\/g, "/"));
     }
     if (git(["add", "-A"]).status !== 0) return { error: "cannot stage the reviewed source snapshot" };
-    const shape = shapeSourceSnapshotIndex(wt, idx, true);
+    const shared = landingBranch === null ? null : git(["merge-base", "HEAD", `refs/heads/${landingBranch}`]);
+    const recordBase = shared?.status === 0 && /^[0-9a-f]{40,64}$/.test(shared.stdout.trim())
+      ? shared.stdout.trim()
+      : null;
+    const shape = shapeSourceSnapshotIndex(wt, idx, true, recordBase);
     if (shape === null) {
       return { error: "cannot apply the reviewed source boundary to the snapshot" };
     }
@@ -1673,7 +2130,7 @@ function bindReviewedSource(
     const commit = git(["commit-tree", tree.stdout.trim(), "-p", head.stdout.trim(), "-m", `Reviewed source for Bolt ${identity.slug}`]);
     if (commit.status !== 0 || !commit.stdout.trim()) return { error: "cannot create the immutable reviewed-source commit" };
     const after = worktreeSourceFingerprint(wt);
-    if (after === null || after !== fingerprint) {
+    if (after === null || !sameWorkspaceSource(checked, after)) {
       return { error: "source-fingerprint mismatch while binding the reviewed source; re-run the reviewer" };
     }
     const commitSha = commit.stdout.trim();
@@ -1698,6 +2155,11 @@ function bindReviewedSource(
 // downgrade. The per-unit pair, the per-failed-unit baton row, and the batch
 // tally all fire from `finalize`, the authoritative gate.
 
+function buildingChatField(pd: string): { Session?: string } {
+  const chat = hostNamesThisChat(pd) ? commandChat(pd) : null;
+  return chat ? { Session: chat } : {};
+}
+
 function emitSwarmStarted(
   pd: string,
   batch: string,
@@ -1707,6 +2169,7 @@ function emitSwarmStarted(
   attempt: SwarmAttemptStamp,
   resumed: Record<string, string> = {},
   resumeFingerprints: Record<string, string> = {},
+  landingBranch: string | null = null,
 ): void {
   appendAuditEntry(
     "SWARM_STARTED",
@@ -1717,6 +2180,10 @@ function emitSwarmStarted(
       "Concurrency cap": concurrency,
       Stage: attempt.stage,
       "Run floor": attempt.floor,
+      ...(landingBranch ? { "Landing branch": landingBranch } : {}),
+      // The chat that started the batch, where the host names it: a second
+      // chat's `next` leaves the batch to it (swarmBuildingChat).
+      ...buildingChatField(pd),
       ...(Object.keys(resumed).length ? {
         "Resumed": "true",
         "Checkpoint": "swarm-batch",
@@ -1746,6 +2213,38 @@ function emitSwarmDegraded(pd: string, batch: string, requested: DriverName): vo
 // Each converged row carries the exact attempt stamp captured by prepare.
 // Finalize must never recompute this from current state: a late retry against a
 // preserved prior-attempt worktree would otherwise be mislabeled as current.
+// The authority a convergence row carries: the verification command and the
+// reviewed source it was verified at. A later finalize compares its fresh
+// values with the row on record through the same fields.
+function convergedRowFields(
+  batch: string,
+  unit: string,
+  attempt: SwarmAttemptStamp,
+  binding?: SourceBinding,
+  sourceFreshnessBypassed = false,
+  commandSha256?: string,
+): Record<string, string> {
+  return {
+    "Batch number": batch,
+    "Unit name": unit,
+    Stage: attempt.stage,
+    "Run floor": attempt.floor,
+    ...(commandSha256 ? { "Command SHA-256": commandSha256 } : {}),
+    ...(binding
+      ? {
+          "Source Fingerprint": binding.fingerprint,
+          "Source Commit": binding.commit,
+        }
+      : sourceFreshnessBypassed
+        ? { "Source Freshness Bypass": "true" }
+        : {}),
+  };
+}
+
+// The reviewed source is compared by content: each finalize binds the reviewed
+// tree under a fresh commit, so the commit differs while the source is the same.
+const CONVERGED_AUTHORITY_FIELDS = ["Command SHA-256", "Source Fingerprint", "Source Freshness Bypass"] as const;
+
 function emitUnitConverged(
   pd: string,
   batch: string,
@@ -1757,21 +2256,7 @@ function emitUnitConverged(
 ): void {
   appendAuditEntry(
     "SWARM_UNIT_CONVERGED",
-    {
-      "Batch number": batch,
-      "Unit name": unit,
-      Stage: attempt.stage,
-      "Run floor": attempt.floor,
-      ...(commandSha256 ? { "Command SHA-256": commandSha256 } : {}),
-      ...(binding
-        ? {
-            "Source Fingerprint": binding.fingerprint,
-            "Source Commit": binding.commit,
-          }
-        : sourceFreshnessBypassed
-          ? { "Source Freshness Bypass": "true" }
-          : {}),
-    },
+    convergedRowFields(batch, unit, attempt, binding, sourceFreshnessBypassed, commandSha256),
     pd
   );
 }
@@ -1877,6 +2362,15 @@ function writeResumeJournal(pd: string, resume: SwarmResume): void {
   })));
 }
 
+/** A row recording that `unit`'s source landed in this batch and attempt. */
+function isSourceMergedRow(row: AuditShardEvent, unit: string, batch: string, attempt: SwarmAttemptStamp): boolean {
+  return row.event === "SWARM_SOURCE_MERGED" &&
+    auditBlockField(row.block, "Unit name") === unit &&
+    auditBlockField(row.block, "Batch number") === batch &&
+    auditBlockField(row.block, "Stage") === attempt.stage &&
+    auditBlockField(row.block, "Run floor") === attempt.floor;
+}
+
 function latestResumeRow(rows: readonly AuditShardEvent[]): AuditShardEvent | null {
   const latest = maximalAttemptEvents(rows);
   return latest.length === 1 ? latest[0] : null;
@@ -1912,9 +2406,15 @@ function resumedRevision(row: AuditShardEvent, unit: string, field = "Resume rev
 }
 
 function resumeGit(cwd: string, args: string[]): string {
-  const result = spawnSync("git", args, { cwd, encoding: "utf-8", timeout: 10_000 });
+  const result = spawnSync("git", args, { cwd, encoding: "utf-8", timeout: DEFAULT_SUBPROCESS_TIMEOUT_MS });
   if (result.status !== 0) throw new Error(`Cannot validate preserved worktree: ${result.stderr.trim()}`);
   return result.stdout.trim();
+}
+
+function resumeCommonDir(cwd: string): string {
+  const dirs = gitCommonDirOf(cwd);
+  if (!dirs.ok) throw new Error(`Cannot validate preserved worktree: ${dirs.stderr}`);
+  return dirs.common;
 }
 
 function resumePathKey(path: string): string {
@@ -2034,11 +2534,7 @@ function validateSwarmResume(
   // Native source landing removes its child. A checkpoint revision may create a
   // new child only after that exact prior Unit source was durably landed.
   if (!existsSync(worktree)) {
-    const merged = latestResumeRow(rows.filter((row) => row.event === "SWARM_SOURCE_MERGED" &&
-      auditBlockField(row.block, "Unit name") === unit &&
-      auditBlockField(row.block, "Batch number") === batch &&
-      auditBlockField(row.block, "Stage") === attempt.stage &&
-      auditBlockField(row.block, "Run floor") === attempt.floor &&
+    const merged = latestResumeRow(rows.filter((row) => isSourceMergedRow(row, unit, batch, attempt) &&
       auditBlockField(row.block, "Repo") === (repoName ?? "-")));
     const converged = merged && latestResumeRow(rows.filter((row) =>
       row.event === "SWARM_UNIT_CONVERGED" &&
@@ -2091,8 +2587,8 @@ function validateSwarmResume(
   const meta = JSON.parse(readRegularFileNoFollowOrThrow(metaPath, "preserved worktree metadata").toString("utf-8"));
   const recordedPath = creation && auditBlockField(creation.block, "Worktree path");
   const branch = identity.branch;
-  const rootCommon = resumePathKey(resolve(repoCwd, resumeGit(repoCwd, ["rev-parse", "--git-common-dir"])));
-  const childCommon = resumePathKey(resolve(worktree, resumeGit(worktree, ["rev-parse", "--git-common-dir"])));
+  const rootCommon = resumePathKey(resumeCommonDir(repoCwd));
+  const childCommon = resumePathKey(resumeCommonDir(worktree));
   const commonHash = createHash("sha256").update(rootCommon).digest("hex");
   if (!creation || !recordedPath ||
     resumePathKey(resolveAuditWorktreePath(pd, recordedPath)) !== resumePathKey(worktree) ||
@@ -2149,13 +2645,8 @@ function validateSwarmResume(
   const childState = recovering && !existsSync(childStatePath) ? "" :
     readRegularFileNoFollowOrThrow(childStatePath, "preserved worktree state").toString("utf-8");
   if (getField(childState, "Merge-Held") === "true") throw new Error(`${unit}: resolve its held merge before resuming.`);
-  const resumedFingerprint = swarmStart
-    ? resumedRevision(swarmStart, unit, "Resume execution fingerprints") ??
-      resumedRevision(swarmStart, unit, "Resume approvals")
-    : null;
-  if (alreadyResumed && resumedFingerprint !== executionFingerprint) {
-    throw new Error(`${unit}: this revision was already resumed under a different plan; preserve the active work and request a new checkpoint revision.`);
-  }
+  // A plan approved again after this revision resumed is prepare's to hand to
+  // the resumed build, as for a build prepared in this attempt.
   const discardedSha256 = matchingJournal ? journal?.discardedSha256 : undefined;
   if (!alreadyResumed) validateCodeGenerationWorktreeApproval(pd, worktree, unit, discardedSha256);
   return {
@@ -2163,6 +2654,48 @@ function validateSwarmResume(
     creation: checkpointRevision(creation), approvalFingerprint: executionFingerprint,
     ...(discardedSha256 ? { discardedSha256 } : {}),
   };
+}
+
+// A plan revised and approved again since the build was prepared or resumed:
+// prepare hands it to the build, as the first prepare did, so the worker builds
+// the plan the person approved last. An unchanged approval leaves the build
+// exactly as it is.
+function buildHoldsEarlierPlan(projectDir: string, unit: string, worktree: string): boolean {
+  const parentFingerprint = evaluateCodeGenerationApproval(projectDir, { unit }).approvalFingerprint;
+  const childQuestions = join(codeGenerationRecordDir(worktree, unit), "code-generation-questions.md");
+  const childFingerprint = existsSync(childQuestions)
+    ? questionsFileApprovalFingerprint(readFileSync(childQuestions, "utf-8")) : null;
+  return !!parentFingerprint && parentFingerprint !== childFingerprint;
+}
+
+// The build holds what the new approval does not describe (its worker's edits
+// not committed, or commits the main code's history does not contain), so the
+// new plan cannot be handed to it in place. Nothing is changed; the person
+// chooses between the work it holds and the plan they approved. Keeping it is
+// offered only where its landing runs: work that converged in this attempt
+// lands by the same merge run again, and any other work only through the
+// build's own check, which refuses while the build holds the earlier plan.
+// Any other refusal on the way names its own step.
+function planNotHandedOver(
+  projectDir: string, batch: string, unit: string, worktree: string, attempt: SwarmAttemptStamp, error: unknown,
+): string {
+  const notHanded = `Unit ${unit}: the plan approved again could not be handed to its existing build`;
+  if (!(error instanceof WorktreeHoldsItsOwnWorkError)) {
+    return `${notHanded}. The build and its work are kept. ${error instanceof Error ? error.message : String(error)}`;
+  }
+  let landsAsItIs = mergedBackConvergence(projectDir, batch, unit, swarmBoltSlug(unit), attempt) !== null;
+  if (!landsAsItIs) {
+    try {
+      landsAsItIs = readCodeGenerationWorktreeSourceBaseline(worktree, unit) !== null;
+    } catch {
+      // The check's refusal: the landing would stop on it.
+    }
+  }
+  const holds = error.holds === "uncommitted"
+    ? "which holds work of its own that is not committed" : "whose commits are not in the main code's history";
+  return `${notHanded}, ${holds}. The build and its work are kept. ` +
+    "To build the new plan, set this Unit's current work aside (abort and discard it) " +
+    (landsAsItIs ? "and run prepare again; to keep the current work instead, land it as it is." : "and run prepare again.");
 }
 
 function archiveSwarmResume(resume: SwarmResume): string {
@@ -2212,6 +2745,61 @@ function releasePreparationRegistration(pd: string, unit: string): void {
     if (!parseRefsList(refs).includes(slug)) return;
     writeStateFile(pd, setFieldStrict(state, "Bolt Refs", removeSlug(refs, slug)));
   });
+}
+
+// The worktree of a Unit prepared in the current attempt, or null. It exists,
+// its metadata names this unit, batch, stage, attempt and repository (the
+// fields resume compares), and the attempt's own SWARM_STARTED named the unit.
+// A failed fork (no start row), another attempt's leftover and a discarded
+// worker are not retained; they take the ordinary path, which refuses.
+function retainedSwarmWorktree(
+  pd: string, batch: string, unit: string, identity: BoltIdentity, attempt: SwarmAttemptStamp, repoName: string | null,
+): string | null {
+  const worktree = identity.dir;
+  const metaPath = join(worktree, ".aidlc", "worktree-meta.json");
+  if (!existsSync(worktree) || !existsSync(metaPath)) return null;
+  let meta: Record<string, unknown>;
+  try {
+    assertNoSymlinkInChainOrThrow(realpathSync(worktree), relative(worktree, metaPath));
+    meta = JSON.parse(readRegularFileNoFollowOrThrow(metaPath, "prepared worktree metadata").toString("utf-8"));
+  } catch {
+    return null;
+  }
+  if (meta.version !== 1 || meta.boltSlug !== identity.slug || meta.swarmUnit !== unit || meta.swarmBatch !== batch ||
+    meta.swarmStage !== attempt.stage || meta.swarmFloor !== attempt.floor || meta.repoSelector !== repoName) return null;
+  const prepared = preparedSwarmAttempt(pd, batch, unit, identity);
+  return prepared !== null && prepared.stage === attempt.stage && prepared.floor === attempt.floor ? worktree : null;
+}
+
+// A claimed Unit whose records already merged back in this attempt: its slug has
+// left Bolt Refs and the attempt's BOLT_STARTED is followed by BOLT_COMPLETED,
+// STATE_MERGED, AUDIT_MERGED and its own SWARM_UNIT_CONVERGED row. Returns that
+// convergence row (the latest), or null. A finalize run again after the Unit's
+// landing failed reads it to tell a plain re-invocation from a retry whose
+// source or verification command moved.
+function mergedBackConvergence(
+  pd: string, batch: string, unit: string, slug: string, attempt: SwarmAttemptStamp | undefined,
+): AuditShardEvent | null {
+  if (!attempt) return null;
+  if (parseRefsList(getField(readStateFile(pd), "Bolt Refs") ?? "").includes(slug)) return null;
+  const rows = readAuditShardEvents(pd);
+  const started = latestResumeRow(rows.filter((row) =>
+    row.event === "BOLT_STARTED" && auditBlockField(row.block, "Bolt slug") === slug));
+  if (!started) return null;
+  const followed = (event: string, field: string, value: string): boolean => rows.some((row) =>
+    row.event === event && auditBlockField(row.block, field) === value && attemptEventDefinitelyBefore(started, row));
+  if (!followed("BOLT_COMPLETED", "Bolt slug", slug) || !followed("STATE_MERGED", "Bolt slug", slug) ||
+    !followed("AUDIT_MERGED", "Bolt slug", slug)) return null;
+  return latestResumeRow(rows.filter((row) => row.event === "SWARM_UNIT_CONVERGED" &&
+    auditBlockField(row.block, "Unit name") === unit && auditBlockField(row.block, "Batch number") === batch &&
+    auditBlockField(row.block, "Stage") === attempt.stage && auditBlockField(row.block, "Run floor") === attempt.floor &&
+    attemptEventDefinitelyBefore(started, row)));
+}
+
+// Whether a convergence row on record carries exactly the authority this
+// finalize verified: the same command digest and the same reviewed source.
+function convergenceRowCurrent(row: AuditShardEvent, fresh: Record<string, string>): boolean {
+  return CONVERGED_AUTHORITY_FIELDS.every((field) => (auditBlockField(row.block, field) ?? null) === (fresh[field] ?? null));
 }
 
 function resolveSwarmSelection(projectDir: string, flags: Record<string, string>): WorkflowSelection {
@@ -2300,11 +2888,11 @@ function handlePrepare(rest: string[]): void {
   }
   assertUniqueSwarmBoltSlugs(dag.units);
 
-  // P7: the construction repo this batch targets. resolveConstructionRepo errors
+  // The construction repo this batch targets. resolveConstructionRepo errors
   // on a multi-repo intent with no --repo (forwarded as the batch failure), infers
   // the lone repo for a single-repo intent, and yields cwd=projectDir for a legacy
-  // intent (today's behaviour). The repoCwd is where `--base` is derived from and
-  // is forwarded to every `aidlc-worktree create` so the worktree forks in-repo.
+  // intent. The repoCwd is where `--base` is derived from and is forwarded to
+  // every `aidlc-worktree create` so the worktree forks in-repo.
   let repoCwd: string;
   let repoName: string | null;
   try {
@@ -2315,7 +2903,11 @@ function handlePrepare(rest: string[]): void {
     fail(e instanceof Error ? e.message : String(e));
   }
 
-  const base = flags.base ?? currentBranch(repoCwd);
+  // The Units land on the branch checked out here, whatever base they fork
+  // from; a detached checkout names none.
+  const checkedOut = currentBranch(repoCwd);
+  const landingBranch = checkedOut === "HEAD" ? null : checkedOut;
+  const base = flags.base ?? checkedOut;
   const concurrency =
     flags.concurrency && /^[1-9][0-9]*$/.test(flags.concurrency)
       ? flags.concurrency
@@ -2336,6 +2928,20 @@ function handlePrepare(rest: string[]): void {
     } catch (error) {
       if (!(error instanceof BoltIdentityError)) throw error;
       identityErrors.set(unit, error.message);
+    }
+  }
+  // A Unit already prepared in this attempt keeps its worktree. The person's
+  // Retry after a failed landing, or a session that comes back, runs this
+  // command again; the Unit's fork, Bolt start and approval transfer already
+  // happened, so nothing is re-forked and the parent's moved source (a staged
+  // landing, a peer that landed first) is no reason to ask for the plan again.
+  // A changed plan still fails the approval check above; a checkpoint revision,
+  // a discard and --resume-existing keep their own paths.
+  const retained = new Map<string, string>();
+  if (!resumeExisting) {
+    for (const [unit, identity] of identities) {
+      const worktree = retainedSwarmWorktree(projectDir, flags.batch, unit, identity, attempt, repoName);
+      if (worktree !== null) retained.set(unit, worktree);
     }
   }
   if (resumeExisting) {
@@ -2376,28 +2982,31 @@ function handlePrepare(rest: string[]): void {
       });
     }
   }
+  // The commit each Unit forks from, as the preflight below decides it.
+  const forkBases = new Map<string, string>();
   if (requiresExecutionAllowance) {
     try {
       // Validate the entire batch before the first fork or generation receipt.
       // An approved dirty parent is not a reproducible worktree base.
       for (const unit of units) {
-        if (identityErrors.has(unit)) continue;
+        if (identityErrors.has(unit) || retained.has(unit)) continue;
         if (!resumes.has(unit) || resumes.get(unit)!.recreate) {
           const resume = resumes.get(unit) ?? discardedPreparations.get(unit);
-          validateCodeGenerationForkApproval(
+          forkBases.set(unit, validateCodeGenerationForkApproval(
             projectDir, unit, repoCwd, repoName,
             resume?.approvedBaseCommit ?? base, resume?.discardedSha256,
-          );
+          ));
         }
       }
     } catch (error) {
+      if (error instanceof UnitsNotBuiltAtOnceError) fail(error.message);
       fail(`prepare source preflight failed before creating worktrees: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
   if (requiresExecutionAllowance) {
     try {
       for (const unit of units) {
-        if (identityErrors.has(unit)) continue;
+        if (identityErrors.has(unit) || retained.has(unit)) continue;
         swarmChangeNotices.push(...beginCodeGeneration(projectDir, { unit }));
       }
     } catch (error) {
@@ -2420,7 +3029,10 @@ function handlePrepare(rest: string[]): void {
     unit: string;
     ok: boolean;
     worktree_path?: string;
+    base_commit?: string;
     resumed?: boolean;
+    retained?: boolean;
+    approval_transferred?: boolean;
     revision?: string;
     archive_path?: string;
     error?: string;
@@ -2438,8 +3050,45 @@ function handlePrepare(rest: string[]): void {
       continue;
     }
     const identity = identities.get(unit)!;
+    const kept = retained.get(unit);
+    if (kept !== undefined) {
+      let transferred = false;
+      if (requiresExecutionAllowance && buildHoldsEarlierPlan(projectDir, unit, kept)) {
+        try {
+          swarmChangeNotices.push(...beginCodeGeneration(projectDir, { unit }));
+          bindCodeGenerationWorktreeApproval(projectDir, kept, unit);
+          transferred = true;
+        } catch (error) {
+          prepared.push({
+            unit, ok: false, worktree_path: kept, retained: true,
+            error: planNotHandedOver(projectDir, flags.batch, unit, kept, attempt, error),
+          });
+          continue;
+        }
+      }
+      prepared.push({ unit, ok: true, worktree_path: kept, retained: true, ...(transferred ? { approval_transferred: true } : {}) });
+      continue;
+    }
     const resume = resumes.get(unit);
     const discarded = resume ?? discardedPreparations.get(unit);
+    if (resume && !resume.recreate && resume.alreadyResumed && requiresExecutionAllowance &&
+      buildHoldsEarlierPlan(projectDir, unit, resume.worktree)) {
+      // Its Code Generation start was published by the batch's beginCodeGeneration
+      // pass, which covers every Unit not retained.
+      try {
+        bindCodeGenerationWorktreeApproval(projectDir, resume.worktree, unit, resume.discardedSha256);
+      } catch (error) {
+        prepared.push({
+          unit, ok: false, worktree_path: resume.worktree, resumed: true,
+          error: planNotHandedOver(projectDir, flags.batch, unit, resume.worktree, attempt, error),
+        });
+        continue;
+      }
+      prepared.push({
+        unit, ok: true, worktree_path: resume.worktree, resumed: true, revision: resume.revision, approval_transferred: true,
+      });
+      continue;
+    }
     if (resume && !resume.recreate) {
       let archive: string | undefined;
       try {
@@ -2520,7 +3169,7 @@ function handlePrepare(rest: string[]): void {
         "--slug",
         boltSlug,
         "--base",
-        discarded?.approvedBaseCommit ?? base,
+        forkBases.get(unit) ?? discarded?.approvedBaseCommit ?? base,
         "--swarm-unit",
         unit,
         "--swarm-batch",
@@ -2543,8 +3192,9 @@ function handlePrepare(rest: string[]): void {
       continue;
     }
     let worktreeDir: string;
+    let baseCommit: string | undefined;
     try {
-      worktreeDir = JSON.parse(created.stdout).worktree_path;
+      ({ worktree_path: worktreeDir, base_commit: baseCommit } = JSON.parse(created.stdout));
     } catch {
       prepared.push({
         unit,
@@ -2574,7 +3224,19 @@ function handlePrepare(rest: string[]): void {
         worktree_path: worktreeDir,
         error: `bolt start failed: ${started.stderr.trim() || started.stdout.trim()}; ${
           resume ? "retry prepare --resume-existing to recover this revision" :
-            `source was preserved; run aidlc-worktree discard --slug ${boltSlug} before retrying prepare`}`,
+            `source was preserved; run ${aidlcDispatcherInvocation("worktree discard")} --slug ${boltSlug} before retrying prepare`}`,
+      });
+      continue;
+    }
+    try {
+      copyIntentRecords(projectDir, selected, worktreeDir, stageDefinition?.slug ?? stage);
+    } catch (error) {
+      if (!resume) releasePreparationRegistration(projectDir, unit);
+      prepared.push({
+        unit, ok: false, worktree_path: worktreeDir,
+        error: `copying the intent's records into the worktree failed: ${error instanceof Error ? error.message : String(error)}; ${
+          resume ? "retry prepare --resume-existing to recover this revision" :
+            `source was preserved; run ${aidlcDispatcherInvocation("worktree discard")} --slug ${boltSlug} before retrying prepare`}`,
       });
       continue;
     }
@@ -2594,13 +3256,13 @@ function handlePrepare(rest: string[]): void {
           unit, ok: false, worktree_path: worktreeDir,
           error: `worktree Plan Approval transfer failed: ${error instanceof Error ? error.message : String(error)}; ${
             resume ? "retry prepare --resume-existing to recover this revision" :
-              `source was preserved; run aidlc-worktree discard --slug ${boltSlug} before retrying prepare`}`,
+              `source was preserved; run ${aidlcDispatcherInvocation("worktree discard")} --slug ${boltSlug} before retrying prepare`}`,
         });
         continue;
       }
     }
     prepared.push({
-      unit, ok: true, worktree_path: worktreeDir,
+      unit, ok: true, worktree_path: worktreeDir, base_commit: baseCommit,
       ...(resume ? { resumed: true, revision: resume.revision } : {}),
     });
   }
@@ -2609,7 +3271,9 @@ function handlePrepare(rest: string[]): void {
   // before creation would let a failed re-prepare in a later stage attempt
   // relabel an old preserved worktree with the current attempt, allowing stale
   // data to pass finalize's exact-attempt check.
-  const readyUnits = prepared.filter((unit) => unit.ok && !resumes.get(unit.unit)?.alreadyResumed).map((unit) => unit.unit);
+  const readyUnits = prepared
+    .filter((unit) => unit.ok && !unit.retained && !resumes.get(unit.unit)?.alreadyResumed)
+    .map((unit) => unit.unit);
   if (readyUnits.length > 0) {
     emitSwarmStarted(
       projectDir,
@@ -2620,6 +3284,7 @@ function handlePrepare(rest: string[]): void {
       attempt,
       Object.fromEntries(readyUnits.filter((unit) => resumes.has(unit)).map((unit) => [unit, resumes.get(unit)!.revision])),
       Object.fromEntries(readyUnits.filter((unit) => resumes.has(unit)).map((unit) => [unit, resumes.get(unit)!.approvalFingerprint])),
+      landingBranch,
     );
   }
 
@@ -2628,6 +3293,7 @@ function handlePrepare(rest: string[]): void {
       {
         batch: flags.batch,
         base,
+        ...(landingBranch ? { landing_branch: landingBranch } : {}),
         concurrency: Number(concurrency),
         units: prepared,
         ...(swarmChangeNotices.length > 0 ? { change_notices: swarmChangeNotices } : {}),
@@ -2660,10 +3326,13 @@ function handleCheck(rest: string[]): void {
     throw error;
   }
   const check = swarmCheckCommand(projectDir, flags["check-cmd"], "check");
+  const showOutput = flags["show-output"] !== undefined;
+  if (showOutput && flags["show-output"] !== "true") fail("--show-output is a boolean flag");
+  const timeoutMs = swarmCheckTimeout(flags);
 
-  const verdict = verdictFor(unit, projectDir, identity, check.command, flags["test-file"]);
+  const verdict = verdictFor(unit, projectDir, identity, check.command, flags["test-file"], showOutput, timeoutMs);
   if (!verdict.exists) {
-    fail(`no worktree for unit "${unit}" — run \`prepare\` first`);
+    fail(`no worktree for unit "${unit}" - run \`prepare\` first`);
   }
   if (verdict.confineError) {
     console.log(
@@ -2683,9 +3352,14 @@ function handleCheck(rest: string[]): void {
     unit,
     converged: verdict.converged,
     tampered: verdict.tampered,
-    reason: verdict.tampered ? "error" : null,
+    reason: verdict.tampered || verdict.timedOutMs !== undefined ? "error" : null,
   };
-  if (verdict.tampered) out.detail = "protected test file was modified";
+  const details = [
+    ...(verdict.timedOutMs !== undefined ? [stoppedCheckDetail(verdict.timedOutMs, "check")] : []),
+    ...(verdict.tampered ? ["protected test file was modified"] : []),
+  ];
+  if (details.length > 0) out.detail = details.join("; ");
+  if (verdict.tamperNotice) out.change_notices = [verdict.tamperNotice];
   console.log(JSON.stringify(out));
   // Exit 0 ONLY for a genuine convergence — the seam the ultracode script and
   // the conductor gate on (a worker's self-claim is never read).
@@ -2703,6 +3377,7 @@ function handleFinalize(rest: string[]): void {
   if (!batch || !/^[1-9][0-9]*$/.test(batch)) {
     fail("finalize requires --batch <positive integer>");
   }
+  const timeoutMs = swarmCheckTimeout(flags);
   withdrawProtectedQuestions(projectDir, "*");
   const check = swarmCheckCommand(projectDir, flags["check-cmd"], "finalize");
   const claimed = flags.claimed ? splitCsv(flags.claimed) : [];
@@ -2737,6 +3412,33 @@ function handleFinalize(rest: string[]): void {
   const testFile = flags["test-file"];
   const review = reviewerRequirement(projectDir);
   const currentAttempt = currentSwarmAttempt(projectDir);
+
+  const identities = new Map<string, BoltIdentity>();
+  for (const unit of allUnits) {
+    try {
+      identities.set(unit, resolveBoltIdentity(projectDir, swarmBoltSlug(unit), selection));
+    } catch (error) {
+      if (error instanceof BoltIdentityError) fail(error.message);
+      throw error;
+    }
+  }
+
+  // A claimed Unit whose source already landed in this attempt and whose
+  // worktree is gone has nothing to re-verify. Recording it as failed would
+  // contradict the landing, so refuse before the loop below runs checks or
+  // writes rows; the batch checkpoint's Request Changes rebuilds it instead.
+  const missing = allUnits.filter((unit) => claimedSet.has(unit) && !existsSync(identities.get(unit)!.dir));
+  if (currentAttempt && missing.length > 0) {
+    const rows = readAuditShardEvents(projectDir);
+    const landed = missing.filter((unit) => rows.some((row) => isSourceMergedRow(row, unit, batch, currentAttempt)));
+    if (landed.length > 0) {
+      fail(
+        `finalize: ${landed.join(", ")} already landed in batch ${batch} with worktrees removed, ` +
+        "so there is nothing to re-verify and nothing was recorded. Use the batch checkpoint instead: " +
+        `${aidlcDispatcherInvocation("bolt swarm-checkpoint")} --action status --batch ${batch} --units "<batch units>".`,
+      );
+    }
+  }
 
   // Optional per-declined-unit typed reasons: `--reasons a=unsatisfiable,b=budget-exhausted`.
   // The conductor judged WHY each unclaimed unit gave up (knowledge → conductor,
@@ -2774,15 +3476,9 @@ function handleFinalize(rest: string[]): void {
     process.env.AIDLC_SKIP_SOURCE_FRESHNESS === "1";
   const recoveryBudget = newGitlinkRecoveryBudget();
   for (const unit of allUnits) {
-    let identity: BoltIdentity;
-    try {
-      identity = resolveBoltIdentity(projectDir, swarmBoltSlug(unit), selection);
-    } catch (error) {
-      if (error instanceof BoltIdentityError) fail(error.message);
-      throw error;
-    }
+    const identity = identities.get(unit)!;
     if (claimedSet.has(unit)) {
-      const verdict = verdictFor(unit, projectDir, identity, check.command, testFile);
+      const verdict = verdictFor(unit, projectDir, identity, check.command, testFile, false, timeoutMs);
       const preparedAttempt = preparedSwarmAttempt(
         projectDir,
         batch,
@@ -2852,6 +3548,7 @@ function handleFinalize(rest: string[]): void {
         } else {
           const captured = stageDefinition
             ? captureReviewedRecordSnapshot(
+                projectDir,
                 identity,
                 unit,
                 stageDefinition,
@@ -2863,6 +3560,8 @@ function handleFinalize(rest: string[]): void {
                 identity,
                 receipt.sourceFingerprint,
                 recoveryBudget,
+                preparedLandingBranch(readAuditShardEvents(projectDir), batch, unit),
+                receipt.checkedSourceFingerprint,
               )
             : {};
           if (captured.error || !captured.snapshot) {
@@ -2884,17 +3583,21 @@ function handleFinalize(rest: string[]): void {
             recordSnapshots.set(unit, captured.snapshot);
             genuine.push(unit);
             preparedAttempts.set(unit, preparedAttempt);
-            results.push({ unit, status: "converged" });
+            const notices = [
+              ...(verdict.tamperNotice ? [verdict.tamperNotice] : []),
+              ...recordAcceptedChanges(projectDir, receipt.accepted ?? []),
+            ];
+            results.push({ unit, status: "converged", ...(notices.length > 0 ? { change_notices: notices } : {}) });
           }
         }
       } else {
-        // Claimed converged, but the check command does not pass on re-verify —
-        // the lying / misremembering conductor. Refuse the merge.
         results.push({
           unit,
           status: "failed",
           reason: "error",
-          detail: "claimed converged but the check command did not pass on re-verify",
+          detail: verdict.timedOutMs !== undefined
+            ? `claimed converged, but on re-verify ${stoppedCheckDetail(verdict.timedOutMs, "finalize")}`
+            : "claimed converged but the check command did not pass on re-verify",
         });
       }
     } else {
@@ -2922,12 +3625,40 @@ function handleFinalize(rest: string[]): void {
   // the lock was ever held; complete --merge reaches the add/add-conflict abort
   // pinned at the composed surface by the worktree-merge tests.
   const mergeFailures: { unit: string; detail: string }[] = [];
+  // A Unit whose records merged back earlier in this attempt (finalize run again
+  // after its landing failed) is reported converged as it stands: the Bolt's
+  // state and audit never merge twice. With the same command and reviewed
+  // source, no second convergence row is written. When the Retry's worker moved
+  // the source, or the person authorized another verification command, the
+  // re-reviewed record artifacts land again and a new convergence row carries
+  // the current authority, so the landing and the batch checkpoint read it.
+  const mergedBefore = new Set<string>();
   for (const unit of [...genuine].sort()) {
     const boltSlug = swarmBoltSlug(unit);
     const recordSnapshot = recordSnapshots.get(unit);
-    const recordMergeError = recordSnapshot
-      ? mergeReviewedRecordSnapshot(projectDir, unit, recordSnapshot)
-      : `reviewed record snapshot is missing for unit "${unit}"`;
+    // A record edit that could not be merged is said on the Unit's row.
+    const landRecords = (): string | null => {
+      if (!recordSnapshot) return `reviewed record snapshot is missing for unit "${unit}"`;
+      const lines: string[] = [];
+      const error = mergeReviewedRecordSnapshot(projectDir, unit, recordSnapshot, lines);
+      const row = results.find((result) => result.unit === unit)!;
+      if (lines.length > 0) row.change_notices = [...(row.change_notices ?? []), ...lines];
+      return error;
+    };
+    const mergedBack = mergedBackConvergence(projectDir, batch, unit, boltSlug, preparedAttempts.get(unit));
+    if (mergedBack !== null) {
+      const fresh = convergedRowFields(
+        batch, unit, preparedAttempts.get(unit)!, sourceBindings.get(unit), sourceFreshnessBypassed, check.sha256,
+      );
+      if (convergenceRowCurrent(mergedBack, fresh)) {
+        mergedBefore.add(unit);
+        continue;
+      }
+      const refreshError = landRecords();
+      if (refreshError !== null) mergeFailures.push({ unit, detail: refreshError });
+      continue;
+    }
+    const recordMergeError = landRecords();
     if (recordMergeError !== null) {
       mergeFailures.push({ unit, detail: recordMergeError });
       continue;
@@ -2955,7 +3686,7 @@ function handleFinalize(rest: string[]): void {
   const mergeFailed = new Set(mergeFailures.map((f) => f.unit));
   for (const r of results) {
     if (r.status === "converged") {
-      if (!mergeFailed.has(r.unit)) {
+      if (!mergeFailed.has(r.unit) && !mergedBefore.has(r.unit)) {
         const attempt = preparedAttempts.get(r.unit);
         if (attempt) {
           emitUnitConverged(
@@ -2983,12 +3714,17 @@ function handleFinalize(rest: string[]): void {
   const failedCount = failedResults.length;
   emitSwarmCompleted(projectDir, batch, convergedCount, failedCount);
 
+  const landingRows = readAuditShardEvents(projectDir);
   const envelope = {
     batch,
-    units: results.map((result) => ({
-      ...result,
-      bolt_slug: swarmBoltSlug(result.unit),
-    })),
+    units: results.map((result) => {
+      const landingBranch = result.status === "converged" ? preparedLandingBranch(landingRows, batch, result.unit) : null;
+      return {
+        ...result,
+        bolt_slug: swarmBoltSlug(result.unit),
+        ...(landingBranch ? { landing_branch: landingBranch } : {}),
+      };
+    }),
     converged: convergedCount,
     failed: failedCount,
     merge_failures: mergeFailures,
@@ -3041,6 +3777,17 @@ function currentSwarmAttempt(projectDir: string): SwarmAttemptStamp | null {
   } catch {
     return null;
   }
+}
+
+// The branch a Unit's landing goes onto: the one checked out in its repo's main
+// checkout when prepare started it, from the newest SWARM_STARTED row naming
+// the Unit in this batch. Null for a row that names none (a detached checkout,
+// or an earlier release).
+function preparedLandingBranch(rows: readonly AuditShardEvent[], batch: string, unit: string): string | null {
+  const started = latestResumeRow(rows.filter((row) => row.event === "SWARM_STARTED" &&
+    auditBlockField(row.block, "Batch number") === batch &&
+    splitCsv(auditBlockField(row.block, "Unit names") ?? "").includes(unit)));
+  return started === null ? null : auditBlockField(started.block, "Landing branch");
 }
 
 function preparedSwarmAttempt(
@@ -3209,12 +3956,105 @@ function currentBranch(projectDir: string): string {
   return (r.stdout ?? "main").trim() || "main";
 }
 
+// The person asked for files in the main checkout to change while the Units
+// are built in parallel ("also fix the typo in the README"): the agent names
+// the message they asked in, the tool proves it and records the files with
+// their words, and the guard and the landings read that record
+// (mainCheckoutChangeAllowed). It reads no words.
+function handleAllowChange(rest: string[]): void {
+  const { flags, positional } = parseArgs(rest);
+  const projectDir = resolveProjectDir(flags["project-dir"]);
+  resolveSwarmSelection(projectDir, flags);
+  if (positional.length === 0) fail("allow-change requires the files the person asked to change: allow-change <file>... --message <id>");
+  if (!flags.message || flags.message === "true") fail("allow-change requires --message <id>: the person's message that asked for the change");
+  const state = readStateFile(projectDir);
+  if ((getField(state, "Current Stage") ?? "").trim().toLowerCase().replace(/\s+/g, "-") !== "code-generation") {
+    fail("Nothing holds a change in the main checkout now: allow-change is for while Code Generation builds the Units in parallel.");
+  }
+  const held = mainCheckoutHeldByTeam(projectDir);
+  if (held !== null) fail(held);
+  const paths: string[] = [];
+  for (const target of positional) {
+    const key = mainCheckoutPathKey(projectDir, target);
+    if (key === null) fail(`${target} is not a file in this project.`);
+    if (!paths.includes(key)) paths.push(key);
+  }
+  const marker = readActiveDirectiveMarker(projectDir, state);
+  const building = marker?.kind === "invoke-swarm" ? marker.units ?? [] : [];
+  const refusal = mainCheckoutChangeRefusal(projectDir, paths, building, (unit) => codeGenerationPlanNamedPaths(projectDir, unit));
+  if (refusal !== null) fail(refusal);
+  const proof = proveMessage(projectDir, flags.message, "request", { request: true });
+  if ("refusal" in proof) fail(proof.refusal);
+  const words = personsWordsText(proof.message.words ?? proof.message.text);
+  appendAuditEntry("MAIN_CHECKOUT_CHANGE_ALLOWED", {
+    Stage: "code-generation",
+    "Run floor": mainCheckoutChangeRunFloor(projectDir),
+    Paths: JSON.stringify(paths),
+    ...(words ? { "Person Reply": words } : {}),
+    "Message Id": proof.message.id,
+  }, projectDir);
+  const why = words ? `because you said: "${quoted(words)}"` : "as you asked in the chat";
+  console.log(JSON.stringify({
+    allowed: paths,
+    // Said once, while a batch is out or after the last landing: the landings or stage completion keep it.
+    notice: `${renderChangedPaths(paths)} can change during this Code Generation, ${why}. It is kept.`,
+  }));
+}
+
+// The person asked this chat to build a side-by-side batch another chat of this
+// clone started ("build them here instead"): the agent names the message they
+// asked in, the tool proves it and records this chat with their words, and
+// `next` hands the batch to this chat from then on (swarmBuildingChat). It
+// reads no words. Prepare cannot say it: worktrees it finds in place start no
+// new batch row.
+function handleTakeOver(rest: string[]): void {
+  const { flags } = parseArgs(rest);
+  const projectDir = resolveProjectDir(flags["project-dir"]);
+  resolveSwarmSelection(projectDir, flags);
+  if (!flags.batch || !/^[1-9][0-9]*$/.test(flags.batch)) fail("take-over requires --batch <n>: the batch the person asked to build here");
+  const next = aidlcDispatcherInvocation("orchestrate next");
+  const chat = hostNamesThisChat(projectDir) ? commandChat(projectDir) : null;
+  if (chat === null) {
+    fail(`This chat cannot be told apart from the others here, so nothing holds the batch for another one: run \`${next}\` and follow what it returns.`);
+  }
+  const stage = "code-generation";
+  const building = swarmBuildingChat(projectDir, Number(flags.batch), stage);
+  if (building === null || building.chat === chat) {
+    fail(`Batch ${flags.batch} is not being built from another chat here: run \`${next}\` and follow what it returns.`);
+  }
+  // The agent has no other place to learn the id: the step names their messages
+  // since the other chat last took the build, the only ones that can ask for it.
+  if (!flags.message || flags.message === "true") {
+    fail(requestMessageStep(projectDir, "take-over requires --message <id>: the person's message that asked to build here.",
+      "any", `\`${aidlcDispatcherInvocation("swarm take-over")} --batch ${flags.batch}\``, "", building.since));
+  }
+  const proof = proveMessage(projectDir, flags.message, "request", { request: true });
+  if ("refusal" in proof) fail(proof.refusal);
+  if (!messagesSince(readAuditShardEvents(projectDir), building.since).has(flags.message)) {
+    fail(requestMessageStep(projectDir, `Message ${flags.message} came before the other chat ` +
+      `${building.row.event === "SWARM_TAKEN_OVER" ? "took this build over" : "started this build"}, so it does not ` +
+      "ask to build it here now. Run nothing for it here and end your turn.", "any", "the same command", "", building.since));
+  }
+  const words = personsWordsText(proof.message.words ?? proof.message.text);
+  appendAuditEntry("SWARM_TAKEN_OVER", {
+    "Batch number": flags.batch,
+    Stage: stage,
+    "Run floor": latestMainWorkflowStageRunFloorForProject(projectDir, stage),
+    Session: chat,
+    ...(words ? { "Person Reply": words } : {}),
+    "Message Id": proof.message.id,
+  }, projectDir);
+  console.log(JSON.stringify({ taken_over: Number(flags.batch), message: `Recorded. Run \`${next}\` now: it hands this chat the batch.` }));
+}
+
 function fail(msg: string): never {
   console.error(JSON.stringify({ error: msg }));
   process.exit(1);
 }
 
 export function main(argv: string[]): void {
+  // A turn Claude Code started itself is settled before this command reads a turn.
+  settleClaudeTurnsFirst(resolveProjectDir(projectDirFlag(argv)));
   // The subcommand is the first bare token that is NOT a flag NOR a flag's value.
   // Walk argv skipping `--flag value` / `--flag=value` pairs so
   // `--project-dir <path> check ...` and `check --project-dir <path> ...` both
@@ -3245,10 +4085,16 @@ export function main(argv: string[]): void {
     case "finalize":
       handleFinalize(rest);
       break;
+    case "allow-change":
+      handleAllowChange(rest);
+      break;
+    case "take-over":
+      handleTakeOver(rest);
+      break;
     default:
       console.error(
         JSON.stringify({
-          error: `Unknown subcommand: ${subcommand ?? "(none)"}. Valid: prepare, check, finalize`,
+          error: `Unknown subcommand: ${subcommand ?? "(none)"}. Valid: prepare, check, finalize, allow-change, take-over`,
         })
       );
       process.exit(1);

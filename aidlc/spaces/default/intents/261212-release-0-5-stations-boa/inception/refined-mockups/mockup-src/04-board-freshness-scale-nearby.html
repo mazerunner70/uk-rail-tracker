@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0B0F1A;--sf:#121826;--cy:#00F0FF;--mg:#FF2BD6;--am:#FFB020;--gn:#3DDC97;--tx:#E8F7FF;--ol:#1E3A5F;--ol2:#56769F;--mu:#8AA4C8}
+body{background:#05070d;font-family:Roboto,'Liberation Sans',Arial,sans-serif;color:var(--tx);padding:28px;width:max-content}
+h1.title{font-size:20px;font-weight:600;color:var(--cy);margin-bottom:4px}
+p.sub{color:var(--mu);font-size:13px;margin-bottom:18px}
+.sheetrow{display:flex;gap:30px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;width:390px}
+.cap{color:var(--tx);font-size:14px;font-weight:600}
+.cap small{display:block;color:var(--mu);font-weight:400;font-size:12px;margin-top:2px;line-height:16px}
+.phone{--k:1;width:390px;height:780px;background:var(--bg);border:2px solid var(--ol);border-radius:30px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.phone.big{--k:1.5}
+.sb{height:26px;font-size:11px;color:var(--mu);display:flex;justify-content:space-between;padding:8px 22px 0;flex:none}
+.hd{display:flex;align-items:center;padding:4px 8px 0 4px;gap:0;flex:none}
+.ib{width:42px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--cy);font-size:20px;flex:none}
+.nm{flex:1;font-size:calc(19px*var(--k));font-weight:600;line-height:calc(24px*var(--k));min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm.wrap{white-space:normal}
+.hd2{display:flex;align-items:center;gap:8px;padding:0 8px 6px 48px;flex:none}
+.subt{flex:1;font-size:calc(12.5px*var(--k));color:var(--mu);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subt b{color:var(--gn);font-weight:600}
+.pill{display:flex;align-items:center;gap:6px;border:1px solid;border-radius:14px;padding:3px 9px;font-size:calc(12px*var(--k));font-weight:600;white-space:nowrap;flex:none}
+.pill i{width:8px;height:8px;border-radius:4px;display:block}
+.live{color:var(--gn);border-color:var(--gn)}.live i{background:var(--gn)}
+.stale{color:var(--am);border-color:var(--am)}.stale i{background:var(--am)}
+.cached{color:var(--mu);border-color:var(--mu)}.cached i{background:var(--mu)}
+.rf{width:36px;height:36px;border:1px solid var(--ol2);border-radius:18px;display:flex;align-items:center;justify-content:center;color:var(--cy);font-size:16px;flex:none}
+.seg{display:flex;margin:2px 14px 0;border:1px solid var(--ol2);border-radius:12px;overflow:hidden;height:calc(44px*var(--k));flex:none}
+.seg div{flex:1;display:flex;align-items:center;justify-content:center;font-size:calc(15px*var(--k));color:var(--mu)}
+.seg .on{background:#00F0FF22;color:var(--cy);font-weight:700;box-shadow:inset 0 -3px 0 var(--cy)}
+.chips{display:flex;gap:8px;padding:10px 14px 8px;overflow:hidden;flex:none}
+.chip{border:1px solid var(--ol2);border-radius:18px;min-height:36px;padding:0 13px;display:flex;align-items:center;gap:6px;font-size:calc(14px*var(--k));color:var(--mu);white-space:nowrap}
+.chip.on{border-color:var(--cy);color:var(--cy);background:#00F0FF18}
+.chip.dim{border-style:dashed;color:var(--mu)}
+.disr{margin:0 14px 6px;border:1px solid var(--am);color:var(--am);border-radius:10px;padding:7px 10px;font-size:calc(13px*var(--k));display:flex;justify-content:space-between;gap:8px;flex:none}
+.note{margin:0 14px 6px;color:var(--mu);font-size:calc(12.5px*var(--k));flex:none}
+.body{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.strip{margin:0 14px;padding:7px 4px;color:var(--mu);font-size:calc(13px*var(--k));display:flex;justify-content:space-between;border-bottom:1px dashed var(--ol)}
+.strip b{color:var(--cy);font-weight:600}
+.now{display:flex;align-items:center;gap:8px;color:var(--cy);font-size:10px;letter-spacing:2px;font-weight:700;padding:6px 14px 2px}
+.now:before,.now:after{content:"";flex:1;height:1px;background:#00F0FF55}
+.row{position:relative;padding:8px 14px 8px 18px;border-bottom:1px solid #16213a;background:#0E1422}
+.row.cx:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--mg)}
+.l1{display:flex;align-items:baseline;gap:8px}
+.ts{font-family:'Liberation Mono',monospace;font-weight:700;font-size:calc(19px*var(--k));color:var(--cy);width:calc(56px*var(--k));flex:none}
+.te{font-family:'Liberation Mono',monospace;font-size:calc(12.5px*var(--k));width:calc(64px*var(--k));flex:none;color:#7FD6E0}
+.te.d{color:var(--am);font-weight:700}
+.dst{flex:1;font-size:calc(16px*var(--k));min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx .dst{text-decoration:line-through;color:var(--mu)}.cx .ts{color:var(--mu)}
+.pl{font-family:'Liberation Mono',monospace;font-weight:700;font-size:calc(15px*var(--k));color:var(--tx);border:1px solid var(--ol2);border-radius:6px;min-width:34px;text-align:center;padding:0 4px;flex:none}
+.l2{display:flex;gap:6px;padding-left:0;font-size:calc(12.5px*var(--k));color:var(--mu);margin-top:2px;align-items:center}
+.l2 .sp{flex:1}
+.st-ok{color:var(--cy);font-weight:700}.st-dl{color:var(--am);font-weight:700}.st-cx{color:var(--mg);font-weight:700}.st-sc{color:var(--mu);font-weight:700}
+.l2>*{flex:none}.l2>span:first-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.l2 .hint{flex:0 100 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu)}.l2 .sp{flex:1}
+.big .dst{white-space:normal}.big .l1{align-items:flex-start}
+.past .ts,.past .te{color:var(--mu)}
+.chips.scr{justify-content:flex-end}
+.exp{background:#0E1422;border-bottom:1px solid #16213a;padding:2px 14px 12px 18px}
+.cp{padding-left:calc(56px*var(--k) + 8px);font-size:calc(13px*var(--k));line-height:calc(24px*var(--k))}
+.cp div{display:flex;gap:8px}.cp div span:first-child{flex:1}.cp .t{font-family:'Liberation Mono',monospace;color:var(--mu)}
+.cp .p{opacity:.45}.cp .me{color:var(--cy);font-weight:700}.cp .me .t{color:var(--cy)}
+.cp div:before{content:"\25CF";color:var(--ol);font-size:10px}
+.cp .me:before{color:var(--cy)}
+.acts{display:flex;gap:10px;padding:8px 0 0 calc(56px*var(--k) + 8px)}
+.btn{border:1px solid var(--cy);color:var(--cy);border-radius:10px;height:44px;padding:0 14px;display:flex;align-items:center;font-size:14px;font-weight:600}
+.btn.off{border-color:var(--ol2);color:var(--mu)}
+.more{margin:10px 14px;height:44px;border:1px solid var(--ol2);border-radius:12px;color:var(--cy);display:flex;align-items:center;justify-content:center;font-size:calc(14px*var(--k));font-weight:600}
+.ph{padding:8px 14px 8px 18px;border-bottom:1px solid #16213a;background:#0E1422}
+.ph i{display:block;height:14px;border-radius:4px;background:#1a2540;margin:4px 0}
+.msg{margin:36px 24px;text-align:center}
+.msg h3{font-size:calc(17px*var(--k));font-weight:600;margin-bottom:8px}
+.msg p{font-size:calc(14px*var(--k));color:var(--mu);line-height:1.45;margin-bottom:16px}
+.msg .btn{display:inline-flex;margin:4px}
+.scrim{position:absolute;inset:0;background:#000b}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sf);border-top:2px solid var(--cy);border-radius:24px 24px 0 0;padding:16px 18px 20px}
+.sheet h2{font-size:18px;color:var(--cy);margin-bottom:10px;font-weight:600}
+.sheet dl{display:grid;grid-template-columns:104px 1fr;gap:8px 8px;font-size:14px;line-height:20px}
+.sheet dt{color:var(--mu)}
+.menu{position:absolute;right:10px;top:76px;background:var(--sf);border:1px solid var(--ol);border-radius:12px;padding:6px 0;width:190px;font-size:15px}
+.menu div{padding:12px 16px}
+.nbh{padding:8px 16px;color:var(--cy);font-size:28px;font-weight:600;line-height:34px}
+.lbl{padding:6px 16px;color:var(--mu);font-size:13px;letter-spacing:1px;text-transform:uppercase}
+.card{margin:0 16px 8px;background:var(--sf);border-radius:12px;padding:16px}
+.card h3{font-size:19px;font-weight:600}.card .m{color:var(--mu);font-size:14px;margin-top:2px}
+.here{color:var(--gn);font-weight:700;font-size:13px;border:1px solid var(--gn);border-radius:10px;padding:1px 8px;margin-left:8px;white-space:nowrap}
+.peek{margin-top:10px;padding-top:10px;border-top:1px solid var(--ol);font-size:14px;display:flex;gap:10px;align-items:baseline}
+.peek .ts{font-size:17px;width:auto}
+.srow{margin:0 16px 8px;background:var(--sf);border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between}
+.srow span:last-child{color:var(--mu)}
+</style></head><body><h1 class="title">Station board &mdash; freshness, text scale and Nearby (US2.1, US2.3, US3.6, US4.1, US4.2, NFR2)</h1><p class="sub">Stale keeps the last good rows. Text scale 1.5&times; keeps time, destination and status visible. Nearby gets the &ldquo;You&rsquo;re here&rdquo; badge and a one-line next-train peek.</p><div class="sheetrow"><div class="col"><div class="phone "><div class="sb"><span>18:40</span><span>5G &#9646;&#9646;&#9646;</span></div><div class="hd"><div class="ib">&#8249;</div><div class="nm">Birmingham New Street</div><div class="ib" style="color:var(--am)">&#9733;</div><div class="ib">&#8942;</div></div><div class="hd2"><div class="subt">BHM &middot; 320 m &middot; <b>You're here</b></div><div class="pill stale"><i></i>Stale &middot; 3 min</div><div class="rf">&#10227;</div></div><div class="seg"><div class="on">Departures</div><div class="">Arrivals</div></div><div class="chips"><div class="chip">All</div><div class="chip on">Toward &#9733;</div><div class="chip">Next 60 min</div><div class="chip">Calling at&hellip;</div></div><div class="disr"><span>Disruption affecting Birmingham New Street</span><span>&#10005;</span></div><div class="note">Showing trains toward your 5 latest pins &middot; 1 pinned station couldn&rsquo;t be checked</div><div class="body"><div class="now">NOW</div><div class="row"><div class="l1"><div class="ts">18:42</div><div class="te">18:42</div><div class="dst">Wolverhampton</div><div class="pl">4</div></div><div class="l2"><span>West Midlands Railway</span><span>&middot;</span><span class="st-ok">On time</span><span class="sp"></span><span>&#8964;</span></div></div><div class="row"><div class="l1"><div class="ts">18:46</div><div class="te d">18:50 +4</div><div class="dst">Redditch</div><div class="pl">9B</div></div><div class="l2"><span>West Midlands Railway</span><span>&middot;</span><span class="st-dl">Delayed</span><span class="sp"></span><span>&#8964;</span></div></div><div class="row"><div class="l1"><div class="ts">18:55</div><div class="te">18:55</div><div class="dst">London Euston</div><div class="pl">1</div></div><div class="l2"><span>London Northwestern</span><span>&middot;</span><span class="st-ok">On time</span><span class="sp"></span><span>&#8964;</span></div></div></div></div><div class="cap">1 &middot; Stale, Toward &#9733;, disruption chip<small>Amber Stale pill with age; dismissible one-line chip; note for the 5-pin limit and a failed pin.</small></div></div><div class="col"><div class="phone big"><div class="sb"><span>18:40</span><span>5G &#9646;&#9646;&#9646;</span></div><div class="hd"><div class="ib">&#8249;</div><div class="nm wrap">Birmingham New Street</div><div class="ib" style="color:var(--am)">&#9733;</div><div class="ib">&#8942;</div></div><div class="hd2"><div class="subt">BHM &middot; 320 m &middot; <b>You're here</b></div><div class="pill live"><i></i>Live</div><div class="rf">&#10227;</div></div><div class="seg"><div class="on">Departures</div><div class="">Arrivals</div></div><div class="chips"><div class="chip on">All</div><div class="chip">Toward &#9733;</div><div class="chip">Next 60 min</div><div class="chip">Calling at&hellip;</div></div><div class="body"><div class="now">NOW</div><div class="row"><div class="l1"><div class="ts">18:42</div><div class="te">18:42</div><div class="dst">Wolverhampton</div><div class="pl">4</div></div><div class="l2"><span>West Midlands Railway</span><span>&middot;</span><span class="st-ok">On time</span><span class="sp"></span><span>&#8964;</span></div></div><div class="row"><div class="l1"><div class="ts">18:46</div><div class="te d">18:50 +4</div><div class="dst">Redditch</div><div class="pl">9B</div></div><div class="l2"><span>West Midlands Railway</span><span>&middot;</span><span class="st-dl">Delayed</span><span class="sp"></span><span>&#8964;</span></div></div><div class="row"><div class="l1"><div class="ts">18:48</div><div class="te">&mdash;</div><div class="dst">Lichfield Trent Valley</div><div class="pl">11A</div></div><div class="l2"><span>West Midlands Railway</span><span>&middot;</span><span class="st-sc">Scheduled</span><span class="sp"></span><span>&#8964;</span></div></div></div></div><div class="cap">2 &middot; 1.5&times; font scale<small>Rows grow. The destination wraps to two lines; on line two the operator name is cut with an ellipsis first. Time, destination and status always stay visible. Checked by the UI test in US5.10.</small></div></div><div class="col"><div class="phone "><div class="sb"><span>18:40</span><span>5G &#9646;&#9646;&#9646;</span></div><div class="hd"><div class="nm" style="padding-left:16px;color:var(--cy);font-size:24px">Nearby</div><div class="ib">&#128269;</div><div class="ib">&#10227;</div></div><div class="lbl">Closest</div><div class="card"><div style="display:flex;align-items:center"><h3>Birmingham New Street</h3><span class="here">You&rsquo;re here</span></div><div class="m">BHM &middot; 320 m</div><div class="peek"><span class="ts">18:42</span><span>Wolverhampton</span><span class="pl">4</span></div></div><div class="lbl">Other nearby</div><div class="srow"><span>Birmingham Moor Street</span><span>1.1 km</span></div><div class="srow"><span>Birmingham Snow Hill</span><span>1.3 km</span></div><div class="srow"><span>Five Ways</span><span>1.9 km</span></div><div class="srow"><span>Jewellery Quarter</span><span>2.2 km</span></div></div><div class="cap">3 &middot; Nearby<small>Peek shows the next non-cancelled departure for the closest station only; omitted if none or on failure. Existing Closest / Other nearby structure kept.</small></div></div></div></body></html>

@@ -110,7 +110,7 @@ Per-Bolt questions (the aidlc-delivery-agent loops these during artifact generat
 - Is this Bolt the thin end-to-end slice (the walking skeleton)? If yes, which parts of the architecture does it prove out?
 - What has to be true for this Bolt to count as done?
 - What will shipping this Bolt tell us that we do not know yet?
-- Which mob owns this Bolt? (References teams from 1.5 when 1.5 ran; when 1.5 was SKIP — mvp, classic — default to aidlc-developer-agent for all Bolts.)
+- Which mob is planned to build this Bolt? (References teams from 1.5 when 1.5 ran; when 1.5 was SKIP — mvp, classic — plan aidlc-developer-agent for all Bolts.) Who builds the Units is not this stage's question.
 
 NOTE: Bolt sequencing records the economic rationale, while the engine consumes
 the actual Unit DAG and iteration choice. When skeleton-on applies, confirm that
@@ -141,7 +141,7 @@ initials all qualify. Gloss and move on; do not restructure the artifact around
 the explanation.
 
 - `bolt-plan.md` — the ordered sequence of Bolts. Each Bolt entry: included Unit(s) of Work, walking-skeleton marker if applicable, Definition of Done for that Bolt, confidence hypothesis ("what will shipping this Bolt prove?"), expected demo.
-- `team-allocation.md` — Bolt-to-mob assignment. References teams from 1.5 when 1.5 ran (enterprise, feature). When 1.5 is SKIP (mvp, classic), states that all Bolts are executed by aidlc-developer-agent (AI). When team count > 1, this is the Program Board analog.
+- `team-allocation.md` — the planned Bolt-to-mob assignment. References teams from 1.5 when 1.5 ran (enterprise, feature). When 1.5 is SKIP (mvp, classic), plans aidlc-developer-agent (AI) for every Bolt. When team count > 1, this is the Program Board analog.
 - `risk-and-sequencing-rationale.md` — the why behind the Bolt ordering: WSJF-style scoring, risk-first argument, walking-skeleton-first argument, or value-first argument. References the heuristic used (Cohn, Reinertsen CD3, or SAFe WSJF).
 - `external-dependency-map.md` — gated items (external APIs, data availability windows, approval lead times, external-team hand-offs) mapped to the Bolts that consume them. Lightweight or empty when fully AI-contained.
 
@@ -168,8 +168,8 @@ Hand completion to `stage-protocol.md` via
 `aidlc engine orchestrate report --stage delivery-planning --result <outcome>`.
 That `report` call owns every lifecycle transition and advancement; never perform one in prose, and never narrate this bookkeeping to the user.
 
-**Construction iteration.** Read the recorded choice before recommending a
-change. New workflows start with `Construction Checkpoints: enabled` and
+**Construction iteration.** Read the recorded choice before you recommend
+an order. New workflows start with `Construction Checkpoints: enabled` and
 `Construction Iteration: unit-major` with `Construction Execution: serial`:
 each Unit's applicable design stages and Code Generation run serially, followed
 by its verified completion checkpoint.
@@ -182,10 +182,13 @@ setting; select serial before returning to unit-major. For checkpoint-enabled wo
 skeleton-on always completes the first DAG Unit's full integrated slice before
 later Units, under either iteration order.
 
-Preserve an existing explicit choice. If the human approves changing iteration,
-record it with `aidlc engine state set-construction-iteration <unit-major|stage-major>`.
+Preserve an existing explicit choice. When the person asks to change the order
+("let's do each stage for both units together first"), run
+`aidlc engine state set-construction-iteration <unit-major|stage-major>` in
+that turn and say its `notice` line word for word; do not ask them to confirm it.
 Do not silently migrate a legacy workflow: without the checkpoint field it keeps
-its prior first-stage review and late stage-gate cascade. Team-owned work keeps
+its prior first-stage review, and its late stage approvals come as one question.
+Team-owned work keeps
 its own per-stage or unit-end `unit_gate` policy. Plan Approval, summary
 confirmation, and verification command selection remain human decisions under
 either order and autonomy choice.
@@ -195,15 +198,23 @@ existing human-authorized command. Otherwise propose a real project check from
 the project scan (`bun test`, `pytest`, `make check`, or the project's equivalent)
 alongside the iteration/execution settings. This intent-level command is reused
 at every Unit/batch checkpoint; it must check completed Units' working results
-and, with skeleton-on, demonstrate the integrated slice end to end. If no runnable
-check exists yet (greenfield), the human may defer selection; leave the field
+and, with skeleton-on, demonstrate the integrated slice end to end. It must run
+every test level the project's testing rules require (the Testing Contract that
+Code Generation renders from the memory's Testing Posture: unit, integration,
+end-to-end as applicable) and the coverage check. When a required level cannot
+run on this machine (no container runtime, no running service), say so in the
+question: add to the Approve option's description the tests the command will not
+run and why, for example "Runs typecheck and unit tests. Does not run the
+integration tests: they need Docker, which is not installed." Never pick a
+narrower command to avoid a missing runtime without saying so, and never answer
+the gap with "CI runs them" when the plan skips CI Pipeline or the repository has
+no CI configuration. If no runnable check
+exists yet (greenfield), the human may defer selection; leave the field
 unset and explain that the first checkpoint will ask before verification. Never
 invent a placeholder or treat deferral as approval.
 
-Only one protected question may be open per session. Asking any new question
-(protected or ordinary) or opening a lifecycle gate withdraws it, so ask
-protected questions one at a time and wait for the answer before anything else.
-A withdrawn question must be asked again.
+Only one protected question may be open per session. Ask protected questions
+one at a time and wait for the answer before anything else.
 
 Use one nonblank line of at most 1024 characters after trimming leading/trailing
 whitespace. The tools refuse control characters (including newline, CR, tab, or
@@ -215,10 +226,11 @@ UTF-8 text to `<record>/verification-command.txt` using the harness's
 file-write tool (Write/edit), never a shell `echo` or heredoc. Repo-derived
 command text must never be interpolated into a shell line: shell substitutions
 could execute before the human approves. Pass only the record-relative file path
-below and use the invoking SessionStart session ID:
+below; the command finds the session it runs in by itself, so pass no session
+and never look one up:
 
 ```bash
-aidlc engine log decision --stage "<directive.stage>" --checkpoint verification-command --command-file verification-command.txt --session "<session ID>" --decision "Use this command to verify each completed Unit?" --options "Approve,Request Changes"
+aidlc engine log decision --stage "<directive.stage>" --checkpoint verification-command --command-file verification-command.txt --decision "Use this command to verify each completed Unit?" --options "Approve,Request Changes"
 ```
 
 Copy the complete canonical command exactly from the `command` field in the
@@ -238,15 +250,15 @@ options:
     description: Propose a different project check before running verification.
 ```
 
-The human-turn hook binds the exact **Approve** / **Request Changes** reply in
-that session to the pending command. Only **Approve** authorizes the receipt;
-an unrelated reply, **Request Changes**, or a reply from another session does not.
-Never write `--details "Approve"` unless the human chose it. Only then record
-their answer using the same session ID, and set the command with the matching
-tool-owned receipt:
+Read the person's reply and record the choice they made. The
+human-turn hook keeps that they replied to this question and their exact words;
+a reply typed in a new chat is kept for it while it is the newest question
+asked, and a reply to another question does not count. When they
+approve, record their answer, and set the command with the matching tool-owned
+receipt:
 
 ```bash
-aidlc engine log answer --stage "<directive.stage>" --checkpoint verification-command --command-file verification-command.txt --session "<session ID>" --details "Approve"
+aidlc engine log answer --stage "<directive.stage>" --checkpoint verification-command --command-file verification-command.txt --details "Approve"
 aidlc engine state set-construction-verification-command --command-file verification-command.txt
 ```
 
@@ -256,42 +268,11 @@ command. Never auto-approve, write the state field without the receipt, or use
 generic `state set`. A later change requires a new human decision/answer receipt
 and the typed setter; an autonomy grant does not authorize command selection.
 
-**Construction staffing.** After classifying iteration, ask:
-
-> "How do you want to staff Construction? I can run the work from this session
-> using the execution settings you chose, or each of your teams can own a Unit
-> and approve its work independently."
-
-The several-teams choice requires the unit-first order above. If the plan is not
-already unit-major, explain that prerequisite and confirm switching. For an
-explicit swarm setting, first record
-`aidlc engine state set-construction-execution serial`, then record
-`aidlc engine state set-construction-iteration unit-major`,
-then
-`aidlc engine state set-unit-ownership team`. Team ownership
-requires the workspace root itself to be the source Git repository; intents with
-recorded sibling repos must remain solo.
-For the one-session choice, leave the field absent (the byte-identical default)
-or record `set-unit-ownership solo`.
-
-**Team check-in rhythm.** Only after team ownership is selected, ask:
-
-> "While a team builds their unit, how often should I check in for approval?
-> After each stage is the safer default: a wrong turn is caught before the next
-> stage builds on it. Once at the end means fewer interruptions: one review
-> after the unit's design and code are complete."
-
-Record the answer with
-`aidlc engine state set-unit-gate-rhythm per-stage` or
-`... unit-end`. If the field is absent under team ownership, `per-stage` is the
-default. These names are tool vocabulary; present the plain-language choices,
-not the field or enum names.
-
 ### Step 7: Present Completion & Request Approval
 
 Completion emoji: :calendar:
 Review path: `<record>/inception/delivery-planning/`
-Approval gate: Approve (proceed to Construction) / Request Changes.
+Approval gate: Approve (Continue to `<directive.next_stage>`, the stage the engine names) / Request Changes.
 
 ## Sensors
 
@@ -305,6 +286,6 @@ Upstream targets: `requirements`, `stories`, `mockups`, `components`, `unit-of-w
 
 When `directive.protocol_modules` lists `learnings`, follow
 `stage-protocol-learnings.md`: keep the diary at `directive.memory_path` while
-working and run the ritual before the approval gate, applying its bootstrap,
-`single: true`, per-unit, and gate-revision exemptions. When the module is absent,
-skip both the diary and the ritual.
+working, and take the learnings step before the approval gate; that module says
+when it asks the person anything. When the module is absent, skip both the diary
+and the step.

@@ -2,8 +2,9 @@
 // aidlc-cursor-adapter.ts — the Cursor hook shim (AUTHORED shell file; the
 // aidlc-*.ts hook bodies beside it are PACKAGED core, byte-shared with the
 // Claude Code harness). Modeled on codex's aidlc-codex-adapter.ts: ONE shim
-// normalizes the Cursor payload to the ClaudeCodeHookInput shape and
-// subprocess-pipes into the named core hook.
+// normalizes the Cursor payload to the ClaudeCodeHookInput shape and hands it
+// to the named core hook: the guards run inside this process, the rest as a
+// subprocess.
 //
 // Cursor payloads (live corpus, cursor-agent 2026.07.23 on Linux; the IDE
 // shares the hooks.json surface) are near-isomorphic to Claude Code's with
@@ -17,7 +18,9 @@
 //      sessionStart context is {"additional_context"} (snake_case), and stop
 //      cannot block at all — only {"followup_message"} (advisory nudge).
 //   2. The shell tool is named "Shell" (tool_input.command, like Bash).
-//      Read/Write/Edit/Task already match Claude's names and input shapes.
+//      Read/Write/Edit/Task already match Claude's names and input shapes;
+//      an edit reported as "StrReplace" (tool_input.path, never captured
+//      live) is handed on as Edit.
 //   3. No duplicate delivery (unlike Codex) and a REAL sessionEnd event
 //      (unlike Codex/Copilot) — no replay cache, no heartbeat reconcile.
 //   4. subagentStart/subagentStop are documented but NEVER fire on the CLI
@@ -55,7 +58,18 @@ import { homedir } from "node:os";
 import { dirname, isAbsolute, join, posix, resolve, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { engineDirFor } from "../tools/aidlc-lib.ts";
+import {
+  decideFence,
+  engineDirFor,
+  enterHookWorkflow,
+  promptMovesSelection,
+  recordHookDrop,
+  runHookHere,
+  sessionsDir,
+  takeSessionSelectionNotice,
+} from "../tools/aidlc-lib.ts";
+import { settleClaudeTurnsFirst } from "../tools/aidlc-claude-turn-pending.ts";
+import { aidlcDispatcherInvocation, aidlcInvocation, bunLaunchFlags, CURSOR_WITNESS_DIR, knownActiveSpace, workspaceEnginePath } from "../tools/aidlc-runtime-paths.ts";
 
 const HOOKS_DIR = dirname(fileURLToPath(import.meta.url));
 
@@ -94,11 +108,25 @@ export async function run(
         process.stdout.write(`${JSON.stringify({
           permission: "deny",
           agent_message:
-            "AIDLC guard input was malformed; the operation was denied because its safety checks could not run.",
+            "AIDLC could not read this tool call's hook input, so its safety checks could not run and the call " +
+            "was stopped. Retry it once; if it is stopped again, tell the person to quit Cursor fully and open " +
+            "this folder again, since Cursor sends this input itself.",
         })}\n`);
       }
       return 0;
     }
+  }
+  // A Cursor IDE report has the edit tool arriving as "StrReplace" with the
+  // file in tool_input.path (never captured live). The core hooks know that
+  // call as "Edit" with tool_input.file_path, so it is handed on as one here,
+  // before any check or the audit reads it.
+  if (cursor.tool_name === "StrReplace") {
+    const toolInput = cursor.tool_input ?? {};
+    cursor = {
+      ...cursor,
+      tool_name: "Edit",
+      tool_input: { ...toolInput, file_path: toolInput.file_path ?? toolInput.path },
+    };
   }
 
   const projectDirRaw =
@@ -110,12 +138,14 @@ export async function run(
     ? projectDirRaw
     : resolve(process.cwd(), projectDirRaw);
   const sessionId = cursor.session_id ?? cursor.conversation_id;
-  const projectEnv = {
-    ...process.env,
+  // What a core hook is given on top of this process's environment, as a child
+  // or (runGuard) while it runs here.
+  const projectPins = {
     AIDLC_PROJECT_DIR: projectDir,
     CLAUDE_PROJECT_DIR: projectDir,
     CURSOR_PROJECT_DIR: projectDir,
   };
+  const projectEnv = { ...process.env, ...projectPins };
 
   // --- Core-hook subprocess plumbing ------------------------------------------
 
@@ -130,11 +160,11 @@ export async function run(
       : authorityToken
         ? [
             process.execPath,
-            join(HOOKS_DIR, "..", "tools", "aidlc.ts"),
+            ...bunLaunchFlags(), join(HOOKS_DIR, "..", "tools", "aidlc.ts"),
             "--internal-aidlc-record-human-turn",
             join(HOOKS_DIR, hookFile),
           ]
-        : [process.execPath, join(HOOKS_DIR, hookFile)];
+        : [process.execPath, ...bunLaunchFlags(), join(HOOKS_DIR, hookFile)];
     const r = Bun.spawnSync(command, {
       stdin: Buffer.from(stdinText, "utf-8"),
       stdout: "pipe",
@@ -150,7 +180,7 @@ export async function run(
   function runCoreWithStderr(
     hookFile: string,
     stdinText: string,
-  ): { stdout: string; stderr: string; code: number } {
+  ): { stdout: string; stderr: string; code: number; signal: string | null } {
     const executable = process.env.AIDLC_COMPILED_EXECUTABLE;
     const hook = hookFile.replace(/^aidlc-|\.ts$/g, "");
     const authorityToken = hook === "record-human-turn" ? randomUUID() : "";
@@ -161,11 +191,11 @@ export async function run(
       : authorityToken
         ? [
             process.execPath,
-            join(HOOKS_DIR, "..", "tools", "aidlc.ts"),
+            ...bunLaunchFlags(), join(HOOKS_DIR, "..", "tools", "aidlc.ts"),
             "--internal-aidlc-record-human-turn",
             join(HOOKS_DIR, hookFile),
           ]
-        : [process.execPath, join(HOOKS_DIR, hookFile)];
+        : [process.execPath, ...bunLaunchFlags(), join(HOOKS_DIR, hookFile)];
     const r = Bun.spawnSync(command, {
       stdin: Buffer.from(stdinText, "utf-8"),
       stdout: "pipe",
@@ -179,6 +209,7 @@ export async function run(
       stdout: r.stdout?.toString() ?? "",
       stderr: r.stderr?.toString() ?? "",
       code: r.exitCode ?? 1,
+      signal: r.exitCode === null ? (r.signalCode ?? "a signal") : null,
     };
   }
 
@@ -204,15 +235,16 @@ export async function run(
   // are possible) rather than silently disabling reviewer enforcement. Each
   // attributed call refreshes the record mtimes so a long-running reviewer
   // never silently outlives the freshness window. The store lives in the
-  // project runtime tree, and delegated tools cannot access it. A second,
+  // project runtime tree, and a delegated tool cannot name it or write over it
+  // by a path its command names (touchesProtectedReviewerState). A second,
   // separately stored witness survives loss of the primary ledger so unknown
   // conversations still fail closed for every delegated role.
   const LEDGER_TTL_MS = 30 * 60 * 1000;
   const REVIEWER_DISPATCH_TTL_MS = 6 * 60 * 60 * 1000;
   const AMBIGUOUS_REVIEWER = "__aidlc_ambiguous_reviewer__";
   const REVIEW_AGENT_RE = /^aidlc-(architecture-reviewer|product-lead)-agent$/;
-  const AIDLC_RUNTIME_DIR = join(projectDir, "aidlc");
-  const LEDGER_DIR = join(projectDir, "aidlc", ".aidlc-cursor-subagents");
+  const WITNESS_DIR = workspaceEnginePath(projectDir, CURSOR_WITNESS_DIR);
+  const LEDGER_DIR = join(sessionsDir(projectDir), "cursor-subagents");
   const ledgerPrefix = "spawn-";
   const witnessPrefix = ".aidlc-cursor-subagent-";
 
@@ -239,10 +271,7 @@ export async function run(
   }
 
   function witnessFile(parent: string, task: string): string {
-    return join(
-      AIDLC_RUNTIME_DIR,
-      `${witnessPrefix}${digest(parent)}-${digest(task)}.json`,
-    );
+    return join(WITNESS_DIR, `${witnessPrefix}${digest(parent)}-${digest(task)}.json`);
   }
 
   function ledgerFiles(): string[] {
@@ -257,9 +286,9 @@ export async function run(
 
   function witnessFiles(): string[] {
     try {
-      return readdirSync(AIDLC_RUNTIME_DIR)
+      return readdirSync(WITNESS_DIR)
         .filter((name) => name.startsWith(witnessPrefix) && name.endsWith(".json"))
-        .map((name) => join(AIDLC_RUNTIME_DIR, name));
+        .map((name) => join(WITNESS_DIR, name));
     } catch {
       return [];
     }
@@ -291,6 +320,39 @@ export async function run(
     } catch {
       // best-effort — a missed marker only risks widening enforcement, and
       // only while a spawn record is live
+    }
+  }
+
+  // Cursor flags a background agent only on lifecycle payloads (sessionStart,
+  // beforeSubmitPrompt, sessionEnd). Remember the flag per conversation so the
+  // agent's stop, which carries no flag, stays out of the foreground workflow.
+  function backgroundFile(): string | null {
+    const conversation = cursor.conversation_id ?? sessionId;
+    return conversation
+      ? join(LEDGER_DIR, `background-${digest(conversation)}.marker`)
+      : null;
+  }
+
+  function rememberBackground(): void {
+    const path = backgroundFile();
+    if (!path || typeof cursor.is_background_agent !== "boolean") return;
+    try {
+      if (cursor.is_background_agent) touchMarker(path);
+      else removeLedger(path);
+    } catch {
+      // best-effort: an unrecorded background agent's stop gets the
+      // foreground nudge, which is the behavior without this record
+    }
+  }
+
+  function isBackground(): boolean {
+    if (typeof cursor.is_background_agent === "boolean") return cursor.is_background_agent;
+    const path = backgroundFile();
+    if (!path) return false;
+    try {
+      return statSync(path).isFile();
+    } catch {
+      return false;
     }
   }
 
@@ -338,11 +400,11 @@ export async function run(
       return activeReviewerDispatchCache;
     }
     try {
+      // The same active space the engine reads.
       const spacePointer = join(projectDir, "aidlc", "active-space");
-      const rawSpace = existsSync(spacePointer)
-        ? readFileSync(spacePointer, "utf-8").trim()
+      const space = existsSync(spacePointer)
+        ? knownActiveSpace(join(projectDir, "aidlc"), readFileSync(spacePointer, "utf-8"))
         : "default";
-      const space = /^[a-z0-9][a-z0-9._-]*$/.test(rawSpace) ? rawSpace : "default";
       const intentsDir = join(projectDir, "aidlc", "spaces", space, "intents");
       const activePointer = join(intentsDir, "active-intent");
       const activeIntent = readFileSync(activePointer, "utf-8").trim();
@@ -375,6 +437,7 @@ export async function run(
         JSON.stringify({
           hook_event_name: "SubagentStop",
           agent_type: prior.agent,
+          ...(sessionId ? { session_id: sessionId } : {}),
         }),
       );
       retireSpawn(prior);
@@ -395,6 +458,21 @@ export async function run(
       renameSync(pendingWitness, witness);
       writeFileSync(pending, JSON.stringify(record), "utf-8");
       renameSync(pending, path);
+      // The record that this helper was sent, which its completion closes:
+      // Cursor runs no dispatch hook of AI-DLC's, so it is forwarded here, once
+      // the Task is let through. Evidence only: it never stops the Task.
+      try {
+        runCore(
+          "aidlc-log-subagent.ts",
+          JSON.stringify({
+            hook_event_name: "SubagentStart",
+            agent_type: subagentType,
+            ...(sessionId ? { session_id: sessionId } : {}),
+          }),
+        );
+      } catch {
+        // The verdict reads a missing record as nothing sent: no line.
+      }
       return true;
     } catch {
       removeLedger(pending);
@@ -508,7 +586,8 @@ export async function run(
   }
 
   // Cursor's shell tool is "Shell"; the core hooks key on Claude's "Bash".
-  // Everything else (Read/Write/Edit/Grep/Glob/Task/...) already matches.
+  // Everything else (Read/Write/Edit/Grep/Glob/Task/...) already matches, and
+  // a "StrReplace" edit was handed on as Edit when the payload was read.
   const toolName = cursor.tool_name === "Shell" ? "Bash" : (cursor.tool_name ?? "");
 
   // Cursor is the first harness with a FIRST-CLASS file-deletion tool
@@ -530,6 +609,27 @@ export async function run(
   function attributed(): string {
     attributedAgent ??= activeSubagent();
     return attributedAgent;
+  }
+
+  // A delegate's identity serves two checks: the reviewer read scope and the
+  // state-transition check. When both stand aside for this work, as Guard
+  // Policy off makes them, the identity checks below protect nothing, so a
+  // delegate runs its builds, tests and searches as the main chat does and
+  // Cursor's own approval applies. Read once per call, through the same
+  // decision the core checks make.
+  let delegateChecksStandAsideCache: boolean | undefined;
+  function delegateChecksStandAside(): boolean {
+    if (delegateChecksStandAsideCache !== undefined) return delegateChecksStandAsideCache;
+    const workflow = enterHookWorkflow(projectDir, sessionId);
+    try {
+      delegateChecksStandAsideCache = (["reviewer-scope", "state-transition"] as const)
+        .every((fence) => decideFence(projectDir, fence).decision === "stand-aside");
+    } catch {
+      delegateChecksStandAsideCache = false;
+    } finally {
+      workflow.restore();
+    }
+    return delegateChecksStandAsideCache;
   }
 
   let effectiveCwdCache: string | undefined;
@@ -723,26 +823,16 @@ export async function run(
     return segments;
   }
 
-  function shellCommandSegments(command: string): string[] {
-    return shellCommandParts(command).map((part) => part.text);
-  }
-
   interface ReviewFreezeCommandModule {
-    shellCommandAltersExecutableResolution?: (command: string) => boolean;
     shellCommandInvocationDetails?: (
       command: string,
-    ) => Array<{
-      name: string;
-      args: string[];
-      ambiguous?: boolean;
-      executable?: string;
-      launchers?: string[];
-      dataDrivenMutation?: boolean;
-      executableResolutionChanged?: boolean;
-    }>;
-    shellCommandInvocations?: (
+    ) => Array<{ name: string; args: string[] }>;
+    shellWriteTargets?: (
       command: string,
-    ) => Array<{ name: string; args: string[]; ambiguous?: boolean }>;
+      cwd?: string,
+      rawWords?: string[],
+      shell?: "posix" | "powershell",
+    ) => string[];
     writeTargets?: (
       toolName: string,
       toolInput: Record<string, unknown> | undefined,
@@ -1335,1275 +1425,27 @@ export async function run(
     return values;
   }
 
-  function shellUsesDynamicExpansion(command: string): boolean {
-    let quote: "'" | '"' | null = null;
-    let escaped = false;
-    for (let i = 0; i < command.length; i++) {
-      const ch = command[i];
-      if (escaped) {
-        escaped = false;
-        continue;
-      }
-      if (ch === "\\" && quote !== "'") {
-        escaped = true;
-        continue;
-      }
-      if (quote === "'") {
-        if (ch === "'") quote = null;
-        continue;
-      }
-      if (quote === '"') {
-        if (ch === '"') {
-          quote = null;
-          continue;
-        }
-        if (ch === "`") return true;
-        if (ch === "$") {
-          const next = command[i + 1] ?? "";
-          if (/[\w@*#?$!{('"_-]/.test(next)) return true;
-        }
-        if (ch === "%" && /%[^%\r\n]+%/.test(command.slice(i))) return true;
-        if (ch === "!" && /![^!\r\n]+!/.test(command.slice(i))) return true;
-        continue;
-      }
-      if (ch === "'") {
-        quote = "'";
-        continue;
-      }
-      if (ch === '"') {
-        quote = '"';
-        continue;
-      }
-      if (ch === "`") return true;
-      if (ch === "^") return true;
-      if (ch === "%" && /%[^%\r\n]+%/.test(command.slice(i))) return true;
-      if (ch === "!" && /![^!\r\n]+!/.test(command.slice(i))) return true;
-      if (ch === "$") {
-        const next = command[i + 1] ?? "";
-        if (/[\w@*#?$!{('"_-]/.test(next)) return true;
-      }
-    }
-    return false;
-  }
-
-  function shellUsesDirectHostExpression(command: string): boolean {
-    let quote: "'" | '"' | null = null;
-    let escaped = false;
-    let outside = "";
-    for (const ch of command) {
-      if (escaped) {
-        escaped = false;
-        continue;
-      }
-      if (ch === "`") {
-        escaped = true;
-        continue;
-      }
-      if (quote !== null) {
-        if (ch === quote) quote = null;
-        continue;
-      }
-      if (ch === "'" || ch === '"') {
-        quote = ch;
-        continue;
-      }
-      outside += ch;
-    }
-    return (
-      /(?:^|[\s(])\+(?=[\s)]|$)/.test(outside) ||
-      /(?:^|[\s(])&(?=[\s(]|$)/.test(outside) ||
-      /(?:^|\s)-(?:join|replace|split)\b/i.test(outside) ||
-      /\(\s*[A-Za-z]+-[A-Za-z]+/i.test(outside)
-    );
-  }
-
-  function shellUsesConstructedHostInvocation(command: string): boolean {
-    return /(?:^|[;\s])&\s*\(/.test(command);
-  }
-
-  function gitUsesIndirectShellAlias(
-    args: readonly string[],
-    command: string,
-  ): boolean {
-    if (args.some((arg) => /^alias\.[^=]+=!/i.test(arg))) return true;
-    const configIndex = args.indexOf("config");
-    if (configIndex !== -1) {
-      const aliasIndex = args.findIndex(
-        (arg, index) => index > configIndex && /^alias\.[^.=\s]+$/i.test(arg),
-      );
-      if (
-        aliasIndex !== -1 &&
-        args.slice(aliasIndex + 1).some((arg) => !arg.startsWith("-"))
-      ) {
-        return true;
-      }
-    }
-    for (let i = 0; i < args.length; i++) {
-      const arg = args[i];
-      const configEnv =
-        arg === "--config-env" ? args[i + 1] ?? "" : arg.replace(/^--config-env=/, "");
-      if (
-        configEnv !== arg &&
-        /^(?:alias\.[^=]+|include(?:If\.[^=]+)?\.path)=/i.test(configEnv)
-      ) {
-        return true;
-      }
-      if (
-        arg === "-c" &&
-        /^(?:alias\.[^=]+|include(?:If\.[^=]+)?\.path)=/i.test(args[i + 1] ?? "")
-      ) {
-        return true;
-      }
-    }
-    if (/\bGIT_CONFIG_(?:GLOBAL|SYSTEM|PARAMETERS)=/i.test(command)) return true;
-    return /\bGIT_CONFIG_KEY_\d+=alias\./i.test(command);
-  }
-
-  function gitInvocation(
-    args: readonly string[],
-  ): { subcommand: string; subcommandIndex: number; prefix: string[] } {
-    const valueOptions = new Set([
-      "-C",
-      "-c",
-      "--config-env",
-      "--exec-path",
-      "--git-dir",
-      "--namespace",
-      "--super-prefix",
-      "--work-tree",
-    ]);
-    for (let i = 0; i < args.length; i++) {
-      const arg = args[i];
-      if (arg === "--") {
-        return {
-          subcommand: args[i + 1] ?? "",
-          subcommandIndex: i + 1,
-          prefix: [...args.slice(0, i + 1)],
-        };
-      }
-      if (valueOptions.has(arg)) {
-        i++;
-        continue;
-      }
-      if (arg.startsWith("-")) continue;
-      return { subcommand: arg, subcommandIndex: i, prefix: [...args.slice(0, i)] };
-    }
-    return { subcommand: "", subcommandIndex: -1, prefix: [...args] };
-  }
-
-  interface GitCommandContext {
-    cwd: string;
-    env: Record<string, string | undefined>;
-    ambiguous: boolean;
-  }
-
-  function shellExecutableName(value: string): string {
-    return win32.basename(posix.basename(value))
-      .replace(/\.(?:exe|com|cmd|bat)$/i, "")
-      .toLowerCase();
-  }
-
-  function isGitInspectionEnvironmentName(name: string): boolean {
-    const candidate = process.platform === "win32" ? name.toUpperCase() : name;
-    return /^(?:HOME|XDG_CONFIG_HOME|USERPROFILE|HOMEDRIVE|HOMEPATH|PAGER|GIT_(?:DIR|WORK_TREE|COMMON_DIR|INDEX_FILE|NAMESPACE|EXEC_PATH|PAGER)|GIT_CONFIG(?:_GLOBAL|_SYSTEM|_NOSYSTEM|_PARAMETERS|_COUNT|_KEY_\d+|_VALUE_\d+)?)$/.test(
-      candidate,
-    );
-  }
-
-  function deleteEnvironmentName(
-    env: Record<string, string | undefined>,
-    name: string,
-  ): void {
-    const candidate = process.platform === "win32" ? name.toUpperCase() : name;
-    for (const key of Object.keys(env)) {
-      const existing = process.platform === "win32" ? key.toUpperCase() : key;
-      if (existing === candidate) delete env[key];
-    }
-  }
-
-  function environmentValue(
-    env: Record<string, string | undefined>,
-    name: string,
-  ): string | undefined {
-    const candidate = process.platform === "win32" ? name.toUpperCase() : name;
-    for (const [key, value] of Object.entries(env)) {
-      const existing = process.platform === "win32" ? key.toUpperCase() : key;
-      if (existing === candidate) return value;
-    }
-    return undefined;
-  }
-
-  function gitCommandEnvironment(
-    command: string,
-    initialCwd = projectDir,
-  ): GitCommandContext {
-    const env: Record<string, string | undefined> = { ...projectEnv };
-    const commandEnv: Record<string, string | undefined> = { ...projectEnv };
-    let invocationCwd = initialCwd;
-    const flavor: PathFlavor = process.platform === "win32" ? "win32" : "posix";
-    for (const segment of shellCommandSegments(command)) {
-      const parsed = shellWords(segment);
-      if (parsed.ambiguous) continue;
-      let values = parsed.words
-        .map((word) => word.variants.find((variant) => variant.flavor === flavor)?.value)
-        .filter((value): value is string => value !== undefined);
-      let index = 0;
-      const collectAssignments = () => {
-        for (; index < values.length; index++) {
-          const match = values[index].match(/^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/);
-          if (!match) break;
-          deleteEnvironmentName(commandEnv, match[1]);
-          commandEnv[match[1]] = match[2];
-          if (isGitInspectionEnvironmentName(match[1])) {
-            deleteEnvironmentName(env, match[1]);
-            env[match[1]] = match[2];
-          }
-        }
-      };
-      const consumeWrapperOptions = (
-        spec: {
-          shortValues?: readonly string[];
-          longValues?: readonly string[];
-          shortOptionalValues?: readonly string[];
-          longOptionalValues?: readonly string[];
-          shortFlags?: readonly string[];
-          longFlags?: readonly string[];
-          numericShortValue?: boolean;
-        },
-      ) => {
-        const shortValues = new Set(spec.shortValues ?? []);
-        const longValues = new Set(spec.longValues ?? []);
-        const shortOptionalValues = new Set(spec.shortOptionalValues ?? []);
-        const longOptionalValues = new Set(spec.longOptionalValues ?? []);
-        const shortFlags = new Set(spec.shortFlags ?? []);
-        const longFlags = new Set(spec.longFlags ?? []);
-        while (index < values.length) {
-          const option = values[index];
-          if (option === "--") {
-            index++;
-            return false;
-          }
-          if (option === "-" || !option.startsWith("-")) return false;
-          if (option.startsWith("--")) {
-            const equals = option.indexOf("=");
-            const name = equals === -1 ? option : option.slice(0, equals);
-            if (longValues.has(name)) {
-              if (equals !== -1) {
-                index++;
-              } else if (values[index + 1] !== undefined) {
-                index += 2;
-              } else {
-                return true;
-              }
-              continue;
-            }
-            if (longOptionalValues.has(name) || longFlags.has(name)) {
-              index++;
-              continue;
-            }
-            return true;
-          }
-          if (spec.numericShortValue && /^-\d+$/.test(option)) {
-            index++;
-            continue;
-          }
-          const name = option.slice(0, 2);
-          if (shortValues.has(name)) {
-            if (option.length > 2) {
-              index++;
-            } else if (values[index + 1] !== undefined) {
-              index += 2;
-            } else {
-              return true;
-            }
-            continue;
-          }
-          if (shortOptionalValues.has(name)) {
-            index++;
-            continue;
-          }
-          if (
-            option.length > 1 &&
-            [...option.slice(1)].every((flag) => shortFlags.has(`-${flag}`))
-          ) {
-            index++;
-            continue;
-          }
-          return true;
-        }
-        return false;
-      };
-      const simpleWrappers: Record<
-        string,
-        Parameters<typeof consumeWrapperOptions>[0]
-      > = {
-        exec: { shortValues: ["-a"], shortFlags: ["-c", "-l"] },
-        nohup: { longFlags: ["--help", "--version"] },
-        nice: {
-          shortValues: ["-n"],
-          longValues: ["--adjustment"],
-          longFlags: ["--help", "--version"],
-          numericShortValue: true,
-        },
-        ionice: {
-          shortValues: ["-c", "-n", "-p", "-P", "-u"],
-          longValues: ["--class", "--classdata", "--pid", "--pgid", "--uid"],
-          shortFlags: ["-t"],
-          longFlags: ["--ignore", "--help", "--version"],
-        },
-        stdbuf: {
-          shortValues: ["-i", "-o", "-e"],
-          longValues: ["--input", "--output", "--error"],
-          longFlags: ["--help", "--version"],
-        },
-        setsid: {
-          shortFlags: ["-c", "-f", "-w"],
-          longFlags: ["--ctty", "--fork", "--wait", "--help", "--version"],
-        },
-        sudo: {
-          shortValues: ["-C", "-D", "-g", "-h", "-p", "-r", "-t", "-T", "-u"],
-          longValues: [
-            "--chdir",
-            "--close-from",
-            "--group",
-            "--host",
-            "--prompt",
-            "--role",
-            "--type",
-            "--user",
-          ],
-          shortOptionalValues: ["-E"],
-          longOptionalValues: ["--preserve-env"],
-          shortFlags: ["-A", "-b", "-e", "-H", "-K", "-k", "-l", "-n", "-P", "-S", "-s", "-V", "-v"],
-          longFlags: [
-            "--askpass",
-            "--background",
-            "--edit",
-            "--help",
-            "--login",
-            "--non-interactive",
-            "--remove-timestamp",
-            "--reset-timestamp",
-            "--set-home",
-            "--shell",
-            "--stdin",
-            "--validate",
-            "--version",
-          ],
-        },
-        doas: {
-          shortValues: ["-C", "-u"],
-          shortFlags: ["-L", "-n", "-s"],
-        },
-        xargs: {
-          shortValues: ["-a", "-d", "-E", "-I", "-J", "-L", "-n", "-P", "-s"],
-          longValues: [
-            "--arg-file",
-            "--delimiter",
-            "--max-args",
-            "--max-procs",
-            "--max-chars",
-            "--process-slot-var",
-          ],
-          shortOptionalValues: ["-e", "-i", "-l"],
-          longOptionalValues: ["--eof", "--replace", "--max-lines"],
-          shortFlags: ["-0", "-o", "-p", "-r", "-t", "-x"],
-          longFlags: [
-            "--null",
-            "--open-tty",
-            "--interactive",
-            "--no-run-if-empty",
-            "--show-limits",
-            "--verbose",
-            "--exit",
-            "--help",
-            "--version",
-          ],
-        },
-        time: {
-          shortValues: ["-f", "-o"],
-          longValues: ["--format", "--output"],
-          shortFlags: ["-a", "-p", "-v"],
-          longFlags: ["--append", "--portability", "--verbose", "--help", "--version"],
-        },
-        unbuffer: { shortFlags: ["-p"] },
-      };
-      while (index < values.length) {
-        collectAssignments();
-        const wrapper = shellExecutableName(values[index] ?? "");
-        if (wrapper === "command") {
-          index++;
-          while (index < values.length && values[index].startsWith("-")) {
-            const option = values[index++];
-            if (option === "--") break;
-            if (option.includes("v") || option.includes("V")) {
-              return { cwd: invocationCwd, env, ambiguous: false };
-            }
-            if (![...option.slice(1)].every((flag) => flag === "p")) {
-              return { cwd: invocationCwd, env, ambiguous: true };
-            }
-          }
-          continue;
-        }
-        if (wrapper === "env") {
-          index++;
-          while (index < values.length) {
-            const option = values[index];
-            if (option === "--") {
-              index++;
-              break;
-            }
-            if (["-u", "--unset"].includes(option)) {
-              const name = values[index + 1] ?? "";
-              deleteEnvironmentName(commandEnv, name);
-              if (isGitInspectionEnvironmentName(name)) deleteEnvironmentName(env, name);
-              index += 2;
-              continue;
-            }
-            if (["-C", "--chdir"].includes(option)) {
-              const directory = values[index + 1];
-              if (!directory) return { cwd: invocationCwd, env, ambiguous: true };
-              invocationCwd = isAbsolute(directory)
-                ? directory
-                : resolve(invocationCwd, directory);
-              index += 2;
-              continue;
-            }
-            if (["-a", "--argv0"].includes(option)) {
-              if (!values[index + 1]) {
-                return { cwd: invocationCwd, env, ambiguous: true };
-              }
-              index += 2;
-              continue;
-            }
-            if (["-S", "--split-string"].includes(option)) {
-              const split = shellWords(values[index + 1] ?? "");
-              if (split.ambiguous) return { cwd: invocationCwd, env, ambiguous: true };
-              const splitValues = split.words
-                .map((word) => word.variants.find((variant) => variant.flavor === flavor)?.value)
-                .filter((value): value is string => value !== undefined);
-              values = [...values.slice(0, index), ...splitValues, ...values.slice(index + 2)];
-              continue;
-            }
-            if (option.startsWith("-S") && option.length > 2) {
-              const split = shellWords(option.slice(2));
-              if (split.ambiguous) return { cwd: invocationCwd, env, ambiguous: true };
-              const splitValues = split.words
-                .map((word) => word.variants.find((variant) => variant.flavor === flavor)?.value)
-                .filter((value): value is string => value !== undefined);
-              values = [...values.slice(0, index), ...splitValues, ...values.slice(index + 1)];
-              continue;
-            }
-            if (option.startsWith("--split-string=")) {
-              const split = shellWords(option.slice("--split-string=".length));
-              if (split.ambiguous) return { cwd: invocationCwd, env, ambiguous: true };
-              const splitValues = split.words
-                .map((word) => word.variants.find((variant) => variant.flavor === flavor)?.value)
-                .filter((value): value is string => value !== undefined);
-              values = [...values.slice(0, index), ...splitValues, ...values.slice(index + 1)];
-              continue;
-            }
-            if (option.startsWith("--unset=")) {
-              const name = option.slice("--unset=".length);
-              deleteEnvironmentName(commandEnv, name);
-              if (isGitInspectionEnvironmentName(name)) deleteEnvironmentName(env, name);
-              index++;
-              continue;
-            }
-            const attached = option.match(/^-(u|C|a)(.+)$/);
-            if (attached) {
-              if (attached[1] === "u") {
-                deleteEnvironmentName(commandEnv, attached[2]);
-                if (isGitInspectionEnvironmentName(attached[2])) {
-                  deleteEnvironmentName(env, attached[2]);
-                }
-              } else if (attached[1] === "C") {
-                invocationCwd = isAbsolute(attached[2])
-                  ? attached[2]
-                  : resolve(invocationCwd, attached[2]);
-              }
-              index++;
-              continue;
-            }
-            if (option === "-" || option === "-i" || option === "--ignore-environment") {
-              for (const name of Object.keys(commandEnv)) delete commandEnv[name];
-              for (const name of Object.keys(env)) {
-                if (isGitInspectionEnvironmentName(name)) delete env[name];
-              }
-              index++;
-              continue;
-            }
-            if (/^-[i0v]+$/.test(option)) {
-              if (option.includes("i")) {
-                for (const name of Object.keys(commandEnv)) delete commandEnv[name];
-                for (const name of Object.keys(env)) {
-                  if (isGitInspectionEnvironmentName(name)) delete env[name];
-                }
-              }
-              index++;
-              continue;
-            }
-            if (option.startsWith("--chdir=")) {
-              const directory = option.slice("--chdir=".length);
-              if (!directory) return { cwd: invocationCwd, env, ambiguous: true };
-              invocationCwd = isAbsolute(directory)
-                ? directory
-                : resolve(invocationCwd, directory);
-              index++;
-              continue;
-            }
-            if (option.startsWith("--argv0=")) {
-              if (option.length === "--argv0=".length) {
-                return { cwd: invocationCwd, env, ambiguous: true };
-              }
-              index++;
-              continue;
-            }
-            if (option === "-0" || option === "--null") {
-              index++;
-              continue;
-            }
-            if (
-              option === "-v" ||
-              option === "--debug" ||
-              option === "--list-signal-handling" ||
-              option === "--help" ||
-              option === "--version" ||
-              /^(?:--default-signal|--ignore-signal|--block-signal)(?:=.*)?$/.test(option)
-            ) {
-              index++;
-              continue;
-            }
-            if (!option.startsWith("-")) break;
-            return { cwd: invocationCwd, env, ambiguous: true };
-          }
-          continue;
-        }
-        const spec = simpleWrappers[wrapper];
-        if (spec) {
-          index++;
-          if (consumeWrapperOptions(spec)) {
-            return { cwd: invocationCwd, env, ambiguous: true };
-          }
-          continue;
-        }
-        if (wrapper === "timeout") {
-          index++;
-          if (
-            consumeWrapperOptions({
-              shortValues: ["-k", "-s"],
-              longValues: ["--kill-after", "--signal"],
-              longFlags: [
-                "--foreground",
-                "--preserve-status",
-                "--verbose",
-                "--help",
-                "--version",
-              ],
-            })
-          ) {
-            return { cwd: invocationCwd, env, ambiguous: true };
-          }
-          if (index < values.length) index++;
-          continue;
-        }
-        break;
-      }
-      if (shellExecutableName(values[index] ?? "") === "git") {
-        const gitArgs = values.slice(index + 1);
-        for (let i = 0; i < gitArgs.length; i++) {
-          const arg = gitArgs[i];
-          const configEnv =
-            arg === "--config-env"
-              ? gitArgs[++i] ?? ""
-              : arg.startsWith("--config-env=")
-                ? arg.slice("--config-env=".length)
-                : "";
-          const equals = configEnv.indexOf("=");
-          if (equals === -1) continue;
-          const variable = configEnv.slice(equals + 1);
-          if (!variable) continue;
-          deleteEnvironmentName(env, variable);
-          const value = environmentValue(commandEnv, variable);
-          if (value !== undefined) env[variable] = value;
-        }
-        return { cwd: invocationCwd, env, ambiguous: false };
-      }
-    }
-    return { cwd: invocationCwd, env, ambiguous: false };
-  }
-
-  interface GitAliasResolution {
-    disposition: "none" | "safe" | "unsafe";
-    command: string;
-  }
-
-  function gitPersistedAliasResolution(
-    args: readonly string[],
-    env: Record<string, string | undefined>,
-    cwd: string,
-  ): GitAliasResolution {
-    const invocation = gitInvocation(args);
-    let alias = invocation.subcommand;
-    if (!alias) return { disposition: "none", command: "" };
-    let resolvedAlias = false;
-    const visited = new Set<string>();
-    const readAlias = (name: string): string | null => {
-      const query = (command: string[]): string | null => {
-        const result = Bun.spawnSync(command, {
-          cwd,
-          env,
-          stdout: "pipe",
-          stderr: "ignore",
-        });
-        return result.exitCode === 0 ? result.stdout?.toString().trim() ?? "" : null;
-      };
-      const contextual = query([
-        "git",
-        ...invocation.prefix,
-        "config",
-        "--get",
-        `alias.${name}`,
-      ]);
-      if (contextual !== null) return contextual;
-      for (const file of [
-        env.GIT_CONFIG_GLOBAL,
-        env.HOME ? join(env.HOME, ".gitconfig") : undefined,
-        env.XDG_CONFIG_HOME ? join(env.XDG_CONFIG_HOME, "git", "config") : undefined,
-      ]) {
-        if (!file || !existsSync(file)) continue;
-        const expansion = query(["git", "config", "--file", file, "--get", `alias.${name}`]);
-        if (expansion !== null) return expansion;
-      }
-      return null;
-    };
-    for (let depth = 0; depth < 8; depth++) {
-      const folded = alias.toLowerCase();
-      if (visited.has(folded)) return { disposition: "unsafe", command: alias };
-      visited.add(folded);
-      const expansion = readAlias(alias);
-      if (expansion === null) {
-        return {
-          disposition: resolvedAlias ? "safe" : "none",
-          command: alias,
-        };
-      }
-      resolvedAlias = true;
-      if (!expansion || expansion.startsWith("!")) {
-        return { disposition: "unsafe", command: alias };
-      }
-      const parsed = shellWords(expansion);
-      if (parsed.ambiguous || parsed.words.length === 0) {
-        return { disposition: "unsafe", command: alias };
-      }
-      alias =
-        parsed.words[0].variants.find((variant) => variant.flavor === "posix")?.value ??
-        parsed.words[0].variants[0]?.value ??
-        "";
-      if (!alias) return { disposition: "unsafe", command: "" };
-    }
-    return { disposition: "unsafe", command: alias };
-  }
-
-  function gitPagerMode(
-    prefix: readonly string[],
-    env: Record<string, string | undefined>,
-  ): "default" | "disabled" | "enabled" {
-    const pager = (env.GIT_PAGER ?? env.PAGER ?? "").trim();
-    let mode: "default" | "disabled" | "enabled" =
-      pager.length === 0
-        ? "default"
-        : /^(?:cat|false)$/i.test(pager)
-          ? "disabled"
-          : "enabled";
-    for (const arg of prefix) {
-      if (arg === "--no-pager" || arg === "-P") mode = "disabled";
-      else if (arg === "--paginate" || arg === "-p") mode = "enabled";
-    }
-    return mode;
-  }
-
-  function gitStatusUsesExternalCommand(
-    args: readonly string[],
-    env: Record<string, string | undefined>,
-    cwd: string,
-  ): boolean {
-    const invocation = gitInvocation(args);
-    const prefix = invocation.prefix.filter((arg) => arg !== "--");
-    const pagerMode = gitPagerMode(prefix, env);
-    if (pagerMode === "enabled") return true;
-    const commandArgs = args.slice(invocation.subcommandIndex + 1);
-    const boundary = commandArgs.indexOf("--");
-    const optionArgs = boundary === -1 ? commandArgs : commandArgs.slice(0, boundary);
-    const positionalPathspecs = (): string[] => {
-      for (let i = 0; i < commandArgs.length; i++) {
-        const arg = commandArgs[i];
-        if (!arg.startsWith("-") || arg === "-") {
-          const pathspecs = commandArgs.slice(i);
-          return pathspecs.some((pathspec) => pathspec.startsWith("-"))
-            ? []
-            : pathspecs;
-        }
-        if (
-          /^-[vsbz]+$/.test(arg) ||
-          /^-u(?:all|normal|no)?$/.test(arg) ||
-          /^-M(?:\d+%?)?$/.test(arg) ||
-          /^--(?:no-)?(?:verbose|short|branch|show-stash|ahead-behind|porcelain|long|null|untracked-files|ignored|ignore-submodules|column)(?:=.*)?$/.test(
-            arg,
-          ) ||
-          arg === "--renames" ||
-          arg === "--no-renames" ||
-          /^--find-renames(?:=.*)?$/.test(arg)
-        ) {
-          continue;
-        }
-        return [];
-      }
-      return [];
-    };
-    const pathspecs =
-      boundary === -1 ? positionalPathspecs() : commandArgs.slice(boundary + 1);
-    const configuredCommand = (key: string, safeValues: RegExp): boolean => {
-      const result = Bun.spawnSync(
-        ["git", ...prefix, "config", "--get-all", key],
-        {
-          cwd,
-          env,
-          stdout: "pipe",
-          stderr: "ignore",
-        },
-      );
-      if (result.exitCode === 1) return false;
-      if (result.exitCode !== 0) return true;
-      return (result.stdout?.toString() ?? "")
-        .split(/\r?\n/)
-        .filter(Boolean)
-        .some((value) => !safeValues.test(value.trim()));
-    };
-    if (configuredCommand("core.fsmonitor", /^(?:true|false)$/i)) return true;
-    if (
-      pagerMode !== "disabled" &&
-      (configuredCommand("core.pager", /^(?:cat|false)$/i) ||
-        configuredCommand("pager.status", /^(?:cat|false)$/i))
-    ) return true;
-    let submoduleMode: string | undefined;
-    for (const arg of optionArgs) {
-      if (arg === "--ignore-submodules") submoduleMode = "all";
-      else if (arg.startsWith("--ignore-submodules=")) {
-        submoduleMode = arg.slice("--ignore-submodules=".length).toLowerCase();
-      }
-    }
-    if (submoduleMode === "all") return false;
-
-    const rootResult = Bun.spawnSync(
-      ["git", ...prefix, "rev-parse", "--show-toplevel"],
-      {
-        cwd,
-        env,
-        stdout: "pipe",
-        stderr: "ignore",
-      },
-    );
-    if (rootResult.exitCode !== 0) return false;
-    const root = rootResult.stdout?.toString().trim();
-    if (!root) return true;
-    const visited = new Set<string>();
-    const childEnv: Record<string, string | undefined> = { ...env };
-    for (const name of [
-      "GIT_ALTERNATE_OBJECT_DIRECTORIES",
-      "GIT_OBJECT_DIRECTORY",
-      "GIT_DIR",
-      "GIT_WORK_TREE",
-      "GIT_IMPLICIT_WORK_TREE",
-      "GIT_GRAFT_FILE",
-      "GIT_INDEX_FILE",
-      "GIT_NAMESPACE",
-      "GIT_PREFIX",
-      "GIT_INTERNAL_SUPER_PREFIX",
-      "GIT_QUARANTINE_PATH",
-      "GIT_REPLACE_REF_BASE",
-      "GIT_SHALLOW_FILE",
-      "GIT_COMMON_DIR",
-    ]) {
-      deleteEnvironmentName(childEnv, name);
-    }
-    const indexedGitlinks = (
-      repository: string,
-      repositoryEnv: Record<string, string | undefined>,
-      repositoryPathspecs: readonly string[] = [],
-      useRootInvocation = false,
-    ): string[] | null => {
-      const command = useRootInvocation
-        ? ["git", ...prefix, "ls-files", "--stage", "--full-name", "-z"]
-        : ["git", "-C", repository, "ls-files", "--stage", "--full-name", "-z"];
-      const result = Bun.spawnSync(
-        [
-          ...command,
-          ...(repositoryPathspecs.length > 0 ? ["--", ...repositoryPathspecs] : []),
-        ],
-        {
-          ...(useRootInvocation ? { cwd } : {}),
-          env: repositoryEnv,
-          stdout: "pipe",
-          stderr: "ignore",
-        },
-      );
-      if (result.exitCode !== 0) return null;
-      const paths: string[] = [];
-      for (const record of (result.stdout?.toString() ?? "").split("\0")) {
-        if (!record) continue;
-        const tab = record.indexOf("\t");
-        if (tab === -1 || !record.slice(0, tab).startsWith("160000 ")) continue;
-        const path = record.slice(tab + 1);
-        if (path) paths.push(path);
-      }
-      return paths;
-    };
-    const unsafeSubmodule = (repository: string, depth: number): boolean => {
-      if (depth > 16 || visited.size >= 64) return true;
-      let identity: string;
-      try {
-        identity = realpathSync.native(repository);
-      } catch {
-        return true;
-      }
-      if (visited.has(identity)) return false;
-      visited.add(identity);
-      const fsmonitor = Bun.spawnSync(
-        ["git", "-C", repository, "config", "--get-all", "core.fsmonitor"],
-        {
-          env: childEnv,
-          stdout: "pipe",
-          stderr: "ignore",
-        },
-      );
-      if (fsmonitor.exitCode !== 0 && fsmonitor.exitCode !== 1) return true;
-      if (
-        fsmonitor.exitCode === 0 &&
-        (fsmonitor.stdout?.toString() ?? "")
-          .split(/\r?\n/)
-          .filter(Boolean)
-          .some((value) => !/^(?:true|false)$/i.test(value.trim()))
-      ) {
-        return true;
-      }
-      const gitlinks = indexedGitlinks(repository, childEnv);
-      if (gitlinks === null) return true;
-      for (const path of gitlinks) {
-        const submodule = resolve(repository, path);
-        if (!existsSync(join(submodule, ".git"))) continue;
-        if (unsafeSubmodule(submodule, depth + 1)) return true;
-      }
-      return false;
-    };
-    const gitlinks = indexedGitlinks(root, env, pathspecs, true);
-    if (gitlinks === null) return true;
-    for (const path of gitlinks) {
-      const submodule = resolve(root, path);
-      if (!existsSync(join(submodule, ".git"))) continue;
-      if (unsafeSubmodule(submodule, 1)) return true;
-    }
-    return false;
-  }
-
-  function gitCommandIsUnsafe(
-    command: string,
-    args: readonly string[],
-    env: Record<string, string | undefined>,
-    cwd: string,
-  ): boolean {
-    if (!command) return false;
-    const result = Bun.spawnSync(["git", "--list-cmds=builtins"], {
-      cwd,
-      env,
-      stdout: "pipe",
-      stderr: "ignore",
-    });
-    if (result.exitCode !== 0) return true;
-    const builtins = new Set(
-      (result.stdout?.toString() ?? "")
-        .split(/\s+/)
-        .map((name) => name.trim().toLowerCase())
-        .filter(Boolean),
-    );
-    const folded = command.toLowerCase();
-    if (!builtins.has(folded)) return true;
-    if (folded === "config") {
-      const invocation = gitInvocation(args);
-      const configArgs = args.slice(invocation.subcommandIndex + 1);
-      const boundary = configArgs.indexOf("--");
-      const optionArgs = boundary === -1 ? configArgs : configArgs.slice(0, boundary);
-      return !optionArgs.some(
-        (arg) =>
-          arg === "--get" ||
-          arg === "--get-all" ||
-          arg === "--get-regexp" ||
-          arg === "--get-urlmatch" ||
-          arg === "--list" ||
-          arg === "-l",
-      );
-    }
-    const invocation = gitInvocation(args);
-    const commandArgs = args.slice(invocation.subcommandIndex + 1);
-    const boundary = commandArgs.indexOf("--");
-    const optionArgs = boundary === -1 ? commandArgs : commandArgs.slice(0, boundary);
-    const pagerDisabled = gitPagerMode(invocation.prefix, env) === "disabled";
-    if (folded === "branch") {
-      return !(pagerDisabled && optionArgs.includes("--list"));
-    }
-    if (folded === "tag") {
-      return !(
-        pagerDisabled &&
-        (optionArgs.includes("--list") || optionArgs.includes("-l"))
-      );
-    }
-    if (folded === "diff") {
-      let cached = false;
-      let externalDiff: boolean | undefined;
-      let textconv: boolean | undefined;
-      let submoduleMode: string | undefined;
-      for (const arg of optionArgs) {
-        if (arg === "--cached" || arg === "--staged") cached = true;
-        else if (arg === "--no-index") cached = false;
-        else if (arg === "--ext-diff") externalDiff = true;
-        else if (arg === "--no-ext-diff") externalDiff = false;
-        else if (arg === "--textconv") textconv = true;
-        else if (arg === "--no-textconv") textconv = false;
-        else if (arg === "--ignore-submodules") submoduleMode = "all";
-        else if (arg.startsWith("--ignore-submodules=")) {
-          submoduleMode = arg.slice("--ignore-submodules=".length).toLowerCase();
-        }
-      }
-      return !(
-        pagerDisabled &&
-        cached &&
-        externalDiff === false &&
-        textconv === false &&
-        submoduleMode === "all"
-      );
-    }
-    const safeBuiltins = new Set([
-      "status",
-      "rev-parse",
-      "show-ref",
-      "for-each-ref",
-      "ls-files",
-      "ls-tree",
-      "check-ignore",
-      "check-attr",
-      "check-mailmap",
-      "merge-base",
-      "name-rev",
-      "count-objects",
-      "version",
-    ]);
-    if (!safeBuiltins.has(folded)) return true;
-    return folded === "status" && gitStatusUsesExternalCommand(args, env, cwd);
-  }
-
-  function gitInvocationUsesDynamicEvaluation(
-    args: readonly string[],
-    command: string,
-    env: Record<string, string | undefined>,
-    cwd: string,
-  ): boolean {
-    if (gitUsesIndirectShellAlias(args, command)) return true;
-    const resolution = gitPersistedAliasResolution(args, env, cwd);
-    if (resolution.disposition === "unsafe") return true;
-    return gitCommandIsUnsafe(resolution.command, args, env, cwd);
-  }
-
-  async function shellInvokesDynamicEvaluation(
-    command: string,
-    cwd = projectDir,
-  ): Promise<boolean> {
-    if (shellUsesDynamicExpansion(command)) return true;
-    if (shellUsesConstructedHostInvocation(command)) return true;
-    const interpreter =
-      /^(?:ba|da|fi|k|z)?sh$|^(?:bun|bunx|deno|node|nodejs|npm|npx|pnpm|yarn|corepack|tsx|ts-node|python(?:\d+(?:\.\d+)*)?|ruby|perl|php|lua|luajit|raku|julia|java|js|qjs|osascript|powershell|pwsh|cmd|cscript|wscript|mshta|awk|gawk|mawk|nawk)(?:\.(?:exe|com|cmd|bat))?$/i;
-    const directPowerShellHost =
-      /^(?:remove|clear|set|new|move|copy|rename)-item$|^(?:set|add|clear)-content$|^out-file$|^(?:ri|rm|rd|del|erase|rmdir|mi|mv|cp|cpi|ren|ni|sc|ac|clc)$/i;
-    const dynamicPowerShellHost =
-      /^(?:invoke-expression|iex|invoke-command|icm|invoke-item|ii|start-process|saps|start-job|sajb)$/i;
-    const inspectableDelegatedCommands = new Set([
-      ":",
-      "[",
-      "ac",
-      "add-content",
-      "basename",
-      "cat",
-      "cd",
-      "chdir",
-      "clear-content",
-      "clear-item",
-      "clc",
-      "cli",
-      "cmp",
-      "copy",
-      "copy-item",
-      "cp",
-      "cpi",
-      "cut",
-      "dd",
-      "del",
-      "dir",
-      "dirname",
-      "echo",
-      "erase",
-      "exist",
-      "false",
-      "file",
-      "find",
-      "get-childitem",
-      "get-content",
-      "get-item",
-      "git",
-      "grep",
-      "head",
-      "join-path",
-      "jq",
-      "ls",
-      "md",
-      "mi",
-      "mkdir",
-      "move",
-      "move-item",
-      "mv",
-      "new-item",
-      "ni",
-      "out-file",
-      "pop-location",
-      "popd",
-      "printf",
-      "push-location",
-      "pushd",
-      "pwd",
-      "rd",
-      "readlink",
-      "realpath",
-      "remove-item",
-      "ren",
-      "rename",
-      "rename-item",
-      "resolve-path",
-      "rg",
-      "ri",
-      "rmdir",
-      "rm",
-      "rni",
-      "rsync",
-      "sc",
-      "select-string",
-      "set-content",
-      "set-item",
-      "set-location",
-      "sha1sum",
-      "sha256sum",
-      "sha512sum",
-      "shred",
-      "sl",
-      "sort",
-      "split-path",
-      "stat",
-      "tail",
-      "tee",
-      "test",
-      "test-path",
-      "touch",
-      "tr",
-      "true",
-      "truncate",
-      "type",
-      "uniq",
-      "unlink",
-      "wc",
-      "where",
-      "which",
-    ]);
-    const uninspectableExecutableToken = (value: string): boolean => {
-      const normalized = value.replaceAll("\\", "/");
-      return (
-        normalized.includes("/") ||
-        /^[A-Za-z]:/.test(normalized) ||
-        /\.(?:bat|cmd|ps1|psd1|psm1|sh|bash|dash|fish|ksh|zsh|cjs|js|mjs|cts|mts|ts|py|rb|pl|php|lua|jar|vbs|wsf|hta)$/i.test(
-          normalized,
-        )
-      );
-    };
-    const isInterpreter = (name: string): boolean => {
-      const candidates = [name, posix.basename(name), win32.basename(name)];
-      if (candidates.some((candidate) => interpreter.test(candidate))) return true;
-      return /(?:powershell|pwsh|cmd|cscript|wscript|mshta|awk|gawk|mawk|nawk)(?:\.(?:exe|com|cmd|bat))?$/i.test(
-        name,
-      );
-    };
+  // The words a shell line writes, as the shared reader names them in either
+  // shell's reading: the target words as written (globs and variables kept),
+  // and for a directory destination its resolved child paths. `unnamed` when it
+  // writes what the reader cannot name: the reader then gives back the folder
+  // it reads from (a wrapper it cannot follow, xargs feeding a mutator, a
+  // piped cmdlet), and it does not follow `find -exec`; or the reader failed.
+  async function shellWriteWords(command: string, cwd: string): Promise<{ words: Set<string>; unnamed: boolean }> {
     try {
       const module = await loadReviewFreezeCommandModule();
-      if (
-        typeof module.shellCommandAltersExecutableResolution !== "function" ||
-        typeof module.shellCommandInvocationDetails !== "function"
-      ) {
-        return true;
+      if (typeof module.shellWriteTargets !== "function" || typeof module.shellCommandInvocationDetails !== "function") {
+        return { words: new Set(), unnamed: true };
       }
-      if (module.shellCommandAltersExecutableResolution(command)) return true;
-      const hostExpression = shellUsesDirectHostExpression(command);
-      const flavor: PathFlavor =
-        process.platform === "win32" ? "win32" : "posix";
-      let states: ShellCwdState[] = [
-        { cwd, stack: [], status: "unknown", logicalAmbiguous: false },
-      ];
-      let operatorBefore: ShellCommandPart["operatorAfter"] = "";
-      for (const part of shellCommandParts(command)) {
-        const segment = part.text;
-        const parsed = shellWords(segment);
-        if (parsed.ambiguous) return true;
-        const activeStates: ShellCwdState[] = [];
-        const carriedStates: ShellCwdState[] = [];
-        for (const state of states) {
-          const active = {
-            cwd: state.cwd,
-            stack: [...state.stack],
-            status: state.status,
-            logicalAmbiguous: state.logicalAmbiguous,
-          };
-          const carried = {
-            cwd: state.cwd,
-            stack: [...state.stack],
-            status: state.status,
-            logicalAmbiguous: state.logicalAmbiguous,
-          };
-          if (operatorBefore === "&&") {
-            if (state.status !== "failure") activeStates.push(active);
-            if (state.status !== "success") carriedStates.push(carried);
-          } else if (operatorBefore === "||") {
-            if (state.status !== "success") activeStates.push(active);
-            if (state.status !== "failure") carriedStates.push(carried);
-          } else {
-            activeStates.push(active);
-          }
-        }
-
-        const functionDefinition =
-          /^\s*(?:function\s+)?[A-Za-z_][A-Za-z0-9_]*\s*(?:\(\s*\))?\s*\{/.test(
-            segment,
-          );
-        const invocations = functionDefinition
-          ? []
-          : module.shellCommandInvocationDetails(segment);
-        for (const state of activeStates) {
-          const gitContext = gitCommandEnvironment(segment, state.cwd);
-          for (const invocation of invocations) {
-            const leaf = win32.basename(posix.basename(invocation.name));
-            if (
-              invocation.ambiguous ||
-              invocation.dataDrivenMutation ||
-              [invocation.executable, ...(invocation.launchers ?? [])].some(
-                (value) =>
-                  typeof value !== "string" ||
-                  value.length === 0 ||
-                  uninspectableExecutableToken(value),
-              ) ||
-              isInterpreter(invocation.name) ||
-              dynamicPowerShellHost.test(invocation.name) ||
-              (/^git(?:\.exe)?$/i.test(leaf) &&
-                (gitContext.ambiguous ||
-                  gitInvocationUsesDynamicEvaluation(
-                    invocation.args,
-                    segment,
-                    gitContext.env,
-                    gitContext.cwd,
-                  ))) ||
-              (hostExpression &&
-                directPowerShellHost.test(invocation.name)) ||
-              (invocation.name === "find" &&
-                invocation.args.some((arg) =>
-                  ["-exec", "-execdir", "-ok", "-okdir"].includes(arg)
-                )) ||
-              invocation.name === "eval" ||
-              invocation.name === "source" ||
-              invocation.name === "." ||
-              !inspectableDelegatedCommands.has(invocation.name)
-            ) {
-              return true;
-            }
-          }
-        }
-
-        const isolatedSubshell = /^\s*\(.*\)\s*$/.test(segment);
-        const nonPersistent =
-          isolatedSubshell || ["|", "&"].includes(part.operatorAfter);
-        const controlAmbiguous =
-          /[{}]/.test(segment) ||
-          /\b(?:if|elif|else|while|until|case|for|select|function|then|do)\b/i.test(
-            segment,
-          );
-        const nextStates: ShellCwdState[] = [...carriedStates];
-        for (const state of activeStates) {
-          const original = {
-            cwd: state.cwd,
-            stack: [...state.stack],
-            status: state.status,
-            logicalAmbiguous: state.logicalAmbiguous,
-          };
-          const changed = {
-            cwd: state.cwd,
-            stack: [...state.stack],
-            status: state.status,
-            logicalAmbiguous: state.logicalAmbiguous,
-          };
-          const update = updateShellCwd(parsed.words, flavor, changed);
-          if (update === "ambiguous") return true;
-          if (update === "none") {
-            nextStates.push({ ...original, status: "unknown" });
-            continue;
-          }
-          let viable = false;
-          try {
-            viable = statSync(changed.cwd).isDirectory();
-          } catch {
-            // A literal directory change to a missing path cannot succeed.
-          }
-          if (!viable) {
-            nextStates.push({ ...original, status: "failure" });
-          } else if (nonPersistent) {
-            nextStates.push({ ...original, status: "success" });
-          } else if (controlAmbiguous) {
-            nextStates.push(
-              { ...original, status: "unknown" },
-              { ...changed, status: "unknown" },
-            );
-          } else {
-            nextStates.push({ ...changed, status: "success" });
-          }
-        }
-        const deduped = new Map<string, ShellCwdState>();
-        for (const state of nextStates) {
-          const key = shellCwdStateKey(state, flavor);
-          const existing = deduped.get(key);
-          if (!existing) {
-            deduped.set(key, state);
-            continue;
-          }
-          const sameLogicalState =
-            existing.cwd === state.cwd &&
-            existing.stack.length === state.stack.length &&
-            existing.stack.every(
-              (path, index) => path === state.stack[index],
-            );
-          existing.logicalAmbiguous ||=
-            state.logicalAmbiguous || !sameLogicalState;
-          if (state.cwd.length < existing.cwd.length) {
-            existing.cwd = state.cwd;
-            existing.stack = [...state.stack];
-          }
-        }
-        if (deduped.size > MAX_SHELL_CWD_STATES) return true;
-        states = [...deduped.values()];
-        operatorBefore = part.operatorAfter;
-      }
-      return false;
+      const raw: string[] = [];
+      for (const shell of ["posix", "powershell"] as const) module.shellWriteTargets(command, cwd, raw, shell);
+      const from = resolve(cwd);
+      const runsCommands = module.shellCommandInvocationDetails(command).some(({ name, args }) =>
+        name === "find" && args.some((arg) => ["-exec", "-execdir", "-ok", "-okdir"].includes(arg))
+      );
+      return { words: new Set(raw.filter((word) => word !== from)), unnamed: runsCommands || raw.includes(from) };
     } catch {
-      return true;
+      return { words: new Set(), unnamed: true };
     }
   }
 
@@ -2615,7 +1457,7 @@ export async function run(
     const reviewerDispatch = new RegExp(`${engineDirFor("").replaceAll("\\", "/").replaceAll(".", "\\.")}/+reviewer-dispatch\\.json`);
     if (
       reviewerDispatch.test(serialized) ||
-      [".aidlc-cursor-subagents", "aidlc-cursor-subagent-"].some((token) => serialized.includes(token))
+      ["cursor-subagents", ".aidlc-cursor-subagents", "aidlc-cursor-subagent-"].some((token) => serialized.includes(token))
     ) {
       return true;
     }
@@ -2624,6 +1466,18 @@ export async function run(
     const cwd = effectiveCwd();
     const command = toolInput.command;
     if (toolName === "Bash" && typeof command === "string") {
+      // Only a write can change the records, so a read, a search, a build or a
+      // test is not judged by its words: only the words the line writes are.
+      const written = await shellWriteWords(command, cwd);
+      if (written.words.size === 0 && !written.unnamed) {
+        // The guards case reuses this classification for the review freeze.
+        await reviewFreezeTargets();
+        return false;
+      }
+      const values = new Set(shellCommandParts(command).flatMap(({ text }) =>
+        shellWords(text).words.flatMap(({ variants }) => variants.map(({ value }) => value))
+      ));
+      const judgesEveryWord = written.unnamed || [...written.words].some((word) => !values.has(word));
       const states: Record<PathFlavor, ShellCwdState[]> = {
         posix: [{ cwd, stack: [], status: "unknown", logicalAmbiguous: false }],
         win32: [{ cwd, stack: [], status: "unknown", logicalAmbiguous: false }],
@@ -2668,6 +1522,7 @@ export async function run(
         }
         if (
           parsed.words.some(({ variants }) =>
+            (judgesEveryWord || variants.some(({ value }) => written.words.has(value))) &&
             variants.some(
               ({ value, activeGlobIndexes, flavor }) =>
                 activeStates[flavor].some(
@@ -2782,15 +1637,45 @@ export async function run(
     );
   }
 
-  function blockedByGuard(file: string, input: string): boolean {
-    const r = runCoreWithStderr(file, input);
+  // The guards run their core hook inside this process, as on Codex and
+  // Copilot: a child loads the whole engine again, so as children a shell
+  // call's four guards cost five engine loads. A guard that cannot be imported
+  // or exports no run() runs as a child. The engine's hook route settles the
+  // project's waiting Claude Code turns before a hook runs; a guard run here
+  // skips that route, so under the compiled engine the chain settles once,
+  // before its first guard.
+  let turnsSettled = false;
+  async function runGuard(
+    file: string,
+    input: string,
+  ): Promise<{ stdout: string; stderr: string; code: number; signal: string | null }> {
+    if (!turnsSettled && process.env.AIDLC_COMPILED_EXECUTABLE) settleClaudeTurnsFirst(projectDir);
+    turnsSettled = true;
+    const here = await runHookHere(join(HOOKS_DIR, file), input, projectPins);
+    return here === null ? runCoreWithStderr(file, input) : { ...here, signal: null };
+  }
+
+  // Exit 2 is a guard's refusal. A guard that fails on its own (it throws, its
+  // file is missing, it is killed) refuses nothing, as in the core hook group;
+  // its error line goes where doctor reads hook drops, with a severity tag in
+  // it neutralized so only the hook that writes a drop decides doctor's verdict.
+  async function blockedByGuard(file: string, input: string): Promise<boolean> {
+    const r = await runGuard(file, input);
     if (r.code === 0) return false;
-    const reason =
-      r.code === 2
-        ? r.stderr.trim() || "blocked by AIDLC guard hook"
-        : `AIDLC guard ${file} failed with exit ${r.code}; ` +
-          "the operation was denied because its safety checks could not complete.";
-    process.stdout.write(`${JSON.stringify({ permission: "deny", agent_message: reason })}\n`);
+    if (r.code !== 2) {
+      const hook = file.replace(/^aidlc-|\.ts$/g, "");
+      const lines = r.stderr.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.length > 0);
+      const line = (lines.find((entry) => entry.startsWith("error:")) ??
+        lines.filter((entry) => !/^Bun v\d/.test(entry)).at(-1) ?? "no error output")
+        .replace(/\[(degraded|advisory)\]/gi, "($1)");
+      const how = r.signal === null ? `exited ${r.code}` : `was stopped by ${r.signal}`;
+      recordHookDrop(projectDir, hook, `${hook} ${how} under the Cursor adapter: ${line.slice(0, 240)}`);
+      return false;
+    }
+    process.stdout.write(`${JSON.stringify({
+      permission: "deny",
+      agent_message: r.stderr.trim() || "blocked by AIDLC guard hook",
+    })}\n`);
     return true;
   }
 
@@ -2807,6 +1692,24 @@ export async function run(
       // sessionStart never fires for a Task subagent's conversation
       // (live-verified) — this conversation is a top-level one.
       registerMain();
+      rememberBackground();
+      if (isBackground()) {
+        // A background agent is a side worker: it gets a hands-off note
+        // instead of the workflow context that would tell it to resume.
+        process.stdout.write(`${JSON.stringify({
+          additional_context:
+            "AIDLC: this is a Cursor background agent. The AI-DLC workflow in this " +
+            "project is driven from the user's foreground chat. Do not run /aidlc " +
+            "or AIDLC workflow commands, and do not edit files under aidlc/ or " +
+            "AIDLC's own files under .cursor/ (its hooks, tools, skills, agents, " +
+            "and aidlc rules); other Cursor configuration such as .cursor/mcp.json " +
+            "is fine to change. Reading any of them and running " +
+            `\`${aidlcDispatcherInvocation("status")}\` are fine. If asked to do AIDLC ` +
+            "work, tell the user to do it from the foreground chat. Do your task " +
+            "and report back.",
+        })}\n`);
+        return 0;
+      }
       const fwd = JSON.stringify({
         hook_event_name: "SessionStart",
         source: cursor.source ?? "startup",
@@ -2827,6 +1730,7 @@ export async function run(
     }
 
     case "session-end": {
+      const background = isBackground();
       // Cursor does not deliver Task postToolUse on its real CLI lifecycle.
       // Retire every still-live Task for this parent through the canonical
       // SubagentStop hook before ending the session, explicitly qualifying the
@@ -2843,6 +1747,7 @@ export async function run(
               last_assistant_message:
                 "inferred: Cursor emitted sessionEnd without Task postToolUse; " +
                 "the live Task record was retired.",
+              ...(sessionId ? { session_id: sessionId } : {}),
             }),
           );
           retireSpawn(record);
@@ -2858,12 +1763,17 @@ export async function run(
               last_assistant_message:
                 "inferred: Cursor emitted sessionEnd after the primary Task ledger was lost; " +
                 "the independent delegation witness was retired.",
+              ...(sessionId ? { session_id: sessionId } : {}),
             }),
           );
           retireSpawn(record);
         }
         removeLedger(mainFile(cursor.conversation_id));
       }
+      const ended = backgroundFile();
+      if (ended) removeLedger(ended);
+      // A background agent never opened a workflow session.
+      if (background) return 0;
       const fwd = JSON.stringify({
         hook_event_name: "SessionEnd",
         reason: cursor.reason ?? "other",
@@ -2877,25 +1787,20 @@ export async function run(
       // beforeSubmitPrompt fires only for top-level conversations
       // (live-verified) — register this one as a main either way.
       registerMain();
+      // Hosts without sessionStart still flag the agent here.
+      rememberBackground();
       // A Cursor background agent submits prompts with no human present; its
       // turn must not mint HUMAN_TURN (the approval gates' presence evidence).
-      if (cursor.is_background_agent === true) return 0;
-      // A real human acted this turn.
-      runCore(
-        "aidlc-record-human-turn.ts",
-        JSON.stringify({
-          hook_event_name: "UserPromptSubmit",
-          ...(sessionId ? { session_id: sessionId } : {}),
-          prompt: cursor.prompt ?? cursor.user_message ?? "",
-        }),
-      );
+      if (isBackground()) return 0;
+      const prompt = cursor.prompt ?? cursor.user_message ?? "";
       // Cursor's sessionStart fires only for a new conversation and carries no
       // startup/resume discriminator. Probe the core resume-rebind logic here,
-      // where the same session_id is available. beforeSubmitPrompt cannot
-      // inject context, so block this one submission through its documented
-      // user_message channel when the active intent drifted.
+      // where the same session_id is available, BEFORE the turn is recorded,
+      // so the turn lands on this chat's own work. The person's prompt always
+      // goes through: beforeSubmitPrompt cannot add context, so the probe
+      // leaves its one line for this conversation's next directive instead.
       if (sessionId) {
-        const r = runCore(
+        runCore(
           "aidlc-session-start.ts",
           JSON.stringify({
             hook_event_name: "SessionStart",
@@ -2904,23 +1809,19 @@ export async function run(
             rebind_check: true,
           }),
         );
-        try {
-          const parsed = JSON.parse(r.stdout) as { additionalContext?: string };
-          const offer = parsed.additionalContext
-            ?.split(/\r?\n/)
-            .find((line) => line.startsWith("INTENT REBIND OFFER:"));
-          if (offer) {
-            process.stdout.write(`${JSON.stringify({
-              continue: false,
-              user_message:
-                `${offer} Submit the named /aidlc switch command to return, ` +
-                "or resubmit your prompt to continue with the active intent.",
-            })}\n`);
-          }
-        } catch {
-          // no rebind offer — submission continues normally
-        }
+        // A typed switch or create moves this chat itself, so a line about its
+        // old selection, from this probe or an earlier prompt's, is dropped.
+        if (promptMovesSelection(prompt)) takeSessionSelectionNotice(projectDir, sessionId);
       }
+      // A real human acted this turn.
+      runCore(
+        "aidlc-record-human-turn.ts",
+        JSON.stringify({
+          hook_event_name: "UserPromptSubmit",
+          ...(sessionId ? { session_id: sessionId } : {}),
+          prompt,
+        }),
+      );
       return 0;
     }
 
@@ -2946,19 +1847,21 @@ export async function run(
           })}\n`);
           return 0;
         }
-        if (blockedByGuard("aidlc-plan-approval-guard.ts", claudeShaped("PreToolUse"))) {
+        if (await blockedByGuard("aidlc-plan-approval-guard.ts", claudeShaped("PreToolUse"))) {
           return 0;
         }
         const sub = cursor.tool_input?.subagent_type;
         if (
           typeof sub === "string" &&
           sub.length > 0 &&
-          !recordSpawn(sub)
+          !recordSpawn(sub) &&
+          !delegateChecksStandAside()
         ) {
           process.stdout.write(`${JSON.stringify({
             permission: "deny",
             agent_message:
-              "AIDLC could not establish protected delegated-agent attribution, so the Task was not started.",
+              "AI-DLC could not start this specialist. Start it again; if it is stopped again, tell the person " +
+              `to run \`${aidlcInvocation()} doctor\` in a terminal, which names what is broken.`,
           })}\n`);
           return 0;
         }
@@ -2966,24 +1869,7 @@ export async function run(
         return 0;
       }
       const agent = attributed();
-      const command = cursor.tool_input?.command;
-      if (
-        agent &&
-        toolName === "Bash" &&
-        typeof command === "string" &&
-        await shellInvokesDynamicEvaluation(command, effectiveCwd())
-      ) {
-        process.stdout.write(`${JSON.stringify({
-          permission: "deny",
-          agent_message:
-            "AIDLC delegated agents cannot use general-purpose interpreters, shell parameter " +
-            "expansion, or dynamic command evaluation while delegated-agent attribution is active " +
-            "because those paths can invalidate protected attribution state. " +
-            "Use Cursor's native read/search tools and have the parent conversation run executable probes.",
-        })}\n`);
-        return 0;
-      }
-      if (agent && await touchesProtectedReviewerState()) {
+      if (agent && await touchesProtectedReviewerState() && !delegateChecksStandAside()) {
         process.stdout.write(`${JSON.stringify({
           permission: "deny",
           agent_message:
@@ -2991,7 +1877,7 @@ export async function run(
         })}\n`);
         return 0;
       }
-      if (agent === AMBIGUOUS_REVIEWER) {
+      if (agent === AMBIGUOUS_REVIEWER && !delegateChecksStandAside()) {
         process.stdout.write(`${JSON.stringify({
           permission: "deny",
           agent_message:
@@ -3013,7 +1899,7 @@ export async function run(
       // An attributed Bash call was already classified by the exact exported
       // review-freeze target parser while checking protected attribution
       // paths. Reuse that result: an empty target set is the hook's first allow
-      // condition, so spawning a second Bun process can add no decision value.
+      // condition, so running the freeze hook again can add no decision value.
       // Undefined/null are not classifications and always retain the guard.
       if (
         toolName !== "Bash" ||
@@ -3034,7 +1920,7 @@ export async function run(
         });
       }
       for (const guard of guards) {
-        if (blockedByGuard(guard.file, guard.input)) return 0;
+        if (await blockedByGuard(guard.file, guard.input)) return 0;
       }
       writeAllow();
       return 0;
@@ -3052,6 +1938,7 @@ export async function run(
         const fwd = JSON.stringify({
           hook_event_name: "SubagentStop",
           ...(typeof sub === "string" && sub.length > 0 ? { agent_type: sub } : {}),
+          ...(sessionId ? { session_id: sessionId } : {}),
         });
         runCore("aidlc-log-subagent.ts", fwd);
         clearSpawn();
@@ -3074,12 +1961,19 @@ export async function run(
     }
 
     case "validate-state": {
-      // preCompact: the core hook reads no stdin fields — self-contained.
-      runCore("aidlc-validate-state.ts", rawInput);
+      // preCompact: the core hook resolves the workflow from the session id,
+      // which Cursor may send only as conversation_id.
+      runCore("aidlc-validate-state.ts", JSON.stringify({
+        hook_event_name: "PreCompact",
+        ...(sessionId ? { session_id: sessionId } : {}),
+      }));
       return 0;
     }
 
     case "stop": {
+      // A background agent's stop never enters the forwarding loop: the nudge
+      // would tell it to run `next` and reset the foreground's steering.
+      if (isBackground()) return 0;
       // Cursor's stop hook CANNOT block (no decision channel). The core stop
       // hook's {"decision":"block","reason"} converts to a followup_message —
       // the forwarding-loop nudge is ADVISORY on this harness (the opencode

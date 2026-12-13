@@ -9,6 +9,14 @@
   "runnerFrontmatterAdditions": [
     "disable-model-invocation: true"
   ],
+  "newChatStep": {
+    "text": "open a new chat, then type <entry>"
+  },
+  "hostShell": {
+    "env": [
+      "CURSOR_AGENT"
+    ]
+  },
   "providers": {
     "schemaVersion": 1,
     "provider": "current"

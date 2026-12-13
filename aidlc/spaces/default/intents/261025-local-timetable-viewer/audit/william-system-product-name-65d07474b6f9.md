@@ -41130,3 +41130,418 @@
 **Session**: 0e72d66a-e645-4a60-8d6e-64b5d0ca55fd
 
 ---
+
+## Human Turn
+**Timestamp**: 2026-12-11T16:08:26Z
+**Event**: HUMAN_TURN
+**Session**: 0e72d66a-e645-4a60-8d6e-64b5d0ca55fd
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T16:08:51Z
+**Event**: HUMAN_TURN
+**Session**: 0e72d66a-e645-4a60-8d6e-64b5d0ca55fd
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T17:32:03Z
+**Event**: HUMAN_TURN
+**Session**: 0e72d66a-e645-4a60-8d6e-64b5d0ca55fd
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T17:34:20Z
+**Event**: HUMAN_TURN
+**Session**: 0e72d66a-e645-4a60-8d6e-64b5d0ca55fd
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T17:43:18Z
+**Event**: HUMAN_TURN
+**Session**: 0e72d66a-e645-4a60-8d6e-64b5d0ca55fd
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T17:58:20Z
+**Event**: HUMAN_TURN
+**Session**: 0e72d66a-e645-4a60-8d6e-64b5d0ca55fd
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-11T18:05:20Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 1ad76ae0-350f-4a20-b6d4-c2ce24c9ce37
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T18:06:50Z
+**Event**: HUMAN_TURN
+**Session**: 1ad76ae0-350f-4a20-b6d4-c2ce24c9ce37
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T18:07:21Z
+**Event**: HUMAN_TURN
+**Session**: 1ad76ae0-350f-4a20-b6d4-c2ce24c9ce37
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T18:13:02Z
+**Event**: HUMAN_TURN
+**Session**: 1ad76ae0-350f-4a20-b6d4-c2ce24c9ce37
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T18:14:21Z
+**Event**: HUMAN_TURN
+**Session**: 1ad76ae0-350f-4a20-b6d4-c2ce24c9ce37
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-11T18:22:45Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 2d7844d7-2f77-4945-94c1-0593b6b451a4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T18:25:10Z
+**Event**: HUMAN_TURN
+**Session**: 2d7844d7-2f77-4945-94c1-0593b6b451a4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T18:26:52Z
+**Event**: HUMAN_TURN
+**Session**: 2d7844d7-2f77-4945-94c1-0593b6b451a4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T18:29:53Z
+**Event**: HUMAN_TURN
+**Session**: 2d7844d7-2f77-4945-94c1-0593b6b451a4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T18:36:25Z
+**Event**: HUMAN_TURN
+**Session**: 2d7844d7-2f77-4945-94c1-0593b6b451a4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T18:42:55Z
+**Event**: HUMAN_TURN
+**Session**: 2d7844d7-2f77-4945-94c1-0593b6b451a4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T19:00:19Z
+**Event**: HUMAN_TURN
+**Session**: 2d7844d7-2f77-4945-94c1-0593b6b451a4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T19:16:41Z
+**Event**: HUMAN_TURN
+**Session**: 2d7844d7-2f77-4945-94c1-0593b6b451a4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T19:22:00Z
+**Event**: HUMAN_TURN
+**Session**: 2d7844d7-2f77-4945-94c1-0593b6b451a4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T19:24:08Z
+**Event**: HUMAN_TURN
+**Session**: 2d7844d7-2f77-4945-94c1-0593b6b451a4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T19:29:17Z
+**Event**: HUMAN_TURN
+**Session**: 2d7844d7-2f77-4945-94c1-0593b6b451a4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T19:33:49Z
+**Event**: HUMAN_TURN
+**Session**: 2d7844d7-2f77-4945-94c1-0593b6b451a4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T19:34:00Z
+**Event**: HUMAN_TURN
+**Session**: 2d7844d7-2f77-4945-94c1-0593b6b451a4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T19:41:55Z
+**Event**: HUMAN_TURN
+**Session**: 2d7844d7-2f77-4945-94c1-0593b6b451a4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T19:46:10Z
+**Event**: HUMAN_TURN
+**Session**: 2d7844d7-2f77-4945-94c1-0593b6b451a4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T19:55:47Z
+**Event**: HUMAN_TURN
+**Session**: 2d7844d7-2f77-4945-94c1-0593b6b451a4
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-11T19:57:33Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 08950f71-ddba-4def-bf43-599f6440f9b4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T20:02:31Z
+**Event**: HUMAN_TURN
+**Session**: 08950f71-ddba-4def-bf43-599f6440f9b4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T20:17:29Z
+**Event**: HUMAN_TURN
+**Session**: 08950f71-ddba-4def-bf43-599f6440f9b4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-11T20:24:50Z
+**Event**: HUMAN_TURN
+**Session**: 08950f71-ddba-4def-bf43-599f6440f9b4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T12:48:56Z
+**Event**: HUMAN_TURN
+**Session**: 08950f71-ddba-4def-bf43-599f6440f9b4
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-12T12:59:46Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 1f39e1de-3247-460b-be23-adec03b4ae1d
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-12T13:04:54Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: b0a406ee-97e1-4ae0-91ec-a80bf575510d
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T13:05:26Z
+**Event**: HUMAN_TURN
+**Session**: b0a406ee-97e1-4ae0-91ec-a80bf575510d
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T13:07:06Z
+**Event**: HUMAN_TURN
+**Session**: b0a406ee-97e1-4ae0-91ec-a80bf575510d
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T13:10:02Z
+**Event**: HUMAN_TURN
+**Session**: b0a406ee-97e1-4ae0-91ec-a80bf575510d
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T13:10:55Z
+**Event**: HUMAN_TURN
+**Session**: b0a406ee-97e1-4ae0-91ec-a80bf575510d
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T13:12:08Z
+**Event**: HUMAN_TURN
+**Session**: b0a406ee-97e1-4ae0-91ec-a80bf575510d
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T13:12:50Z
+**Event**: HUMAN_TURN
+**Session**: b0a406ee-97e1-4ae0-91ec-a80bf575510d
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T13:16:10Z
+**Event**: HUMAN_TURN
+**Session**: b0a406ee-97e1-4ae0-91ec-a80bf575510d
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T13:18:36Z
+**Event**: HUMAN_TURN
+**Session**: b0a406ee-97e1-4ae0-91ec-a80bf575510d
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T13:19:59Z
+**Event**: HUMAN_TURN
+**Session**: b0a406ee-97e1-4ae0-91ec-a80bf575510d
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-12T13:26:58Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 76728e40-9712-422d-8e8c-0ab7697111f2
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T13:28:36Z
+**Event**: HUMAN_TURN
+**Session**: 76728e40-9712-422d-8e8c-0ab7697111f2
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T13:30:05Z
+**Event**: HUMAN_TURN
+**Session**: 76728e40-9712-422d-8e8c-0ab7697111f2
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T13:33:20Z
+**Event**: HUMAN_TURN
+**Session**: 76728e40-9712-422d-8e8c-0ab7697111f2
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T13:39:47Z
+**Event**: HUMAN_TURN
+**Session**: 76728e40-9712-422d-8e8c-0ab7697111f2
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T13:44:17Z
+**Event**: HUMAN_TURN
+**Session**: 76728e40-9712-422d-8e8c-0ab7697111f2
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T13:52:19Z
+**Event**: HUMAN_TURN
+**Session**: 76728e40-9712-422d-8e8c-0ab7697111f2
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-12T14:05:46Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: build-and-test
+**State Validity**: valid
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-12T14:14:35Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 783ca559-7905-4fd0-aa08-b269b6879cbc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T14:16:40Z
+**Event**: HUMAN_TURN
+**Session**: 76728e40-9712-422d-8e8c-0ab7697111f2
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T15:35:30Z
+**Event**: HUMAN_TURN
+**Session**: 76728e40-9712-422d-8e8c-0ab7697111f2
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-12T15:41:09Z
+**Event**: HUMAN_TURN
+**Session**: 76728e40-9712-422d-8e8c-0ab7697111f2
+
+---
+
+## Session End
+**Timestamp**: 2026-12-12T17:48:28Z
+**Event**: SESSION_ENDED
+**Reason**: user_close
+
+---
+
+## Session End
+**Timestamp**: 2026-12-13T08:36:21Z
+**Event**: SESSION_ENDED
+**Reason**: user_close
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-13T08:39:05Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: build-and-test
+**State Validity**: valid
+
+---

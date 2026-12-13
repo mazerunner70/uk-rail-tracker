@@ -99,28 +99,36 @@ The lead writes an initial version of all four declared artifacts under
 `<record>/inception/practices-discovery/`. The timestamp artifact remains a
 draft until final integration. Only the lead edits these declared artifacts.
 
-### Step 3: Blind Support Review (Always)
+### Step 3: Blind Support Review
 
-Dispatch all three support agents as one parallel batch when the harness
-supports parallel delegation. Every brief contains only the stage path, the
-lead draft paths, and relevant evidence paths. No brief or context may contain
-a sibling's contribution: the spokes are mutually blind.
+Dispatch exactly the collaborators the directive lists in `support_agents`, as
+one parallel batch when the harness supports parallel delegation. Every brief
+contains only the stage path, the lead draft paths, and relevant evidence
+paths. No brief or context may contain a sibling's contribution: the spokes are
+mutually blind.
 
-1. **aidlc-quality-agent** - assess testing posture, coverage tooling, CI
-   quality gates, test/code patterns, and gaps the interview must resolve.
-2. **aidlc-developer-agent** - assess naming, layer boundaries, error handling,
-   file organization, and code-style conventions.
-3. **aidlc-devsecops-agent** - assess lint/format rules, SAST/DAST, secret and
-   dependency scanning, and supply-chain controls.
+**If `directive.support_agents` is empty, skip this step entirely** — the
+collaborators switch is off for this scope, so the lead works alone
+(`stage-protocol-ensemble.md` §5): the lead's draft stands as the practices,
+the interview resolves them, and no spoke review runs. The full roster, when
+present, is:
 
-Each support agent writes:
+- **aidlc-quality-agent** - assess testing posture, coverage tooling, CI
+  quality gates, test/code patterns, and gaps the interview must resolve.
+- **aidlc-developer-agent** - assess naming, layer boundaries, error handling,
+  file organization, and code-style conventions.
+- **aidlc-devsecops-agent** - assess lint/format rules, SAST/DAST, secret and
+  dependency scanning, and supply-chain controls.
+
+Each dispatched support agent writes:
 
 `<record>/inception/practices-discovery/contributions/<agent-slug>.md`
 
 The first line must be `**Collaborator:** <agent-slug>`, followed by
 `## Contribution` and `## Positions` as defined by
-`stage-protocol-ensemble.md` §11. Collect all three files before the interview. Their presence and identity
-markers are deterministic completion evidence checked by the engine.
+`stage-protocol-collaborators.md`. Collect every dispatched collaborator's file
+before the interview. Their presence and identity markers are deterministic
+completion evidence checked by the engine.
 
 ### Step 4: Interview (Always)
 
@@ -135,6 +143,14 @@ Working, Walking Skeleton, Testing Posture, Deployment, and Code Style.
 - **Greenfield:** ask all five areas, using the matching `memory/org.md`
   sections as suggested answers.
 - **Re-run:** show the matching `memory/team.md` content as the default.
+
+The Way of Working answer settles the one branch the team's work and AI-DLC's
+records merge into (Step 5): the branch the person keeps those records on, even
+when that branch is later merged into `main`. When nothing names one, it is the
+branch `memory/org.md` names. Ask which only when one answer names two branches
+and you cannot tell which. When the answer also says how changes reach that
+branch, by pull request (a merge request on GitLab) or by pushing to it
+directly, Step 5 records which.
 
 The `memory/*.md` sections you draw the suggested answers from are written for
 this framework's own resolution rules, so they carry vocabulary the person
@@ -154,30 +170,38 @@ question text as much as to the options:
   connect before the real features go in."** and offer the yes/no choice
   beneath it. Later mentions need no gloss.
 
-Log every interview question with `aidlc-log.ts decision` before presenting it
-and every interview answer with `aidlc-log.ts answer` after the response,
-following the standard non-gate question flow.
-
 ### Step 5: Lead Integration
 
 Delegate a final integration turn to `aidlc-pipeline-deploy-agent`. Pass the
-lead draft paths, all three contribution paths, and the completed interview
-file. The lead alone updates the four declared artifacts:
+lead draft paths, every contribution path produced in Step 3 (none when the
+lead works alone), and the completed interview file. The lead alone updates the
+four declared artifacts:
 
 1. **team-practices.md** - five sections matching `memory/team.md`
    (`## Way of Working`, `## Walking Skeleton`, `## Testing Posture`,
    `## Deployment`, `## Code Style`), in team voice. `## Testing Posture`
    MUST include:
-   - `- **Methodology**: tdd | bdd | atdd | test-after | custom`
+   - `- **Methodology**: tdd | bdd | atdd | test-after | custom` (one of those
+     values and nothing else; put the reasons in a
+     `- **Methodology evidence**: ...` bullet)
    - `- **Ordering**: <the affirmed ordering in one explicit sentence>`
 
    Use `custom` whenever the answer mixes cadences (for example, BDD scenarios
    before implementation with lower-level unit tests after implementation).
    Keep coverage, tooling, test-type, and scope notes as additional bullets;
    they do not replace the two structured fields.
+
+   `## Way of Working` MUST include `- **Integration branch**: <branch>`: the
+   branch Step 4 settled, as git names it and nothing else (for example `main`).
+   When Step 4's answer said how changes reach that branch, it also includes
+   `- **Changes reach main**: by pull request` or
+   `- **Changes reach main**: by direct push`; otherwise it leaves that line
+   out. On a re-run whose `memory/team.md` says either only in a sentence, write
+   what that sentence means.
 2. **discovered-rules.md** - `## Mandated` rules in `ALWAYS ...` form and
    `## Forbidden` rules in `NEVER ...` form, only for human-stated hard
-   constraints.
+   constraints. Each rule is one list item (`- ALWAYS ...`); a heading with no
+   rule holds no list item, only `None.`
 3. **evidence.md** - what each participant inspected or inferred, the
    interview decisions, and any unresolved uncertainty.
 4. **practices-discovery-timestamp.md** - one line:
@@ -188,7 +212,7 @@ After integration, emit `PRACTICES_DISCOVERED`:
 ```bash
 aidlc engine state practices-event \
   --type discovered \
-  --field "Sources Scanned: <list>" \
+  --field 'Sources Scanned: <list>' \
   --field "Drafts: team-practices.md, discovered-rules.md"
 ```
 
@@ -204,13 +228,14 @@ Run the section 13 learnings ritual only when `directive.protocol_modules` lists
 3. Present `team-practices.md` and `discovered-rules.md` with two options:
    **Approve** (promote, then continue to the next stage) and
    **Request Changes**. Write the actual next stage name into the Approve
-   option's description, read from the run-stage directive's `next_stage` field
-   (`Complete workflow` when it is null); never show the field name to the user.
+   option's description, read from the `next_stage` field of the reply that
+   opened the gate, else the run-stage directive's (`Complete workflow` when it
+   is null); never show the field name to the user.
 4. STOP and wait for the human response.
-5. Carry the exact answer only into the matching `report` or promotion path
-   below; never call `aidlc-log.ts answer` for this gate.
-6. On Request Changes, report `--result rejected --user-input "Request Changes"
-   --reason "<feedback>"`,
+5. Read their reply and take the matching `report` or promotion path below;
+   never call `aidlc-log.ts answer` for this gate.
+6. On Request Changes, report `--result rejected --user-input "Request Changes"`
+   (their words are kept with the record; add `--reason` only to say more),
    revise through the lead (and re-run a support only when its evidence must be
    refreshed), then report `--result revised` before re-presenting the gate.
    A rejection invalidates any earlier promotion receipt: the engine refuses
@@ -227,13 +252,13 @@ The orchestrator does not edit active-space memory directly. Run:
 aidlc engine state practices-promote \
   --team-practices <record>/inception/practices-discovery/team-practices.md \
   --discovered-rules <record>/inception/practices-discovery/discovered-rules.md \
-  --affirming-user "<user>"
+  --affirming-user '<user>'
 ```
 
 The subcommand resolves the active space and:
 
-- revalidates every declared support contribution and its identity marker
-  before any memory write;
+- revalidates every effective support contribution and its identity marker
+  before any memory write (none when the lead works alone);
 - reads both drafts and
   `aidlc/spaces/<active-space>/memory/{team,project}.md`;
 - replaces the five matching sections in `team.md`;
@@ -257,10 +282,10 @@ After Step 7 prints `{"emitted":"PRACTICES_AFFIRMED",...}` and exits 0:
 
 Use the stage-protocol.md completion template:
 
-- summarize all four artifacts, three contribution files, and both promotion
-  targets;
+- summarize all four artifacts, any contribution files produced (none when the
+  lead works alone), and both promotion targets;
 - use `<record>/inception/practices-discovery/` as the review path;
-- name the next stage from `directive.next_stage`.
+- name the next stage from the gate-opening reply's `next_stage`, else `directive.next_stage`.
 
 ## Sensors
 
@@ -278,6 +303,6 @@ workspace do not count as missing coverage.
 
 When `directive.protocol_modules` lists `learnings`, follow
 `stage-protocol-learnings.md`: keep the diary at `directive.memory_path` while
-working and run the ritual before the approval gate, applying its bootstrap,
-`single: true`, per-unit, and gate-revision exemptions. When the module is absent,
-skip both the diary and the ritual.
+working, and take the learnings step before the approval gate; that module says
+when it asks the person anything. When the module is absent, skip both the diary
+and the step.

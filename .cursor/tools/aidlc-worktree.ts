@@ -13,13 +13,15 @@
 // through matching provenance; new worktrees never use legacy names.
 // Nested checkouts are refused; external linked worktrees remain supported.
 
+import { gitSubmoduleNames, inProject, projectInRepo } from "./aidlc-git.ts";
 import { type SpawnSyncReturns, spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { chmodSync, closeSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { appendAuditEntry } from "./aidlc-audit.ts";
 import {
+  addPendingPersonLines,
   auditBlockField,
   BOLT_INTENT_ID8_REGEX,
   type BoltIdentity,
@@ -34,6 +36,8 @@ import {
   filteredRawIndexEntries,
   findAllEvents,
   getField,
+  guardPolicyAcceptsChanges,
+  GIT_PLATFORM_ARGS,
   legacyBoltIdentity,
   gitCommitSourceListing,
   idSuffix,
@@ -51,6 +55,8 @@ import {
   readAllAuditShards,
   readAuditShardEvents,
   readStateFile,
+  recordAcceptedChanges,
+  renderChangedPaths,
   recoveryRepoCandidates,
   relativeRecordDir,
   relativeRecordDirForSelection,
@@ -68,24 +74,43 @@ import {
   type WorkspaceSourceState,
   type WorkflowSelection,
   UNBINDABLE_FINGERPRINT,
+  mainCheckoutChangeAllowed,
+  mainCheckoutChangeAskedKey,
+  mainCheckoutChangesAsked,
   validateUnitName,
   workspaceSourceFailureSuffix,
-  workspaceSourceFingerprint,
+  recordedSourceListingUnderCurrentBoundary,
+  sameWorkspaceSource,
   workspaceSourceExclusionPathspecs,
   workspaceSourcePathIsExcluded,
+  unmergedRootSettingsNotices,
   workspaceSourceState,
+  readWorkspaceSourceSnapshot,
   worktreePath,
+  writeBaselineSourceSnapshot,
   worktreesDir,
   worktreeStateFilePath,
   writeFileAtomic,
-  REPO_NAME_REGEX,
+  repoNameRefusal,
+  entrySkillInvocation,
+  findStageBySlug,
+  asksForHelp,
+  printUsageAndExit,
 } from "./aidlc-lib.js";
+import { afterApprovedSkeleton, autonomyGrantedOnRecord } from "./aidlc-construction-checkpoints.ts";
+import { quoted } from "./aidlc-brought-files.ts";
+import { mainCheckoutChangeStep } from "./aidlc-message-store.ts";
+import { reviewedSourceMoved, swarmSourceChanged, swarmSourceChangedSince } from "./aidlc-swarm-source.ts";
+import { aidlcDispatcherInvocation } from "./aidlc-runtime-paths.ts";
 import { captureCodeGenerationDiscardApproval } from "./aidlc-testing-posture.ts";
+import {
+  landingListUncheckedLine, STAGE_START_UNAVAILABLE, stageStartHeldLine, stageStartUncheckedLine, teamGuardPolicyLock,
+} from "./aidlc-swarm-source.ts";
 
 // kebab-case slug shape: lowercase letter, then lowercase letters / digits /
-// hyphens. Mirrors stage-schema.ts:95+:101 — the codebase already duplicates
-// this regex across conceptual domains; a one-line constant beats a cross-
-// module import for a tool-local check.
+// hyphens. Mirrors SLUG_RE in aidlc-stage-schema.ts: the codebase already
+// duplicates this regex across conceptual domains; a one-line constant beats a
+// cross-module import for a tool-local check.
 const SLUG_RE = /^[a-z][a-z0-9-]*$/;
 // The emitter uses isoTimestamp() (YYYY-MM-DDTHH:MM:SSZ); fixtures may carry fractional seconds.
 const AUDIT_TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/;
@@ -99,7 +124,7 @@ const VALID_VERIFY_EVENTS = new Set([
   "WORKTREE_DISCARDED",
 ]);
 
-// --- Flag parsing (mirrors aidlc-bolt.ts:30-46) ---
+// --- Flag parsing (mirrors aidlc-bolt.ts parseFlags) ---
 
 function parseFlags(args: string[]): Record<string, string> {
   const flags: Record<string, string> = {};
@@ -126,13 +151,24 @@ const RECOVERY_FLAGS: Record<string, readonly string[]> = {
   info: ["slug", "intent", "space", "project-dir"],
 };
 
-function validateRecoveryFlags(args: string[], valid: readonly string[]): void {
+// The verb is the one word these commands take. Any other word is refused: a
+// stamp or a day count whose flag name was dropped would otherwise leave purge
+// deleting every parked attempt and restore taking the newest.
+function validateRecoveryFlags(args: string[], valid: readonly string[], verb: string): void {
   const seen = new Set<string>();
+  const validFlags = valid.map((flag) => `--${flag}`).join(", ");
+  let verbRead = false;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
-    if (!arg.startsWith("--")) continue;
+    if (!arg.startsWith("--")) {
+      if (!verbRead) {
+        verbRead = true;
+        continue;
+      }
+      error(`worktree ${verb} does not take "${arg}". Valid flags: ${validFlags}`);
+    }
     const name = arg.slice(2);
-    if (!valid.includes(name)) error(`Unknown flag ${arg}. Valid flags: ${valid.map((flag) => `--${flag}`).join(", ")}`);
+    if (!valid.includes(name)) error(`Unknown flag ${arg}. Valid flags: ${validFlags}`);
     if (seen.has(name)) error(`Duplicate flag ${arg}.`);
     seen.add(name);
     if (name === "raw") continue;
@@ -167,14 +203,17 @@ interface GitResult {
   error?: string;
 }
 
+// Every Git call runGit makes carries GIT_PLATFORM_ARGS (see aidlc-lib).
 function runGit(args: string[], cwd?: string, env?: NodeJS.ProcessEnv): GitResult {
-  const r = spawnSync("git", args, {
+  const r = spawnSync("git", [...GIT_PLATFORM_ARGS, ...args], {
     cwd,
     encoding: "utf-8",
+    // Index and diff listings grow with the checkout.
+    maxBuffer: 512 * 1024 * 1024,
     env: { ...process.env, EDITOR: process.env.EDITOR ?? "false", ...env },
   });
   return {
-    ok: r.status === 0,
+    ok: r.status === 0 && !r.error,
     stdout: (r.stdout ?? "").toString(),
     stderr: (r.stderr ?? "").toString(),
     code: r.status ?? 1,
@@ -182,6 +221,193 @@ function runGit(args: string[], cwd?: string, env?: NodeJS.ProcessEnv): GitResul
     signal: r.signal,
     error: r.error?.message,
   };
+}
+
+// git's bytes as they are: a path need not be UTF-8, and an index entry put
+// back has to name exactly the path git gave.
+function gitBytes(args: string[], cwd: string, input?: Buffer, env?: NodeJS.ProcessEnv): { ok: boolean; stdout: Buffer; stderr: string } {
+  const r = spawnSync("git", [...GIT_PLATFORM_ARGS, ...args], {
+    cwd,
+    input,
+    maxBuffer: 512 * 1024 * 1024,
+    env: { ...process.env, EDITOR: process.env.EDITOR ?? "false", ...env },
+  });
+  return { ok: r.status === 0 && !r.error, stdout: r.stdout ?? Buffer.alloc(0), stderr: (r.stderr ?? "").toString() };
+}
+
+// --- Submodules in a Bolt worktree ---
+//
+// A Bolt worktree starts from the source the plan was approved against, so
+// each submodule the main checkout has initialized is set up in the worktree
+// too, at the commit the base records. It is cloned from the main checkout's
+// own copy, so no network or credentials are needed. A submodule the main
+// checkout left uninitialized stays an empty directory, as `git worktree add`
+// leaves every submodule.
+
+function initializedCheckout(dir: string): boolean {
+  try {
+    return lstatSync(dir).isDirectory() && existsSync(join(dir, ".git"));
+  } catch {
+    return false;
+  }
+}
+
+function gitlinkPaths(checkoutDir: string, label: string): string[] | { error: string } {
+  const listed = runGit(["ls-files", "-s", "-z"], checkoutDir);
+  if (!listed.ok) {
+    const detail = listed.error || listed.stderr.trim() || `exit ${listed.code}`;
+    return { error: `cannot list the submodules of ${label} (${detail})` };
+  }
+  const paths: string[] = [];
+  for (const record of listed.stdout.split("\0")) {
+    if (!record.startsWith("160000 ")) continue;
+    const tab = record.indexOf("\t");
+    if (tab !== -1) paths.push(record.slice(tab + 1));
+  }
+  return paths;
+}
+
+function initializeBoltSubmodules(sourceDir: string, worktreeDir: string, prefix = "", depth = 1): string | null {
+  if (depth > 16) return `submodules nest more than 16 levels deep under ${prefix || "the worktree"}`;
+  const paths = gitlinkPaths(worktreeDir, prefix || "the worktree");
+  if ("error" in paths) return paths.error;
+  const names = gitSubmoduleNames(worktreeDir, GIT_PLATFORM_ARGS);
+  for (const path of paths) {
+    const source = join(sourceDir, path);
+    const name = names.get(path);
+    // An embedded repository with no .gitmodules entry cannot be set up by
+    // `git submodule`; it stays as `git worktree add` left it.
+    if (!initializedCheckout(source) || name === undefined) continue;
+    const display = `${prefix}${path}`;
+    // The URL override travels as a separate key and value, so no submodule
+    // name (one holding `=`, say) can fall back to the configured remote; and
+    // every transport except a local path is refused outright.
+    const configured = Number.parseInt(process.env.GIT_CONFIG_COUNT ?? "0", 10);
+    const index = Number.isSafeInteger(configured) && configured > 0 ? configured : 0;
+    const update = runGit([
+      "-c", "protocol.allow=never",
+      "-c", "protocol.file.allow=always",
+      "submodule", "update", "--init", "--", path,
+    ], worktreeDir, {
+      GIT_TERMINAL_PROMPT: "0",
+      GIT_CONFIG_COUNT: String(index + 1),
+      [`GIT_CONFIG_KEY_${index}`]: `submodule.${name}.url`,
+      [`GIT_CONFIG_VALUE_${index}`]: realpathSync(source),
+    });
+    if (!update.ok) {
+      return `cannot set up submodule ${display} from the main checkout's copy: ` +
+        `${update.stderr.trim() || `exit ${update.code}`}`;
+    }
+    const nested = initializeBoltSubmodules(source, join(worktreeDir, path), `${display}/`, depth + 1);
+    if (nested !== null) return nested;
+  }
+  return null;
+}
+
+interface BoltSubmoduleCopy {
+  copy: string;
+  gitDir: string;
+}
+
+// Git refuses a plain `git worktree remove` while the worktree holds an
+// initialized submodule, and forcing it would drop work the Unit left there. A
+// copy set up from the main checkout is released only when it is clean and the
+// main checkout's copy already holds its commit, so nothing is lost; the
+// worktree then looks as `git worktree add` left it. A submodule the Unit added
+// itself is not released here and keeps the removal behavior it always had.
+function boltSubmoduleCopies(
+  sourceDir: string,
+  worktreeDir: string,
+  copies: BoltSubmoduleCopy[],
+  prefix = "",
+  depth = 1,
+): string | null {
+  if (depth > 16) return `submodules nest more than 16 levels deep under ${prefix || "the worktree"}`;
+  const paths = gitlinkPaths(worktreeDir, prefix || "the worktree");
+  if ("error" in paths) return paths.error;
+  for (const path of paths) {
+    const copy = join(worktreeDir, path);
+    if (!initializedCheckout(copy)) continue;
+    const display = `${prefix}${path}`;
+    const source = join(sourceDir, path);
+    if (!initializedCheckout(source)) {
+      if (depth === 1) continue;
+      return `submodule ${display} in the worktree is not in the main checkout; ` +
+        "land or remove it there, then retry";
+    }
+    const status = runGit(
+      ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignore-submodules=none"],
+      copy,
+    );
+    if (!status.ok) return `cannot check submodule ${display} in the worktree`;
+    if (status.stdout.length > 0) {
+      return `submodule ${display} in the worktree has changes that are not committed; ` +
+        "commit or discard them there, then retry";
+    }
+    const head = runGit(["rev-parse", "--verify", "HEAD^{commit}"], copy);
+    const commit = head.stdout.trim();
+    if (!head.ok || !runGit(["cat-file", "-e", `${commit}^{commit}`], source).ok) {
+      return `submodule ${display} in the worktree is at commit ${commit || "(unknown)"}, which the main ` +
+        `checkout's copy does not have; fetch it into ${display} there, then retry`;
+    }
+    // A branch, tag, stash or other ref made in the copy can hold commits that
+    // exist nowhere else; releasing the copy would lose them.
+    const refs = runGit(["for-each-ref", "--format=%(objectname) %(refname:short)"], copy);
+    if (!refs.ok) return `cannot list the branches of submodule ${display} in the worktree`;
+    const unshared = refs.stdout.split("\n").filter(Boolean).filter((line) => {
+      const oid = line.slice(0, line.indexOf(" "));
+      // Any object a ref names (a tag can name a tree or a blob) counts.
+      return !runGit(["cat-file", "-e", oid], source).ok;
+    }).map((line) => line.slice(line.indexOf(" ") + 1));
+    if (unshared.length > 0) {
+      return `submodule ${display} in the worktree has work the main checkout's copy does not have ` +
+        `(${unshared.join(", ")}); fetch it into ${display} there, then retry`;
+    }
+    const gitDir = runGit(["rev-parse", "--absolute-git-dir"], copy);
+    if (!gitDir.ok) return `cannot locate the git data of submodule ${display} in the worktree`;
+    const nested = boltSubmoduleCopies(source, copy, copies, `${display}/`, depth + 1);
+    if (nested !== null) return nested;
+    copies.push({ copy, gitDir: resolve(gitDir.stdout.trim()) });
+  }
+  return null;
+}
+
+function releaseBoltSubmodules(repoCwd: string, wtPath: string): string | null {
+  const copies: BoltSubmoduleCopy[] = [];
+  const blocked = boltSubmoduleCopies(repoCwd, wtPath, copies);
+  if (blocked !== null) return blocked;
+  if (copies.length === 0) return null;
+  const adminDir = runGit(["rev-parse", "--absolute-git-dir"], wtPath);
+  if (!adminDir.ok) return "cannot locate the worktree's git data";
+  const modulesDir = resolve(adminDir.stdout.trim(), "modules");
+  const within = (root: string, path: string): boolean => {
+    const rel = relative(root, path);
+    return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+  };
+  for (const { copy, gitDir } of copies) {
+    if (!within(modulesDir, gitDir) && !within(copy, gitDir)) {
+      return `submodule ${relative(wtPath, copy).split(sep).join("/")} keeps its git data outside the worktree; remove it by hand`;
+    }
+  }
+  // Innermost first, so a nested copy is gone before its parent directory is.
+  for (const { copy, gitDir } of copies) {
+    rmSync(copy, { recursive: true, force: true });
+    mkdirSync(copy, { recursive: true });
+    rmSync(gitDir, { recursive: true, force: true });
+    // A submodule name can hold slashes (`modules/vendor/sub`). Git reads any
+    // `modules` directory as "has submodules", even an empty one, so empty
+    // parents up to and including it go too.
+    for (let dir = dirname(gitDir); dir === modulesDir || within(modulesDir, dir); dir = dirname(dir)) {
+      try {
+        if (readdirSync(dir).length > 0) break;
+        rmSync(dir, { recursive: true, force: true });
+      } catch {
+        break;
+      }
+      if (dir === modulesDir) break;
+    }
+  }
+  return null;
 }
 
 interface RetainedSourceRef {
@@ -256,6 +482,15 @@ function recordedWorktreeSelector(
   }
 }
 
+// The repository a Bolt lands in, as resolveConstructionRepo takes it: the one
+// asked for, else the one its worktree records; null or none is the work's own.
+function landingRepo(
+  requested: string | undefined,
+  recorded: ReturnType<typeof recordedWorktreeSelector>,
+): string | undefined {
+  return requested ?? (typeof recorded?.repoSelector === "string" ? recorded.repoSelector : undefined);
+}
+
 // Compare-and-delete each ref: if another process moved one after enumeration,
 // preserve it and report a cleanup failure instead of deleting newer evidence.
 function deleteRetainedSourceRefs(repoCwd: string, identity: BoltIdentity, refs: RetainedSourceRef[], tag: string): string | null {
@@ -291,11 +526,11 @@ function deleteRetainedSourceRefs(repoCwd: string, identity: BoltIdentity, refs:
 // Intent-scoped branches avoid collisions between these external checkouts;
 // pre-upgrade names are supported for existing Bolts, never for new creation.
 //
-// P7 (multi-repo): the guard is RE-ANCHORED to the TARGET repo's checkout. When
+// Multi-repo: the guard is ANCHORED to the TARGET repo's checkout. When
 // `--repo <name>` selects a sibling repo, `repoCwd` is that repo dir and every
 // git probe runs there — so the nesting test is evaluated against the sibling
-// repo, not the (non-git) workspace root. Absent `--repo` (legacy single-repo),
-// `repoCwd` is the projectDir and the behaviour is unchanged.
+// repo, not the (non-git) workspace root. Absent `--repo`, the lone recorded
+// repo is inferred, or `repoCwd` is the projectDir for a legacy intent.
 
 // True when `child` is strictly inside `parent` (never for equal paths). A leading
 // `..` segment on a separator boundary means outside, not a `..foo` directory name.
@@ -389,10 +624,10 @@ function validateSlug(slug: string | undefined): string {
 }
 
 function validateStrategy(strategy: string | undefined): string {
-  if (!strategy) error("Missing --strategy <squash|merge|rebase>");
+  if (!strategy) error(`Missing --strategy <${[...VALID_STRATEGIES].join("|")}>`);
   if (!VALID_STRATEGIES.has(strategy)) {
     error(
-      `Invalid --strategy: "${strategy}". Must be one of: squash, merge, rebase.`
+      `Invalid --strategy: "${strategy}". Must be one of: ${[...VALID_STRATEGIES].join(", ")}.`
     );
   }
   return strategy;
@@ -411,7 +646,7 @@ function resolveCommandBoltIdentity(
   }
 }
 
-// Resolve the cwd every git op in a construction handler must run in (P7). With
+// Resolve the cwd every git op in a construction handler must run in. With
 // `--repo <name>` it is the sibling repo dir; absent it the lone recorded repo is
 // inferred (or the projectDir for a legacy single-repo intent). A disambiguation
 // failure (multi-repo intent without --repo, or an out-of-set name) errors before
@@ -433,10 +668,12 @@ function resolveRepoTarget(
 //
 // Usage: aidlc-worktree create --slug <slug> --base <branch> [--repo <name>]
 //                              [--intent <dir>] [--space <name>]
+//                              [--swarm-unit <unit> --swarm-batch <n>
+//                               --swarm-stage <slug> --swarm-floor <floor>]
 //
-// --repo (P7): the sibling repo to fork the worktree inside (a multi-repo intent
+// --repo: the sibling repo to fork the worktree inside (a multi-repo intent
 // requires it; a single-repo intent infers the lone repo; a legacy intent with no
-// recorded repos runs in the projectDir, today's behaviour).
+// recorded repos runs in the projectDir).
 function rawBaseSourceListing(
   repoCwd: string,
   baseCommit: string,
@@ -508,7 +745,7 @@ function handleCreate(args: string[]): void {
   if (selection.intent !== null) flags.intent = selection.intent;
   flags.space = selection.space;
   const intentRecord = relativeRecordDirForSelection(selection);
-  // P7: anchor every git op to the target sibling repo (or the projectDir for a
+  // Anchor every git op to the target sibling repo (or the projectDir for a
   // legacy single-repo intent). The guard is evaluated against that same checkout.
   const repoTarget = resolveRepoTarget(pd, flags, slug);
   const repoCwd = repoTarget.cwd;
@@ -626,7 +863,8 @@ function handleCreate(args: string[]): void {
   // here would allow a concurrently-moved branch to fork a different tree than
   // WORKTREE_CREATED/worktree-meta.json record.
   const add = runGit(["worktree", "add", wtPath, "-b", branchName, baseCommit], repoCwd);
-  if (!add.ok) {
+  const submoduleSetup = add.ok ? initializeBoltSubmodules(repoCwd, wtPath) : null;
+  if (!add.ok || submoduleSetup !== null) {
     assertBoltBranchOwnedHere(repoCwd, identity, "Failed-create cleanup");
     if (
       existsSync(wtPath) ||
@@ -647,7 +885,9 @@ function handleCreate(args: string[]): void {
     }
     errorWithSlug(
       slug,
-      `git worktree add failed: ${add.stderr.trim() || add.stdout.trim() || `exit ${add.code}`}`
+      submoduleSetup !== null
+        ? `worktree not created: ${submoduleSetup}`
+        : `git worktree add failed: ${add.stderr.trim() || add.stdout.trim() || `exit ${add.code}`}`
     );
   }
 
@@ -707,7 +947,7 @@ function handleCreate(args: string[]): void {
 //   aidlc-worktree merge --slug <slug> --target <branch> --strategy <squash|merge|rebase>
 //                        [--message <msg>] [--repo <name>] [--intent <dir>] [--space <name>]
 //
-// --repo (P7): the sibling repo the merge lands in — same resolution as `create`.
+// --repo: the sibling repo the merge lands in - same resolution as `create`.
 // Refuse a source merge whose worktree no longer holds the bytes that
 // converged. Reads the newest SWARM_UNIT_CONVERGED for this unit; a Bolt that
 // never went through the swarm has none and passes straight through, and a
@@ -1717,7 +1957,7 @@ function convergedSourceRecord(
       slug,
       `refusing to merge: this convergence was finalized with source freshness bypassed; ` +
         `retry this merge with AIDLC_SKIP_SOURCE_FRESHNESS=1, or run ` +
-        `'aidlc-worktree discard --slug ${slug}' and redo the unit from prepare through review/finalize`,
+        `'${aidlcDispatcherInvocation("worktree discard")} --slug ${slug}' and redo the unit from prepare through review/finalize`,
     );
   }
   if (process.env.AIDLC_SKIP_SOURCE_FRESHNESS === "1") return null;
@@ -1760,8 +2000,11 @@ function assertConvergedSourceUnchanged(
   record: ConvergedSourceRecord | null,
 ): string | null {
   if (!record || record.kind === "bypass") return null;
-  const current = workspaceSourceFingerprint(wtPath);
-  if (current === null || current !== record.fingerprint) {
+  const current = workspaceSourceState(wtPath);
+  // What finalize took as no change (files Git ignores and HEAD does not track
+  // since the review this row binds) is none here either.
+  if (current === null || (!sameWorkspaceSource(record.fingerprint, current.fingerprint) &&
+    reviewedSourceMoved(wtPath, record.stage, readWorkspaceSourceSnapshot(wtPath, record.stage, record.fingerprint), current).moved)) {
     errorWithSlug(
       slug,
       `refusing to merge: the worktree source no longer matches the state this unit ` +
@@ -1776,44 +2019,75 @@ function assertConvergedSourceUnchanged(
   return record.commit;
 }
 
-function sourceListingsEqual(
-  left: ReadonlyMap<string, string>,
-  right: ReadonlyMap<string, string>,
-): boolean {
-  if (left.size !== right.size) return false;
-  for (const [key, value] of left) {
-    if (!sourceListingEntriesEqual(right.get(key), value)) return false;
-  }
-  return true;
+// The main checkout changed under a strict landing: the change is the person's,
+// so the way on is theirs to pick, never an undo by the agent.
+const PERSON_DECIDES_CHANGES =
+  "Those are the person's own changes, so they decide: keep them (with their go-ahead, set Guard Policy relaxed " +
+  "for this piece of work) or undo them themselves; then run the merge again.";
+
+// A landing finished after it stopped staged (a clash, a refused commit) does
+// not compare the checkout again, so what it kept is the row its first run
+// wrote from `recorded` (the fingerprint this link opens at, or
+// STAGE_START_UNAVAILABLE), since this Unit last converged. `opened` is that
+// row's Current: the checkout the first run opened from. `keptPaths` are the
+// files its line names (keptRowPaths).
+function keptByStagedLanding(
+  pd: string,
+  record: BoundConvergedSourceRecord,
+  recorded: string,
+  intent?: string,
+  space?: string,
+): { kept?: string; opened?: string; keptPaths?: string[] } {
+  const rows = readAuditShardEvents(pd, intent, space);
+  const converged = sortWorktreeAuditRows(rows.filter((row) =>
+    row.event === "SWARM_UNIT_CONVERGED" &&
+    auditBlockField(row.block, "Unit name") === record.unit &&
+    auditBlockField(row.block, "Stage") === record.stage &&
+    auditBlockField(row.block, "Run floor") === record.floor)).at(-1);
+  if (converged === undefined) return {};
+  const row = sortWorktreeAuditRows(rows.filter((candidate) =>
+    candidate.event === "CHANGE_ACCEPTED" &&
+    auditBlockField(candidate.block, "Checkpoint") === "swarm-batch" &&
+    auditBlockField(candidate.block, "Stage") === record.stage &&
+    auditBlockField(candidate.block, "Unit") === record.unit &&
+    auditBlockField(candidate.block, "Recorded") === recorded &&
+    !auditBlockField(candidate.block, "Message Id") &&
+    rowAfter(candidate, converged))).at(-1);
+  const kept = row === undefined ? null : auditBlockField(row.block, "Details");
+  const opened = row === undefined ? null : auditBlockField(row.block, "Current");
+  const keptPaths = row === undefined ? null : keptRowPaths(row.block);
+  return kept ? { kept, ...(opened ? { opened } : {}), ...(keptPaths ? { keptPaths } : {}) } : {};
 }
 
-function changedSourceListingKeys(
-  left: ReadonlyMap<string, string>,
-  right: ReadonlyMap<string, string>,
-): Set<string> {
-  const changed = new Set<string>();
-  for (const [key, value] of left) {
-    if (!sourceListingEntriesEqual(right.get(key), value)) changed.add(key);
-  }
-  for (const key of right.keys()) {
-    if (!left.has(key)) changed.add(key);
-  }
-  return changed;
+// The files a kept row's line names, as recordAcceptedChanges wrote them (ten,
+// the tenth with its count of the rest); null when it could not list them.
+function keptRowPaths(block: string): string[] | null {
+  const listed = auditBlockField(block, "Changed");
+  return listed === null || listed === "(paths unavailable)" ? null : listed.split(", ");
 }
 
-function changedSourceListingPaths(
-  left: ReadonlyMap<string, string>,
-  right: ReadonlyMap<string, string>,
-): string[] {
-  return [...changedSourceListingKeys(left, right)]
-    .sort()
-    .slice(0, 10)
-    .map((key) => {
-      const separator = key.indexOf("\0");
-      const repo = separator === -1 ? "" : key.slice(0, separator);
-      const path = separator === -1 ? key : key.slice(separator + 1);
-      return repo ? `${repo}/${path}` : path;
-    });
+// The files the kept rows of this Code Generation attempt name, whichever step
+// kept them (a landing, the batch check, completion). The rows carry no run
+// floor, so the attempt starts at its first convergence of a Unit at this stage.
+function keptInAttempt(pd: string, record: BoundConvergedSourceRecord, intent?: string, space?: string): Set<string> {
+  const rows = readAuditShardEvents(pd, intent, space);
+  const first = sortWorktreeAuditRows(rows.filter((row) =>
+    row.event === "SWARM_UNIT_CONVERGED" &&
+    auditBlockField(row.block, "Stage") === record.stage &&
+    auditBlockField(row.block, "Run floor") === record.floor))[0];
+  if (first === undefined) return new Set();
+  return new Set(rows.filter((row) =>
+    row.event === "CHANGE_ACCEPTED" &&
+    auditBlockField(row.block, "Checkpoint") === "swarm-batch" &&
+    auditBlockField(row.block, "Stage") === record.stage &&
+    rowAfter(row, first)).flatMap((row) => keptRowPaths(row.block) ?? []));
+}
+
+// What a landing says of the person's own change it kept.
+function keptChangeLine(unit: string, changed: readonly string[] | null, asked: boolean): string {
+  return changed && changed.length > 0
+    ? `You changed ${renderChangedPaths(changed)} during the build${asked ? ", as you asked" : ""}; kept them and merged unit ${unit}.`
+    : `The main checkout changed during the build; kept it and merged unit ${unit}.`;
 }
 
 function assertAggregateSourceBeforeMerge(
@@ -1822,12 +2096,50 @@ function assertAggregateSourceBeforeMerge(
   record: ConvergedSourceRecord | null,
   intent?: string,
   space?: string,
+  // The checkout holds a landing this tool staged and a hook refused: it is
+  // mid-landing by design, so the chain is checked and the checkout is not.
+  resuming = false,
 ): {
   state: WorkspaceSourceState;
   openingFingerprint: string;
+  // What this landing says once it has landed: the person's own change it
+  // keeps, or that the record of where the stage started, or the last
+  // landing's list, could not be read here.
+  kept?: string;
+  // The files that line names, when it names them (keptByStagedLanding).
+  keptPaths?: string[];
 } | null {
   if (!record || record.kind === "bypass") return null;
   const current = workspaceSourceState(pd, intent, space);
+  // Under relaxed or off the person's own edits to the main checkout during
+  // the build are kept: the merge starts from the checkout as it is, and the
+  // change is recorded once so the merge chain stays readable. Under strict so
+  // are the files the person asked to change (swarm allow-change), recorded
+  // with the message they asked in; that step already told them. A first
+  // landing that cannot read the record of where the stage started, or a next
+  // one whose last landing's list is not on this machine, starts from the
+  // checkout as it is too, with its own line. The line is not said here:
+  // the merge can still stop, and a run that stopped already wrote the row the
+  // run that lands finds.
+  const keepChange = (
+    recorded: string,
+    changed: string[] | null,
+    asked: string[] | null = null,
+    notice = keptChangeLine(record.unit, changed, asked !== null),
+  ) => {
+    recordAcceptedChanges(pd, [{
+      checkpoint: "swarm-batch", stage: record.stage, unit: record.unit, changed,
+      recorded, current: current!.fingerprint, notice, ...(asked ? { messageIds: asked } : {}),
+    }], { intent, space });
+    return { state: current!, openingFingerprint: current!.fingerprint, ...(asked === null ? { kept: notice } : {}) };
+  };
+  // Under strict, the step for the person's own changes: theirs to keep, with
+  // the message they asked in, or to undo.
+  const personDecides = (changed: string[] | null): string =>
+    changed && changed.length > 0
+      ? mainCheckoutChangeStep(pd, changed, PERSON_DECIDES_CHANGES, "run the merge again")
+      : PERSON_DECIDES_CHANGES;
+  const acceptsChanges = current !== null && guardPolicyAcceptsChanges(pd, undefined, { selection: { intent, space } });
   if (current === null) {
     errorWithSlug(
       slug,
@@ -1853,10 +2165,25 @@ function assertAggregateSourceBeforeMerge(
         `refusing to merge: unit "${record.unit}" already has current-attempt source-merge authority`,
       );
     }
-    if (current.fingerprint !== chain.fingerprint) {
+    if (resuming) {
+      return {
+        state: current, openingFingerprint: chain.fingerprint,
+        ...keptByStagedLanding(pd, record, chain.fingerprint, intent, space),
+      };
+    }
+    const changed = sameWorkspaceSource(chain.fingerprint, current.fingerprint)
+      ? []
+      : swarmSourceChangedSince(pd, record.stage, chain, current, intent, space);
+    if (changed?.length !== 0) {
+      const unlisted = changed === null ? landingListUncheckedLine(pd, record.stage, chain, intent, space) : null;
+      if (unlisted !== null) return keepChange(chain.fingerprint, null, null, unlisted);
+      if (acceptsChanges) return keepChange(chain.fingerprint, changed);
+      const asked = mainCheckoutChangeAllowed(pd, changed, { intent, space });
+      if (asked !== null) return keepChange(chain.fingerprint, changed, asked);
       errorWithSlug(
         slug,
-        "refusing to merge: the main checkout source changed after the previous reviewed-source merge",
+        "refusing to merge: the main checkout source changed after the previous reviewed-source merge" +
+          `${changed && changed.length > 0 ? ` (${renderChangedPaths(changed)})` : ""}. ${personDecides(changed)}`,
       );
     }
     return {
@@ -1872,32 +2199,87 @@ function assertAggregateSourceBeforeMerge(
     space,
   );
   if (opening.state === "invalid") {
+    // The record of what the stage started from cannot be read here: the
+    // landing starts from the main checkout as it is, unless strict holds it.
+    const stage = findStageBySlug(record.stage)?.name ?? record.stage;
+    const baseline = opening.baseline;
+    const unchecked = baseline === undefined ? null : stageStartUncheckedLine(baseline, stage, acceptsChanges);
+    if (unchecked !== null) {
+      // A landing finished after it stopped staged opens where its first run did.
+      const opened = resuming ? keptByStagedLanding(pd, record, STAGE_START_UNAVAILABLE, intent, space).opened : undefined;
+      if (opened !== undefined) return { state: current, openingFingerprint: opened, kept: unchecked };
+      return keepChange(STAGE_START_UNAVAILABLE, null, null, unchecked);
+    }
+    if (baseline === undefined) {
+      errorWithSlug(
+        slug,
+        `refusing to merge: the current stage has no verifiable predecessor for the first aggregate link (${opening.reason})`,
+      );
+    }
+    // The person's sentence, then the agent's step for their go-ahead: under
+    // the team's lock that is a run of the merge once the team changed its
+    // file, with the setter too when the work's own setting is strict as well.
+    const lock = teamGuardPolicyLock(pd, undefined, { intent, space });
+    const setter = `run \`${aidlcDispatcherInvocation("config set guard-policy relaxed")} --message <id>\` with <id> the message ` +
+      "they said it in, then run the merge again.";
     errorWithSlug(
       slug,
-      `refusing to merge: the current stage has no verifiable predecessor for the first aggregate link (${opening.reason})`,
+      `${stageStartHeldLine(baseline, { name: stage, slug: record.stage }, { mergeUnit: record.unit, lock })} ` +
+        (lock === null
+          ? `If they tell you to go ahead without it, ${setter}`
+          : lock.ownStrict
+            ? `If they tell you to go ahead once their team changed it, ${setter}`
+            : "If they tell you their team changed it, run the merge again."),
     );
   }
-  if (
-    opening.source === "stage-baseline" &&
-    opening.listing !== undefined &&
-    !sourceListingsEqual(current.listing, opening.listing)
-  ) {
-    const changed = changedSourceListingPaths(
+  if (resuming) {
+    return {
+      state: current, openingFingerprint: opening.fingerprint,
+      ...keptByStagedLanding(pd, record, opening.fingerprint, intent, space),
+    };
+  }
+  // The walking skeleton the person approved at its own checkpoint is where the
+  // swarm starts, never a change of theirs. The link this landing records still
+  // opens at the stage baseline: the chain's first link, as earlier releases
+  // recorded it, though the main checkout already held the skeleton.
+  const openingListing = opening.listing === undefined
+    ? undefined
+    : recordedSourceListingUnderCurrentBoundary(
+      opening.source === "stage-baseline"
+        ? afterApprovedSkeleton(pd, record.stage, opening.listing, intent, space)
+        : opening.listing,
       current.listing,
-      opening.listing,
     );
+  // An AI-DLC update the person took, or a file Git ignores (a dev server's
+  // log), is nobody's source (aidlc-swarm-source.ts).
+  const changed = openingListing !== undefined
+    ? swarmSourceChanged(pd, openingListing, current.listing)
+    : [];
+  if (changed.length > 0) {
+    if (acceptsChanges) return keepChange(opening.fingerprint, changed);
+    const asked = mainCheckoutChangeAllowed(pd, changed, { intent, space });
+    if (asked !== null) return keepChange(opening.fingerprint, changed, asked);
     errorWithSlug(
       slug,
-      `refusing to merge: the main checkout source changed since the stage-entry baseline (${changed.join(", ") || "unknown paths"})`,
+      (opening.source === "prior-accepted"
+        ? "refusing to merge: the main checkout source does not match the prior attempt's final reviewed aggregate"
+        : "refusing to merge: the main checkout source changed since the stage-entry baseline") +
+        ` (${renderChangedPaths(changed)}). ${personDecides(changed)}`,
     );
   }
+  // A rejection an earlier release wrote kept no listing: compare fingerprints.
+  // One whose listing is not on this machine carries on, as the next landing does.
   if (
     opening.source === "prior-accepted" &&
-    current.fingerprint !== opening.fingerprint
+    openingListing === undefined &&
+    !sameWorkspaceSource(opening.fingerprint, current.fingerprint)
   ) {
+    const unlisted = landingListUncheckedLine(pd, record.stage, { listing: opening.keptListing }, intent, space);
+    if (unlisted !== null) return keepChange(opening.fingerprint, null, null, unlisted);
+    if (acceptsChanges) return keepChange(opening.fingerprint, null);
     errorWithSlug(
       slug,
-      "refusing to merge: the main checkout source does not match the prior attempt's final reviewed aggregate",
+      `refusing to merge: the main checkout source does not match the prior attempt's final reviewed aggregate. ${PERSON_DECIDES_CHANGES}`,
     );
   }
   return {
@@ -1906,73 +2288,675 @@ function assertAggregateSourceBeforeMerge(
   };
 }
 
-function expectedAggregateAfterCommit(
-  before: ReadonlyMap<string, string>,
-  priorCommittedRepo: ReadonlyMap<string, string>,
-  landedCommittedRepo: ReadonlyMap<string, string>,
-  repo: string | null,
-): Map<string, string> {
-  const expected = new Map(before);
-  for (const key of changedSourceListingKeys(
-    priorCommittedRepo,
-    landedCommittedRepo,
-  )) {
-    const aggregateKey = `${repo ?? ""}${key}`;
-    const landed = landedCommittedRepo.get(key);
-    if (landed === undefined) expected.delete(aggregateKey);
-    else expected.set(aggregateKey, landed);
-  }
-  return expected;
-}
-
 function stagedTreeOid(repoCwd: string): string | null {
   const tree = runGit(["write-tree"], repoCwd);
   const oid = tree.ok ? tree.stdout.trim() : "";
   return /^[0-9a-f]{40,64}$/.test(oid) ? oid : null;
 }
 
-function assertLandedMergeCommit(
+// --- A Unit lands around the files the person staged ---
+//
+// Files the person staged in the checkout themselves stay out of a Unit's
+// landing and stay staged. The landing commits from an index of its own, so
+// their hooks see only the landing, as on any `git commit -- <paths>`. A landing
+// that is not a fast-forward cannot start over staged files: for that one git
+// merge their entries go back to the last commit's and come back at once. With
+// nothing staged, the git calls are the ones every landing makes.
+
+interface StagedEntry {
+  /** The path's bytes, for comparing with other git listings. */
+  key: string;
+  /** The path as the person reads it. */
+  name: string;
+  mode: string;
+  oid: string;
+  deleted: boolean;
+  unmerged: boolean;
+  /** update-index records: the last commit's entry (mode 0 removes it), and theirs. */
+  head: Buffer;
+  staged: Buffer;
+}
+
+function nulFields(out: Buffer): Buffer[] {
+  const fields: Buffer[] = [];
+  for (let at = 0; at < out.length;) {
+    const end = out.indexOf(0, at);
+    if (end === -1) break;
+    fields.push(out.subarray(at, end));
+    at = end + 1;
+  }
+  return fields;
+}
+
+const indexRecord = (mode: string, oid: string, path: Buffer): Buffer =>
+  Buffer.concat([Buffer.from(`${mode} ${oid}\t`), path, Buffer.from([0])]);
+
+// What is staged against the last commit, both sides of each record (a rename
+// is its two paths). An entry from `git add -N` is not a staged change.
+function stagedEntries(repoCwd: string): StagedEntry[] | null {
+  const listed = gitBytes(["diff-index", "--cached", "-z", "--no-renames", "--ita-invisible-in-index", "HEAD"], repoCwd);
+  if (!listed.ok) return null;
+  const fields = nulFields(listed.stdout);
+  const entries: StagedEntry[] = [];
+  for (let at = 0; at + 1 < fields.length; at += 2) {
+    const [srcMode, dstMode, srcOid, dstOid, status] = fields[at].toString("latin1").slice(1).split(" ");
+    const path = fields[at + 1];
+    entries.push({
+      key: path.toString("latin1"), name: path.toString(), mode: dstMode, oid: dstOid,
+      deleted: /^0+$/.test(dstMode), unmerged: status === "U",
+      head: indexRecord(srcMode, srcOid, path), staged: indexRecord(dstMode, dstOid, path),
+    });
+  }
+  return entries;
+}
+
+// Every path the Unit's landing changes; null when git cannot say.
+function unitChangedPaths(repoCwd: string, tip: string): Set<string> | null {
+  const base = runGit(["merge-base", "HEAD", tip], repoCwd);
+  if (!base.ok) return null;
+  const listed = gitBytes(["diff-tree", "-r", "-z", "--no-renames", "--name-only", base.stdout.trim(), tip], repoCwd);
+  return listed.ok ? new Set(nulFields(listed.stdout).map((path) => path.toString("latin1"))) : null;
+}
+
+// The person's staged files beside the Unit's own landing, at a stop.
+function stagedBesideLanding(repoCwd: string, tip: string): Array<StagedEntry & { changedSince: boolean }> {
+  const unit = unitChangedPaths(repoCwd, tip);
+  const codes = statusPaths(repoCwd);
+  return unit === null ? [] : (stagedEntries(repoCwd) ?? []).filter((entry) => !entry.unmerged && !unit.has(entry.key))
+    .map((entry) => ({ ...entry, changedSince: changedSinceStaged(entry, codes) }));
+}
+
+// The file on disk is not the version staged: unstaging it drops that version.
+function changedSinceStaged(entry: StagedEntry, codes: ReadonlyMap<string, string> | null): boolean {
+  const code = codes?.get(entry.name);
+  return !entry.deleted && code !== undefined && code[1] !== " ";
+}
+
+// update-index writes the index once, so a failed call changes nothing. Another
+// program's git holds the index for a moment, so it is tried again for `waitMs`.
+function writeIndexEntries(repoCwd: string, records: Buffer, waitMs: number, env?: NodeJS.ProcessEnv): string | null {
+  const until = Date.now() + waitMs;
+  for (;;) {
+    const r = gitBytes(["update-index", "-z", "--index-info"], repoCwd, records, env);
+    if (r.ok) return null;
+    if (Date.now() >= until) return r.stderr.trim().replace(/\s*\n\s*/g, " ") || "git update-index failed";
+    Bun.sleepSync(100);
+  }
+}
+
+// The one git merge, with the person's staged entries at the last commit's, and
+// theirs again straight after, whatever it did. A stop sent while git works
+// waits for git: Bun runs a listener only once this synchronous landing
+// returns, so the listeners keep the default action from ending the tool first,
+// and a signal that stopped git ends the tool once the entries are back. A kill
+// nothing catches leaves them unstaged, every byte on disk. When they cannot be
+// set aside the merge runs over them, and git refuses in its own words.
+function mergeAroundStaged(repoCwd: string, entries: readonly StagedEntry[], args: string[]): { merge: GitResult; notBack: string | null } {
+  let notBack: string | null | undefined;
+  const putBack = () => {
+    notBack ??= writeIndexEntries(repoCwd, Buffer.concat(entries.map((entry) => entry.staged)), 10_000);
+  };
+  const held = () => {};
+  const stops: NodeJS.Signals[] = process.platform === "win32" ? ["SIGINT"] : ["SIGINT", "SIGTERM", "SIGHUP"];
+  // Held before the set-aside too: a stop during it must not end the tool with their entries out.
+  for (const signal of stops) process.on(signal, held);
+  process.on("exit", putBack);
+  let merge: GitResult;
+  try {
+    if (writeIndexEntries(repoCwd, Buffer.concat(entries.map((entry) => entry.head)), 0) !== null) {
+      notBack = null;
+      return { merge: runGit(args, repoCwd), notBack: null };
+    }
+    merge = runGit(args, repoCwd);
+  } finally {
+    putBack();
+    for (const signal of stops) process.off(signal, held);
+    process.off("exit", putBack);
+  }
+  // A stop the tool held ends it once their entries are back; git ended any
+  // other way (a crash, a kill) leaves the failure and the notice to be said.
+  if (merge.signal && stops.includes(merge.signal as NodeJS.Signals) && notBack === null) {
+    process.kill(process.pid, merge.signal as NodeJS.Signals);
+  }
+  return { merge, notBack: notBack ?? null };
+}
+
+interface LandingIndex { index: string; tree: string }
+
+// The landing's own index for its commit: a copy of the checkout's index (so
+// the commit and the hooks see what they see there) with the person's paths at
+// the last commit's, in a folder of its own in the system temp folder, gone on
+// every way out. Null `landing` when it cannot be made: the commit is then the
+// checkout's own.
+function withLandingIndex<T>(repoCwd: string, entries: readonly StagedEntry[], use: (landing: LandingIndex | null) => T): T {
+  if (entries.length === 0) return use(null);
+  let dir: string | null = null;
+  const remove = () => {
+    try {
+      if (dir !== null) rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+    } catch {
+      // Held open by another program: the folder stays in the system temp folder.
+    }
+  };
+  process.on("exit", remove);
+  try {
+    let landing: LandingIndex | null = null;
+    try {
+      dir = mkdtempSync(join(tmpdir(), "aidlc-landing-index-"));
+      const index = join(dir, "index");
+      const real = runGit(["rev-parse", "--git-path", "index"], repoCwd);
+      if (real.ok) {
+        copyFileSync(resolve(repoCwd, real.stdout.trim()), index);
+        const env = { GIT_INDEX_FILE: index };
+        const tree = writeIndexEntries(repoCwd, Buffer.concat(entries.map((entry) => entry.head)), 0, env) === null
+          ? runGit(["write-tree"], repoCwd, env)
+          : null;
+        if (tree?.ok) landing = { index, tree: tree.stdout.trim() };
+      }
+    } catch {
+      landing = null;
+    }
+    return use(landing);
+  } finally {
+    remove();
+    process.off("exit", remove);
+  }
+}
+
+// The commit from the landing's own index. git's upkeep after a commit reads
+// only the index the commit used, where the person's staged entries are not,
+// and would prune what they staged weeks ago: it waits for their next git
+// command. What a hook staged in that index, committed or refused, goes into
+// the checkout's index too, never over the person's own paths.
+interface Unsynced { records: Buffer[]; names: string[]; gitSaid: string }
+
+function commitLanding(repoCwd: string, landing: LandingIndex, entries: readonly StagedEntry[], message: string, unsynced: Unsynced): GitResult {
+  const env = { GIT_INDEX_FILE: landing.index };
+  const commit = runGit(["-c", "gc.auto=0", "-c", "maintenance.auto=false", "commit", "-m", message], repoCwd, env);
+  // The landing's own index after the commit holds what a post-commit hook staged, too.
+  const after = runGit(["write-tree"], repoCwd, env).stdout.trim() || (commit.ok ? "HEAD" : "");
+  const hooked = after ? gitBytes(["diff-tree", "-r", "-z", "--no-renames", landing.tree, after], repoCwd) : null;
+  if (hooked?.ok) {
+    const theirs = new Set(entries.map((entry) => entry.key));
+    const fields = nulFields(hooked.stdout);
+    const records: Buffer[] = [];
+    const names: string[] = [];
+    for (let at = 0; at + 1 < fields.length; at += 2) {
+      const [, dstMode, , dstOid] = fields[at].toString("latin1").slice(1).split(" ");
+      if (theirs.has(fields[at + 1].toString("latin1"))) continue;
+      records.push(indexRecord(dstMode, dstOid, fields[at + 1]));
+      names.push(fields[at + 1].toString());
+    }
+    const gitSaid = records.length > 0 ? writeIndexEntries(repoCwd, Buffer.concat(records), 2_000) : null;
+    if (gitSaid !== null) Object.assign(unsynced, { records, names, gitSaid });
+  }
+  return commit;
+}
+
+function andNames(names: readonly string[]): string {
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+}
+
+// Names in a line, with "and N more" past the ones it names.
+function namedFiles(names: readonly string[]): string {
+  const shown = names.slice(0, LANDED_PATHS_NAMED);
+  return names.length > shown.length ? `${shown.join(", ")} and ${names.length - shown.length} more` : shown.join(", ");
+}
+
+// ` -- <files>` for a command, or null when one cannot be quoted for every
+// shell or there are more than a line names (as `landingWayBack` does).
+function commandFiles(names: readonly string[]): string | null {
+  // A name that is not UTF-8 reads with U+FFFD and names no file when typed.
+  if (names.some((name) => name.includes("\uFFFD"))) return null;
+  const quotedNames = names.map((name) => quoted(name));
+  return names.length <= LANDED_PATHS_NAMED && quotedNames.every((name) => name !== null) ? ` -- ${quotedNames.join(" ")}` : null;
+}
+
+const gitCommand = (command: string, names: readonly string[]): string => {
+  const files = commandFiles(names);
+  return files === null ? `\`${command}\` with their names` : `\`${command}${files}\``;
+};
+
+// At a stop with the person's own files staged beside the landing: running the
+// same merge again would commit them, and `git reset --merge` alone would
+// delete a staged new file and put an edited one back. Unstaging first keeps
+// both ways safe; a file that is not the version staged (edited since, or
+// staged in part) gets a copy of that version first, which unstaging drops.
+function keepStagedOutSteps(unit: string, repoCwd: string, beside: ReadonlyArray<StagedEntry & { changedSince: boolean }>): string {
+  const names = beside.map((entry) => entry.name);
+  const all = names.length === 1 ? { them: "it", files: "file", are: "is", stay: "stays" } : { them: "them", files: "files", are: "are", stay: "stay" };
+  const changed = beside.filter((entry) => entry.changedSince).map((entry) => entry.name);
+  const one = changed.length === 1;
+  const unstage = `${gitCommand("git restore --staged", names)} in ${repoCwd}: it only unstages ${all.them}, and the ${all.files} ${all.stay} exactly as ${all.them === "it" ? "it is" : "they are"} now.`;
+  const keep = changed.length === 0
+    ? `To keep ${all.them} out, first run ${unstage} To leave Unit ${unit}'s changes out instead, unstage your ${all.files} with that command first`
+    : `To keep ${all.them} out, unstage ${all.them}. ${andNames(changed)} ${one ? "is" : "are"} not the same as the version${one ? "" : "s"} you staged, and unstaging drops ${one ? "that version" : "those versions"}, ` +
+      `so if you want ${one ? "a copy of it" : "copies of them"}, first run ${gitCommand("git checkout-index --prefix=staged-versions/", changed)} in ${repoCwd}: ` +
+      `it writes ${one && commandFiles(changed) !== null ? `that version to staged-versions/${changed[0]}` : "them under staged-versions/"}. Then run ${unstage} ` +
+      `To leave Unit ${unit}'s changes out instead, take the same steps first`;
+  return `Finishing it commits everything staged in ${repoCwd}, so your own staged ${all.files} (${namedFiles(names)}) would be committed together with Unit ${unit}'s changes. ` +
+    `${keep}, because \`git reset --merge\` on its own would also wipe what you staged yourself (a new file deleted, an edited one put back to its last commit); ` +
+    `then run \`git reset --merge\` there. Once Unit ${unit}'s changes are committed or left out, stage your ${all.files} again whenever you like.`;
+}
+
+// A file of the Unit's a hook changed while it was committed, whose change
+// the checkout's index could not take: a plain commit of what is staged would
+// undo it, and `git add` keeps it.
+function hookChangeNotStagedLine(unit: string, repoCwd: string, names: readonly string[], stopped: boolean, either: boolean): string {
+  const one = names.length === 1;
+  const it = one ? "it" : "them";
+  const step = stopped
+    ? `stage ${it} first with ${gitCommand("git add", names)} in ${repoCwd}, before Unit ${unit}'s changes go in or are left out, or they could go in without your hook's change.`
+    : `stage ${it} with ${gitCommand("git add", names)} in ${repoCwd} as soon as git lets you, or a plain commit of what is staged would undo your hook's change.`;
+  return `Your hook changed ${andNames(names)}, Unit ${unit}'s own file${one ? "" : "s"}, and git would not let me stage that change${either ? " either" : ""}: ${step}`;
+}
+
+// The person's staged files could not be staged again after the merge: said
+// once, with the step that stages each again, the exact version they had
+// staged for a file that is not that version now.
+function notStagedAgainLine(unit: string, repoCwd: string, entries: readonly StagedEntry[], codes: ReadonlyMap<string, string> | null, gitSaid: string, stopped: boolean): string {
+  const names = entries.map((entry) => entry.name);
+  const pick = (count: number, it: string, them: string) => (count === 1 ? it : them);
+  const changed = entries.filter((entry) => changedSinceStaged(entry, codes) || (entry.deleted && codes?.get(entry.name)?.[1] === "?"));
+  const same = names.filter((name) => !changed.some((entry) => entry.name === name));
+  const soon = stopped ? "" : " as soon as git lets you";
+  const after = `only after Unit ${unit}'s changes are in or you have left them out: staged sooner, your ${pick(names.length, "file", "files")} would go into Unit ${unit}'s commit`;
+  const unstaged = `To bring in Unit ${unit}'s changes I had to unstage ${andNames(names)} for a moment, and afterwards git would not let me stage ` +
+    `${pick(names.length, "it again, so it is", "them again, so they are")} no longer staged.`;
+  if (changed.length === 0) {
+    return `${unstaged} Nothing you changed is lost. Stage ${pick(names.length, "it", "them")} again with ` +
+      `${gitCommand("git add", same)} in ${repoCwd}${stopped ? `, but ${after}` : soon}. Git said: ${gitSaid}`;
+  }
+  const wait = stopped ? ` Stage ${pick(names.length, "it", "them")} again ${after}.` : "";
+  const kept = same.length === 0 ? "" :
+    ` Every change in ${andNames(same)} is still on disk: stage ${pick(same.length, "it", "them")} again with ${gitCommand("git add", same)} in ${repoCwd}${soon}.`;
+  const one = changed.length === 1;
+  const staged = changed.filter((entry) => !entry.deleted).map((entry) => ` --cacheinfo ${entry.mode} ${entry.oid} ${quoted(entry.name)}`).join("");
+  const removed = changed.filter((entry) => entry.deleted).map((entry) => quoted(entry.name));
+  const command = commandFiles(changed.map((entry) => entry.name)) === null
+    ? "`git update-index --add --cacheinfo` with each one's mode, id and name"
+    : `\`git update-index --add${staged}${removed.length > 0 ? ` --force-remove -- ${removed.join(" ")}` : ""}\``;
+  return `${unstaged}${wait}${kept} ${andNames(changed.map((entry) => entry.name))} ${one ? "is" : "are"} untouched${kept ? " too" : ""}, ` +
+    `but ${one ? "it is" : "they are"} not the same as the version${one ? "" : "s"} you staged, so \`git add\` would stage ${one ? "the file" : "the files"} as ${one ? "it is" : "they are"} now; ` +
+    `to stage the version${one ? "" : "s"} you had staged instead, without changing ${one ? "the file" : "them"}, run ${command} in ${repoCwd}${soon}. Git said: ${gitSaid}`;
+}
+
+function gitPaths(repoCwd: string, args: string[]): Set<string> | null {
+  const diff = runGit(["diff", "--name-only", "-z", ...args], repoCwd);
+  if (!diff.ok) return null;
+  return new Set(diff.stdout.split("\0").filter(Boolean));
+}
+
+// What the checkout reports as changed but not committed, by path. A post-commit
+// hook that writes a file or edits one without staging it changes the person's
+// checkout, so the record names it too.
+function statusPaths(repoCwd: string): Map<string, string> | null {
+  const status = runGit(
+    ["status", "--porcelain=v1", "-z", "--untracked-files=all"],
+    repoCwd,
+  );
+  if (!status.ok) return null;
+  const fields = status.stdout.split("\0");
+  const entries = new Map<string, string>();
+  for (let at = 0; at < fields.length; at++) {
+    const field = fields[at];
+    if (field.length < 4) continue;
+    const code = field.slice(0, 2);
+    entries.set(field.slice(3), code);
+    // A rename or copy emits its original path as the next field.
+    if (code.startsWith("R") || code.startsWith("C")) at++;
+  }
+  return entries;
+}
+
+// A landing this tool staged earlier that the person's hook refused: finish it
+// instead of staging it again. git's squash message names the squashed tip;
+// the merge strategy keeps it in MERGE_HEAD.
+// ponytail: a HEAD moved underneath a kept SQUASH_MSG is not told apart; the
+// normal path then surfaces git's own dirty-index error.
+function stagedLandingOf(repoCwd: string, strategy: string, tip: string): boolean {
+  if (!/^[0-9a-f]{40,64}$/.test(tip)) return false;
+  if (strategy === "squash") {
+    const file = squashMessagePath(repoCwd);
+    if (file === null || !existsSync(file)) return false;
+    return new RegExp(`^commit ${tip}\\r?$`, "m").test(readFileSync(file, "utf-8"));
+  }
+  if (strategy === "merge") {
+    const head = runGit(["rev-parse", "-q", "--verify", "MERGE_HEAD"], repoCwd);
+    return head.ok && head.stdout.trim() === tip;
+  }
+  return false;
+}
+
+function squashMessagePath(repoCwd: string): string | null {
+  const path = runGit(["rev-parse", "--git-path", "SQUASH_MSG"], repoCwd);
+  return path.ok ? resolve(repoCwd, path.stdout.trim()) : null;
+}
+
+// The person's hook refused `git commit`. Say so in its own words, leave the
+// landing staged exactly as git left it, and name the plain next step.
+function refuseLanding(
+  slug: string,
+  repoCwd: string,
+  wtPath: string,
+  target: string,
+  strategy: string,
+  unit: string,
+  commit: GitResult,
+  tip: string,
+  notStagedAgain: string | null,
+): never {
+  const staged = runGit(["diff", "--cached", "--name-only", "-z"], repoCwd);
+  const beside = stagedBesideLanding(repoCwd, tip);
+  process.stdout.write(
+    `${JSON.stringify({
+      status: "commit-refused",
+      slug,
+      worktree_path: wtPath,
+      target,
+      strategy,
+      staged: staged.ok ? staged.stdout.split("\0").filter(Boolean) : [],
+      output: `${commit.stdout}${commit.stderr}`.trim(),
+      detail: `\`git commit\` refused the landing of Unit ${unit} in ${repoCwd}; the landing is still staged there.`,
+      next:
+        `Fix what it named (edit and \`git add\` in ${repoCwd}, or pass --message for a commit-message rule), ` +
+        "then run this same merge again: it finishes the staged landing. " +
+        (beside.length > 0 ? keepStagedOutSteps(unit, repoCwd, beside) : `To drop the staged landing instead: \`git reset --merge\` in ${repoCwd}.`) +
+        (notStagedAgain === null ? "" : ` ${notStagedAgain}`),
+    })}\n`,
+  );
+  process.exit(1);
+}
+
+// How git left an unmerged path, from its `git status` code: the target is
+// git's "us", the Unit's landing "them".
+function clashShape(code: string | undefined, target: string, unit: string): string | null {
+  switch (code) {
+    case "UU": return "changed on both sides";
+    case "AA": return "added on both sides";
+    case "DD": return "deleted on both sides";
+    case "DU": return `deleted on ${target}, changed by Unit ${unit}`;
+    case "UD": return `changed on ${target}, deleted by Unit ${unit}`;
+    case "AU": return `added on ${target}`;
+    case "UA": return `added by Unit ${unit}`;
+    default: return null;
+  }
+}
+
+// git could not merge files the target changed too. The landing stays staged
+// as git left it; settling them there and running the same merge again
+// finishes it (stagedLandingOf), and the agent may write exactly those files
+// while the batch is out (stagedLandingClashFiles).
+function refuseClash(
+  slug: string,
+  repoCwd: string,
+  wtPath: string,
+  target: string,
+  unit: string,
+  files: string[],
+  tip: string,
+  notStagedAgain: string | null,
+): never {
+  const one = files.length === 1;
+  const beside = stagedBesideLanding(repoCwd, tip);
+  const codes = statusPaths(repoCwd);
+  const shaped = files.map((file) => {
+    const shape = clashShape(codes?.get(file), target, unit);
+    return shape === null ? file : `${file} (${shape})`;
+  });
+  const where = one
+    ? shaped[0]
+    : files.length === 0
+      ? "the files `git status` lists as unmerged"
+      : `${countFiles(files)}: ${renderLandedPaths(shaped)}`;
+  // Both sides kept every file: combine them. Otherwise one may be dropped.
+  const bothKept = files.every((file) => ["UU", "AA"].includes(codes?.get(file) ?? ""));
+  process.stdout.write(
+    `${JSON.stringify({
+      status: "conflict",
+      slug,
+      worktree_path: wtPath,
+      conflict_files: files,
+      detail: `Unit ${unit}'s landing clashes with what is already on ${target}: it is staged in ${repoCwd}, and git could not merge ${where}.`,
+      next:
+        (bothKept
+          ? `Combine both sides in ${one ? "that file" : "those files"} and \`git add\` ${one ? "it" : "them"} in ${repoCwd}, `
+          : `\`git add\` ${one ? "that file" : "each of those files"} to keep or combine it, or \`git rm\` it to drop it, in ${repoCwd}, `) +
+        "then run this same merge again: it finishes the landing. " +
+        (beside.length > 0 ? keepStagedOutSteps(unit, repoCwd, beside) : `To drop the landing instead: \`git reset --merge\` in ${repoCwd}.`) +
+        (notStagedAgain === null ? "" : ` ${notStagedAgain}`),
+    })}\n`,
+  );
+  process.exit(1);
+}
+
+// git would not start the landing because files it changes hold changes not
+// committed in the checkout (an AI-DLC update to .gitignore the person has not
+// committed, say). Name them and the step; any other failure keeps git's words.
+function refuseUncommittedInTheWay(
+  slug: string,
+  repoCwd: string,
+  mergeTarget: string,
+  statusBefore: Map<string, string> | null,
+  unit: string,
+  strategy: string,
+  tip: string,
+  notStagedAgain: string | null = null,
+): void {
+  if (statusBefore === null || statusBefore.size === 0 || stagedLandingOf(repoCwd, strategy, tip)) return;
+  const landing = gitPaths(repoCwd, [`HEAD...${mergeTarget}`]);
+  if (landing === null) return;
+  refuseInTheWay(slug, repoCwd, unit, [...landing].filter((path) => statusBefore.has(path)).sort(), notStagedAgain);
+}
+
+function refuseInTheWay(slug: string, repoCwd: string, unit: string, inTheWay: string[], notStagedAgain: string | null = null): void {
+  if (inTheWay.length === 0) return;
+  const which = inTheWay.length === 1
+    ? `${inTheWay[0]}, which has changes not committed in ${repoCwd}`
+    : `${countFiles(inTheWay)} that have changes not committed in ${repoCwd} (${renderLandedPaths(inTheWay)})`;
+  errorWithSlug(
+    slug,
+    `Unit ${unit}'s landing changes ${which}, so git did not start it and nothing in the checkout changed. ` +
+      `Commit those changes in ${repoCwd}, then run this same merge again.` +
+      (notStagedAgain === null ? "" : ` ${notStagedAgain}`),
+  );
+}
+
+function combinedLine(unit: string, combined: readonly string[], target: string): string {
+  return combined.length === 1
+    ? `Landed Unit ${unit} with ${combined[0]} settled by hand against what was already on ${target}.`
+    : `Landed Unit ${unit} with ${countFiles(combined)} settled by hand against what was already on ${target}: ${renderLandedPaths(combined)}.`;
+}
+
+// How the person sees what was settled by hand and undoes the landing, run from
+// the project: `git -C <repo>` for a Unit in another repository, the files by
+// their path there. A merge commit reverts against the branch it landed on.
+// The files are left out when one cannot be quoted for every shell or the line
+// names fewer than all of them; the commit alone still shows them. A repository
+// whose name no quoting passes whole gets no commands at all.
+function landingWayBack(
+  sha: string, files: readonly string[], repo: string | null, mergeCommit: boolean, shows = "shows how",
+): string | null {
+  const short = sha.slice(0, 12);
+  const where = repo ? quoted(repo) : "";
+  if (where === null) return null;
+  const git = where ? `git -C ${where} ` : "git ";
+  const named = files.map((file) => quoted(file));
+  const paths = named.length <= LANDED_PATHS_NAMED && named.every((file) => file !== null) ? ` -- ${named.join(" ")}` : "";
+  return `\`${git}show ${short}${paths}\` ${shows}, and \`${git}revert ${mergeCommit ? "-m 1 " : ""}${short}\` undoes the landing.`;
+}
+
+// Of the files settled by hand (`paths`, in the Unit's repository), those whose
+// change the person made on main is gone: the record names the file as theirs
+// (under strict a file they asked to change, under relaxed or off one a kept
+// row of this attempt names), the landing commit holds the Source Commit's
+// object for it, and a commit main took since the Unit's base touches it that
+// no landing of this attempt made. The two commits are compared, not the
+// listings landedDifferences compares, since the line's commands speak about
+// the commit. None when git or the record cannot tell.
+function settledOverTheirChange(
+  pd: string, record: BoundConvergedSourceRecord, repoCwd: string, landed: string, priorHead: string,
+  paths: readonly string[], repo: string | null, selection: { intent?: string; space?: string },
+): string[] {
+  try {
+    const kept = guardPolicyAcceptsChanges(pd, undefined, { selection }) ? keptInAttempt(pd, record, selection.intent, selection.space) : null;
+    const asked = mainCheckoutChangeAskedKey(kept === null ? mainCheckoutChangesAsked(pd, selection) : null);
+    const theirs = paths.filter((path) => (kept === null ? asked(`${repo ?? ""}\0${path}`) : kept.has(repo ? `${repo}/${path}` : path)));
+    if (theirs.length === 0) return [];
+    const differs = gitPaths(repoCwd, ["--no-renames", record.commit, landed]);
+    const base = runGit(["merge-base", priorHead, record.commit], repoCwd);
+    if (differs === null || !base.ok) return [];
+    const landings = new Set(readAuditShardEvents(pd, selection.intent, selection.space).filter((row) =>
+      row.event === "SWARM_SOURCE_MERGED" && auditBlockField(row.block, "Stage") === record.stage &&
+      auditBlockField(row.block, "Run floor") === record.floor).map((row) => auditBlockField(row.block, "Merge commit")));
+    return theirs.filter((path) => {
+      if (differs.has(path) || !runGit(["cat-file", "-e", `${landed}:${path}`], repoCwd).ok) return false;
+      const touched = runGit(["--literal-pathspecs", "rev-list", "--first-parent", `${base.stdout.trim()}..${priorHead}`, "--", path], repoCwd);
+      return touched.ok && touched.stdout.split(/\r?\n/).some((sha) => sha !== "" && !landings.has(sha));
+    });
+  } catch {
+    return [];
+  }
+}
+
+// The person's words for the files settled by hand whose change is gone, with
+// the way back; null when the line cannot name them all with commands that
+// work (more than a line names, a name no shell quoting passes).
+function changeGoneLine(unit: string, names: readonly string[], paths: readonly string[], sha: string, repo: string | null): string | null {
+  if (paths.length > LANDED_PATHS_NAMED || paths.some((path) => quoted(path) === null)) return null;
+  const wayBack = landingWayBack(sha, paths, repo, false, "shows what changed");
+  const one = names.length === 1;
+  return wayBack === null
+    ? null
+    : `Only ${unit}'s version of ${andNames(names)} was kept, so the change${one ? "" : "s"} you made there ${one ? "is" : "are"} gone. ${wayBack}`;
+}
+
+function assertLandedOnTop(
   slug: string,
   repoCwd: string,
   priorHead: string,
-  commitSha: string,
-  expectedTree: string,
-  expectedSecondParent: string | null | undefined,
+  landedHead: string,
+  unit: string,
 ): void {
-  const parent = runGit(["rev-parse", `${commitSha}^1`], repoCwd);
-  const tree = runGit(["rev-parse", `${commitSha}^{tree}`], repoCwd);
-  const secondParent = runGit(["rev-parse", `${commitSha}^2`], repoCwd);
-  const secondParentMatches =
-    expectedSecondParent === undefined ||
-    (expectedSecondParent === null
-      ? !secondParent.ok
-      : secondParent.ok &&
-        secondParent.stdout.trim() === expectedSecondParent);
-  if (
-    !parent.ok ||
-    parent.stdout.trim() !== priorHead ||
-    !tree.ok ||
-    tree.stdout.trim() !== expectedTree ||
-    !secondParentMatches
-  ) {
+  const descends = runGit(["merge-base", "--is-ancestor", priorHead, landedHead], repoCwd);
+  if (landedHead === "" || landedHead === priorHead || !descends.ok) {
     errorWithSlug(
       slug,
-      `[merge-succeeded:${commitSha}] unexpected commit or tree change landed during the source merge; no SWARM_SOURCE_MERGED authority was emitted. Do not retry this merge. Preserve the worktree and restart the stage attempt.`,
+      `the target branch moved while landing Unit ${unit}: expected a descendant of ${priorHead}, found ${landedHead || "nothing"}; nothing was recorded. Check the branch and run the merge again.`,
     );
   }
 }
 
-function renderSourcePathKeys(keys: Iterable<string>): string {
-  return [...keys]
-    .sort()
-    .slice(0, 10)
-    .map((key) => {
-      const separator = key.indexOf("\0");
-      const repo = separator === -1 ? "" : key.slice(0, separator);
-      const path = separator === -1 ? key : key.slice(separator + 1);
-      return repo ? `${repo}/${path}` : path;
-    })
-    .join(", ");
+interface LandedDifferences {
+  /** Paths whose landed bytes differ from the reviewed worktree's. */
+  changed: string[];
+  /** Every changed path was re-staged before the one landed commit: a pre-commit hook. */
+  byPreCommit: boolean;
+  /** Paths git three-way merged through a driver the person configured, by driver name. */
+  drivers: Map<string, string[]>;
+}
+
+// What landed that the reviewer did not see. The person's hooks, filters and
+// merge drivers are their own git: a difference is recorded and said once,
+// never refused. Paths both sides changed were merged by git itself, so only a
+// configured driver is reported for them.
+function landedDifferences(
+  repoCwd: string,
+  wtPath: string,
+  repo: string | null,
+  reviewedCommit: string,
+  priorHead: string,
+  landedHead: string,
+  stagedTree: string,
+  landedListing: ReadonlyMap<string, string>,
+  statusBefore: ReadonlyMap<string, string> | null,
+  ownStaged: ReadonlySet<string>,
+): LandedDifferences {
+  const none: LandedDifferences = { changed: [], byPreCommit: false, drivers: new Map() };
+  const shown = (path: string): string => (repo ? `${repo}/${path}` : path);
+  const base = runGit(["merge-base", priorHead, reviewedCommit], repoCwd);
+  const baseCommit = base.ok ? base.stdout.trim() : "";
+  const unitPaths = baseCommit ? gitPaths(repoCwd, [baseCommit, reviewedCommit]) : null;
+  const mainPaths = baseCommit ? gitPaths(repoCwd, [baseCommit, priorHead]) : null;
+  const landingPaths = gitPaths(repoCwd, [priorHead, landedHead]);
+  const reviewed = workspaceSourceState(wtPath);
+  if (unitPaths === null || mainPaths === null || landingPaths === null || reviewed === null) return none;
+  const merged = new Set([...unitPaths].filter((path) => mainPaths.has(path)));
+  const changedPaths = [...new Set([...unitPaths, ...landingPaths])]
+    .filter((path) => !merged.has(path))
+    .filter((path) => !sourceListingEntriesEqual(
+      reviewed.listing.get(`\0${path}`),
+      landedListing.get(`${repo ?? ""}\0${path}`),
+    ))
+    .sort();
+  // Anything the landing left uncommitted in the checkout: new since the merge
+  // started, or reported differently than it was. The person's own work in
+  // progress was already there, so it is not attributed to their hooks (a file
+  // they staged reads differently only if it could not be staged again), and
+  // AI-DLC's own records are not application source.
+  const statusAfter = statusPaths(repoCwd);
+  const leftBehind: string[] = [];
+  if (statusBefore !== null && statusAfter !== null) {
+    for (const [path, code] of statusAfter) {
+      if (statusBefore.get(path) === code || ownStaged.has(path)) continue;
+      if (workspaceSourcePathIsExcluded(repoCwd, path) === true) continue;
+      leftBehind.push(path);
+    }
+  }
+  const allChanged = [...new Set([...changedPaths, ...leftBehind])].sort();
+  const parent = runGit(["rev-parse", `${landedHead}^`], repoCwd);
+  const hookStaged = stagedTree ? gitPaths(repoCwd, [stagedTree, `${landedHead}^{tree}`]) : null;
+  // A pre-commit hook stages what it changes, so a landing that left something
+  // uncommitted is not one.
+  const byPreCommit = changedPaths.length > 0 && leftBehind.length === 0 &&
+    parent.ok && parent.stdout.trim() === priorHead &&
+    hookStaged !== null && changedPaths.every((path) => hookStaged.has(path));
+  const drivers = new Map<string, string[]>();
+  if (merged.size > 0) {
+    const attrs = runGit(["check-attr", "-z", "merge", "--", ...[...merged].sort()], repoCwd);
+    const fields = attrs.ok ? attrs.stdout.split("\0") : [];
+    for (let at = 0; at + 2 < fields.length; at += 3) {
+      const path = fields[at];
+      const driver = fields[at + 2];
+      if (["unspecified", "unset", "set"].includes(driver)) continue;
+      if (!runGit(["config", "--get", `merge.${driver}.driver`], repoCwd).ok) continue;
+      drivers.set(driver, [...(drivers.get(driver) ?? []), shown(path)]);
+    }
+  }
+  return { changed: allChanged.map(shown), byPreCommit, drivers };
+}
+
+function countFiles(paths: readonly string[]): string {
+  return `${paths.length} ${paths.length === 1 ? "file" : "files"}`;
+}
+
+const LANDED_PATHS_NAMED = 20;
+
+// Names joined with ", ", never cut: the landing's Landed changes holds them
+// all, since the batch check under strict counts a file as checked only where
+// that field names it (snapshot in aidlc-swarm-checkpoints.ts splits it on
+// ", "). renderLandedPaths joins the names it shows the same way.
+function landedPathsField(paths: readonly string[]): string {
+  return paths.join(", ");
+}
+
+function renderLandedPaths(paths: readonly string[]): string {
+  const shown = paths.slice(0, LANDED_PATHS_NAMED);
+  const more = paths.length - shown.length;
+  return more > 0 ? `${landedPathsField(shown)} +${more} more` : landedPathsField(shown);
+}
+
+function landedChangeLine(
+  unit: string,
+  changed: readonly string[],
+  resumed: boolean,
+  byPreCommit: boolean,
+): string {
+  const files = countFiles(changed);
+  const list = renderLandedPaths(changed);
+  if (resumed) return `Landed Unit ${unit} with ${files} changed since your hook refused it: ${list}.`;
+  if (byPreCommit) return `Your pre-commit hook changed ${files} while landing Unit ${unit}: ${list}.`;
+  return `Your git hooks or filters changed ${files} while landing Unit ${unit}: ${list}.`;
 }
 
 interface MergedSwarmAuthority {
@@ -2290,90 +3274,6 @@ function reconcileMergedSwarmCleanup(
   return true;
 }
 
-function refuseConfiguredMergeDrivers(
-  slug: string,
-  repoCwd: string,
-  record: ConvergedSourceRecord | null,
-): void {
-  if (
-    record?.kind !== "bound" ||
-    process.env.AIDLC_SKIP_SOURCE_FRESHNESS === "1"
-  ) {
-    return;
-  }
-  const configured = runGit(
-    [
-      "config",
-      "-z",
-      "--name-only",
-      "--get-regexp",
-      "^merge\\..*\\.driver$",
-    ],
-    repoCwd,
-  );
-  if (!configured.ok && configured.code === 1) return;
-  if (!configured.ok) {
-    errorWithSlug(
-      slug,
-      "refusing to merge: cannot inspect effective repository merge-driver configuration",
-    );
-  }
-  const keys = [
-    ...new Set(
-      configured.stdout
-        .split("\0")
-        .map((key) => key.trim())
-        .filter(Boolean),
-    ),
-  ].sort();
-  errorWithSlug(
-    slug,
-    `refusing to merge: repository merge-driver configuration is present (${keys.join(", ")}); remove the merge.<name>.driver configuration, or retry with AIDLC_SKIP_SOURCE_FRESHNESS=1`,
-  );
-}
-
-function refuseConfiguredCheckoutFilters(
-  slug: string,
-  repoCwd: string,
-  record: ConvergedSourceRecord | null,
-): void {
-  if (
-    record?.kind !== "bound" ||
-    process.env.AIDLC_SKIP_SOURCE_FRESHNESS === "1"
-  ) {
-    return;
-  }
-  const configured = runGit(
-    [
-      "config",
-      "-z",
-      "--name-only",
-      "--get-regexp",
-      "^filter\\..*\\.(smudge|process)$",
-    ],
-    repoCwd,
-  );
-  if (!configured.ok && configured.code === 1) return;
-  if (!configured.ok) {
-    errorWithSlug(
-      slug,
-      "refusing to merge: cannot inspect effective repository checkout-filter configuration",
-    );
-  }
-  const keys = [
-    ...new Set(
-      configured.stdout
-        .split("\0")
-        .map((key) => key.trim())
-        .filter(Boolean),
-    ),
-  ].sort();
-  errorWithSlug(
-    slug,
-    `refusing to merge: repository checkout-filter configuration is present (${keys.join(", ")}); remove the filter.<name>.smudge/process configuration, or retry with AIDLC_SKIP_SOURCE_FRESHNESS=1`,
-  );
-}
-
 function handleMerge(args: string[]): void {
   const flags = parseFlags(args);
   const slug = validateSlug(flags.slug);
@@ -2383,16 +3283,29 @@ function handleMerge(args: string[]): void {
 
   const pd = resolveProjectDir(projectDir);
   const selection = resolveWorkflowSelection(pd, { intent: flags.intent, space: flags.space });
+  // An archived workflow's Bolt work stays on disk as it is, and lands nowhere
+  // until the person brings the workflow back.
+  if (selection.intent !== null) {
+    let parentState = "";
+    try {
+      parentState = readStateFile(pd, selection.intent, selection.space);
+    } catch {
+      // No parent state to read: the checks below decide.
+    }
+    if (getField(parentState, "Status") === "Archived") {
+      errorWithSlug(
+        slug,
+        "Cannot merge a Bolt for an Archived workflow. Bring it back first with " +
+          `\`${entrySkillInvocation()} intent unarchive ${selection.intent}\`.`,
+      );
+    }
+  }
   const identity = resolveCommandBoltIdentity(pd, slug, selection);
   if (selection.intent !== null) flags.intent = selection.intent;
   flags.space = selection.space;
   const recorded = recordedWorktreeSelector(identity);
-  if (
-    flags.repo === undefined &&
-    typeof recorded?.repoSelector === "string"
-  ) {
-    flags.repo = recorded.repoSelector;
-  }
+  const repo = landingRepo(flags.repo, recorded);
+  if (repo !== undefined) flags.repo = repo;
   const worktreeIdentity = currentSwarmWorktreeIdentity(identity);
   const cleanupAuthority =
     worktreeIdentity === null
@@ -2410,7 +3323,7 @@ function handleMerge(args: string[]): void {
       flags.repo = cleanupAuthority.repo;
     }
   }
-  // P7: anchor every git op to the target sibling repo. The merge runs IN that
+  // Anchor every git op to the target sibling repo. The merge runs IN that
   // repo's main checkout (squash/merge/ff/commit/worktree-remove/branch-D); the
   // rebase still runs in the worktree (wtPath). Legacy single-repo → repoCwd=pd.
   const repoTarget = resolveRepoTarget(pd, flags, slug);
@@ -2464,13 +3377,24 @@ function handleMerge(args: string[]): void {
       "cannot resolve the Bolt worktree source role from its metadata",
     );
   }
+  const landingTip = sourceRecord?.kind === "bound"
+    ? sourceRecord.commit
+    : runGit(["rev-parse", `${branchName}^{commit}`], repoCwd).stdout.trim();
+  const resuming = stagedLandingOf(repoCwd, strategy, landingTip);
   const aggregateBefore = assertAggregateSourceBeforeMerge(
     pd,
     slug,
     sourceRecord,
     flags.intent,
     flags.space,
+    resuming,
   );
+  // Refuse before anything lands when cleanup would have to keep the
+  // worktree for a submodule copy; the same check runs again at cleanup.
+  const submoduleBlocker = boltSubmoduleCopies(repoCwd, wtPath, []);
+  if (submoduleBlocker !== null) {
+    errorWithSlug(slug, `refusing to merge: ${submoduleBlocker}`);
+  }
   if (sourceRecord?.kind === "bound" && strategy === "rebase") {
     errorWithSlug(
       slug,
@@ -2505,9 +3429,6 @@ function handleMerge(args: string[]): void {
       );
     }
   }
-  refuseConfiguredMergeDrivers(slug, repoCwd, sourceRecord);
-  refuseConfiguredCheckoutFilters(slug, repoCwd, sourceRecord);
-
   // Rebase requires a remote for <target>. The remote-existence check is
   // a pre-audit guard (no state change). The actual `git fetch` is post-
   // audit because fetch mutates remote-tracking refs — running it before
@@ -2564,115 +3485,142 @@ function handleMerge(args: string[]): void {
   }
 
   let commitSha = "";
+  let noCommit = false;
+  let stagedTree = "";
   const priorTargetHead = currentSha(repoCwd);
-  const disabledHooksPath = join(
-    tmpdir(),
-    `aidlc-disabled-hooks-${process.pid}-${randomUUID()}`,
-  ).replaceAll("\\", "/");
-  const mutationArgs = (args: string[]): string[] =>
-    sourceRecord?.kind === "bound"
-      ? ["-c", `core.hooksPath=${disabledHooksPath}`, ...args]
-      : args;
+  const statusBefore = statusPaths(repoCwd);
+  const landingUnit = sourceRecord?.unit ?? convergedUnitName(pd, slug, flags.intent, flags.space);
   // conflictCwd records which checkout the conflicting state lives in:
   // squash/merge run in the target repo's main checkout (cwd = repoCwd), rebase
   // runs in the worktree (cwd = wtPath). For conflict-file enumeration, we query
   // `git diff --name-only --diff-filter=U` in the SAME cwd so the index reflects
-  // the real conflict. (P7: repoCwd is the sibling repo, or the projectDir for a
-  // legacy single-repo intent — squash/merge default to it now, not the caller's cwd.)
+  // the real conflict. (repoCwd is the sibling repo, or the projectDir for a
+  // legacy single-repo intent - squash/merge default to it.)
   let conflictCwd: string | undefined = repoCwd;
   let conflictHit = false;
+  // Files combined by hand after this landing clashed, run again to finish it.
+  let combined: string[] = [];
+  // Files the person staged themselves stay out of the landing. One the Unit
+  // changes too either lands with it byte for byte (git carries it on a
+  // fast-forward) or stops the landing before anything changes; with the
+  // Unit's paths unknown the landing commits what the checkout has staged.
+  const staged = resuming || strategy === "rebase" ? [] : stagedEntries(repoCwd) ?? [];
+  const unitPaths = staged.length === 0 || staged.some((entry) => entry.unmerged) ? null : unitChangedPaths(repoCwd, mergeTarget);
+  const theirs = unitPaths === null ? [] : staged.filter((entry) => !unitPaths.has(entry.key));
+  // git's words when the person's staged files could not be staged again, and
+  // what a hook staged that the checkout's index could not take yet.
+  let notBack: string | null = null;
+  const unsynced: Unsynced = { records: [], names: [], gitSaid: "" };
+  const merge = (args: string[]): GitResult => {
+    if (unitPaths === null || theirs.length === 0 ||
+      (strategy === "squash" && runGit(["merge-base", "--is-ancestor", "HEAD", mergeTarget], repoCwd).ok)) {
+      return runGit(args, repoCwd);
+    }
+    const inTheWay = staged.filter((entry) => unitPaths.has(entry.key)).map((entry) => entry.name);
+    if (inTheWay.length > 0) {
+      const alsoChanged = [...(statusBefore?.keys() ?? [])].filter((path) => unitPaths.has(Buffer.from(path).toString("latin1")));
+      refuseInTheWay(slug, repoCwd, landingUnit, [...new Set([...inTheWay, ...alsoChanged])].sort());
+    }
+    const around = mergeAroundStaged(repoCwd, theirs, args);
+    notBack = around.notBack;
+    return around.merge;
+  };
+  // Said once, after one more try to stage them again.
+  const notStagedAgain = (stopped: boolean): string | null => {
+    if (unsynced.records.length > 0 && writeIndexEntries(repoCwd, Buffer.concat(unsynced.records), 0) === null) {
+      Object.assign(unsynced, { records: [], names: [] });
+    }
+    if (notBack !== null && writeIndexEntries(repoCwd, Buffer.concat(theirs.map((entry) => entry.staged)), 0) === null) notBack = null;
+    const hooked = unsynced.names.length === 0 ? null : hookChangeNotStagedLine(landingUnit, repoCwd, unsynced.names, stopped, notBack !== null);
+    if (notBack === null) return hooked === null ? null : `${hooked} Git said: ${unsynced.gitSaid}`;
+    const line = notStagedAgainLine(landingUnit, repoCwd, theirs, statusBefore, notBack, stopped);
+    return hooked === null ? line : line.replace(" Git said: ", () => ` ${hooked} Git said: `);
+  };
+  const withNotice = (text: string) => {
+    const line = notStagedAgain(false);
+    return line === null ? text : `${text} ${line}`;
+  };
+  const commit = (landing: LandingIndex | null, commitMessage: string) =>
+    landing === null ? runGit(["commit", "-m", commitMessage], repoCwd) : commitLanding(repoCwd, landing, theirs, commitMessage, unsynced);
   switch (strategy) {
     case "squash": {
-      const m = runGit(
-        mutationArgs(["merge", "--squash", "--no-verify", mergeTarget]),
-        repoCwd,
-      );
-      if (!m.ok) {
-        if (isConflict(m)) {
-          conflictHit = true;
-          break;
+      if (!resuming) {
+        const m = merge(["merge", "--squash", mergeTarget]);
+        if (!m.ok) {
+          if (isConflict(m)) {
+            conflictHit = true;
+            break;
+          }
+          refuseUncommittedInTheWay(slug, repoCwd, mergeTarget, statusBefore, landingUnit, strategy, landingTip, notStagedAgain(false));
+          errorWithSlug(
+            slug,
+            withNotice(`git merge --squash failed: ${m.stderr.trim() || `exit ${m.code}`}`)
+          );
         }
-        errorWithSlug(
-          slug,
-          `git merge --squash failed: ${m.stderr.trim() || `exit ${m.code}`}`
-        );
+      } else if (listConflictFiles(repoCwd).length > 0) {
+        conflictHit = true;
+        break;
       }
-      const expectedTree = stagedTreeOid(repoCwd);
-      if (expectedTree === null) {
-        errorWithSlug(slug, "cannot resolve the staged squash merge tree");
+      if (resuming) combined = combinedSinceMerge(repoCwd);
+      const targetTree = runGit(["rev-parse", "--verify", "-q", `${priorTargetHead}^{tree}`], repoCwd).stdout.trim();
+      const c = withLandingIndex(repoCwd, theirs, (landing) => {
+        const tree = landing?.tree ?? stagedTreeOid(repoCwd);
+        if (tree === null) errorWithSlug(slug, "cannot resolve the staged squash merge tree");
+        stagedTree = tree;
+        return stagedTree === targetTree ? null : commit(landing, message);
+      });
+      // The target already holds all the landing brings (a Unit already green on
+      // a loop-back replay, or one that changed no source): git has nothing to
+      // commit, so the Unit lands on the commit the target is at. git's squash
+      // message for it goes, as a finished commit removes it.
+      if (c === null) {
+        const squashMessage = stagedLandingOf(repoCwd, strategy, landingTip) ? squashMessagePath(repoCwd) : null;
+        try {
+          if (squashMessage !== null) rmSync(squashMessage, { force: true });
+        } catch {
+          // Left as git wrote it: the landing stands, and the next commit clears it.
+        }
+        commitSha = priorTargetHead;
+        noCommit = true;
+        break;
       }
-      const c = runGit(
-        mutationArgs(["commit", "--no-verify", "-m", message]),
-        repoCwd,
-      );
       if (!c.ok) {
-        errorWithSlug(
-          slug,
-          `git commit failed: ${c.stderr.trim() || `exit ${c.code}`}`
-        );
+        refuseLanding(slug, repoCwd, wtPath, flags.target, strategy, landingUnit, c, mergeTarget, notStagedAgain(true));
       }
       commitSha = currentSha(repoCwd);
-      assertLandedMergeCommit(
-        slug,
-        repoCwd,
-        priorTargetHead,
-        commitSha,
-        expectedTree,
-        null,
-      );
+      assertLandedOnTop(slug, repoCwd, priorTargetHead, commitSha, landingUnit);
       break;
     }
     case "merge": {
-      const m = runGit(
-        mutationArgs([
-          "merge",
-          "--no-ff",
-          "--no-commit",
-          "--no-verify",
-          mergeTarget,
-        ]),
-        repoCwd,
-      );
-      if (!m.ok) {
-        if (isConflict(m)) {
-          conflictHit = true;
-          break;
+      if (!resuming) {
+        const m = merge(["merge", "--no-ff", "--no-commit", mergeTarget]);
+        if (!m.ok) {
+          if (isConflict(m)) {
+            conflictHit = true;
+            break;
+          }
+          refuseUncommittedInTheWay(slug, repoCwd, mergeTarget, statusBefore, landingUnit, strategy, landingTip, notStagedAgain(false));
+          errorWithSlug(
+            slug,
+            withNotice(`git merge --no-ff failed: ${m.stderr.trim() || `exit ${m.code}`}`)
+          );
         }
-        errorWithSlug(
-          slug,
-          `git merge --no-ff failed: ${m.stderr.trim() || `exit ${m.code}`}`
-        );
+      } else if (listConflictFiles(repoCwd).length > 0) {
+        conflictHit = true;
+        break;
       }
-      const expectedTree = stagedTreeOid(repoCwd);
-      if (expectedTree === null) {
-        errorWithSlug(slug, "cannot resolve the staged merge tree");
-      }
-      const c = runGit(
-        mutationArgs([
-          "commit",
-          "--no-verify",
-          "-m",
-          `Merge bolt ${slug}`,
-        ]),
-        repoCwd,
-      );
+      if (resuming) combined = combinedSinceMerge(repoCwd);
+      const c = withLandingIndex(repoCwd, theirs, (landing) => {
+        const tree = landing?.tree ?? stagedTreeOid(repoCwd);
+        if (tree === null) errorWithSlug(slug, "cannot resolve the staged merge tree");
+        stagedTree = tree;
+        return commit(landing, flags.message ?? `Merge bolt ${slug}`);
+      });
       if (!c.ok) {
-        errorWithSlug(
-          slug,
-          `git commit failed: ${c.stderr.trim() || `exit ${c.code}`}`,
-        );
+        refuseLanding(slug, repoCwd, wtPath, flags.target, strategy, landingUnit, c, mergeTarget, notStagedAgain(true));
       }
       commitSha = currentSha(repoCwd);
-      assertLandedMergeCommit(
-        slug,
-        repoCwd,
-        priorTargetHead,
-        commitSha,
-        expectedTree,
-        sourceRecord?.kind === "bound"
-          ? sourceRecord.commit
-          : undefined,
-      );
+      assertLandedOnTop(slug, repoCwd, priorTargetHead, commitSha, landingUnit);
       break;
     }
     case "rebase": {
@@ -2707,6 +3655,7 @@ function handleMerge(args: string[]): void {
 
   if (conflictHit) {
     const files = listConflictFiles(conflictCwd);
+    if (conflictCwd === repoCwd) refuseClash(slug, repoCwd, wtPath, flags.target, landingUnit, files, mergeTarget, notStagedAgain(true));
     process.stdout.write(
       `${JSON.stringify({
         status: "conflict",
@@ -2719,14 +3668,17 @@ function handleMerge(args: string[]): void {
     process.exit(1);
   }
 
-  // Cleanup: remove worktree + delete branch. The merge commit at
-  // <commitSha> is now permanent on <target> — failures here leave an
-  // orphan worktree directory and/or branch but DO NOT roll back the
-  // merge. Tag the error message with [merge-succeeded:<sha>] so the
-  // ERROR_LOGGED row carries enough state for doctor to tell
-  // "merge failed entirely" from "merge landed, cleanup orphan remains"
-  // — these need different recovery actions.
+  // Cleanup: remove worktree + delete branch. The landing at <commitSha> (the
+  // commit the target was at, when there was nothing to commit) is now
+  // permanent on <target>: failures here leave an orphan worktree directory
+  // and/or branch but DO NOT roll back the merge. Tag the error message with
+  // [merge-succeeded:<sha>] so the ERROR_LOGGED row carries enough state for
+  // doctor to tell "merge failed entirely" from "merge landed, cleanup orphan
+  // remains": these need different recovery actions.
   const cleanupTag = `[merge-succeeded:${commitSha}]`;
+  const landingNotices: string[] = [];
+  const unstaged = notStagedAgain(false);
+  if (unstaged !== null) landingNotices.push(unstaged);
   if (sourceRecord?.kind === "bound") {
     const aggregateAfter = workspaceSourceState(pd, flags.intent, flags.space);
     if (aggregateBefore === null || aggregateAfter === null) {
@@ -2735,42 +3687,77 @@ function handleMerge(args: string[]): void {
         `${cleanupTag} cannot bind the post-merge main-checkout source aggregate; worktree and retained source commit preserved`,
       );
     }
-    const priorCommittedRepo = gitCommitSourceListing(
-      repoCwd,
-      priorTargetHead,
-      repoTarget.repo === null,
-    );
-    const landedCommittedRepo = gitCommitSourceListing(
-      repoCwd,
-      commitSha,
-      repoTarget.repo === null,
-    );
-    if (priorCommittedRepo === null || landedCommittedRepo === null) {
-      errorWithSlug(
-        slug,
-        `${cleanupTag} cannot reconstruct the committed source delta; no SWARM_SOURCE_MERGED authority was emitted. Do not retry this merge. Preserve the worktree and restart the stage attempt.`,
+    // Named the way landedDifferences names every landed path: with its repository.
+    const named = (path: string) => (repoTarget.repo ? `${repoTarget.repo}/${path}` : path);
+    const settled = combined.map(named);
+    // The landing says the person's change is gone in the files settled by hand
+    // where it is, naming only those.
+    const goneFiles = combined.length === 0 || noCommit || strategy !== "squash"
+      ? []
+      : settledOverTheirChange(
+        pd, sourceRecord, repoCwd, commitSha, priorTargetHead, combined, repoTarget.repo, { intent: flags.intent, space: flags.space },
       );
-    }
-    const expectedAfter = expectedAggregateAfterCommit(
-      aggregateBefore.state.listing,
-      priorCommittedRepo,
-      landedCommittedRepo,
+    const gone = goneFiles.length === 0 ? null : changeGoneLine(sourceRecord.unit, goneFiles.map(named), goneFiles, commitSha, repoTarget.repo);
+    // Their change there was not kept: the line that says it was names the rest.
+    const goneNames = gone === null ? [] : goneFiles.map(named);
+    const keptPaths = aggregateBefore.keptPaths;
+    const keptRest = keptPaths?.some((path) => goneNames.includes(path))
+      ? keptPaths.filter((path) => !goneNames.includes(path))
+      : null;
+    const keptLine = keptRest === null ? aggregateBefore.kept : keptRest.length > 0 ? keptChangeLine(sourceRecord.unit, keptRest, false) : undefined;
+    if (keptLine) landingNotices.push(keptLine);
+    const landed = landedDifferences(
+      repoCwd,
+      wtPath,
       repoTarget.repo,
+      sourceRecord.commit,
+      priorTargetHead,
+      commitSha,
+      stagedTree,
+      aggregateAfter.listing,
+      statusBefore,
+      new Set(theirs.map((entry) => entry.name)),
     );
-    const mismatchedEntries = [
-      ...changedSourceListingKeys(expectedAfter, aggregateAfter.listing),
-    ];
-    if (mismatchedEntries.length > 0) {
-      errorWithSlug(
-        slug,
-        `${cleanupTag} post-merge source does not match landed merge commit ${commitSha} (${renderSourcePathKeys(mismatchedEntries) || "unknown paths"}); no SWARM_SOURCE_MERGED authority was emitted. Do not retry this merge. Preserve the worktree and restart the stage attempt.`,
+    if (landed.changed.length > 0) {
+      landingNotices.push(
+        landedChangeLine(sourceRecord.unit, landed.changed, resuming && combined.length === 0, landed.byPreCommit),
       );
     }
-    if (currentSha(repoCwd) !== commitSha) {
-      errorWithSlug(
-        slug,
-        `${cleanupTag} target HEAD changed after the source merge result was verified; no SWARM_SOURCE_MERGED authority was emitted. Do not retry this merge. Preserve the worktree and restart the stage attempt.`,
+    if (settled.length > 0) {
+      // Under Continue automatically the agent approves the batch itself and
+      // goes on, so the line, with the commit and the way back, waits for the
+      // reply the person reads; a gated run's merge says it as before.
+      let granted = false;
+      try {
+        granted = autonomyGrantedOnRecord(pd, readStateFile(pd, flags.intent, flags.space), flags.intent, flags.space);
+      } catch {
+        // The landing is done: an unreadable record only says the line as before.
+      }
+      const line = combinedLine(sourceRecord.unit, settled, flags.target);
+      // With no commit made, commitSha is another landing's or the person's own.
+      // The line on their change carries the way back itself, in either run.
+      const wayBack = gone ?? (granted && !noCommit ? landingWayBack(commitSha, combined, repoTarget.repo, strategy === "merge") : null);
+      const said = wayBack ? `${line} ${wayBack}` : line;
+      // Where the host draws it, the next gate's box or the turn's end shows it (markedLinesMessage).
+      const kept = granted && selection.sessionId !== null &&
+        addPendingPersonLines(pd, selection.sessionId, [said], { forReply: true, tool: true });
+      if (!kept) landingNotices.push(said);
+    }
+    const landedChanges = [...new Set([...landed.changed, ...settled])].sort();
+    for (const [driver, paths] of landed.drivers) {
+      landingNotices.push(
+        `Your merge driver ${driver} merged ${countFiles(paths)} while landing Unit ${sourceRecord.unit}: ${renderLandedPaths(paths)}.`,
       );
+    }
+    const driverMerged = [...landed.drivers.values()].flat().sort();
+    // The listing this landing left, so the next landing and the stage's
+    // completion can tell an AI-DLC update from a change to source. Without it
+    // they compare fingerprints, so a failed write never fails the landing.
+    let listing: string | undefined;
+    try {
+      listing = writeBaselineSourceSnapshot(pd, sourceRecord.stage, aggregateAfter.listing, flags.intent, flags.space);
+    } catch {
+      listing = undefined;
     }
     try {
       emitAudit(
@@ -2783,9 +3770,19 @@ function handleMerge(args: string[]): void {
           "Run floor": sourceRecord.floor,
           "Previous Source Fingerprint": aggregateBefore.openingFingerprint,
           "Source Fingerprint": aggregateAfter.fingerprint,
+          ...(listing === undefined ? {} : { "Source Listing": listing }),
           "Source Commit": sourceRecord.commit,
           "Merge commit": commitSha,
           Repo: repoTarget.repo ?? "-",
+          ...(landedChanges.length > 0
+            ? { "Landed changes": landedPathsField(landedChanges) }
+            : {}),
+          // Named apart from what the person's git changed, which the batch
+          // check under strict counts as checked; a settled file it does not.
+          "Settled by hand": settled.length > 0 ? renderLandedPaths(settled) : "-",
+          ...(driverMerged.length > 0
+            ? { "Driver merges": renderLandedPaths(driverMerged) }
+            : {}),
         },
         flags.intent,
         flags.space,
@@ -2811,6 +3808,13 @@ function handleMerge(args: string[]): void {
     }
   }
   assertBoltBranchOwnedHere(repoCwd, identity, cleanupTag);
+  // A setting changed in the worktree did not land and goes with it: say so
+  // before the checkout is reset.
+  const notices = [
+    ...landingNotices,
+    ...(sourceRecord?.kind === "bound" ? unmergedRootSettingsNotices(wtPath) : []),
+  ];
+  for (const notice of notices) process.stderr.write(`note: ${notice}\n`);
   // A swarm snapshot does not move the Bolt branch, so reviewed application
   // files may still be modified/untracked in this disposable checkout. Once
   // that immutable source has landed, align the checkout to it before forced
@@ -2903,6 +3907,10 @@ function handleMerge(args: string[]): void {
   // The successful hard reset to the immutable source above authorizes forced
   // removal of that bound checkout. Bypassed and ordinary Bolt cleanup remains
   // non-forced so application source cannot be discarded silently.
+  const submodulesKept = releaseBoltSubmodules(repoCwd, wtPath);
+  if (submodulesKept !== null) {
+    errorWithSlug(slug, `${cleanupTag} worktree kept: ${submodulesKept}`);
+  }
   const rm = runGit(
     sourceRecord?.kind === "bound"
       ? ["worktree", "remove", "--force", wtPath]
@@ -2947,6 +3955,7 @@ function handleMerge(args: string[]): void {
       strategy,
       commit_sha: commitSha,
       audit_timestamp: auditTs,
+      ...(notices.length > 0 ? { notices } : {}),
     })
   );
 }
@@ -2957,10 +3966,9 @@ function currentSha(cwd?: string): string {
 }
 
 function isConflict(r: GitResult): boolean {
-  // Anchor on git's canonical CONFLICT marker prefix. The previous
-  // permissive form (`/conflict/i` etc.) false-positived on stdout that
-  // happened to contain the substring "conflict" — including unrelated
-  // hint text in future git releases.
+  // Anchor on git's canonical CONFLICT marker prefix. A permissive form
+  // (`/conflict/i` etc.) false-positives on stdout that happens to contain the
+  // substring "conflict", including unrelated hint text in future git releases.
   const blob = `${r.stdout}\n${r.stderr}`;
   return /^CONFLICT \(/m.test(blob);
 }
@@ -2970,12 +3978,57 @@ function listConflictFiles(cwd?: string): string[] {
   // the index. Deterministic across all conflict shapes (content, rename/
   // rename, modify/delete) — beats parsing git's prose stderr, which has
   // varied across git releases.
-  const r = runGit(["diff", "--name-only", "--diff-filter=U"], cwd);
+  // -z: without it git quotes a path that is not plain ASCII.
+  const r = runGit(["diff", "--name-only", "-z", "--diff-filter=U"], cwd);
   if (!r.ok) return [];
-  return r.stdout
-    .split(/\r?\n/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
+  return r.stdout.split("\0").filter((s) => s.length > 0);
+}
+
+// The files combined by hand since git stopped on a clash in this checkout: git
+// keeps a resolved path's conflict stages until the next merge starts.
+function combinedSinceMerge(repoCwd: string): string[] {
+  const undo = runGit(["ls-files", "--resolve-undo", "--full-name", "-z"], repoCwd);
+  if (!undo.ok) return [];
+  return [...new Set(
+    undo.stdout.split("\0").filter((entry) => entry.includes("\t")).map((entry) => entry.slice(entry.indexOf("\t") + 1)),
+  )].sort();
+}
+
+// The files the agent may write while a parallel batch is out, in a landing this
+// tool staged for one of `units`: while git could not merge some, those and the
+// ones combined since (refuseClash names them), and only those once all are
+// combined; when the landing merged clean and the person's hook refused its
+// commit, every file it staged (refuseLanding names them). A clean merge has no
+// combined file: git clears them when the next merge starts. In the checkout that
+// landing runs in: the project's, or in a workspace of several repositories the
+// Unit's own. Relative to `projectDir`, forward slashes; none when no such landing
+// is staged.
+export function stagedLandingClashFiles(projectDir: string, units: readonly string[]): string[] {
+  const selection = resolveWorkflowSelection(projectDir, {});
+  const files = new Set<string>();
+  for (const unit of units) {
+    try {
+      const identity = resolveBoltIdentity(projectDir, boltSlugForUnit(unit), selection);
+      const { cwd, repo } = resolveConstructionRepo(
+        projectDir, landingRepo(undefined, recordedWorktreeSelector(identity)), selection.intent, selection.space,
+      );
+      const staged = (retainedSourceRefs(cwd, identity) ?? []).some(({ oid }) =>
+        stagedLandingOf(cwd, "squash", oid) || stagedLandingOf(cwd, "merge", oid));
+      if (!staged) continue;
+      const at = projectInRepo(cwd);
+      if (at === null) continue;
+      const unmerged = listConflictFiles(cwd);
+      const combined = combinedSinceMerge(cwd);
+      const toCommit = unmerged.length > 0 || combined.length > 0 ? [] : gitPaths(cwd, ["--cached"]) ?? [];
+      for (const path of [...unmerged, ...combined, ...toCommit]) {
+        const inside = inProject(at.prefix, path);
+        if (inside !== null) files.add(`${repo === null ? "" : `${repo}/`}${inside}`);
+      }
+    } catch {
+      // No landing of this Unit's to finish.
+    }
+  }
+  return [...files];
 }
 
 const PARKED_STAMP_RE = /^\d{8}T\d{6}Z(?:-[2-9]|-[1-9]\d+)?$/;
@@ -3056,7 +4109,7 @@ function parkAttempt(
       // Clean filters may transform dirty bytes; the park must hold the exact
       // bytes that `worktree remove --force` is about to destroy.
       // Symlinks and gitlinks stay exactly as `git add -A` staged them.
-      const listed = Bun.spawnSync(["git", "ls-files", "-s", "-z"], {
+      const listed = Bun.spawnSync(["git", ...GIT_PLATFORM_ARGS, "ls-files", "-s", "-z"], {
         cwd: wtPath,
         env: { ...process.env, ...env },
         stdout: "pipe",
@@ -3083,7 +4136,7 @@ function parkAttempt(
       if (nonUtf8Paths.length > 0) {
         // String-based attribute/hash helpers cannot address these filenames.
         // Ask Git with the original NUL-terminated bytes before trusting add's blobs.
-        const attrs = Bun.spawnSync(["git", "check-attr", "-z", "--stdin", "filter", "text", "eol", "ident", "working-tree-encoding"], {
+        const attrs = Bun.spawnSync(["git", ...GIT_PLATFORM_ARGS, "check-attr", "-z", "--stdin", "filter", "text", "eol", "ident", "working-tree-encoding"], {
           cwd: wtPath,
           env: { ...process.env, ...env },
           stdin: Buffer.concat(nonUtf8Paths),
@@ -3108,7 +4161,7 @@ function parkAttempt(
       // working-tree-encoding re-encodes on add like a clean filter but is not a
       // filter, so the shared filteredRawIndexEntries helper does not see it.
       if (regularPathBytes.length > 0) {
-        const attrs = Bun.spawnSync(["git", "check-attr", "-z", "--stdin", "working-tree-encoding"], {
+        const attrs = Bun.spawnSync(["git", ...GIT_PLATFORM_ARGS, "check-attr", "-z", "--stdin", "working-tree-encoding"], {
           cwd: wtPath,
           env: { ...process.env, ...env },
           stdin: Buffer.concat(regularPathBytes),
@@ -3186,7 +4239,7 @@ function assertNoForeignBoltDirectory(pd: string, identity: BoltIdentity, select
     if (parsed === null || parsed.slug !== identity.slug || name === identity.name) continue;
     errorWithSlug(
       identity.slug,
-      `no Bolt ${identity.slug} belongs to intent ${relativeRecordDirForSelection(selection)}; this checkout holds ${name} (${parsed.intentId8 === null ? "legacy" : `intent ${parsed.intentId8}`}) at ${join(root, name)} — select that intent to discard it`,
+      `no Bolt ${identity.slug} belongs to intent ${relativeRecordDirForSelection(selection)}; this checkout holds ${name} (${parsed.intentId8 === null ? "legacy" : `intent ${parsed.intentId8}`}) at ${join(root, name)} - select that intent to discard it`,
     );
   }
 }
@@ -3196,7 +4249,7 @@ function assertNoForeignBoltDirectory(pd: string, identity: BoltIdentity, select
 // Usage: aidlc-worktree discard --slug <slug> [--repo <name>]
 //                               [--intent <dir>] [--space <name>]
 //
-// --repo (P7): the sibling repo the worktree was forked in — same resolution as
+// --repo: the sibling repo the worktree was forked in - same resolution as
 // `create`. Park the attempt in Git before auditing/removing the live checkout.
 // With no directory, branch, or retained sources, succeed without another audit.
 function handleDiscard(args: string[]): void {
@@ -3204,7 +4257,7 @@ function handleDiscard(args: string[]): void {
   const slug = validateSlug(flags.slug);
   const pd = resolveProjectDir(projectDir);
   if (flags.repo !== undefined && !isValidRepoName(flags.repo)) {
-    errorWithSlug(slug, `Invalid --repo "${flags.repo}": a repo name must be a single path segment matching ${REPO_NAME_REGEX}.`);
+    errorWithSlug(slug, repoNameRefusal("Invalid --repo", flags.repo));
   }
   const selection = resolveWorkflowSelection(pd, { intent: flags.intent, space: flags.space });
   const identity = resolveCommandBoltIdentity(pd, slug, selection);
@@ -3262,7 +4315,7 @@ function handleDiscard(args: string[]): void {
       `refusing to discard: selected repository ${JSON.stringify(flags.repo)} does not match creating repository ${JSON.stringify(creatingRepo ?? "-")}`,
     );
   }
-  // P7: anchor every git op to the target sibling repo (or projectDir for legacy).
+  // Anchor every git op to the target sibling repo (or projectDir for legacy).
   const { cwd: repoCwd, repo: parkedRepo } = creatingRepo === null
     ? { cwd: pd, repo: null }
     : resolveRepoTarget(pd, flags, slug);
@@ -3294,7 +4347,7 @@ function handleDiscard(args: string[]): void {
   if (identity.legacy && !dirExists && branchExists && authority.legacyMergeRecorded) {
     errorWithSlug(
       slug,
-      `legacy Bolt ${slug} recorded a merge; finish it with merge --slug ${slug} (cleanup-only) instead of discard — the leftover branch ${branchName} may belong to a later attempt`,
+      `legacy Bolt ${slug} recorded a merge; finish it with merge --slug ${slug} (cleanup-only) instead of discard - the leftover branch ${branchName} may belong to a later attempt`,
     );
   }
   const retained = retainedSourceRefs(repoCwd, identity);
@@ -3596,7 +4649,7 @@ function handleRestore(args: string[]): void {
     try {
       const indexed = runGit(["read-tree", head.oid], wtPath, env);
       if (!indexed.ok) throw new Error(`git read-tree failed: ${indexed.stderr.trim() || `exit ${indexed.code}`}`);
-      const listed = Bun.spawnSync(["git", "ls-files", "-s", "-z"], {
+      const listed = Bun.spawnSync(["git", ...GIT_PLATFORM_ARGS, "ls-files", "-s", "-z"], {
         cwd: wtPath,
         env,
         stdout: "pipe",
@@ -3633,7 +4686,7 @@ function handleRestore(args: string[]): void {
         }
         if (mode === "120000") {
           // Only symlink targets are small enough to buffer in memory.
-          const blob = Bun.spawnSync(["git", "cat-file", "blob", sha], {
+          const blob = Bun.spawnSync(["git", ...GIT_PLATFORM_ARGS, "cat-file", "blob", sha], {
             cwd: wtPath,
             env,
             stdout: "pipe",
@@ -3648,7 +4701,7 @@ function handleRestore(args: string[]): void {
           const fd = openSync(destination, "wx");
           let blob: SpawnSyncReturns<Buffer>;
           try {
-            blob = spawnSync("git", ["cat-file", "blob", sha], {
+            blob = spawnSync("git", [...GIT_PLATFORM_ARGS, "cat-file", "blob", sha], {
               cwd: wtPath,
               env,
               stdio: ["ignore", fd, "pipe"],
@@ -3809,17 +4862,17 @@ function handleList(_args: string[]): void {
 // --- Subcommand: verify ---
 //
 // Usage: aidlc-worktree verify --event <WORKTREE_*> --slug <slug>
-//                              [--max-age-seconds <n>]
+//                              [--max-age-seconds <n>] [--intent <dir>] [--space <name>]
 //
-// Greps `aidlc-docs/audit.md` for the most recent block matching both
-// `**Event**: <event>` and `**Bolt slug**: <slug>`. Read-only — no audit
-// emission. The orchestrator's deterministic post-dispatch backstop.
+// Reads the selected workflow's audit shards for the most recent block
+// matching both `**Event**: <event>` and `**Bolt slug**: <slug>`. Read-only,
+// no audit emission. The orchestrator's deterministic post-dispatch backstop.
 function handleVerify(args: string[]): void {
   const flags = parseFlags(args);
-  if (!flags.event) error("Missing --event <WORKTREE_CREATED|WORKTREE_MERGED|WORKTREE_DISCARDED>");
+  if (!flags.event) error(`Missing --event <${[...VALID_VERIFY_EVENTS].join("|")}>`);
   if (!VALID_VERIFY_EVENTS.has(flags.event)) {
     error(
-      `Invalid --event: "${flags.event}". Must be one of: WORKTREE_CREATED, WORKTREE_MERGED, WORKTREE_DISCARDED.`
+      `Invalid --event: "${flags.event}". Must be one of: ${[...VALID_VERIFY_EVENTS].join(", ")}.`
     );
   }
   const slug = validateSlug(flags.slug);
@@ -3832,7 +4885,6 @@ function handleVerify(args: string[]): void {
 
   const pd = resolveProjectDir(projectDir);
   const selection = resolveWorkflowSelection(pd, { intent: flags.intent, space: flags.space });
-  // Read across every per-clone audit shard (single shard in the common case).
   const audit = readAllAuditShards(pd, selection.intent ?? undefined, selection.space);
   if (audit.length === 0) {
     process.stdout.write(
@@ -3884,7 +4936,7 @@ function handleVerify(args: string[]): void {
 
 // --- Subcommand: info ---
 //
-// Usage: aidlc-worktree info --slug <slug>
+// Usage: aidlc-worktree info --slug <slug> [--intent <dir>] [--space <name>]
 //
 // Reads the latest WORKTREE_CREATED audit block for `slug`. Its Branch name and
 // Worktree path are repository content, validated against the selected intent's
@@ -3900,7 +4952,6 @@ function handleInfo(args: string[]): void {
 
   const pd = resolveProjectDir(projectDir);
   const selection = resolveWorkflowSelection(pd, { intent: flags.intent, space: flags.space });
-  // Read across every per-clone audit shard (single shard in the common case).
   const audit = readAllAuditShards(pd, selection.intent ?? undefined, selection.space);
   if (audit.length === 0) {
     process.stderr.write(
@@ -4021,13 +5072,77 @@ function findLatestEvent(
   // `worktree verify --max-age-seconds` reporting a fresh worktree STALE, or
   // `worktree info` returning a stale path/branch). Delegate to findAllEvents,
   // which CRLF-normalizes before splitting and sorts ascending by ISO-8601
-  // timestamp with a buffer-position tiebreak — the SAME ordering fix the other
-  // readers (findAllEvents / buildWorkflowHeader / hasStageAuditEvent) already
-  // use — then take the last (newest) match. Returns null on no match.
+  // timestamp with a buffer-position tiebreak, the SAME ordering the other
+  // readers (findAllEvents / buildWorkflowHeader / hasStageAuditEvent) use, then
+  // take the last (newest) match. Returns null on no match.
   const matches = findAllEvents(audit, event, slug);
   if (matches.length === 0) return null;
   const newest = matches[matches.length - 1];
   return { timestamp: newest.timestamp, block: newest.block };
+}
+
+// --- Usage ---
+
+// What `--help` prints (#2449), from the same value and flag lists the
+// subcommands check, so the usage cannot drift from what they accept.
+const FLAG_VALUES: Record<string, string> = {
+  parked: " <stamp>",
+  "older-than": " <days>",
+  repo: " <name>",
+  intent: " <intent>",
+  space: " <space>",
+  raw: "",
+};
+
+function worktreeUsage(subcommand: string | undefined): string {
+  const invoke = (verb: string) => aidlcDispatcherInvocation(`worktree ${verb}`);
+  const selector = "--repo <name>, --intent <intent>, --space <space>";
+  const recoveryOptions = (verb: string) =>
+    RECOVERY_FLAGS[verb]
+      .filter((flag) => flag !== "slug" && flag !== "project-dir")
+      .map((flag) => `--${flag}${FLAG_VALUES[flag] ?? " <value>"}`)
+      .join(", ");
+  const usage: Record<string, string[]> = {
+    create: [
+      `${invoke("create")} --slug <slug> --base <branch>`,
+      "  Creates the Bolt's worktree on a new branch from --base. Required: --slug, --base.",
+      "  A swarm Unit's worktree also takes --swarm-unit, --swarm-batch, --swarm-stage and --swarm-floor, all four together.",
+      `  Options: ${selector}`,
+    ],
+    merge: [
+      `${invoke("merge")} --slug <slug> --target <branch> --strategy ${[...VALID_STRATEGIES].join("|")}`,
+      "  Merges the Bolt's branch into --target and removes its worktree. Required: --slug, --target, --strategy.",
+      `  Options: --message <text>, ${selector}`,
+    ],
+    discard: [
+      `${invoke("discard")} --slug <slug>`,
+      "  Parks the Bolt's attempt in Git, then removes its worktree. Required: --slug.",
+      `  Options: ${selector}`,
+    ],
+    restore: [
+      `${invoke("restore")} --slug <slug>`,
+      "  Checks out a parked attempt again, the newest unless --parked names one. Required: --slug.",
+      `  Options: ${recoveryOptions("restore")}`,
+    ],
+    purge: [
+      `${invoke("purge")} --slug <slug>`,
+      "  Deletes the Bolt's parked attempts: all, the one --parked names, or those older than --older-than. Required: --slug.",
+      `  Options: ${recoveryOptions("purge")}`,
+    ],
+    list: [`${invoke("list")}`, "  Lists the Bolt worktrees."],
+    verify: [
+      `${invoke("verify")} --event ${[...VALID_VERIFY_EVENTS].join("|")} --slug <slug>`,
+      "  Checks that the event was recorded for the Bolt. Required: --event, --slug.",
+      "  Options: --max-age-seconds <n> (default 60), --intent <intent>, --space <space>",
+    ],
+    info: [
+      `${invoke("info")} --slug <slug>`,
+      "  Prints the Bolt's worktree path and branch. Required: --slug.",
+      `  Options: ${recoveryOptions("info")}`,
+    ],
+  };
+  if (subcommand !== undefined && usage[subcommand]) return usage[subcommand].join("\n");
+  return Object.values(usage).map((lines) => lines.join("\n")).join("\n\n");
 }
 
 // --- CLI entry point ---
@@ -4048,10 +5163,12 @@ export function main(argv: string[]): void {
   }
 
   const subcommand = filteredArgs[0];
+  if (subcommand === undefined || asksForHelp([subcommand])) printUsageAndExit(worktreeUsage(undefined));
+  if (asksForHelp(filteredArgs.slice(1))) printUsageAndExit(worktreeUsage(subcommand));
 
   try {
     const validFlags = RECOVERY_FLAGS[subcommand];
-    if (validFlags) validateRecoveryFlags(rawArgs, validFlags);
+    if (validFlags) validateRecoveryFlags(rawArgs, validFlags, subcommand);
     switch (subcommand) {
       case "create":
         handleCreate(filteredArgs.slice(1));
