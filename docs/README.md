@@ -36,6 +36,18 @@ Release scope, feature analysis, release epics and competitor analysis are canon
 - [Competitor analysis (KDD-005)](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5767169) and its 11 dossiers
 - [Ways of working — Jira](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5341186) (includes the "Where documents live" rule)
 
+## Release 0.5 mockups (Stations & boards)
+
+Station board mockups (draft design, from the AI-DLC Refined Mockups stage). Source and full spec: `aidlc/spaces/default/intents/261212-release-0-5-stations-boa/inception/refined-mockups/`.
+
+| Image | Shows |
+|-------|-------|
+| [Core layout](assets/release-0-5/01-board-core.png) | Live board, expanded row, station info sheet |
+| [States](assets/release-0-5/02-board-states.png) | Loading, error, no data, no more today |
+| [Modes and filters](assets/release-0-5/03-board-modes.png) | Arrivals, Next 60 min with Earlier strip, Calling at |
+| [Freshness, scale, Nearby](assets/release-0-5/04-board-freshness-scale-nearby.png) | Stale, 1.5x text, Nearby peek |
+| [First draft](assets/release-0-5/00-station-page-draft.png) | Early sketch, superseded by the four above |
+
 ## Implementation plans
 
 Phased build plans live under **[impl/](impl/)**:

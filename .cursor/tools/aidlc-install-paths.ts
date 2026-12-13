@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { homedir, platform } from "node:os";
 import {
   basename,
@@ -19,7 +19,7 @@ import { projectionFiles, sha256File, walkFiles } from "./aidlc-distribution.ts"
 // so equivalent spellings of the same directories (macOS /tmp and /private/tmp,
 // a symlinked XDG_DATA_HOME, a re-spelled AIDLC_INSTALL_ROOT) describe one
 // install instead of rejecting each other's launcher as tampered.
-function lexicalInstallRoot(): string {
+export function lexicalInstallRoot(): string {
   const explicit = process.env.AIDLC_INSTALL_ROOT?.trim();
   if (explicit) return isAbsolute(explicit) ? explicit : resolve(process.cwd(), explicit);
   if (platform() === "win32") {
@@ -40,7 +40,16 @@ export function versionRoot(version: string): string {
   return join(versionsRoot(), requireVersion(version));
 }
 
-function lexicalBinRoot(): string {
+// AI-DLC's own plugin catalogue keeps this one path across releases, so a
+// person adds it to Claude Code or Codex once. Its record lists the files the
+// last refresh wrote, which is what makes them AI-DLC's.
+export function pluginCatalogueRoot(): string {
+  return join(installRoot(), "plugins");
+}
+
+export const PLUGIN_CATALOGUE_RECORD = ".aidlc-catalogue.json";
+
+export function lexicalBinRoot(): string {
   const explicit = process.env.AIDLC_BIN_DIR?.trim();
   if (explicit) return isAbsolute(explicit) ? explicit : resolve(process.cwd(), explicit);
   return platform() === "win32"
@@ -123,6 +132,170 @@ export function machineTransactionRoot(): string {
 
 export function commandPath(): string {
   return join(binRoot(), platform() === "win32" ? "aidlc.cmd" : "aidlc");
+}
+
+// A POSIX-shell launcher installed on Windows ALONGSIDE aidlc.cmd. CMD and
+// PowerShell resolve a bare `aidlc` through PATHEXT (to aidlc.exe first), but Git Bash
+// and other MSYS shells use execvp PATH lookup and ignore PATHEXT, so a bare
+// `aidlc` there finds no .cmd. This extensionless sibling makes `aidlc`
+// resolve in those shells while aidlc.exe is not beside it (they find that one
+// themselves). It is null off Windows, where commandPath() is already the
+// extensionless launcher.
+export function windowsPosixCommandPath(): string | null {
+  return platform() === "win32" ? join(binRoot(), "aidlc") : null;
+}
+
+// A copy of the aidlc binary installed on Windows beside aidlc.cmd. PowerShell
+// and cmd.exe find a bare `aidlc` here before aidlc.cmd (PATHEXT), and Git Bash
+// finds it once the extensionless launcher is gone. Windows starts a .cmd only
+// through cmd.exe, which reads & | < > ^ and %NAME% in the arguments however the
+// caller quoted them; this copy hands them on as given (aidlc-native-launcher.ts).
+export function windowsExeCommandPath(): string | null {
+  return platform() === "win32" ? join(binRoot(), "aidlc.exe") : null;
+}
+
+// The sha256 of the bin\aidlc.exe AI-DLC wrote, so a file there that is not
+// that copy is left as it is.
+export function windowsExeCommandMarkerPath(): string {
+  return join(installRoot(), "launcher-sha256");
+}
+
+export function readWindowsExeCommandMarker(): string | null {
+  try {
+    return readFileSync(windowsExeCommandMarkerPath(), "utf-8").trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+// A replaced bin\aidlc.exe that was still running (the command that replaced
+// it, mostly) is renamed aside under this name; it goes once it has stopped.
+export const WINDOWS_EXE_COMMAND_ASIDE = /^aidlc\.exe\.old-[0-9a-f-]{36}$/;
+
+// The POSIX-shell launcher installed alongside aidlc.cmd on Windows so a bare
+// `aidlc` resolves in Git Bash / MSYS shells (which ignore PATHEXT) while
+// aidlc.exe is not there. It simply forwards to its sibling aidlc.cmd, which
+// runs the same aidlc-shim.ps1 chain.
+// The body is location-independent ($0's directory), so it is a constant both
+// the install-time ownership check and the uninstall plan compare against
+// verbatim, exactly like the other shims. Lives here (not in lifecycle) so the
+// uninstall plan can reference it without a circular import.
+// LF line endings: MSYS /bin/sh rejects a CRLF script (\r joins the shebang).
+//
+// $0 hardening (solves the same $0-resolution problem the npm/yarn Git Bash
+// shims do, but hardened further): a PATH-resolved bare invocation sets $0 to
+// the full resolved path, but the separator style is not guaranteed, so we
+// normalise backslashes to slashes first. If $0 still carries no directory
+// separator we FAIL LOUDLY rather than let `dirname` collapse to "." and exec a
+// CWD-relative ./aidlc.cmd -- that fallback would both break the launcher and
+// let an attacker-planted aidlc.cmd in the current directory run.
+//
+// The backslash-to-slash normalisation uses a pure POSIX parameter-expansion
+// loop rather than `tr "\\" "/"`: GNU tr (as shipped in MSYS) prints
+// "warning: an unescaped backslash at end of string is not portable" to stderr
+// on the single-backslash operand, on EVERY launch, which would spam every hook
+// invocation. The loop also removes the external-command dependency, so the
+// forwarder works in a stripped MSYS that lacks tr. CI exercises the loop via
+// a POSIX /bin/sh test, not MINGW64 itself.
+export function windowsPosixShim(): string {
+  return [
+    "#!/bin/sh",
+    "# aidlc-gitbash-forwarder-v3",
+    "self=$0",
+    // Replace each backslash with a slash using only shell builtins. The
+    // pattern `${self#*\\}` (strip up to the first backslash) is split so the
+    // source carries no literal `${` bigram for the lint's template-curly
+    // heuristic to misfire on; the rendered lines are byte-identical.
+    "norm=''",
+    'while [ "$self" != "$' + '{self#*\\\\}" ]; do',
+    '  norm="$norm$' + '{self%%\\\\*}/"',
+    '  self="$' + '{self#*\\\\}"',
+    "done",
+    'self="$norm$self"',
+    'case "$self" in',
+    // The exec target is `"${self%/*}/aidlc.cmd"` — split here so the source
+    // has no literal `${` bigram for the lint's template-curly heuristic to
+    // misfire on; the rendered line is byte-identical.
+    '  */*) exec "$' + '{self%/*}/aidlc.cmd" "$@" ;;',
+    '  *) echo "aidlc: cannot locate launcher directory from \\$0 ($0)" >&2; exit 1 ;;',
+    "esac",
+    "",
+  ].join("\n");
+}
+
+// Forwarder bodies this installer has written in earlier revisions. The
+// ownership check treats a file matching ANY of these (or the current
+// windowsPosixShim()) as installer-owned, so a body change does NOT strand an
+// existing install: the next activation recognises the stale-but-ours forwarder
+// and overwrites it in place, rather than refusing to touch a "foreign" file.
+// Without this list, bumping the body marker would self-lock activation on every
+// machine carrying the previous body. Append the OLD body here whenever the
+// current one changes; never remove an entry (an old install may still carry it).
+export function previousWindowsPosixShims(): readonly string[] {
+  return [
+    // v2 — normalised backslashes via `tr "\\" "/"`, which emitted a per-launch
+    // GNU-tr stderr warning in MSYS.
+    [
+      "#!/bin/sh",
+      "# aidlc-gitbash-forwarder-v2",
+      'self=$(printf %s "$0" | tr "\\\\" "/")',
+      'case "$self" in',
+      '  */*) exec "$' + '{self%/*}/aidlc.cmd" "$@" ;;',
+      '  *) echo "aidlc: cannot locate launcher directory from \\$0 ($0)" >&2; exit 1 ;;',
+      "esac",
+      "",
+    ].join("\n"),
+  ];
+}
+
+// Single source of truth for "is this forwarder body one the installer wrote":
+// the current render OR any historical body. Pure (no I/O) so both the lifecycle
+// activation guard and the uninstall plan compare through it — one predicate, no
+// desync between install and uninstall.
+export function windowsPosixLauncherBodyIsOwned(body: string): boolean {
+  return body === windowsPosixShim() || previousWindowsPosixShims().includes(body);
+}
+
+export type WindowsGitBashLauncherState =
+  | { ok: true }
+  | { ok: false; launcher: string; foreign: boolean; fix: string };
+
+// Whether Git Bash, where Claude Code runs its hooks on Windows, can run a bare
+// `aidlc` from this native install: through the extensionless launcher beside
+// aidlc.cmd, or without it through aidlc.exe. Null off Windows and when there is
+// no native command here.
+export function windowsGitBashLauncherState(): WindowsGitBashLauncherState | null {
+  const launcher = windowsPosixCommandPath();
+  if (launcher === null || !existsSync(commandPath())) return null;
+  let version: string | null = null;
+  try {
+    version = readVersionMarker(activeVersionPath());
+  } catch {
+    // The fix falls back to the installer.
+  }
+  const repair = version ? `run \`aidlc use ${version}\`` : "rerun the AI-DLC installer (install.ps1)";
+  let body: string | null = null;
+  let present = false;
+  try {
+    const info = lstatSync(launcher);
+    present = true;
+    if (info.isFile()) body = readFileSync(launcher, "utf-8");
+  } catch {
+    // Missing.
+  }
+  if (body !== null && windowsPosixLauncherBodyIsOwned(body)) return { ok: true };
+  if (!present && existsSync(join(binRoot(), "aidlc.exe"))) return { ok: true };
+  return present
+    ? { ok: false, launcher, foreign: true, fix: `move ${launcher} aside, then ${repair}` }
+    : { ok: false, launcher, foreign: false, fix: repair };
+}
+
+// The hooks' fix when Git Bash cannot run `aidlc` (then no hook runs there),
+// or null when that is not the cause: callers name it before generic advice.
+export function gitBashLauncherRecovery(): string | null {
+  const state = windowsGitBashLauncherState();
+  if (state === null || state.ok) return null;
+  return `Git Bash cannot run a bare \`aidlc\`, so no hook runs: ${state.fix}`;
 }
 
 export function packageManagerForExecutable(
@@ -327,6 +500,21 @@ export function createRuntimeIntegrity(
   };
 }
 
+// The runtime's files and modes as createRuntimeIntegrity lists them, with no
+// file read: the inventory a check that leaves out the hashing still compares.
+function runtimeInventory(version: string, root: string): InstalledRuntimeIntegrity {
+  requireVersion(version);
+  return {
+    schemaVersion: 1,
+    version,
+    files: walkFiles(root).map((file) => ({
+      path: file.replaceAll("\\", "/"),
+      mode: statSync(join(root, file)).mode & 0o777,
+      sha256: "",
+    })),
+  };
+}
+
 export function installedVersionFingerprint(version: string): string | null {
   try {
     const root = versionRoot(version);
@@ -340,10 +528,15 @@ export function installedVersionFingerprint(version: string): string | null {
   }
 }
 
+// With `hashes` set to false it leaves out only the sha256 of the binary and of
+// each runtime file: every other check runs. Only the pinned dispatch passes it, for a
+// release its session already checked in full (aidlc-lifecycle.ts).
 export function inspectInstalledVersion(
   version: string,
   requiredDistribution?: string | null,
+  options: { hashes?: boolean } = {},
 ): { complete: boolean; distributions: string[]; reason?: string } {
+  const hashes = options.hashes !== false;
   requireVersion(version);
   const executable = installedExecutablePath(version);
   const manifestPath = join(versionRoot(version), "version.json");
@@ -377,7 +570,7 @@ export function inspectInstalledVersion(
   );
   if (
     !binary ||
-    createHash("sha256").update(readFileSync(executable)).digest("hex") !== binary.sha256
+    (hashes && createHash("sha256").update(readFileSync(executable)).digest("hex") !== binary.sha256)
   ) {
     return { complete: false, distributions: [], reason: "executable does not match version.json" };
   }
@@ -446,7 +639,7 @@ export function inspectInstalledVersion(
     }
     let actual: InstalledRuntimeIntegrity;
     try {
-      actual = createRuntimeIntegrity(version, runtime);
+      actual = hashes ? createRuntimeIntegrity(version, runtime) : runtimeInventory(version, runtime);
     } catch (error) {
       return {
         complete: false,
@@ -484,7 +677,7 @@ export function inspectInstalledVersion(
           reason: "runtime file inventory does not match the installed baseline",
         };
       }
-      if (expected.mode !== current.mode || expected.sha256 !== current.sha256) {
+      if (expected.mode !== current.mode || (hashes && expected.sha256 !== current.sha256)) {
         return {
           complete: false,
           distributions: [],

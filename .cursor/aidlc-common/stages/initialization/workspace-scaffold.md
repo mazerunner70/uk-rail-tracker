@@ -91,7 +91,7 @@ folder layout is framework housekeeping, not something they need to read.
 ### Step 5: Update State and Audit
 
 1. Mark workspace-scaffold as `[x]` completed in `<record>/aidlc-state.md`
-2. Append WORKSPACE_SCAFFOLDED event to `<record>/audit/<host>-<clone>.md`
+2. The engine records WORKSPACE_SCAFFOLDED in the audit trail; never append it yourself
 
 ### Step 6: Auto-Proceed
 
@@ -112,6 +112,6 @@ A customised setup report should import the relevant manifests here.
 
 When `directive.protocol_modules` lists `learnings`, follow
 `stage-protocol-learnings.md`: keep the diary at `directive.memory_path` while
-working and run the ritual before the approval gate, applying its bootstrap,
-`single: true`, per-unit, and gate-revision exemptions. When the module is absent,
-skip both the diary and the ritual.
+working, and take the learnings step before the approval gate; that module says
+when it asks the person anything. When the module is absent, skip both the diary
+and the step.

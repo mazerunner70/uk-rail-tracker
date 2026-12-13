@@ -19,8 +19,8 @@
 //
 // How the hook knows a review is in flight: the conductor writes a dispatch
 // record (reviewerDispatchPath, `<record>/.aidlc-engine/reviewer-dispatch.json`) at
-// stage-protocol-reviewer.md §12a step 1 before invoking a per-unit reviewer, and deletes it at step 3
-// when the verdict is read. The record carries {reviewer, stage, unit,
+// stage-protocol-reviewer.md §12a step 1 before invoking a per-unit reviewer; the engine
+// removes it when `aidlc-log.ts review --verdict` records the verdict (step 3). The record carries {reviewer, stage, unit,
 // exempt[]} - the facts no harness payload delivers. Identity comes from the
 // harness: Claude Code and Codex put the active subagent's name in the
 // payload's agent_type (absent on main-session calls; probe-verified on
@@ -35,7 +35,7 @@
 //
 // Reviewer read-scope enforcement fails open when its dispatch evidence is
 // unavailable: no record, a stale record (mtime beyond
-// REVIEWER_DISPATCH_TTL_MS - janitored like the compose marker), malformed
+// REVIEWER_DISPATCH_TTL_MS, and janitored), malformed
 // stdin or record JSON, an unknown tool, a non-reviewer agent, or any throw
 // allows the call. AIDLC_DISABLE_REVIEWER_SCOPE_HOOK=1 disables that read-scope
 // check. Claimed-checkout Unit ownership is evaluated first and remains
@@ -43,41 +43,53 @@
 // the run's record shows when the bound bit; audit failures never change the
 // decision.
 
-import { existsSync, mkdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, statSync, unlinkSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
-import { appendAuditEntryUnlocked } from "../tools/aidlc-audit.ts";
 import {
-  acquireAuditLock,
-  auditFilePath,
+  hookOutsideGate,
+  enterHookWorkflow,
   type ClaudeCodeHookInput,
   decideFence,
   errorMessage,
+  guardStandAsideSpeaks,
   guardStoodAsideLine,
   hooksHealthDir,
+  writeHookStatusFile,
   recordGuardStoodAside,
   isClaudeCodeHookInput,
   isTeamUnitOwnership,
   isoTimestamp,
   recordHookDrop,
   readActiveDirectiveMarker,
+  readRecordedSourceCheckouts,
   readStateFile,
+  recordedCheckoutAt,
   readUnitScopeStamp,
-  releaseAuditLock,
   resolveProjectFlag,
   resolveProjectDirFromHook,
   REVIEWER_DISPATCH_TTL_MS,
   reviewerDispatchPath,
   toPosix,
   writeGuardStoodAside,
+  recordGuardBlockedRow,
+  validSessionId,
 } from "../tools/aidlc-lib.ts";
+import { scopeStampLanded } from "../tools/aidlc-unit-landing.ts";
+import {
+  RG_SHORT_VALUE_OPTIONS,
+  RG_VALUE_OPTIONS,
+  shellPatchTargets,
+  writeTargets,
+} from "./review-freeze-command.ts";
 
 const HOOK_NAME = "reviewer-scope";
 
 // --- The pure matcher --------------------------------------------------------
 //
-// Everything below up to the main section is side-effect free and exported so
-// the decision table is unit-testable without a live session. The hook body
-// only wires stdin, the dispatch record, and the exit code around it.
+// The matcher below, through blockReason, is side-effect free; its entry points
+// (evaluateReviewerScope, parseDispatchRecord, blockReason) are exported so the
+// decision table is unit-testable without a live session. The hook body only
+// wires stdin, the dispatch record, and the exit code around it.
 
 /** The conductor-written dispatch record (stage-protocol-reviewer.md §12a step 1). */
 export interface ReviewerDispatch {
@@ -103,6 +115,10 @@ export interface ScopeVerdict {
    *  command with no path operand falls back to, not a token the caller typed.
    *  Lets the refusal message say the offending path was implied, not written. */
   defaulted?: boolean;
+  /** True when `target` is not in another unit's folder: it is a folder that
+   *  holds the units' folders, refused as the start of a search or a listing.
+   *  The refusal says that, and where to start instead. */
+  above?: boolean;
 }
 
 /** Optional path context for the pure matcher. The live hook supplies both:
@@ -111,6 +127,10 @@ export interface ScopeVerdict {
 export interface ScopeContext {
   recordRoot?: string;
   cwd?: string;
+  /** The folders of the checkouts the work records for its review (`intent
+   *  add-checkout`). The reviewer read scope passes them; the claimed-checkout
+   *  write bound does not. */
+  checkouts?: readonly string[];
 }
 
 // Glob metacharacters. A sibling segment carrying any of these spans units
@@ -243,7 +263,7 @@ function judgeOccurrence(
   const seg = suffixComps[1];
   if (seg === undefined || seg.length === 0) return true; // bare construction/ sweep root
   if (WILDCARD_RE.test(seg)) return true; // a pattern spanning siblings
-  if (fold(seg) === unitFolded) return false; // the dispatched unit
+  if (fold(seg) === unitFolded) return false;
   return !exemptSuffixes.has(canonicalSuffix(suffixComps));
 }
 
@@ -255,6 +275,10 @@ interface PreparedScope {
   constructionRoot?: string;
   unitRoot?: string;
   bases: string[];
+  checkoutRoots: string[];
+  // bases[0] is the folder the hook tracks for the tool (the payload's cwd), which
+  // judgeCommandText moves at a cd.
+  toolDirFirst: boolean;
 }
 
 function normalizeForCompare(p: string): string {
@@ -312,6 +336,8 @@ function prepareScope(
     constructionRoot: constructionRoot ? normalizeForCompare(constructionRoot) : undefined,
     unitRoot: unitRoot ? normalizeForCompare(unitRoot) : undefined,
     bases,
+    checkoutRoots: (context?.checkouts ?? []).map((root) => normalizeForCompare(resolve(root))),
+    toolDirFirst: cwd !== undefined,
   };
 }
 
@@ -332,10 +358,38 @@ function judgeLexicalPath(text: string, scope: PreparedScope): ScopeVerdict | nu
   for (let i = 0; i < comps.length; i++) {
     if (constructionIndex([comps[i]], true) !== 0) continue;
     if (judgeOccurrence(comps.slice(i), scope.unitFolded, scope.exemptSuffixes)) {
-      return verdict(text);
+      // A folder named construction itself, with no unit named after it.
+      return i === comps.length - 1 && constructionIndex([comps[i]]) === 0 ? { ...verdict(text), above: true } : verdict(text);
     }
   }
   return null;
+}
+
+// As typed, a folder from the first wildcard on that is, or that a shell may
+// expand to, ".." (a brace piece "..", or a dot-led pattern such as ".*"):
+// resolving the path would fold it away before the cut below could see it.
+function climbsAfterWildcard(text: string): boolean {
+  const comps = toPosix(text).split("/");
+  const wild = comps.findIndex((comp) => WILDCARD_RE.test(comp));
+  return wild !== -1 && comps.slice(wild).some((comp) =>
+    comp.split(/[{},]/).some((piece) => piece === ".." || (piece.startsWith(".") && WILDCARD_RE.test(piece))));
+}
+
+// Read from the folder the hook tracks for the tool, a path in a checkout the
+// work records for its review is that checkout's file, so its readings from the
+// record and the Unit's folder are not judged: from the Unit's folder
+// "../shop-web/app.js" would read as a Unit named shop-web. The path is cut at
+// its first wildcard folder, and opens only when that lies neither in nor above
+// the record's construction/ folder and nothing from the wildcard on climbs.
+function readsRecordedCheckout(text: string, scope: PreparedScope, bases: readonly string[]): boolean {
+  const construction = scope.constructionRoot;
+  if (!scope.toolDirFirst || construction === undefined || scope.checkoutRoots.length === 0) return false;
+  if (climbsAfterWildcard(text)) return false;
+  const comps = normalizeForCompare(resolvePathStrings(text, bases)[0]).split("/");
+  const wild = comps.findIndex((comp) => WILDCARD_RE.test(comp));
+  const path = (wild === -1 ? comps : comps.slice(0, wild)).join("/");
+  if (containsPath(construction, path) || containsPath(path, construction)) return false;
+  return scope.checkoutRoots.some((root) => containsPath(root, path));
 }
 
 function judgeResolvedPath(
@@ -345,6 +399,7 @@ function judgeResolvedPath(
   bases: readonly string[] = scope.bases,
 ): ScopeVerdict | null {
   if (scope.constructionRoot === undefined) return null;
+  if (readsRecordedCheckout(text, scope, bases)) return null;
 
   for (const path of normalizeResolved(text, bases)) {
     if (containsPath(scope.constructionRoot, path)) {
@@ -361,7 +416,7 @@ function judgeResolvedPath(
     // Recursive/search roots above construction/ sweep every sibling unit even
     // when the command never spells `construction` (for example `rg X .`).
     if (mode === "search-root" && containsPath(path, scope.constructionRoot)) {
-      return verdict(text);
+      return { ...verdict(text), above: true };
     }
   }
   return null;
@@ -462,12 +517,12 @@ interface ShellSegment {
 function shellSegments(command: string): ShellSegment[] {
   const segments: ShellSegment[] = [];
   let current: ShellWord[] = [];
-  let pipedFrom = false; // the first segment is never downstream of a pipe
+  let pipedFrom = false;
   for (const token of shellTokens(command)) {
     if ("sep" in token) {
       if (current.length > 0) segments.push({ words: current, pipedFrom });
       current = [];
-      pipedFrom = token.pipe; // the NEXT segment reads a pipe iff this sep is `|`
+      pipedFrom = token.pipe;
     } else {
       current.push(token);
     }
@@ -498,15 +553,6 @@ const GREP_VALUE_OPTIONS = new Set([
   "--file", "--group-separator", "--include", "--include-dir", "--label",
   "--max-count", "--regexp",
 ]);
-const RG_VALUE_OPTIONS = new Set([
-  "--after-context", "--before-context", "--color", "--colors", "--context",
-  "--context-separator", "--dfa-size-limit", "--encoding", "--engine",
-  "--field-context-separator", "--field-match-separator", "--file", "--generate",
-  "--glob", "--hostname-bin", "--hyperlink-format", "--iglob", "--ignore-file",
-  "--max-columns", "--max-count", "--max-depth", "--max-filesize", "--path-separator",
-  "--pre", "--pre-glob", "--regex-size-limit", "--regexp", "--replace", "--sort",
-  "--sortr", "--threads", "--type", "--type-add", "--type-clear", "--type-not",
-]);
 
 // Parse options before deciding which positional word is a content pattern.
 // With -e/-f (even after an operand), every positional word names a file.
@@ -527,7 +573,7 @@ function searchArguments(words: ShellWord[], ripgrep: boolean): {
   let stdinPatterns = false;
   let optionsEnded = false;
   const valueOptions = ripgrep ? RG_VALUE_OPTIONS : GREP_VALUE_OPTIONS;
-  const shortValueOptions = ripgrep ? "ABCEMdefgjmrtT" : "ABCDdefm";
+  const shortValueOptions = ripgrep ? RG_SHORT_VALUE_OPTIONS : "ABCDdefm";
   const option = (name: string, value: string) => {
     if (name === "-e" || name === "--regexp") {
       patternSupplied = true;
@@ -797,7 +843,28 @@ export function parseDispatchRecord(raw: string): ReviewerDispatch | null {
 // PreToolUse error channel. Self-explaining and redirecting: it names the
 // scope, the offending target, and the sanctioned alternative, so the
 // reviewer self-corrects without retrying the same call.
-export function blockReason(target: string, dispatch: ReviewerDispatch, defaulted = false): string {
+export function blockReason(
+  target: string,
+  dispatch: ReviewerDispatch,
+  defaulted = false,
+  starts?: StartsBelow,
+): string {
+  if (starts) {
+    const implied = defaulted ? " (the folder this call starts in when it names none)" : "";
+    const why = starts.alsoMeans === undefined
+      ? "a search or a listing that starts there runs through every unit's folder"
+      : `this check also takes "${target}" to mean ${starts.alsoMeans}, and a search or a listing that ` +
+        `starts there runs through every unit's folder`;
+    const below = starts.onlyUnit
+      ? ""
+      : starts.folders.length === 0
+        ? `, or in the folder below "${target}" that holds the code you mean`
+        : `, or in one of these: ${starts.folders.join(", ")}${starts.more > 0 ? ` (and ${starts.more} more)` : ""}`;
+    return (
+      `This review cannot open "${target}"${implied} because ${why}; the current review covers ` +
+      `${dispatch.unit}. Start it lower instead: in ${starts.unitFolder} for this unit's documents${below}.`
+    );
+  }
   const defaultNote = defaulted
     ? ` (this command names no path, so "${target}" is the implicit recursive search ` +
       `root it falls back to - not a path you typed; give it an explicit in-scope path)`
@@ -810,6 +877,69 @@ export function blockReason(target: string, dispatch: ReviewerDispatch, defaulte
     `literally in shell paths because variables cannot be checked, and keep searches inside ` +
     `the current unit.`
   );
+}
+
+const FOLDERS_NAMED = 12;
+
+/** Where a search or a listing refused for starting above the units' folders can start instead. */
+export interface StartsBelow {
+  /** This unit's folder. */
+  unitFolder: string;
+  /** Up to FOLDERS_NAMED more folders a search may start in, written as the call wrote its folder. */
+  folders: string[];
+  /** How many more such folders there are. */
+  more: number;
+  /** No folder but this unit's is named: the refused one is named construction, or is this unit's own. */
+  onlyUnit: boolean;
+  /** Set when the refused folder, written in full from the tool's own folder, is open: what the check also took it to mean. */
+  alsoMeans?: string;
+}
+
+/**
+ * Where a search or a listing refused at `target` can start instead, or nothing
+ * when this unit's own folder is refused too. Every folder it names is first
+ * asked of evaluateReviewerScope as a listing, so a call that starts in that
+ * folder is not refused for it. Folder names are read only inside the project
+ * folder.
+ */
+export function startsBelow(
+  target: string,
+  dispatch: Pick<ReviewerDispatch, "unit" | "exempt">,
+  context: ScopeContext,
+  projectDir: string,
+): StartsBelow | undefined {
+  const unitFolder = toPosix(resolve(context.recordRoot ?? "", "construction", dispatch.unit));
+  const open = (path: string) => !evaluateReviewerScope("LS", { path }, dispatch, context).block;
+  if (!open(unitFolder)) return undefined;
+  const refused = resolve(context.cwd ?? "", target);
+  if (open(toPosix(refused))) {
+    // Refused where the matcher also read the path from the record or this unit's folder.
+    const scope = prepareScope(dispatch, context);
+    const alsoMeans = scope.bases.slice(scope.toolDirFirst ? 1 : 0)
+      .map((base) => toPosix(resolve(base, target)))
+      .find((path) => !open(path));
+    // Not refused from any base this context knows (a cd earlier in the line moved it): this unit's folder only.
+    if (alsoMeans === undefined) return { unitFolder, folders: [], more: 0, onlyUnit: true };
+    const own = normalizeForCompare(refused) === normalizeForCompare(unitFolder);
+    return { unitFolder, folders: own ? [] : [toPosix(refused)], more: 0, onlyUnit: own, alsoMeans };
+  }
+  if (constructionIndex(normalizedComps(target).slice(-1)) === 0) {
+    return { unitFolder, folders: [], more: 0, onlyUnit: true };
+  }
+  let names: string[] = [];
+  if (containsPath(normalizeForCompare(resolve(projectDir)), normalizeForCompare(refused))) {
+    try {
+      names = readdirSync(refused, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+        .map((entry) => entry.name)
+        .sort();
+    } catch {
+      // Not a folder that can be listed: the unit's folder is still named.
+    }
+  }
+  const root = toPosix(target).replace(/\/+$/, "");
+  const folders = names.map((name) => (root === "." ? name : `${root}/${name}`)).filter(open);
+  return { unitFolder, folders: folders.slice(0, FOLDERS_NAMED), more: Math.max(0, folders.length - FOLDERS_NAMED), onlyUnit: false };
 }
 
 /**
@@ -836,7 +966,9 @@ function reviewerScopeStandsAside(
   }
   if (gate.decision !== "stand-aside") return false;
   const detail = `${target} (unit ${unit})`;
-  writeGuardStoodAside(guardStoodAsideLine("reviewer-scope", gate.source, detail));
+  if (guardStandAsideSpeaks(gate)) {
+    writeGuardStoodAside(guardStoodAsideLine("reviewer-scope", gate.source, detail));
+  }
   recordGuardStoodAside(projectDir, {
     fence: "reviewer-scope",
     authority: gate.authority,
@@ -853,38 +985,18 @@ function emitReviewerScopeBlocked(
   target: string,
   stage: string,
   unit: string,
+  session: unknown = null,
 ): void {
-  // Best-effort: an audit failure never changes the block decision. The lock
-  // acquisition is TIME-BOUNDED well below the standard 5s budget (5 x 50ms):
-  // the block decision is already made, and a lock-starved Bolt fan-out must
-  // not stretch a fast refuse into a laggy one.
-  try {
-    if (!existsSync(auditFilePath(projectDir))) return;
-    if (!acquireAuditLock(projectDir, 5, 50)) {
-      recordHookDrop(
-        projectDir,
-        HOOK_NAME,
-        "audit lock contended; REVIEWER_SCOPE_BLOCKED row dropped (block still enforced)",
-      );
-      return;
-    }
-    try {
-      appendAuditEntryUnlocked(
-        "REVIEWER_SCOPE_BLOCKED",
-        {
-          Tool: toolName,
-          Target: target,
-          Stage: stage,
-          Unit: unit,
-        },
-        projectDir,
-      );
-    } finally {
-      releaseAuditLock(projectDir);
-    }
-  } catch {
-    // Advisory emission only.
-  }
+  recordGuardBlockedRow(projectDir, {
+    eventType: "REVIEWER_SCOPE_BLOCKED",
+    hook: HOOK_NAME,
+    reason: "reviewer-read-scope",
+    tool: toolName,
+    target,
+    stage,
+    unit,
+    session: validSessionId(typeof session === "string" ? session : undefined),
+  });
 }
 
 // The two shipped review-only agents. Used ONLY for the advisory
@@ -922,13 +1034,34 @@ function perUnitReviewOwed(projectDir: string, stateContent: string | null): boo
  *  block; the CLI entry below preserves the direct-run contract unchanged. */
 export async function run(input: string): Promise<number> {
   const projectDir = resolveProjectDirFromHook(import.meta.url);
-
+  let payloadSession: unknown;
   try {
-    const healthDir = hooksHealthDir(projectDir);
-    mkdirSync(healthDir, { recursive: true });
-    writeFileSync(join(healthDir, `${HOOK_NAME}.last`), isoTimestamp(), "utf-8");
+    payloadSession = (JSON.parse(input) as { session_id?: unknown }).session_id;
   } catch {
-    // Heartbeat failure is non-fatal - never let it affect the decision.
+    // Missing/malformed payload: resolve without a payload session.
+  }
+  const workflow = enterHookWorkflow(projectDir, payloadSession);
+  try {
+    const outside = hookOutsideGate(workflow);
+    // A chat on the work that has taken no AI-DLC step there yet is outside the
+    // read scope, but the hook ran in a chat on the work: it beats.
+    return await checkScope(input, projectDir, outside, !outside || workflow.participation === "participant");
+  } finally {
+    workflow.restore();
+  }
+}
+
+// `outside`: this conversation has not joined the selected workflow. The
+// claimed-checkout write bound still applies; its bookkeeping and the reviewer
+// read scope, which belong to that workflow, do not.
+async function checkScope(input: string, projectDir: string, outside: boolean, beats = !outside): Promise<number> {
+  if (beats) {
+    try {
+      const healthDir = hooksHealthDir(projectDir);
+      writeHookStatusFile(healthDir, `${HOOK_NAME}.last`, isoTimestamp());
+    } catch {
+      // Heartbeat failure is non-fatal - never let it affect the decision.
+    }
   }
 
   let parsed: ClaudeCodeHookInput;
@@ -954,6 +1087,7 @@ export async function run(input: string): Promise<number> {
     stateContent = readStateFile(projectDir);
     if (isTeamUnitOwnership(stateContent)) {
       unitScope = readUnitScopeStamp(projectDir);
+      if (unitScope && scopeStampLanded(projectDir, stateContent, unitScope)) unitScope = null;
     }
   } catch {
     // No active team workflow means no claimed-checkout write bound.
@@ -962,18 +1096,29 @@ export async function run(input: string): Promise<number> {
     unitScope &&
     ["Edit", "MultiEdit", "Write", "NotebookEdit", "Bash"].includes(toolName)
   ) {
-    let scopedVerdict: ScopeVerdict;
+    let scopedVerdict: ScopeVerdict = { block: false };
     try {
       const cwdField = (parsed as { cwd?: unknown }).cwd;
-      scopedVerdict = evaluateReviewerScope(
-        toolName,
-        toolInput,
-        { unit: unitScope.unit, exempt: [] },
-        {
-          recordRoot: dirname(dirname(reviewerDispatchPath(projectDir))),
-          cwd: typeof cwdField === "string" && cwdField.length > 0 ? cwdField : projectDir,
-        },
-      );
+      const context = {
+        recordRoot: dirname(dirname(reviewerDispatchPath(projectDir))),
+        cwd: typeof cwdField === "string" && cwdField.length > 0 ? cwdField : projectDir,
+      };
+      // A shell call that writes nothing (a read, a listing, a search) is the
+      // checkout owner's own: only a command that writes is held to this Unit.
+      // A line whose every write is a patch's file is judged by those files,
+      // never by the patch's text, which may name another Unit's folder.
+      const written = toolName === "Bash" ? writeTargets("Bash", toolInput, context.cwd) : [];
+      const command = typeof toolInput?.command === "string" ? toolInput.command : "";
+      const patched = toolName === "Bash" ? shellPatchTargets(command, context.cwd) : [];
+      const scope = { unit: unitScope.unit, exempt: [] };
+      if (patched.length > 0 && written.every((target) => patched.includes(target))) {
+        for (const file of patched) {
+          scopedVerdict = evaluateReviewerScope("Write", { file_path: file }, scope, context);
+          if (scopedVerdict.block) break;
+        }
+      } else if (toolName !== "Bash" || written.length > 0) {
+        scopedVerdict = evaluateReviewerScope(toolName, toolInput, scope, context);
+      }
     } catch (e) {
       recordHookDrop(projectDir, HOOK_NAME, errorMessage(e));
       return 0;
@@ -983,18 +1128,21 @@ export async function run(input: string): Promise<number> {
       // switches, and the reviewer-scope environment escape hatch govern the
       // reviewer's read boundary only; none authorizes writes into a sibling
       // Unit's construction subtree.
+      const defaultNote = scopedVerdict.defaulted
+        ? " (an implicit search root the command falls back to with no path, not a path you typed)"
+        : "";
+      process.stderr.write(
+        `This checkout is scoped to Unit "${unitScope.unit}"; refusing cross-unit write target "${scopedVerdict.target ?? ""}"${defaultNote}. ` +
+          `This checkout changes only Unit "${unitScope.unit}"'s files: make that change from the project's main checkout, ` +
+          "or ask whoever claimed that Unit.\n",
+      );
       emitReviewerScopeBlocked(
         projectDir,
         toolName,
         scopedVerdict.target ?? "",
         "claimed-checkout",
         unitScope.unit,
-      );
-      const defaultNote = scopedVerdict.defaulted
-        ? " (an implicit search root the command falls back to with no path, not a path you typed)"
-        : "";
-      process.stderr.write(
-        `This checkout is scoped to Unit "${unitScope.unit}"; refusing cross-unit write target "${scopedVerdict.target ?? ""}"${defaultNote}.\n`,
+        parsed.session_id,
       );
       return 2;
     }
@@ -1002,9 +1150,18 @@ export async function run(input: string): Promise<number> {
 
   // The deterministic off-switch applies only to reviewer read-scope
   // enforcement. Mandatory claimed-checkout ownership was handled above.
-  if (resolveProjectFlag("AIDLC_DISABLE_REVIEWER_SCOPE_HOOK") === "1") return 0;
+  if (outside || resolveProjectFlag("AIDLC_DISABLE_REVIEWER_SCOPE_HOOK") === "1") return 0;
 
-  const recordPath = reviewerDispatchPath(projectDir);
+  // A record that cannot be located (delegated worktree metadata that does not
+  // validate) is unavailable dispatch evidence: the read scope fails open, and
+  // Plan Approval, which resolves the same selection, refuses mutations.
+  let recordPath: string;
+  try {
+    recordPath = reviewerDispatchPath(projectDir);
+  } catch (e) {
+    recordHookDrop(projectDir, HOOK_NAME, errorMessage(e));
+    return 0;
+  }
   if (!existsSync(recordPath)) {
     // No review in flight. One advisory: a review-only agent touching
     // construction/ paths with no dispatch record suggests the conductor
@@ -1021,14 +1178,15 @@ export async function run(input: string): Promise<number> {
           toPosix(c.text).includes("construction/"),
         );
         if (touchesConstruction && perUnitReviewOwed(projectDir, stateContent)) {
-          const marker = join(hooksHealthDir(projectDir), `${HOOK_NAME}.missing-record.last`);
+          const markerName = `${HOOK_NAME}.missing-record.last`;
+          const marker = join(hooksHealthDir(projectDir), markerName);
           const fresh = existsSync(marker) && Date.now() - statSync(marker).mtimeMs < 10 * 60 * 1000;
           if (!fresh) {
-            writeFileSync(marker, isoTimestamp(), "utf-8");
+            writeHookStatusFile(hooksHealthDir(projectDir), markerName, isoTimestamp());
             recordHookDrop(
               projectDir,
               HOOK_NAME,
-              `${agent} touched construction/ paths with no reviewer dispatch record; enforcement skipped (write the stage-protocol-reviewer.md §12a step-1 dispatch record before invoking a per-unit reviewer)`,
+              `${agent} touched construction/ paths with no reviewer dispatch record; enforcement skipped (write the stage-protocol-reviewer-unit.md dispatch record before invoking a per-unit reviewer)`,
             );
           }
         }
@@ -1045,7 +1203,7 @@ export async function run(input: string): Promise<number> {
     if (ageMs > REVIEWER_DISPATCH_TTL_MS) {
       // Orphaned record (a session crashed between dispatch and verdict):
       // ignore it and best-effort janitor it so a stale window cannot keep
-      // refusing sibling access indefinitely. Mirrors the compose marker.
+      // refusing sibling access indefinitely.
       try {
         unlinkSync(recordPath);
       } catch {
@@ -1086,13 +1244,28 @@ export async function run(input: string): Promise<number> {
     agentType.length > 0 ? agentType === dispatch.reviewer : scopedRegistration;
   if (!isDispatchedReviewer) return 0;
 
-  let verdict: ScopeVerdict;
+  // Each recorded checkout's real folder, and its path as typed while that
+  // still leads to it (a checkout named through a link). Read outside the
+  // matcher's fail-open: a record that cannot be read opens no checkout.
+  let checkouts: string[] = [];
   try {
-    const cwdField = (parsed as { cwd?: unknown }).cwd;
-    verdict = evaluateReviewerScope(toolName, toolInput, dispatch, {
-      recordRoot: dirname(dirname(recordPath)),
-      cwd: typeof cwdField === "string" && cwdField.length > 0 ? cwdField : projectDir,
+    checkouts = readRecordedSourceCheckouts(projectDir).flatMap((entry) => {
+      const typed = resolve(projectDir, entry.path);
+      return recordedCheckoutAt(typed, [entry]) === null ? [entry.real] : [entry.real, typed];
     });
+  } catch {
+    // No checkout opened: the read scope as it is without one.
+  }
+
+  let verdict: ScopeVerdict;
+  const cwdField = (parsed as { cwd?: unknown }).cwd;
+  const scopeContext: ScopeContext = {
+    recordRoot: dirname(dirname(recordPath)),
+    cwd: typeof cwdField === "string" && cwdField.length > 0 ? cwdField : projectDir,
+    checkouts,
+  };
+  try {
+    verdict = evaluateReviewerScope(toolName, toolInput, dispatch, scopeContext);
   } catch (e) {
     recordHookDrop(projectDir, HOOK_NAME, errorMessage(e));
     return 0; // matcher failure - fail open
@@ -1102,16 +1275,24 @@ export async function run(input: string): Promise<number> {
   if (reviewerScopeStandsAside(projectDir, parsed, toolName, dispatch.unit, verdict.target ?? "", dispatch.stage)) {
     return 0;
   }
+  let starts: StartsBelow | undefined;
+  if (verdict.above) {
+    try {
+      starts = startsBelow(verdict.target ?? ".", dispatch, scopeContext, projectDir);
+    } catch {
+      // The refusal stands, in the other wording.
+    }
+  }
+  process.stderr.write(
+    `${blockReason(verdict.target ?? "", dispatch, verdict.defaulted, starts)}\n`,
+  );
   emitReviewerScopeBlocked(
     projectDir,
     toolName,
     verdict.target ?? "",
     dispatch.stage,
     dispatch.unit,
-  );
-
-  process.stderr.write(
-    `${blockReason(verdict.target ?? "", dispatch, verdict.defaulted)}\n`,
+    parsed.session_id,
   );
   return 2; // harness PreToolUse reject contract: exit 2 + stderr blocks
 }

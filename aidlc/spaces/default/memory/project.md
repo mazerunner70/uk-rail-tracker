@@ -15,6 +15,8 @@
 <!-- This monorepo requires package-scoped branch names and a package owner -->
 <!-- review in addition to the team's normal merge policy. -->
 
+- Delivery rhythm for Construction: one GitHub pull request before a piece of work's Construction starts (the Inception record and documents), then one pull request at the end of each Unit, so every pull request is clean. As each story is executed, update its Jira issue: move its status and add a comment saying what was built, the Unit and the pull request. Put the Jira keys of the stories a Unit touches in its pull request title so the GitHub for Jira app links them. (learned 2026-12-13) <!-- cid:261212-release-0-5-stations-boa:units-generation:770d99c7e7e9ff7afdb15f928865b0ca27f1934cff9c26339dfbf2d74b9683dc -->
+
 ## Walking Skeleton
 
 <!-- Project-specific specialisation. Example: -->
@@ -85,6 +87,18 @@
 
 - The human amended that database note: live-sched is not involved in any way, because it is a proof of concept and this application will run into the future. The other five notes stay unchanged. (learned 2026-10-27) <!-- cid:261025-local-timetable-viewer:requirements-analysis:895d41b7cf3d458c4c61f352faa0728c76810ae6d694ada322c84797260e1f9d -->
 
+- NEVER run `rm -rf` (or an equivalent recursive force delete) against a relative path or a shell variable (`$VAR` / `${VAR}`). (affirmed 2026-12-12)
+
+- NEVER import `schedule_poc` from `live-sched`, from the local timetable server or UI, or from a successor package. (affirmed 2026-12-12)
+
+- NEVER create or rewrite the SQLite file from the local timetable reader; only the MCA load may replace it (the Kafka overlay updates rows inside it). (affirmed 2026-12-12)
+
+- NEVER hardcode Kafka or Darwin API keys, and never commit CIF dumps matched by the root `.gitignore`. (affirmed 2026-12-12)
+
+- NEVER make `live-sched` part of the local timetable runtime; it is a proof of concept. (affirmed 2026-12-12)
+
+- NEVER add a deployment environment for release 0.5 beyond local Docker Compose and the existing hand-deployed AWS stack. (affirmed 2026-12-12)
+
 ## Mandated
 
 <!-- Populated by practices-discovery affirmation gate. -->
@@ -110,6 +124,22 @@
 - ALWAYS put new work on a short-lived branch and squash-merge that branch to `main`. (affirmed 2026-10-25)
 
 - ALWAYS write the new server and UI in TypeScript under `apps/local-timetable/`. (affirmed 2026-10-25)
+
+- ALWAYS pass a fully resolved literal absolute path when running `rm -rf` (or an equivalent recursive force delete); never a relative path and never a shell variable. (affirmed 2026-12-12)
+
+- ALWAYS create and use a project-local `.venv` for Python dependency installs so they do not pollute the system interpreter. (affirmed 2026-12-12)
+
+- ALWAYS merge to `main` through a GitHub pull request that is squash-merged. (affirmed 2026-12-12)
+
+- ALWAYS run the TypeScript type-check as part of "green" for TypeScript layers (server and web), alongside the tests. (affirmed 2026-12-12)
+
+- ALWAYS add a new or characterisation test for every changed Android behaviour, tied to the acceptance criteria of its story. (affirmed 2026-12-12)
+
+- ALWAYS write the new server and UI in TypeScript under `apps/local-timetable/`. (affirmed 2026-12-12)
+
+- ALWAYS keep design documentation under `docs/kdd/`, with each KDD opening with a Glossary section. (affirmed 2026-12-12)
+
+- ALWAYS derive the CFA / timetable feed sequence from the HD Current File Reference (columns 33-39) and refuse when that field has no three digits. (affirmed 2026-12-12)
 
 ## Corrections
 
@@ -185,3 +215,8 @@
 - Modify after FR7–FR9: TimetableQuery starts McaInitialisation in-process and owns LoadProgress; NetworkPage owns empty screen, load button, and RefreshInterval validation; US2.1 traces to NetworkPage; US3.1 reader unchanged traces to TimetableQuery. (learned 2026-11-01) <!-- cid:261025-local-timetable-viewer:domain-design:1e366fb0f48115824edffe6b6a5fa26fa927261b115ab19fde220f32a8e1b4c6 -->
 - Plan approved. Three units: mca-load and timetable-query share the server container. screen is its own container. The database container is not a unit. (learned 2026-11-01) <!-- cid:261025-local-timetable-viewer:units-generation:a74a12d6b54c224f24a81ee9611d7cc7abdb3811f732412c074a5529c3b76871 -->
 - Modify after domain design: same three-unit chain; component mapping, comms is lost and interval refusal on screen, traceability U1–U3, db packaging under apps/local-timetable/db. (learned 2026-11-01) <!-- cid:261025-local-timetable-viewer:units-generation:84d94473975c0136e3f4ac7a93cc721b8152285373998acba929926a6adc23c1 -->
+- When the shared code knowledge base exists but does not cover the intent's area, run a focused merge scan instead of a full rescan; keep prior prose and rewrite any statement the new scan shows is out of date. (learned 2026-12-12) <!-- cid:261212-release-0-5-stations-boa:reverse-engineering:a454d36290db4abc10043c7f3f890ff879090bbd5db3e7ecf44b4db09fe29b04 -->
+- Before codekb-publish, take the snapshot over the exact analyzed paths in the candidate's scope block; a broader parent-path snapshot is refused with 'snapshot paths do not cover candidate analyzed path'. (learned 2026-12-12) <!-- cid:261212-release-0-5-stations-boa:reverse-engineering:92f37cb245f25f2164046a7d84109c0c779afad158031449583e5b8ebca802f9 -->
+- Record only the slices read in depth as analyzed in the code knowledge base and list the rest as shallow; later stages that touch shallow packages should widen the scan rather than rely on the store. (learned 2026-12-12) <!-- cid:261212-release-0-5-stations-boa:reverse-engineering:13918448b612bfe0f1fa69b9285df8373428cd72e288375096739929e4b2cf7b -->
+- On a practices-discovery re-run, check the affirmed team.md against the repo (CI workflows, deploy targets, environments) and ask the human to restate anything out of date instead of carrying it forward. (learned 2026-12-12) <!-- cid:261212-release-0-5-stations-boa:practices-discovery:738bf4534f087f12c12ee31997749d9cd4b5774d0b39c44cd90478a886f63a5b -->
+- Draw UI mockups as rendered images (PNG), not only text or ASCII, and keep the images in docs/assets and on the Confluence release page. (learned 2026-12-13) <!-- cid:261212-release-0-5-stations-boa:refined-mockups:04a776fb701487afd2ad22b85f36be7b89501196be3db27b7ffa2db4f63ef44f -->

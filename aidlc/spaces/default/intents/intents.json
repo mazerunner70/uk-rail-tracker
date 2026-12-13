@@ -40,5 +40,12 @@
     "dirName": "261025-local-timetable-viewer",
     "scope": "classic",
     "status": "complete"
+  },
+  {
+    "uuid": "01a26aeb-0ab9-7445-9346-89999cffed36",
+    "slug": "release-0-5-stations-boa",
+    "dirName": "261212-release-0-5-stations-boa",
+    "scope": "classic",
+    "status": "in-flight"
   }
 ]

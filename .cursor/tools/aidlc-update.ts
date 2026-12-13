@@ -20,6 +20,8 @@ import {
 } from "./aidlc-machine-config.ts";
 import {
   fetchReleaseMetadata,
+  projectTlsSwitchNote,
+  releaseHostLabel,
   ReleaseUnavailableError,
   resolvePreviewVersion,
 } from "./aidlc-release.ts";
@@ -30,7 +32,8 @@ import {
 } from "./aidlc-transaction.ts";
 import { aidlcInvocation } from "./aidlc-runtime-paths.ts";
 
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const CACHE_TTL_MS = 24 * HOUR_MS;
 
 export type UpdateCache = {
   schemaVersion: 1;
@@ -58,6 +61,8 @@ export type UpdateState = {
   checkedAt?: string;
   stale?: boolean;
   message: string;
+  // What to do about a failed refresh, for `update --check` to print after it; doctor's row shows the message only.
+  remediation?: string;
 };
 
 function validateCache(value: unknown): UpdateCache {
@@ -94,19 +99,52 @@ export function readUpdateCache(): UpdateCache | null {
   return validateCache(JSON.parse(readFileSync(path, "utf-8")));
 }
 
-// The machine is "behind" when the channel's newest release is newer than the
-// running binary, or when the binary belongs to the other channel: a stable
-// binary on the preview channel (or the reverse) converges through `update`
-// even when the target id sorts lower, and that is a channel switch, not a
-// downgrade.
+// The two ways on from a release newer than the newest one the machine
+// follows: back to that channel's newest (only when the person asks, since a
+// plain update never installs an older release), or, from a release of the
+// other channel, follow that channel instead.
+export function channelWays(follows: ReleaseChannel, running: ReleaseChannel, latest?: string): string {
+  const back = `To go back to ${follows}${latest ? ` ${latest}` : ""}: aidlc update --channel ${follows}.`;
+  if (running === follows) return back;
+  const kept = running === PREVIEW_CHANNEL ? "previews" : `${running} releases`;
+  return `${back} To keep getting ${kept}: aidlc config --channel ${running}.`;
+}
+
+// Doctor reads the cache without refreshing it off a terminal, and its report
+// gets copied on, so a version from an old check carries the check's age
+// rather than reading as today's latest.
+function agoText(checkedAt: string, now = Date.now()): string {
+  const hours = Math.floor(Math.max(0, now - Date.parse(checkedAt)) / HOUR_MS);
+  const days = Math.floor(hours / 24);
+  return days > 0
+    ? `${days} day${days === 1 ? "" : "s"} ago`
+    : hours > 0
+    ? `${hours} hour${hours === 1 ? "" : "s"} ago`
+    : "less than an hour ago";
+}
+
+function checkedAgo(checkedAt: string, now = Date.now()): string {
+  return `checked ${agoText(checkedAt, now)}`;
+}
+
+function latestKnown(channel: ReleaseChannel, latestVersion: string, checkedAt: string, now = Date.now()): string {
+  const channelWord = channel === STABLE_CHANNEL ? "" : `${channel} `;
+  return `latest known ${channelWord}${latestVersion}, ${checkedAgo(checkedAt, now)}`;
+}
+
+// The machine is "behind" only when the channel's newest release is newer than
+// the running binary: a plain `update` never installs an older one. A binary of
+// the other channel that is newer says so, with both ways on. An old check
+// still proves "behind" (releases only get newer), but not which one is newest.
 function cacheState(cache: UpdateCache, now = Date.now()): UpdateState {
   const channel = cache.channel ?? STABLE_CHANNEL;
   const binaryChannel = versionChannel(AIDLC_VERSION);
   const stale = now - Date.parse(cache.checkedAt) >= CACHE_TTL_MS;
   const switching = binaryChannel !== channel;
-  const behind = switching || compareVersions(AIDLC_VERSION, cache.latestVersion) < 0;
+  const behind = compareVersions(AIDLC_VERSION, cache.latestVersion) < 0;
   // Stable messages keep their pre-channel wording; preview names its channel.
   const channelWord = channel === STABLE_CHANNEL ? "" : `${channel} `;
+  const age = stale ? `, ${checkedAgo(cache.checkedAt, now)}` : "";
   return {
     state: behind ? "behind" : stale ? "stale" : "current",
     currentVersion: AIDLC_VERSION,
@@ -114,12 +152,15 @@ function cacheState(cache: UpdateCache, now = Date.now()): UpdateState {
     latestVersion: cache.latestVersion,
     checkedAt: cache.checkedAt,
     stale,
-    message: switching
-      ? `binary ${AIDLC_VERSION} (${binaryChannel}), ${channel} channel newest ${cache.latestVersion}; update switches channels`
+    message: switching && behind
+      ? `binary ${AIDLC_VERSION} (${binaryChannel}), ${channel} channel newest${stale ? " known" : ""} ${cache.latestVersion}${age}; update switches channels`
+      : switching
+      ? `You're on ${AIDLC_VERSION}, newer than the latest${stale ? " known" : ""} ${channel} ${cache.latestVersion}${age}. ` +
+        channelWays(channel, binaryChannel, stale ? undefined : cache.latestVersion)
+      : stale
+      ? `binary ${AIDLC_VERSION}, ${latestKnown(channel, cache.latestVersion, cache.checkedAt, now)}`
       : behind
       ? `binary ${AIDLC_VERSION}, latest ${channelWord}${cache.latestVersion}`
-      : stale
-      ? `binary ${AIDLC_VERSION}; update cache is stale`
       : `binary ${AIDLC_VERSION} is ${channelWord ? `the latest ${channelWord}release` : "latest"}`,
   };
 }
@@ -186,6 +227,12 @@ export async function refreshUpdateState(
     apiUrl?: string;
   } = {},
 ): Promise<UpdateState> {
+  const deadline = performance.now() + timeoutMs;
+  const remainingBudget = (): number => {
+    const remaining = Math.ceil(deadline - performance.now());
+    if (remaining <= 0) throw new ReleaseUnavailableError("update refresh timed out");
+    return remaining;
+  };
   let config: MachineConfig;
   let channel: ReleaseChannel;
   try {
@@ -216,7 +263,7 @@ export async function refreshUpdateState(
           baseUrl: settings.baseUrl,
           apiUrl: overrides.apiUrl,
           caBundle: settings.caBundle,
-          timeoutMs,
+          timeoutMs: remainingBudget(),
         })
       : undefined;
     release = await fetchReleaseMetadata({
@@ -224,7 +271,8 @@ export async function refreshUpdateState(
       offline: settings.offline,
       baseUrl: settings.baseUrl,
       caBundle: settings.caBundle,
-      metadataTimeoutMs: timeoutMs,
+      metadataTimeoutMs: remainingBudget(),
+      verifyProvenance: false,
     });
     const cache: UpdateCache = validateCache({
       schemaVersion: 1,
@@ -233,28 +281,14 @@ export async function refreshUpdateState(
       releaseDate: release.manifest.date,
       channel,
     });
-    const previousCache = (() => {
-      try {
-        return readUpdateCache();
-      } catch {
-        return null;
-      }
-    })();
-    // A stream regresses only against its own channel: the newest stable is
-    // expected to sort below a preview binary, and the other channel's cache
-    // says nothing about this one.
+    // Only the installed binary is a trusted regression floor, and only within
+    // its channel. The advisory cache has no provenance: a forged future id
+    // must not prevent recovery when the mirror serves the real latest again.
     if (
-      (versionChannel(AIDLC_VERSION) === channel &&
-        compareVersions(cache.latestVersion, AIDLC_VERSION) < 0) ||
-      (previousCache &&
-        (previousCache.channel ?? STABLE_CHANNEL) === channel &&
-        compareVersions(cache.latestVersion, previousCache.latestVersion) < 0)
+      versionChannel(AIDLC_VERSION) === channel &&
+      compareVersions(cache.latestVersion, AIDLC_VERSION) < 0
     ) {
-      throw new Error(
-        `release metadata regressed from ${
-          previousCache?.latestVersion ?? AIDLC_VERSION
-        } to ${cache.latestVersion}`,
-      );
+      throw new Error("release metadata is older than the installed version");
     }
     const path = updateCachePath();
     const root = machineTransactionRoot();
@@ -270,22 +304,54 @@ export async function refreshUpdateState(
     });
     return cacheState(cache);
   } catch (error) {
+    const note = projectTlsSwitchNote(error);
+    const remediation = note ? { remediation: note } : {};
+    // The release site did not send its version list. Anything else (an
+    // answer that cannot be read, a release older than this one, a preview
+    // list that came and says why it gives no version) keeps the words below.
+    const previewCode = error instanceof ReleaseUnavailableError &&
+      (error.code === "preview-api-required" || error.code === "preview-unpublished" || error.code === "preview-list-too-large");
+    const noVersionList = error instanceof ReleaseUnavailableError && !previewCode
+      ? `AI-DLC couldn't check for a newer version: it couldn't get the version list from ${releaseHostLabel(settings.baseUrl)}.`
+      : null;
     const previous = cachedUpdateState(channel);
-    if (previous.state === "behind" || previous.state === "current" || previous.state === "stale") {
+    if (
+      (previous.state === "behind" || previous.state === "current" || previous.state === "stale") &&
+      previous.latestVersion && previous.checkedAt
+    ) {
       return {
         ...previous,
         state: "unavailable",
-        message:
-          `update refresh unavailable; cached version ${previous.latestVersion} is stale or unverifiable`,
+        message: noVersionList
+          ? `${noVersionList} You have ${AIDLC_VERSION}. The last check, ${agoText(previous.checkedAt)}, found ` +
+            `${previous.channel === STABLE_CHANNEL ? "" : `${previous.channel} `}${previous.latestVersion} as the newest.`
+          : `could not check for a newer release; binary ${AIDLC_VERSION}, ${
+            latestKnown(previous.channel, previous.latestVersion, previous.checkedAt)
+          }`,
+        ...remediation,
       };
+    }
+    // Parser and transport errors can contain mirror-controlled text. Preserve
+    // actionable discovery guidance using internal codes, never error.message.
+    let message = noVersionList ?? "update refresh unavailable; release metadata could not be checked";
+    if (error instanceof ReleaseUnavailableError) {
+      if (error.code === "preview-api-required") {
+        message = "update refresh unavailable; pass --release-api-url or set AIDLC_RELEASE_API_URL for this mirror";
+      } else if (error.code === "preview-unpublished") {
+        message = `update refresh unavailable; no ${PREVIEW_CHANNEL} release is published`;
+      } else if (error.code === "preview-list-too-large") {
+        message =
+          `update refresh unavailable; the ${PREVIEW_CHANNEL} release list is too large to ` +
+          `download. To update now, run \`aidlc update --version <id>\` with a ` +
+          `${PREVIEW_CHANNEL} id from https://github.com/awslabs/aidlc-workflows/releases`;
+      }
     }
     return {
       state: "unavailable",
       currentVersion: AIDLC_VERSION,
       channel,
-      message: error instanceof ReleaseUnavailableError
-        ? error.message
-        : `update refresh failed: ${error instanceof Error ? error.message : String(error)}`,
+      message,
+      ...remediation,
     };
   } finally {
     if (release?.cleanup) rmSync(release.cleanup, { recursive: true, force: true });

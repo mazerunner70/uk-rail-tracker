@@ -1,0 +1,1 @@
+export PATH=/home/william/.nvm/versions/node/v22.18.0/bin:$PATH && cd /home/william/code/personal/2025/uk-rail-tracker/apps/local-timetable/server && pnpm build && pnpm test && cd ../fe && pnpm test && cd ../android && ./gradlew :domain:test :app:testDebugUnitTest --stacktrace
