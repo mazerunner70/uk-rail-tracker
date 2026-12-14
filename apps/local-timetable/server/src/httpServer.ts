@@ -88,15 +88,11 @@ function sendJson(
   res.end(payload);
 }
 
-function methodNotAllowed(res: ServerResponse): void {
-  res.writeHead(405, { "Content-Type": "application/json; charset=utf-8" });
-  res.end(JSON.stringify({ error: "method not allowed" }));
-}
+type Reply = { status: number; body: unknown };
 
 export function createTimetableHttpServer(
   options: HttpServerOptions = {},
 ): ReturnType<typeof createServer> {
-  const port = options.port ?? 8080;
   const sqlitePath = options.sqlitePath ?? CONTAINER_SQLITE_PATH;
   const clock = options.clock;
   const load = options.load;
@@ -112,142 +108,103 @@ export function createTimetableHttpServer(
     accessFile: options.accessFile,
   };
 
+  const serve = (answer: Parameters<typeof isFailureBody>[0]): Reply =>
+    isFailureBody(answer) ? { status: 503, body: answer } : { status: 200, body: answer };
+
+  const loadReply = (method: string | undefined): Reply => {
+    if (!load) return { status: 503, body: { error: "load not configured" } };
+    if (method === "POST") return { status: 202, body: wireLoadProgress(load.startLoad()) };
+    if (method === "GET") return { status: 200, body: wireLoadProgress(load.getLoadProgress()) };
+    return { status: 405, body: { error: "method not allowed" } };
+  };
+
+  const networkMapReply = (): Reply => {
+    const diagram = readNetworkDiagram(sqlitePath);
+    return { status: "reason" in diagram ? 503 : 200, body: diagram };
+  };
+
+  const networkReply = (params: URLSearchParams): Reply => {
+    const sinceRaw = params.get("since");
+    const generation = params.get("generation") ?? undefined;
+    const since = sinceRaw !== null && /^\d+$/.test(sinceRaw) ? Number(sinceRaw) : undefined;
+    return serve(buildNetworkAnswer({ sqlitePath, clock, since, generation }));
+  };
+
+  const pairReply = async (req: IncomingMessage): Promise<Reply> => {
+    const body = (await readJsonBody(req)) as { earlierCrs?: string; laterCrs?: string };
+    if (!body.earlierCrs || !body.laterCrs) {
+      return { status: 400, body: { error: "earlierCrs and laterCrs required" } };
+    }
+    return serve(
+      buildStationPairAnswer({
+        sqlitePath,
+        clock,
+        earlierCrs: body.earlierCrs,
+        laterCrs: body.laterCrs,
+      }),
+    );
+  };
+
+  // The board and service handlers log nothing (NFR8.2): the reply is the only output.
+  const boardReply = (query: URLSearchParams): Reply => {
+    // BR2.7: validate (400), open the file (503), known station (400), query.
+    const validation = validateBoardParams(query, cutover);
+    if (!validation.ok) return { status: 400, body: toErrorBody(validation.error) };
+    const params = validation.params;
+    const answer =
+      params.kind === "legacy"
+        ? buildBoardAnswer({ ...viewDeps, crs: params.crs, toCrs: params.toCrs })
+        : buildBoardAnswer({
+            ...viewDeps,
+            crs: params.crs,
+            toCrs: params.toCrs,
+            knownStations,
+            serviceDay: {
+              mode: params.mode,
+              after: params.after,
+              before: params.before,
+              limit: params.limit,
+            },
+          });
+    if (!isFailureBody(answer) && "unknownStation" in answer) {
+      return { status: 400, body: toErrorBody("unknown station") };
+    }
+    return serve(answer);
+  };
+
+  const serviceReply = (query: URLSearchParams): Reply => {
+    const validation = validateServiceParams(query);
+    if (!validation.ok) return { status: 400, body: toErrorBody(validation.error) };
+    const answer = buildServiceDetailAnswer({
+      ...viewDeps,
+      serviceGuid: validation.params.guid,
+      runDate: validation.params.runDate,
+    });
+    if (!isFailureBody(answer) && "missing" in answer) {
+      return { status: 404, body: toErrorBody("service not found") };
+    }
+    return serve(answer);
+  };
+
+  const route = async (req: IncomingMessage, requestUrl: URL): Promise<Reply> => {
+    const { pathname } = requestUrl;
+    const query = requestUrl.searchParams;
+    if (pathname === "/load") return loadReply(req.method);
+    if (req.method === "GET") {
+      if (pathname === "/network-map") return networkMapReply();
+      if (pathname === "/network") return networkReply(query);
+      if (pathname === "/board") return boardReply(query);
+      if (pathname === "/service") return serviceReply(query);
+    }
+    if (pathname === "/pair" && req.method === "POST") return pairReply(req);
+    return { status: 404, body: { error: "not found" } };
+  };
+
   return createServer(async (req, res) => {
     try {
       const requestUrl = new URL(req.url ?? "/", "http://localhost");
-      const url = requestUrl.pathname;
-      if (url === "/load") {
-        if (!load) {
-          sendJson(res, 503, { error: "load not configured" }, req);
-          return;
-        }
-        if (req.method === "POST") {
-          sendJson(res, 202, wireLoadProgress(load.startLoad()), req);
-          return;
-        }
-        if (req.method === "GET") {
-          sendJson(res, 200, wireLoadProgress(load.getLoadProgress()), req);
-          return;
-        }
-        methodNotAllowed(res);
-        return;
-      }
-
-      if (url === "/network-map" && req.method === "GET") {
-        const diagram = readNetworkDiagram(sqlitePath);
-        if ("reason" in diagram) {
-          sendJson(res, 503, diagram, req);
-          return;
-        }
-        sendJson(res, 200, diagram, req);
-        return;
-      }
-
-      if (url === "/network" && req.method === "GET") {
-        const sinceRaw = requestUrl.searchParams.get("since");
-        const generation = requestUrl.searchParams.get("generation") ?? undefined;
-        const since =
-          sinceRaw !== null && sinceRaw !== "" && /^\d+$/.test(sinceRaw)
-            ? Number(sinceRaw)
-            : undefined;
-        const answer = buildNetworkAnswer({
-          sqlitePath,
-          clock,
-          since,
-          generation,
-        });
-        if (isFailureBody(answer)) {
-          sendJson(res, 503, answer, req);
-          return;
-        }
-        sendJson(res, 200, answer, req);
-        return;
-      }
-
-      if (url === "/pair" && req.method === "POST") {
-        const body = (await readJsonBody(req)) as {
-          earlierCrs?: string;
-          laterCrs?: string;
-        };
-        if (!body.earlierCrs || !body.laterCrs) {
-          sendJson(res, 400, { error: "earlierCrs and laterCrs required" }, req);
-          return;
-        }
-        const answer = buildStationPairAnswer({
-          sqlitePath,
-          clock,
-          earlierCrs: body.earlierCrs,
-          laterCrs: body.laterCrs,
-        });
-        if (isFailureBody(answer)) {
-          sendJson(res, 503, answer, req);
-          return;
-        }
-        sendJson(res, 200, answer, req);
-        return;
-      }
-
-      // The board and service handlers log nothing (NFR8.2): the reply is the only output.
-      if (url === "/board" && req.method === "GET") {
-        // BR2.7: validate (400), open the file (503), known station (400), query.
-        const validation = validateBoardParams(requestUrl.searchParams, cutover);
-        if (!validation.ok) {
-          sendJson(res, 400, toErrorBody(validation.error), req);
-          return;
-        }
-        const params = validation.params;
-        const answer =
-          params.kind === "legacy"
-            ? buildBoardAnswer({ ...viewDeps, crs: params.crs, toCrs: params.toCrs })
-            : buildBoardAnswer({
-                ...viewDeps,
-                crs: params.crs,
-                toCrs: params.toCrs,
-                knownStations,
-                serviceDay: {
-                  mode: params.mode,
-                  after: params.after,
-                  before: params.before,
-                  limit: params.limit,
-                },
-              });
-        if (isFailureBody(answer)) {
-          sendJson(res, 503, answer, req);
-          return;
-        }
-        if ("unknownStation" in answer) {
-          sendJson(res, 400, toErrorBody("unknown station"), req);
-          return;
-        }
-        sendJson(res, 200, answer, req);
-        return;
-      }
-
-      if (url === "/service" && req.method === "GET") {
-        const validation = validateServiceParams(requestUrl.searchParams);
-        if (!validation.ok) {
-          sendJson(res, 400, toErrorBody(validation.error), req);
-          return;
-        }
-        const answer = buildServiceDetailAnswer({
-          ...viewDeps,
-          serviceGuid: validation.params.guid,
-          runDate: validation.params.runDate,
-        });
-        if (isFailureBody(answer)) {
-          sendJson(res, 503, answer, req);
-          return;
-        }
-        if ("missing" in answer) {
-          sendJson(res, 404, toErrorBody("service not found"), req);
-          return;
-        }
-        sendJson(res, 200, answer, req);
-        return;
-      }
-
-      res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
-      res.end(JSON.stringify({ error: "not found" }));
+      const reply = await route(req, requestUrl);
+      sendJson(res, reply.status, reply.body, req);
     } catch {
       // Never send internal error text to the client. Nothing is logged here:
       // /board and /service must stay silent in the log (NFR8.2).

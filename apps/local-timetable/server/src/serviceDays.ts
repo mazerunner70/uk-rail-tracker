@@ -14,6 +14,11 @@ export type ServiceDayRow = {
   cancelled: boolean;
 };
 
+function byCode(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
 export function parseYymmdd(value: string): Date {
   const digits = [...value].filter((ch) => ch >= "0" && ch <= "9").join("");
   if (digits.length !== 6) {
@@ -49,7 +54,7 @@ export function iterMatchingDates(
   }
   const bits = (daysRun || "").padEnd(7, "0").slice(0, 7);
   const out: string[] = [];
-  const cursor = new Date(start.getTime());
+  const cursor = new Date(start);
   while (cursor <= end) {
     if (bits[cifWeekdayMon0(cursor)] === "1") {
       out.push(formatYymmdd(cursor));
@@ -138,7 +143,7 @@ export function resolveServiceDays(schedules: ScheduleWindow[]): ServiceDayRow[]
         dates.add(day);
       }
     }
-    for (const calendarDate of [...dates].sort()) {
+    for (const calendarDate of [...dates].sort(byCode)) {
       const candidates = rows.filter((schedule) => coversDate(schedule, calendarDate));
       const winner = pickWinner(candidates);
       resolved.push({

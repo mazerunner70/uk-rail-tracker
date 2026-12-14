@@ -85,6 +85,11 @@ import type {
   StatusLabel,
 } from "./types.js";
 
+/** A `data-*` value (by camelCase dataset key) of an HTML or SVG element. */
+function dataOf(element: Element, key: string): string | undefined {
+  return (element as HTMLElement | SVGElement).dataset[key];
+}
+
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   attrs: Record<string, string> = {},
@@ -685,12 +690,12 @@ function scheduleFocusNote(vm: ScreenViewModel): HTMLElement | null {
 export function schedulePick(target: Element): ScheduleFocus | null {
   const station = target.closest(".station-mark");
   if (station) {
-    const crs = station.getAttribute("data-crs") ?? "";
+    const crs = dataOf(station, "crs") ?? "";
     return crs ? { kind: "station", crs } : null;
   }
   const train = target.closest(".train-marker");
   if (!train) return null;
-  const serviceGuids = (train.getAttribute("data-service") ?? "").split(",").filter((id) => id.length > 0);
+  const serviceGuids = (dataOf(train, "service") ?? "").split(",").filter((id) => id.length > 0);
   return serviceGuids.length > 0 ? { kind: "services", serviceGuids } : null;
 }
 
@@ -799,7 +804,7 @@ function paintFrame(svg: SVGSVGElement, map: Schematic, camera: Camera): void {
     const shift = stackOffset(
       attrNumber(train, "data-stack"),
       attrNumber(train, "data-stack-size"),
-      train.getAttribute("data-at-station") === "true",
+      dataOf(train, "atStation") === "true",
       angle,
     );
     const degrees = (angle * 180) / Math.PI;
@@ -832,7 +837,7 @@ function badgeRank(mark: Element): number {
 function compareBadges(left: Element, right: Element): number {
   const rank = badgeRank(left) - badgeRank(right);
   if (rank !== 0) return rank;
-  return (left.getAttribute("data-crs") ?? "").localeCompare(right.getAttribute("data-crs") ?? "");
+  return (dataOf(left, "crs") ?? "").localeCompare(dataOf(right, "crs") ?? "");
 }
 
 function cullStationBadges(svg: SVGSVGElement): void {
@@ -856,7 +861,9 @@ function zoomLimits(svg: SVGSVGElement, map: Schematic): { fit: Camera; min: num
 }
 
 function wheelFactor(deltaY: number, deltaMode: number): number {
-  const pixels = deltaMode === 1 ? deltaY * 16 : deltaMode === 2 ? deltaY * 400 : deltaY;
+  let pixels = deltaY;
+  if (deltaMode === 1) pixels = deltaY * 16;
+  else if (deltaMode === 2) pixels = deltaY * 400;
   const capped = Math.max(-180, Math.min(180, pixels));
   return Math.exp(capped * 0.0018);
 }
@@ -905,12 +912,12 @@ type MapDrag = { active: boolean; id: number; x: number; y: number };
 
 function tipText(target: Element): string | null {
   const station = target.closest(".station-mark");
-  if (station) return stationName(station.getAttribute("data-crs") ?? "");
+  if (station) return stationName(dataOf(station, "crs") ?? "");
   const train = target.closest(".train-marker") ?? target.closest(".route-train");
   if (!train) return null;
-  const tip = (train as HTMLElement).dataset.tip;
+  const tip = dataOf(train, "tip");
   if (tip) return tip;
-  const ids = ((train as HTMLElement).dataset.service ?? "").split(",").filter((id) => id.length > 0);
+  const ids = (dataOf(train, "service") ?? "").split(",").filter((id) => id.length > 0);
   if (ids.length === 0) return null;
   return ids.join("\n");
 }
@@ -1135,7 +1142,7 @@ function trainMarker(
 }
 
 function markerSelected(marker: MarkerLayout, focus: ScheduleFocus | null): boolean {
-  if (!focus || focus.kind !== "services") return false;
+  if (focus?.kind !== "services") return false;
   const ids = marker.serviceGuid.split(",").filter((id) => id.length > 0);
   return ids.length === focus.serviceGuids.length && ids.every((id, index) => id === focus.serviceGuids[index]);
 }
@@ -1647,7 +1654,6 @@ function stationsPane(
   const list = el("ul", { class: "route-side-list" }, []);
   for (const row of aggregates) {
     const via = branchOf.get(row.crs);
-    const onSpine = windowCrs.includes(row.crs);
     list.append(
       el("li", {
         class: via ? "route-side-row is-branch" : "route-side-row",

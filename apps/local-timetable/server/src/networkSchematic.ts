@@ -122,6 +122,11 @@ function ensureNode(adj: Map<string, Map<string, number>>, crs: string): void {
   if (!adj.has(crs)) adj.set(crs, new Map());
 }
 
+function byCode(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
 function edgeKey(left: string, right: string): string {
   return left < right ? `${left}|${right}` : `${right}|${left}`;
 }
@@ -154,7 +159,7 @@ function buildGraph(journeys: readonly SchematicJourney[]): Graph {
     if (stops.length === 0) continue;
     stopLists.push(stops);
     bump(originCount, stops[0]!);
-    bump(destCount, stops[stops.length - 1]!);
+    bump(destCount, stops.at(-1)!);
     for (const crs of stops) ensureNode(adj, crs);
     for (let i = 0; i < stops.length - 1; i++) addHop(adj, stops[i]!, stops[i + 1]!);
   }
@@ -168,7 +173,7 @@ function routeName(route: { from: string; to: string; via: readonly string[] }):
 function openNeighbors(graph: Graph, crs: string, drop: ReadonlySet<string>): string[] {
   return [...(graph.adj.get(crs)?.keys() ?? [])]
     .filter((neighbor) => !drop.has(edgeKey(crs, neighbor)))
-    .sort();
+    .sort(byCode);
 }
 
 function isJunction(graph: Graph, crs: string, drop: ReadonlySet<string>): boolean {
@@ -187,26 +192,38 @@ function orderWalk(start: string, end: string, via: readonly string[]): Walk {
   return { from: end, to: start, via: [...via].reverse() };
 }
 
+/** Follows the chain of degree-2 stations from `start` via `next` until a junction (or dead end). */
+function followWalk(
+  graph: Graph,
+  start: string,
+  next: string,
+  drop: ReadonlySet<string>,
+  seen: Set<string>,
+): Walk | null {
+  const via: string[] = [];
+  let prev = start;
+  let current = next;
+  seen.add(edgeKey(start, next));
+  while (!isJunction(graph, current, drop)) {
+    via.push(current);
+    const onward = otherNeighbor(graph, current, prev, drop);
+    if (!onward || seen.has(edgeKey(current, onward))) break;
+    seen.add(edgeKey(current, onward));
+    prev = current;
+    current = onward;
+  }
+  return isJunction(graph, current, drop) ? orderWalk(start, current, via) : null;
+}
+
 function walksBetweenJunctions(graph: Graph, drop: ReadonlySet<string>): Walk[] {
   const walks: Walk[] = [];
   const seen = new Set<string>();
-  const junctions = [...graph.adj.keys()].filter((crs) => isJunction(graph, crs, drop)).sort();
+  const junctions = [...graph.adj.keys()].filter((crs) => isJunction(graph, crs, drop)).sort(byCode);
   for (const start of junctions) {
     for (const next of openNeighbors(graph, start, drop)) {
       if (seen.has(edgeKey(start, next))) continue;
-      const via: string[] = [];
-      let prev = start;
-      let current = next;
-      seen.add(edgeKey(start, next));
-      while (!isJunction(graph, current, drop)) {
-        via.push(current);
-        const onward = otherNeighbor(graph, current, prev, drop);
-        if (!onward || seen.has(edgeKey(current, onward))) break;
-        seen.add(edgeKey(current, onward));
-        prev = current;
-        current = onward;
-      }
-      if (isJunction(graph, current, drop)) walks.push(orderWalk(start, current, via));
+      const walk = followWalk(graph, start, next, drop, seen);
+      if (walk) walks.push(walk);
     }
   }
   return walks;
@@ -272,8 +289,6 @@ function geoDist(
  * span (A-C, A-D, A-E, …).
  */
 function markGeoShortcuts(graph: Graph, geo: GeoIndex, drop: Set<string>): void {
-  const maxHops = 12;
-  const slack = 1.35;
   const edges: { left: string; right: string }[] = [];
   const seen = new Set<string>();
   for (const [left, neighbors] of graph.adj) {
@@ -287,36 +302,38 @@ function markGeoShortcuts(graph: Graph, geo: GeoIndex, drop: Set<string>): void 
   for (const { left, right } of edges) {
     const direct = geoDist(left, right, geo);
     if (direct === null || direct < 1e-9) continue;
-    const blocked = edgeKey(left, right);
-    const queue: { crs: string; hops: number; pathKm: number }[] = [{ crs: left, hops: 0, pathKm: 0 }];
-    const best = new Map<string, { hops: number; pathKm: number }>([[left, { hops: 0, pathKm: 0 }]]);
-    let found = false;
-    while (queue.length > 0) {
-      const cur = queue.shift()!;
-      if (cur.crs === right && cur.hops >= 2) {
-        if (cur.pathKm <= direct * slack) {
-          found = true;
-          break;
-        }
-        continue;
-      }
-      if (cur.hops >= maxHops) continue;
-      for (const next of graph.adj.get(cur.crs)?.keys() ?? []) {
-        const hop = edgeKey(cur.crs, next);
-        if (hop === blocked) continue;
-        const hopKm = geoDist(cur.crs, next, geo);
-        if (hopKm === null) continue;
-        const pathKm = cur.pathKm + hopKm;
-        if (pathKm > direct * slack) continue;
-        const hops = cur.hops + 1;
-        const prev = best.get(next);
-        if (prev && prev.pathKm <= pathKm && prev.hops <= hops) continue;
-        best.set(next, { hops, pathKm });
-        queue.push({ crs: next, hops, pathKm });
-      }
-    }
-    if (found) drop.add(blocked);
+    if (hasGeoDetour(graph, geo, left, right, direct)) drop.add(edgeKey(left, right));
   }
+}
+
+/** True when a path of 2+ hops from `left` to `right` is within the slack of the direct distance. */
+function hasGeoDetour(graph: Graph, geo: GeoIndex, left: string, right: string, direct: number): boolean {
+  const maxHops = 12;
+  const slack = 1.35;
+  const blocked = edgeKey(left, right);
+  const queue: { crs: string; hops: number; pathKm: number }[] = [{ crs: left, hops: 0, pathKm: 0 }];
+  const best = new Map<string, { hops: number; pathKm: number }>([[left, { hops: 0, pathKm: 0 }]]);
+  while (queue.length > 0) {
+    const cur = queue.shift()!;
+    if (cur.crs === right && cur.hops >= 2) {
+      if (cur.pathKm <= direct * slack) return true;
+      continue;
+    }
+    if (cur.hops >= maxHops) continue;
+    for (const next of graph.adj.get(cur.crs)?.keys() ?? []) {
+      if (edgeKey(cur.crs, next) === blocked) continue;
+      const hopKm = geoDist(cur.crs, next, geo);
+      if (hopKm === null) continue;
+      const pathKm = cur.pathKm + hopKm;
+      if (pathKm > direct * slack) continue;
+      const hops = cur.hops + 1;
+      const prev = best.get(next);
+      if (prev && prev.pathKm <= pathKm && prev.hops <= hops) continue;
+      best.set(next, { hops, pathKm });
+      queue.push({ crs: next, hops, pathKm });
+    }
+  }
+  return false;
 }
 
 /**
@@ -448,7 +465,7 @@ function treeLinks(tree: readonly Edge[]): Map<string, string[]> {
     push(edge.from, edge.to);
     push(edge.to, edge.from);
   }
-  for (const neighbors of links.values()) neighbors.sort();
+  for (const neighbors of links.values()) neighbors.sort(byCode);
   return links;
 }
 
@@ -456,7 +473,7 @@ function components(members: readonly string[], links: Map<string, string[]>): s
   const allowed = new Set(members);
   const seen = new Set<string>();
   const out: string[][] = [];
-  for (const start of [...members].sort()) {
+  for (const start of [...members].sort(byCode)) {
     if (seen.has(start)) continue;
     const comp: string[] = [];
     const queue = [start];
@@ -531,7 +548,7 @@ function lowerLeftEnd(
   dest: Map<string, number>,
 ): string {
   const left = spine[0]!;
-  const right = spine[spine.length - 1]!;
+  const right = spine.at(-1)!;
   if (left === "EUS" || right === "EUS") return "EUS";
   const leftScore = scoreEnd(left, origin, dest);
   const rightScore = scoreEnd(right, origin, dest);
@@ -603,7 +620,7 @@ function placeComponent(
   dest: Map<string, number>,
   laneShift: number,
 ): StationLayout[] {
-  const start = [...members].sort()[0]!;
+  const start = [...members].sort(byCode)[0]!;
   const far = farthest(links, start, members);
   const other = farthest(links, far, members);
   let spine = pathBetween(links, far, other);

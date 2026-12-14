@@ -53,9 +53,6 @@ export type RouteTrack =
   | { kind: "train"; serviceGuid: string; lastWindowKey: string | null }
   | { kind: "station"; crs: string; lastWindowKey: string | null };
 
-/** @deprecated Use RouteTrack — kept alias for gradual rename in tests. */
-export type RouteView = RouteTrack;
-
 export type ScreenViewModel = {
   phase: ScreenPhase;
   page: ScreenPage;
@@ -65,7 +62,7 @@ export type ScreenViewModel = {
   commsLost: boolean;
   statusLine: string;
   networkHeld: NetworkAnswer | null;
-  cancellationsHeld: Array<RemovedTrain & { stops?: NetworkTrain["stops"] }>;
+  cancellationsHeld: Array<RemovedTrain & { stops?: NonNullable<NetworkTrain["stops"]> }>;
   diagramHeld: NetworkDiagram | null;
   diagramStale: boolean;
   pairHeld: StationPairAnswer | null;
@@ -495,6 +492,28 @@ export function rebuildRouteLive(
 export type { ResolvedRouteWindow };
 
 /** Window of stations around the tracked train place or station. */
+function stationRouteWindow(
+  vm: ScreenViewModel,
+  diagram: NetworkDiagram,
+  crs: string,
+): ResolvedRouteWindow {
+  const merged = vm.networkHeld ? mergedStationWindow(vm.networkHeld.trains, crs) : null;
+  if (merged && merged.window.length > 0) {
+    return {
+      window: merged.window,
+      windowKey: `at:${crs}`,
+      selectedServiceGuid: null,
+      sideBranches: merged.sideBranches,
+    };
+  }
+  return {
+    window: windowAroundStation(diagram, crs),
+    windowKey: `at:${crs}`,
+    selectedServiceGuid: null,
+    sideBranches: [],
+  };
+}
+
 export function resolveRouteWindow(
   vm: ScreenViewModel,
   nowHhmm = londonHhmm(),
@@ -503,26 +522,7 @@ export function resolveRouteWindow(
   const diagram = vm.diagramHeld;
   if (!track || !diagram) return null;
 
-  if (track.kind === "station") {
-    const merged = vm.networkHeld
-      ? mergedStationWindow(vm.networkHeld.trains, track.crs)
-      : null;
-    if (merged && merged.window.length > 0) {
-      return {
-        window: merged.window,
-        windowKey: `at:${track.crs}`,
-        selectedServiceGuid: null,
-        sideBranches: merged.sideBranches,
-      };
-    }
-    const window = windowAroundStation(diagram, track.crs);
-    return {
-      window,
-      windowKey: `at:${track.crs}`,
-      selectedServiceGuid: null,
-      sideBranches: [],
-    };
-  }
+  if (track.kind === "station") return stationRouteWindow(vm, diagram, track.crs);
 
   const train = findHeldTrain(vm, track.serviceGuid);
   if (!train) return null;
@@ -910,7 +910,7 @@ function matchesSearch(train: NetworkTrain, query: string): boolean {
 function callsAt(train: NetworkTrain, crs: string): boolean {
   const stops = train.stops ?? [];
   if (stops.length > 0) return stops.some((stop) => stop.crs === crs);
-  return [train.originCrs, train.destCrs, train.reachedCrs, train.nextCrs].some((value) => value === crs);
+  return [train.originCrs, train.destCrs, train.reachedCrs, train.nextCrs].includes(crs);
 }
 
 export function inScheduleWindow(train: NetworkTrain, nowHhmm: string): boolean {
@@ -966,7 +966,7 @@ function trainHasTag(train: NetworkTrain, tag: EventTag): boolean {
 }
 
 export function cancelledAsNetworkTrain(
-  row: RemovedTrain & { stops?: NetworkTrain["stops"] },
+  row: RemovedTrain & { stops?: NonNullable<NetworkTrain["stops"]> },
 ): NetworkTrain {
   const tags = row.eventTags ?? [];
   return {

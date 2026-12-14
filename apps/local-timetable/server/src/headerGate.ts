@@ -14,7 +14,8 @@ export type HeaderResult =
  * only when the filename has no token.
  */
 export function acceptHeader(hdLine: string, filename?: string): HeaderResult {
-  const line = hdLine.replace(/[\r\n]+$/g, "");
+  let line = hdLine;
+  while (line.endsWith("\n") || line.endsWith("\r")) line = line.slice(0, -1);
   if (!line.startsWith("HD") || line.length < 47) {
     return { ok: false };
   }

@@ -168,7 +168,7 @@ export function prepareLmJourney(
     return null;
   }
   const origin = draft.locations[0];
-  const dest = draft.locations[draft.locations.length - 1];
+  const dest = draft.locations.at(-1)!;
   const originCrs = origin.crs ?? tipCrs.get(origin.tiploc) ?? null;
   const destCrs = dest.crs ?? tipCrs.get(dest.tiploc) ?? null;
   if (!originCrs || !destCrs || !origin.publicDep) {

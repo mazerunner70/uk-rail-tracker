@@ -277,7 +277,7 @@ export function startOffsetForPartition(
   saved: number | undefined,
   highWatermark: number,
 ): number {
-  return saved === undefined ? highWatermark : saved;
+  return saved ?? highWatermark;
 }
 
 export function applyKafkaMessage(
