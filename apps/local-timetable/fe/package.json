@@ -9,7 +9,8 @@
   "scripts": {
     "build": "node esbuild.config.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
-    "test": "node --import ./test/register-hooks.ts --import tsx --test test/*.test.ts"
+    "test": "node --import ./test/register-hooks.ts --import tsx --test test/*.test.ts",
+    "test:coverage": "mkdir -p coverage && node --import ./test/register-hooks.ts --import tsx --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-coverage-include='src/**/*.ts' test/*.test.ts"
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "^21.0.3",

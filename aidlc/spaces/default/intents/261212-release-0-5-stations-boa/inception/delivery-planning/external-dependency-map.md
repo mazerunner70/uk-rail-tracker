@@ -25,8 +25,9 @@ Things outside the build itself that a Bolt needs: tools, data, approvals and ac
 
 ## Notes on E6 (SonarQube)
 
-- The workflow runs on pull requests (opened, synchronised, reopened) and on pushes to `master`. This repository's trunk is `main`, so the pushes trigger never fires; pull requests are analysed, which is what the plan relies on. It is a small fix to the workflow if you want analysis on `main` too, and not part of this release unless you ask.
+- The workflow runs on pull requests (opened, synchronised, reopened) and on pushes to `main` (corrected 2026-12-14: the workflow now names `main`, the trunk, so merged work is analysed on `main` too).
 - Each Bolt's Definition of Done includes reading the Sonar result after the pull request is opened and fixing the findings in the same Bolt, or recording a reason in the pull request for each one left open. The SonarQube tool in this workspace can read the result.
+- After each Unit's pull request is merged, the `main` branch analysis is checked in SonarQube (the workflow also runs on pushes to `main`) and its issues are assessed before the next Unit starts. (Changed 2026-12-14 at the human's request.)
 - The existing path-limited CI workflows (Android unit tests, and the server and web workflow that B1 adds) are separate from the Sonar gate; neither replaces the other.
 - No coverage report is uploaded to Sonar today (the team has no line-coverage gate). Sonar coverage metrics are therefore not a Bolt gate in this release.
 

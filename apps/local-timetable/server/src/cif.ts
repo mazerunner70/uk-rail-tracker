@@ -1,3 +1,5 @@
+import { classifyPublicCall } from "./board/publicCall.js";
+
 const LM_TOC = "LM";
 
 export function sliceField(line: string, start: number, end: number): string {
@@ -105,17 +107,19 @@ export function appendIntermediate(
   const dep = publicTime(line, 15, 29);
   const pubArr = sliceField(line, 25, 29);
   const pubDep = sliceField(line, 29, 33);
-  const publicArr =
+  // A blank public column falls back to the working time (D-U2-6); a raw "0000" does not (BR1.4):
+  // it goes to the shared classifier, which clears it on an intermediate stop (BR1.1, BR1.2).
+  const rawArr =
     pubArr && pubArr[0] >= "0" && pubArr[0] <= "9" ? normalizeHhmm(pubArr) : arr;
-  const publicDep =
+  const rawDep =
     pubDep && pubDep[0] >= "0" && pubDep[0] <= "9" ? normalizeHhmm(pubDep) : dep;
-  const activity = publicArr === null && publicDep === null ? "pass" : "call";
+  const call = classifyPublicCall(rawArr, rawDep, "intermediate");
   draft.locations.push({
     tiploc,
     crs: tipCrs.get(tiploc) ?? null,
-    publicArr,
-    publicDep,
-    activity,
+    publicArr: call.arr,
+    publicDep: call.dep,
+    activity: call.pass ? "pass" : "call",
   });
 }
 

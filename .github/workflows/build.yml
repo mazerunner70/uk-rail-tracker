@@ -20,6 +20,29 @@ jobs:
           path: ~/.sonar/cache
           key: ${{ runner.os }}-sonar
           restore-keys: ${{ runner.os }}-sonar
+      # Coverage must be produced in this job, before the scan, so the lcov paths match this checkout.
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Server tests with coverage
+        working-directory: apps/local-timetable/server
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test:coverage
+      - name: Web tests with coverage
+        working-directory: apps/local-timetable/fe
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test:coverage
+      # Node writes lcov paths relative to each package. Prefix them with the package path so both
+      # reports resolve from the repository root and do not collide (Sonar monorepo guidance).
+      - name: Make lcov paths repository-relative
+        run: |
+          sed -i 's|^SF:|SF:apps/local-timetable/server/|' apps/local-timetable/server/coverage/lcov.info
+          sed -i 's|^SF:|SF:apps/local-timetable/fe/|' apps/local-timetable/fe/coverage/lcov.info
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:

@@ -54,7 +54,7 @@ Your answer to Q1 chose the risk-first order with the web next to the server and
 | RK4 | The shared files that B5 creates are edited by three later Bolts, so a wrong shape forces rework | Medium | High | The reducer sketch with extension slots is written in B5's Functional Design; each Bolt only adds events, effects and state fields; earlier Bolts' tests must keep passing | B5 to B9 |
 | RK5 | Robolectric Compose tests do not run on the JVM in CI as hoped | Medium | Medium | Pulled to B8 so it is known before B9; the Code Generation plan states what the harness can prove; the residual is stated | B8 |
 | RK6 | The `tsc --noEmit` first run shows many errors in the web app | Medium | Low | Time-boxed in B1, scoped by a `tsconfig` if noisy | B1 |
-| RK7 | The Sonar gate on a pull request raises issues that need fixing before merge | Medium | Low | The result is read after each pull request is opened; findings fixed in the same Bolt or recorded with a reason | Every Bolt |
+| RK7 | The Sonar gate on a pull request raises issues that need fixing before merge | Medium | Low | The result is read after each pull request is opened; findings fixed in the same Bolt or recorded with a reason; after merge, the `main` branch analysis is checked and its issues assessed before the next Unit starts | Every Bolt |
 | RK8 | XL Units (B2, B5, B7) sit unmerged for a long time and drift from `main` | Medium | Medium | One Unit per Bolt keeps each branch short-lived; the Unit's stages run in one pass; a Unit is split only if a checkpoint shows it too large | B2, B5, B7 |
 
 Your answer to Q6 was "nothing in particular", so no risk is singled out by you. The register above is the planner's own, ranked by likelihood and impact.

@@ -1,4 +1,5 @@
 import type BetterSqlite3 from "better-sqlite3";
+import { ensureRunDateColumns } from "./board/runDateColumns.js";
 import { planOverlayWrite, type OverlayWrite } from "./overlayPlan.js";
 import {
   decodePushPort,
@@ -74,6 +75,21 @@ function upsertRidAlias(
   ).run(rid, serviceGuid);
 }
 
+/**
+ * The run date (`YYMMDD`) an update is for (BR5.1): its own date `ssd`, else the eight digits at the
+ * start of its `rid`. Null when neither gives one; the update is still applied, and its values then
+ * carry no run date and show on no board row.
+ */
+export function updateRunDateOf(ssd: string | null, rid: string | null): string | null {
+  if (ssd !== null && /^[0-9]{6}$/.test(ssd)) {
+    return ssd;
+  }
+  if (rid !== null && /^[0-9]{8}/.test(rid)) {
+    return rid.slice(2, 8);
+  }
+  return null;
+}
+
 function recordAppliedUpdate(
   db: BetterSqlite3.Database,
   write: Extract<OverlayWrite, { serviceGuid: string }>,
@@ -82,8 +98,9 @@ function recordAppliedUpdate(
 ): void {
   db.prepare(
     `INSERT INTO applied_updates (
-      service_guid, update_type, rid, payload_json, applied_at, source_offset, event_tags
-    ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      service_guid, update_type, rid, payload_json, applied_at, source_offset, event_tags,
+      update_run_date
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(
     write.serviceGuid,
     write.kind,
@@ -92,6 +109,7 @@ function recordAppliedUpdate(
     appliedAt,
     sourceOffset,
     JSON.stringify(write.tags),
+    updateRunDateOf(write.ssd, write.rid),
   );
 }
 
@@ -102,10 +120,12 @@ function applyTs(
   appliedAt: string,
 ): void {
   upsertRidAlias(db, write.rid, write.serviceGuid);
+  const runDate = updateRunDateOf(write.ssd, write.rid);
   for (const forecast of write.forecasts) {
     const row = db
       .prepare(
-        `SELECT id, forecast_arr, forecast_dep, platform, platform_suppressed, train_length
+        `SELECT id, forecast_arr, forecast_dep, platform, platform_suppressed, train_length,
+                live_run_date
          FROM calling_points
          WHERE service_guid = ? AND tiploc = ?`,
       )
@@ -117,26 +137,41 @@ function applyTs(
           platform: string | null;
           platform_suppressed: number;
           train_length: number | null;
+          live_run_date: string | null;
         }
       | undefined;
     if (!row) {
       continue;
     }
+    // BR5.2: a call holds the live values of one run date. Same date (both absent counts as
+    // the same) keeps a stored field the update lacks; another date starts again from nothing.
+    const sameRunDate = row.live_run_date === runDate;
+    const kept = sameRunDate
+      ? row
+      : {
+          forecast_arr: null,
+          forecast_dep: null,
+          platform: null,
+          platform_suppressed: 0,
+          train_length: null,
+        };
     db.prepare(
       `UPDATE calling_points
        SET forecast_arr = ?, forecast_dep = ?,
-           platform = ?, platform_suppressed = ?, train_length = ?
+           platform = ?, platform_suppressed = ?, train_length = ?,
+           live_run_date = ?
        WHERE id = ?`,
     ).run(
-      forecast.forecastArr ?? row.forecast_arr,
-      forecast.forecastDep ?? row.forecast_dep,
-      forecast.platform ?? row.platform,
+      forecast.forecastArr ?? kept.forecast_arr,
+      forecast.forecastDep ?? kept.forecast_dep,
+      forecast.platform ?? kept.platform,
       forecast.platformSuppressed === null
-        ? row.platform_suppressed
+        ? kept.platform_suppressed
         : forecast.platformSuppressed
           ? 1
           : 0,
-      forecast.trainLength ?? row.train_length,
+      forecast.trainLength ?? kept.train_length,
+      runDate,
       row.id,
     );
   }
@@ -220,6 +255,7 @@ export function openOverlayWriter(db: BetterSqlite3.Database): void {
   db.pragma("busy_timeout = 5000");
   ensureAppliedUpdatesEventTags(db);
   ensureCallingPointLiveFields(db);
+  ensureRunDateColumns(db);
 }
 
 export function kafkaOffsetsForTopic(

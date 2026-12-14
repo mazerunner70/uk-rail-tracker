@@ -27,7 +27,7 @@ Who builds each Bolt. A **Bolt** is one build pass over one Unit of work, ending
 
 ## Roles
 
-- **Developer agent:** designs where the plan says to (Functional Design, NFR stages), writes the code and tests, runs the checks, opens the pull request with the SCRUM keys, updates each story's Jira issue, and reads the Sonar result on the pull request.
+- **Developer agent:** designs where the plan says to (Functional Design, NFR stages), writes the code and tests, runs the checks, opens the pull request with the SCRUM keys, updates each story's Jira issue, and reads the Sonar result on the pull request. After the squash merge, it checks the SonarQube `main` branch analysis and assesses its issues before the next Unit starts.
 - **You:** approve each Unit's Plan Approval before code, each checkpoint, each pull request (the squash merge is the review point), and any change to this plan. You also verify the GitHub for Jira link with the first pull request and do the manual checks that need a device.
 - **No separate review team:** the pull request and its squash merge are the review, and the AI-DLC approvals are the record (team practice).
 
