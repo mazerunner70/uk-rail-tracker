@@ -113,104 +113,126 @@ function startApp(auth: CognitoAuth | null): void {
     void controller.refreshServiceDetail().then(refresh);
   }
 
+  /** Buttons that change page or mode and then re-render. */
+  function runToolbarClicks(target: HTMLElement): void {
+    if (target.closest('[data-testid="load-button"]')) {
+      void controller.startLoad().then(() => {
+        refresh();
+        scheduleTick();
+      });
+    }
+    if (target.closest('[data-testid="swap-stations"]')) {
+      readStations();
+      controller.swapStations();
+      refresh();
+    }
+    if (target.closest('[data-testid="open-station-pair"]')) {
+      controller.setPage("pair");
+      refresh();
+    }
+    if (target.closest('[data-testid="open-network"]')) {
+      controller.clearRoute();
+      controller.setPage("network");
+      refresh();
+    }
+    if (target.closest('[data-testid="station-board-mode"]')) {
+      controller.toggleBoardMode();
+      refresh();
+    }
+  }
+
+  /** Returns true when the click opened the route page for the focused station. */
+  function handleFocusRouteClick(target: HTMLElement): boolean {
+    if (!target.closest('[data-testid="focus-route"]')) return false;
+    const focus = controller.getView().scheduleFocus;
+    if (focus?.kind === "station" && controller.openRouteFromStation(focus.crs)) {
+      refresh();
+      return true;
+    }
+    return false;
+  }
+
+  /** Returns true when the click toggled a valid event filter. */
+  function handleEventFilterClick(target: HTMLElement): boolean {
+    const row = target.closest("[data-event-filter]");
+    if (!(row instanceof HTMLElement)) return false;
+    const value = row.dataset.eventFilter ?? "";
+    if (!isEventTag(value)) return false;
+    const current = controller.getView().networkEventFilter;
+    controller.setNetworkEventFilter(nextNetworkEventFilter(current, value));
+    refresh();
+    return true;
+  }
+
+  /** Returns true when the click opened a train from a schedule row or the route strip. */
+  function handleRowClick(target: HTMLElement): boolean {
+    const scheduleRow = target.closest(".schedule-row");
+    if (scheduleRow instanceof HTMLElement) {
+      const guid = scheduleRow.dataset.service;
+      if (guid && openTrainByGuid(guid)) {
+        afterOpenTrainRoute();
+        return true;
+      }
+    }
+    const routeTrain = target.closest(".route-train");
+    if (routeTrain instanceof Element) {
+      const guid = firstServiceGuid(serviceAttr(routeTrain));
+      if (guid) {
+        controller.selectRouteTrain(guid);
+        afterOpenTrainRoute();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Returns true when a tap on the network map opened a train or a station. */
+  function handleNetworkMapClick(target: HTMLElement, ev: MouseEvent): boolean {
+    const map = target.closest(".network-map");
+    if (!(map instanceof Element) || ev.shiftKey) return false;
+    const train = target.closest(".train-marker");
+    if (train) {
+      const guid = firstServiceGuid(serviceAttr(train));
+      if (guid && openTrainByGuid(guid)) {
+        afterOpenTrainRoute();
+        return true;
+      }
+    }
+    const pick = schedulePick(target);
+    if (pick?.kind !== "station") return false;
+    // Station tap: filter the network list and open the station tracking page.
+    controller.setScheduleFocus(pick);
+    const opened = controller.openRouteFromStation(pick.crs);
+    refresh();
+    return opened;
+  }
+
+  function handlePairFilterClick(target: HTMLElement): void {
+    const filterButton = target.closest("[data-pair-filter]");
+    if (!(filterButton instanceof HTMLElement)) return;
+    const value = filterButton.dataset.pairFilter ?? "";
+    if (!isPairFilter(value)) return;
+    controller.setPairFilter(value);
+    refresh();
+  }
+
   function bindControlsOnce(): void {
     if (controlsBound) return;
     controlsBound = true;
 
     root.addEventListener("click", (ev) => {
       const target = ev.target as HTMLElement;
-      if (target.closest('[data-testid="load-button"]')) {
-        void controller.startLoad().then(() => {
-          refresh();
-          scheduleTick();
-        });
-      }
-      if (target.closest('[data-testid="swap-stations"]')) {
-        readStations();
-        controller.swapStations();
-        refresh();
-      }
-      if (target.closest('[data-testid="open-station-pair"]')) {
-        controller.setPage("pair");
-        refresh();
-      }
-      if (target.closest('[data-testid="open-network"]')) {
-        controller.clearRoute();
-        controller.setPage("network");
-        refresh();
-      }
-      if (target.closest('[data-testid="station-board-mode"]')) {
-        controller.toggleBoardMode();
-        refresh();
-      }
-      if (target.closest('[data-testid="focus-route"]')) {
-        const focus = controller.getView().scheduleFocus;
-        if (focus?.kind === "station" && controller.openRouteFromStation(focus.crs)) {
-          refresh();
-          return;
-        }
-      }
+      runToolbarClicks(target);
+      if (handleFocusRouteClick(target)) return;
       if (target.closest('[data-testid="clear-schedule-focus"]')) {
         controller.setScheduleFocus(null);
         controller.setNetworkEventFilter(null);
         refresh();
       }
-      const eventFilterRow = target.closest("[data-event-filter]");
-      if (eventFilterRow instanceof HTMLElement) {
-        const value = eventFilterRow.dataset.eventFilter ?? "";
-        if (isEventTag(value)) {
-          const current = controller.getView().networkEventFilter;
-          controller.setNetworkEventFilter(nextNetworkEventFilter(current, value));
-          refresh();
-          return;
-        }
-      }
-      const scheduleRow = target.closest(".schedule-row");
-      if (scheduleRow instanceof HTMLElement) {
-        const guid = scheduleRow.dataset.service;
-        if (guid && openTrainByGuid(guid)) {
-          afterOpenTrainRoute();
-          return;
-        }
-      }
-      const routeTrain = target.closest(".route-train");
-      if (routeTrain instanceof Element) {
-        const guid = firstServiceGuid(serviceAttr(routeTrain));
-        if (guid) {
-          controller.selectRouteTrain(guid);
-          afterOpenTrainRoute();
-          return;
-        }
-      }
-      const map = target.closest(".network-map");
-      if (map instanceof Element && !ev.shiftKey) {
-        const train = target.closest(".train-marker");
-        if (train) {
-          const guid = firstServiceGuid(serviceAttr(train));
-          if (guid && openTrainByGuid(guid)) {
-            afterOpenTrainRoute();
-            return;
-          }
-        }
-        const pick = schedulePick(target);
-        if (pick?.kind === "station") {
-          // Station tap: filter the network list and open the station tracking page.
-          controller.setScheduleFocus(pick);
-          if (controller.openRouteFromStation(pick.crs)) {
-            refresh();
-            return;
-          }
-          refresh();
-        }
-      }
-      const filterButton = target.closest("[data-pair-filter]");
-      if (filterButton instanceof HTMLElement) {
-        const value = filterButton.dataset.pairFilter ?? "";
-        if (isPairFilter(value)) {
-          controller.setPairFilter(value);
-          refresh();
-        }
-      }
+      if (handleEventFilterClick(target)) return;
+      if (handleRowClick(target)) return;
+      if (handleNetworkMapClick(target, ev)) return;
+      handlePairFilterClick(target);
     });
 
     root.addEventListener("pointerover", (ev) => {
