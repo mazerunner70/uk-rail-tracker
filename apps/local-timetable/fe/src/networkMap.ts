@@ -162,7 +162,7 @@ function pointOnPolyline(
     const dy = points[i]!.y - points[i - 1]!.y;
     lengths.push(lengths[i - 1]! + Math.hypot(dx, dy));
   }
-  const total = lengths[lengths.length - 1] ?? 0;
+  const total = lengths.at(-1) ?? 0;
   if (total === 0) return { x: points[0]!.x, y: points[0]!.y, angle: 0 };
   const target = Math.min(1, Math.max(0, t)) * total;
   for (let i = 1; i < points.length; i++) {
@@ -218,11 +218,9 @@ function spotForPlace(
   if (!place.atStation) return spotOnHop(corridors, place.fromCrs, place.toCrs, place.fraction);
   const dot = stationSpot(stations, place.crs) ?? spotOnHop(corridors, place.fromCrs ?? place.crs, place.crs, 1);
   if (!dot) return null;
-  const angle = place.towardCrs
-    ? pointingAngle(place.crs, place.towardCrs, stations, corridors)
-    : place.fromCrs
-      ? pointingAngle(place.fromCrs, place.crs, stations, corridors)
-      : 0;
+  let angle = 0;
+  if (place.towardCrs) angle = pointingAngle(place.crs, place.towardCrs, stations, corridors);
+  else if (place.fromCrs) angle = pointingAngle(place.fromCrs, place.crs, stations, corridors);
   return { x: dot.x, y: dot.y, angle };
 }
 

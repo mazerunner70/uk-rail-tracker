@@ -122,6 +122,11 @@ function ensureNode(adj: Map<string, Map<string, number>>, crs: string): void {
   if (!adj.has(crs)) adj.set(crs, new Map());
 }
 
+function byCode(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
 function edgeKey(left: string, right: string): string {
   return left < right ? `${left}|${right}` : `${right}|${left}`;
 }
@@ -154,7 +159,7 @@ function buildGraph(journeys: readonly SchematicJourney[]): Graph {
     if (stops.length === 0) continue;
     stopLists.push(stops);
     bump(originCount, stops[0]!);
-    bump(destCount, stops[stops.length - 1]!);
+    bump(destCount, stops.at(-1)!);
     for (const crs of stops) ensureNode(adj, crs);
     for (let i = 0; i < stops.length - 1; i++) addHop(adj, stops[i]!, stops[i + 1]!);
   }
@@ -168,7 +173,7 @@ function routeName(route: { from: string; to: string; via: readonly string[] }):
 function openNeighbors(graph: Graph, crs: string, drop: ReadonlySet<string>): string[] {
   return [...(graph.adj.get(crs)?.keys() ?? [])]
     .filter((neighbor) => !drop.has(edgeKey(crs, neighbor)))
-    .sort();
+    .sort(byCode);
 }
 
 function isJunction(graph: Graph, crs: string, drop: ReadonlySet<string>): boolean {
@@ -190,7 +195,7 @@ function orderWalk(start: string, end: string, via: readonly string[]): Walk {
 function walksBetweenJunctions(graph: Graph, drop: ReadonlySet<string>): Walk[] {
   const walks: Walk[] = [];
   const seen = new Set<string>();
-  const junctions = [...graph.adj.keys()].filter((crs) => isJunction(graph, crs, drop)).sort();
+  const junctions = [...graph.adj.keys()].filter((crs) => isJunction(graph, crs, drop)).sort(byCode);
   for (const start of junctions) {
     for (const next of openNeighbors(graph, start, drop)) {
       if (seen.has(edgeKey(start, next))) continue;
@@ -448,7 +453,7 @@ function treeLinks(tree: readonly Edge[]): Map<string, string[]> {
     push(edge.from, edge.to);
     push(edge.to, edge.from);
   }
-  for (const neighbors of links.values()) neighbors.sort();
+  for (const neighbors of links.values()) neighbors.sort(byCode);
   return links;
 }
 
@@ -456,7 +461,7 @@ function components(members: readonly string[], links: Map<string, string[]>): s
   const allowed = new Set(members);
   const seen = new Set<string>();
   const out: string[][] = [];
-  for (const start of [...members].sort()) {
+  for (const start of [...members].sort(byCode)) {
     if (seen.has(start)) continue;
     const comp: string[] = [];
     const queue = [start];
@@ -531,7 +536,7 @@ function lowerLeftEnd(
   dest: Map<string, number>,
 ): string {
   const left = spine[0]!;
-  const right = spine[spine.length - 1]!;
+  const right = spine.at(-1)!;
   if (left === "EUS" || right === "EUS") return "EUS";
   const leftScore = scoreEnd(left, origin, dest);
   const rightScore = scoreEnd(right, origin, dest);
@@ -603,7 +608,7 @@ function placeComponent(
   dest: Map<string, number>,
   laneShift: number,
 ): StationLayout[] {
-  const start = [...members].sort()[0]!;
+  const start = [...members].sort(byCode)[0]!;
   const far = farthest(links, start, members);
   const other = farthest(links, far, members);
   let spine = pathBetween(links, far, other);

@@ -96,7 +96,6 @@ function methodNotAllowed(res: ServerResponse): void {
 export function createTimetableHttpServer(
   options: HttpServerOptions = {},
 ): ReturnType<typeof createServer> {
-  const port = options.port ?? 8080;
   const sqlitePath = options.sqlitePath ?? CONTAINER_SQLITE_PATH;
   const clock = options.clock;
   const load = options.load;

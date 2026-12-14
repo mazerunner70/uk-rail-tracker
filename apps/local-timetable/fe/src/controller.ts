@@ -53,9 +53,6 @@ export type RouteTrack =
   | { kind: "train"; serviceGuid: string; lastWindowKey: string | null }
   | { kind: "station"; crs: string; lastWindowKey: string | null };
 
-/** @deprecated Use RouteTrack — kept alias for gradual rename in tests. */
-export type RouteView = RouteTrack;
-
 export type ScreenViewModel = {
   phase: ScreenPhase;
   page: ScreenPage;
@@ -65,7 +62,7 @@ export type ScreenViewModel = {
   commsLost: boolean;
   statusLine: string;
   networkHeld: NetworkAnswer | null;
-  cancellationsHeld: Array<RemovedTrain & { stops?: NetworkTrain["stops"] }>;
+  cancellationsHeld: Array<RemovedTrain & { stops?: NonNullable<NetworkTrain["stops"]> }>;
   diagramHeld: NetworkDiagram | null;
   diagramStale: boolean;
   pairHeld: StationPairAnswer | null;
@@ -910,7 +907,7 @@ function matchesSearch(train: NetworkTrain, query: string): boolean {
 function callsAt(train: NetworkTrain, crs: string): boolean {
   const stops = train.stops ?? [];
   if (stops.length > 0) return stops.some((stop) => stop.crs === crs);
-  return [train.originCrs, train.destCrs, train.reachedCrs, train.nextCrs].some((value) => value === crs);
+  return [train.originCrs, train.destCrs, train.reachedCrs, train.nextCrs].includes(crs);
 }
 
 export function inScheduleWindow(train: NetworkTrain, nowHhmm: string): boolean {
@@ -966,7 +963,7 @@ function trainHasTag(train: NetworkTrain, tag: EventTag): boolean {
 }
 
 export function cancelledAsNetworkTrain(
-  row: RemovedTrain & { stops?: NetworkTrain["stops"] },
+  row: RemovedTrain & { stops?: NonNullable<NetworkTrain["stops"]> },
 ): NetworkTrain {
   const tags = row.eventTags ?? [];
   return {

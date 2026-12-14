@@ -75,7 +75,7 @@ function startApp(auth: CognitoAuth | null): void {
     const active = document.activeElement;
     const testId =
       active instanceof HTMLElement && root.contains(active)
-        ? active.getAttribute("data-testid")
+        ? active.dataset.testid
         : null;
     const selection =
       active instanceof HTMLInputElement

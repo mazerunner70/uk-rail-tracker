@@ -85,7 +85,7 @@ function nonEmptyString(value: unknown): string | null {
     return null;
   }
   const text = value.trim();
-  return text ? text : null;
+  return text || null;
 }
 
 export function extractRid(item: PushPortItem): string | null {
@@ -161,7 +161,7 @@ function platformText(location: PushPortItem): string | null {
     const obj = plat as Record<string, unknown>;
     return nonEmptyString(obj[""]) ?? nonEmptyString(obj["#text"]);
   }
-  return String(plat);
+  return typeof plat === "number" ? String(plat) : null;
 }
 
 function trainLengthValue(location: PushPortItem): number | null {
