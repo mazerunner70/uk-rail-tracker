@@ -44,6 +44,7 @@ Each Bolt has the shared Definition of Done below plus the Unit-specific evidenc
 - The intent's verification command passes at the Unit's checkpoint.
 - The Unit's pull request lists the stories it touched, and its title carries their SCRUM keys. Each story's Jira issue is moved and commented (what was built, the Unit, the pull request).
 - After the pull request is opened, the Sonar gate result is read. Findings are fixed in the same Bolt, or each one left open is recorded with a reason in the pull request. This is added from your answer to question 5.
+- After the pull request is merged, the SonarQube analysis of the `main` branch is checked and its issues are assessed before the next Unit starts. Each issue is fixed, or recorded (in a Jira item or the next Unit's plan) with a reason it is left open. The next Unit does not start until this assessment is done. (Changed 2026-12-14 at the human's request.)
 
 ### B1: u1-foundations
 
