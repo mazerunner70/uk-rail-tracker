@@ -13785,3 +13785,726 @@
 **Message Id**: d575c668
 
 ---
+
+## Human Turn
+**Timestamp**: 2026-12-14T13:47:18Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: 34d32549
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T13:50:32Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: 814e3ebe
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T13:53:54Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: 0c439fcd
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T13:56:34Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: e0e02247
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T13:57:18Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: 041692cd
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T13:57:38Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: 9ff050c8
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:18Z
+**Event**: SENSOR_FIRED
+**Fire id**: 348bd8bc
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/serviceDay.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:58:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: 348bd8bc
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/serviceDay.ts
+**Duration ms**: 880
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:19Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7e2a4bc4
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/serviceDay.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:20Z
+**Event**: SENSOR_FIRED
+**Fire id**: 136443c9
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/knownStations.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:58:20Z
+**Event**: SENSOR_PASSED
+**Fire id**: 136443c9
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/knownStations.ts
+**Duration ms**: 423
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:20Z
+**Event**: SENSOR_FIRED
+**Fire id**: 80d5e047
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/knownStations.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: bdcd3210
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:58:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7e2a4bc4
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/serviceDay.ts
+**Duration ms**: 2005
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:58:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: bdcd3210
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+**Duration ms**: 499
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6c5d888b
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:58:22Z
+**Event**: SENSOR_PASSED
+**Fire id**: 80d5e047
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/knownStations.ts
+**Duration ms**: 1980
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:23Z
+**Event**: SENSOR_FIRED
+**Fire id**: c90b206c
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/serviceDay.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:58:23Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6c5d888b
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+**Duration ms**: 1607
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:58:23Z
+**Event**: SENSOR_PASSED
+**Fire id**: c90b206c
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/serviceDay.ts
+**Duration ms**: 390
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:23Z
+**Event**: SENSOR_FIRED
+**Fire id**: 301febb3
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/serviceDay.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:25Z
+**Event**: SENSOR_FIRED
+**Fire id**: ea030553
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:58:25Z
+**Event**: SENSOR_PASSED
+**Fire id**: 301febb3
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/serviceDay.ts
+**Duration ms**: 1350
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:58:25Z
+**Event**: SENSOR_PASSED
+**Fire id**: ea030553
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+**Duration ms**: 430
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:25Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6b08b2ce
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-14T13:58:26Z
+**Event**: SENSOR_FAILED
+**Fire id**: 6b08b2ce
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+**Detail path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/sensors/functional-design/type-check-6b08b2ce.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:28Z
+**Event**: SENSOR_FIRED
+**Fire id**: bc1b3c59
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:58:28Z
+**Event**: SENSOR_PASSED
+**Fire id**: bc1b3c59
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+**Duration ms**: 378
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:28Z
+**Event**: SENSOR_FIRED
+**Fire id**: 258177db
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:58:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: 258177db
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/overlayWriter.ts
+**Duration ms**: 1277
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: aeb63013
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/validators.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:58:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: aeb63013
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/validators.ts
+**Duration ms**: 378
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: 68ceae65
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/validators.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:58:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: 68ceae65
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/validators.ts
+**Duration ms**: 1197
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:55Z
+**Event**: SENSOR_FIRED
+**Fire id**: 549e5d3f
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/validators.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:58:56Z
+**Event**: SENSOR_PASSED
+**Fire id**: 549e5d3f
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/validators.ts
+**Duration ms**: 422
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:56Z
+**Event**: SENSOR_FIRED
+**Fire id**: d3f1664a
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/validators.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:56Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2e48c12b
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/test/board/runDateColumns.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:58:57Z
+**Event**: SENSOR_PASSED
+**Fire id**: 2e48c12b
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/test/board/runDateColumns.test.ts
+**Duration ms**: 385
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:58:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: e2f1e86e
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/test/board/runDateColumns.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:58:57Z
+**Event**: SENSOR_PASSED
+**Fire id**: d3f1664a
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/validators.ts
+**Duration ms**: 1212
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:58:58Z
+**Event**: SENSOR_PASSED
+**Fire id**: e2f1e86e
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/test/board/runDateColumns.test.ts
+**Duration ms**: 1074
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:59:11Z
+**Event**: SENSOR_FIRED
+**Fire id**: b180fdbb
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:59:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: b180fdbb
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+**Duration ms**: 414
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:59:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: e16bb20f
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-14T13:59:13Z
+**Event**: SENSOR_FAILED
+**Fire id**: e16bb20f
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+**Detail path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/sensors/functional-design/type-check-e16bb20f.md
+**Findings count**: 2
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:59:15Z
+**Event**: SENSOR_FIRED
+**Fire id**: edc9a93a
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:59:15Z
+**Event**: SENSOR_PASSED
+**Fire id**: edc9a93a
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+**Duration ms**: 396
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:59:15Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7d9961c0
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-14T13:59:17Z
+**Event**: SENSOR_FAILED
+**Fire id**: 7d9961c0
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+**Detail path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/sensors/functional-design/type-check-7d9961c0.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:59:18Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5ddff0b0
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:59:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5ddff0b0
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+**Duration ms**: 444
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:59:19Z
+**Event**: SENSOR_FIRED
+**Fire id**: 92de76f3
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-14T13:59:20Z
+**Event**: SENSOR_FAILED
+**Fire id**: 92de76f3
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+**Detail path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/sensors/functional-design/type-check-92de76f3.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:59:31Z
+**Event**: SENSOR_FIRED
+**Fire id**: 83e50db3
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:59:32Z
+**Event**: SENSOR_PASSED
+**Fire id**: 83e50db3
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+**Duration ms**: 433
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:59:32Z
+**Event**: SENSOR_FIRED
+**Fire id**: f759141d
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-14T13:59:33Z
+**Event**: SENSOR_FAILED
+**Fire id**: f759141d
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+**Detail path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/sensors/functional-design/type-check-f759141d.md
+**Findings count**: 2
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:59:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: b64683fe
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:59:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: b64683fe
+**Sensor ID**: linter
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+**Duration ms**: 391
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T13:59:36Z
+**Event**: SENSOR_FIRED
+**Fire id**: b7f5844b
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T13:59:37Z
+**Event**: SENSOR_PASSED
+**Fire id**: b7f5844b
+**Sensor ID**: type-check
+**Stage slug**: functional-design
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/board/boardPipeline.ts
+**Duration ms**: 1536
+
+---

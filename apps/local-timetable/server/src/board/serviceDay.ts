@@ -9,8 +9,8 @@ import type { ClassifiedStop, PublicStop } from "./publicCall.js";
 
 export const DEFAULT_CUTOVER = "0400";
 const DAY = 1440;
-const HHMM = /^([01][0-9]|2[0-3])[0-5][0-9]$/;
-const HH_COLON_MM = /^([01][0-9]|2[0-3]):([0-5][0-9])$/;
+const HHMM = /^([01]\d|2[0-3])[0-5]\d$/;
+const HH_COLON_MM = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 /** True for a four-digit clock time, hour 00 to 23, minute 00 to 59. */
 export function isHhmm(value: string): boolean {
@@ -136,7 +136,7 @@ export function delayAtCall(
   let delta = minutesOf(expectedHhmm) - minutesOf(scheduledHhmm);
   if (delta > DAY / 2) delta -= DAY;
   if (delta < -DAY / 2) delta += DAY;
-  return delta > 0 ? delta : 0;
+  return Math.max(delta, 0);
 }
 
 /** The effective key of a call: the key of its scheduled time plus the delay at the call (BR4.3). */

@@ -35,9 +35,9 @@ export type ServiceValidation =
   | { ok: false; error: string };
 
 const CRS = /^[A-Z]{3}$/;
-const HHMM = /^([01][0-9]|2[0-3])[0-5][0-9]$/;
-const LIMIT = /^[1-9][0-9]{0,8}$/;
-const RUN_DATE = /^[0-9]{6}$/;
+const HHMM = /^([01]\d|2[0-3])[0-5]\d$/;
+const LIMIT = /^[1-9]\d{0,8}$/;
+const RUN_DATE = /^\d{6}$/;
 const SERVICE_DAY_PARAMS = ["mode", "after", "before", "limit"] as const;
 
 /** The failure body of a 400, 404 or 500 (BR2.10). */
@@ -54,6 +54,53 @@ function trimmed(value: string | null): string {
   return value?.trim() ?? "";
 }
 
+function fail(error: string): { ok: false; error: string } {
+  return { ok: false, error };
+}
+
+/** The parameters of a legacy `/board` request: a station and an optional destination filter. */
+function legacyParams(crs: string, toCrs: string | undefined): BoardParams {
+  return toCrs === undefined ? { kind: "legacy", crs } : { kind: "legacy", crs, toCrs };
+}
+
+/** The error for a bad `crs` or `toCrs` in a service-day request, or null when both are fine. */
+function stationsError(crs: string, toCrs: string | undefined): string | null {
+  if (!CRS.test(crs)) return "crs must be three upper-case letters";
+  if (toCrs !== undefined && (!CRS.test(toCrs) || toCrs === crs)) {
+    return "toCrs must be a different three-letter station code";
+  }
+  return null;
+}
+
+/** The error for a bad `after` or `before`, or for a window that runs backwards, or null. */
+function windowError(afterRaw: string | null, beforeRaw: string | null, cutover: string): string | null {
+  if (afterRaw !== null && !HHMM.test(afterRaw)) return "after must be HHMM";
+  if (beforeRaw !== null && !HHMM.test(beforeRaw)) return "before must be HHMM";
+  if (afterRaw === null || beforeRaw === null) return null;
+  const window = windowKeys(afterRaw, beforeRaw, cutover);
+  return window.end !== null && window.start > window.end ? "after must not be later than before" : null;
+}
+
+type ServiceDayInput = {
+  crs: string;
+  toCrs: string | undefined;
+  mode: BoardMode | undefined;
+  afterRaw: string | null;
+  beforeRaw: string | null;
+  limitRaw: string | null;
+};
+
+/** The validated service-day parameters; only the ones the request carried are present. */
+function serviceDayParams(input: ServiceDayInput): BoardParams {
+  const out: BoardParams = { kind: "serviceDay", crs: input.crs };
+  if (input.toCrs !== undefined) out.toCrs = input.toCrs;
+  if (input.mode !== undefined) out.mode = input.mode;
+  if (input.afterRaw !== null) out.after = input.afterRaw;
+  if (input.beforeRaw !== null) out.before = input.beforeRaw;
+  if (input.limitRaw !== null) out.limit = Number(input.limitRaw);
+  return out;
+}
+
 /** Checks the parameters of `/board` that need no database, and chooses the mode (BR2.1 to BR2.6). */
 export function validateBoardParams(params: ParamSource, cutover: string): BoardValidation {
   const crs = trimmed(params.get("crs"));
@@ -62,44 +109,26 @@ export function validateBoardParams(params: ParamSource, cutover: string): Board
   const serviceDay = SERVICE_DAY_PARAMS.some((name) => params.get(name) !== null);
 
   if (!serviceDay) {
-    if (crs === "") return { ok: false, error: "crs required" };
-    return { ok: true, params: toCrs === undefined ? { kind: "legacy", crs } : { kind: "legacy", crs, toCrs } };
+    if (crs === "") return fail("crs required");
+    return { ok: true, params: legacyParams(crs, toCrs) };
   }
 
-  if (!CRS.test(crs)) return { ok: false, error: "crs must be three upper-case letters" };
-  if (toCrs !== undefined && (!CRS.test(toCrs) || toCrs === crs)) {
-    return { ok: false, error: "toCrs must be a different three-letter station code" };
-  }
+  const stationProblem = stationsError(crs, toCrs);
+  if (stationProblem !== null) return fail(stationProblem);
 
   const modeRaw = params.get("mode");
   const mode = modeRaw === null ? undefined : asMode(modeRaw);
-  if (modeRaw !== null && mode === undefined) {
-    return { ok: false, error: "mode must be departures or arrivals" };
-  }
+  if (modeRaw !== null && mode === undefined) return fail("mode must be departures or arrivals");
 
   const afterRaw = params.get("after");
   const beforeRaw = params.get("before");
-  if (afterRaw !== null && !HHMM.test(afterRaw)) return { ok: false, error: "after must be HHMM" };
-  if (beforeRaw !== null && !HHMM.test(beforeRaw)) return { ok: false, error: "before must be HHMM" };
-  if (afterRaw !== null && beforeRaw !== null) {
-    const window = windowKeys(afterRaw, beforeRaw, cutover);
-    if (window.end !== null && window.start > window.end) {
-      return { ok: false, error: "after must not be later than before" };
-    }
-  }
+  const windowProblem = windowError(afterRaw, beforeRaw, cutover);
+  if (windowProblem !== null) return fail(windowProblem);
 
   const limitRaw = params.get("limit");
-  if (limitRaw !== null && !LIMIT.test(limitRaw)) {
-    return { ok: false, error: "limit must be a whole number from 1" };
-  }
+  if (limitRaw !== null && !LIMIT.test(limitRaw)) return fail("limit must be a whole number from 1");
 
-  const out: BoardParams = { kind: "serviceDay", crs };
-  if (toCrs !== undefined) out.toCrs = toCrs;
-  if (mode !== undefined) out.mode = mode;
-  if (afterRaw !== null) out.after = afterRaw;
-  if (beforeRaw !== null) out.before = beforeRaw;
-  if (limitRaw !== null) out.limit = Number(limitRaw);
-  return { ok: true, params: out };
+  return { ok: true, params: serviceDayParams({ crs, toCrs, mode, afterRaw, beforeRaw, limitRaw }) };
 }
 
 /** Checks the parameters of `/service` (BR7.1). */

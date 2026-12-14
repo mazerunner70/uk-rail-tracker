@@ -64,7 +64,7 @@ export function createKnownStationRegistry(geoCodes: ReadonlySet<string>): Known
     forFile: (db, sqlitePath) => {
       const generation = readGeneration(db);
       let entry = memo.get(sqlitePath);
-      if (!entry || entry.generation !== generation) {
+      if (entry?.generation !== generation) {
         entry = { generation, codes: readTimetableCodes(db) };
         memo.set(sqlitePath, entry);
       }

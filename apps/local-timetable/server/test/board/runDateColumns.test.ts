@@ -33,7 +33,8 @@ describe("run-date columns (NFR3.5, NFR3.7)", () => {
   it("ensureRunDateColumns twice is a no-op with no error", async () => {
     const { db } = await createTempDb(OLD_SCHEMA_SQL);
     ensureRunDateColumns(db);
-    ensureRunDateColumns(db);
+    assert.doesNotThrow(() => ensureRunDateColumns(db));
+    assert.equal(detectColumns(db), true);
     db.close();
   });
 

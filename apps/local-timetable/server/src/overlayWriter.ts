@@ -81,13 +81,19 @@ function upsertRidAlias(
  * carry no run date and show on no board row.
  */
 export function updateRunDateOf(ssd: string | null, rid: string | null): string | null {
-  if (ssd !== null && /^[0-9]{6}$/.test(ssd)) {
+  if (ssd !== null && /^\d{6}$/.test(ssd)) {
     return ssd;
   }
-  if (rid !== null && /^[0-9]{8}/.test(rid)) {
+  if (rid !== null && /^\d{8}/.test(rid)) {
     return rid.slice(2, 8);
   }
   return null;
+}
+
+/** The stored 0/1 flag for a platform-suppressed update; the kept value when the update says nothing. */
+function suppressedFlag<T>(update: boolean | null, kept: T): T | 0 | 1 {
+  if (update === null) return kept;
+  return update ? 1 : 0;
 }
 
 function recordAppliedUpdate(
@@ -165,11 +171,7 @@ function applyTs(
       forecast.forecastArr ?? kept.forecast_arr,
       forecast.forecastDep ?? kept.forecast_dep,
       forecast.platform ?? kept.platform,
-      forecast.platformSuppressed === null
-        ? kept.platform_suppressed
-        : forecast.platformSuppressed
-          ? 1
-          : 0,
+      suppressedFlag(forecast.platformSuppressed, kept.platform_suppressed),
       forecast.trainLength ?? kept.train_length,
       runDate,
       row.id,

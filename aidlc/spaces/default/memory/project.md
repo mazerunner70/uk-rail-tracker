@@ -16,6 +16,7 @@
 <!-- review in addition to the team's normal merge policy. -->
 
 - Delivery rhythm for Construction: one GitHub pull request before a piece of work's Construction starts (the Inception record and documents), then one pull request at the end of each Unit, so every pull request is clean. As each story is executed, update its Jira issue: move its status and add a comment saying what was built, the Unit and the pull request. Put the Jira keys of the stories a Unit touches in its pull request title so the GitHub for Jira app links them. After each Unit's pull request is merged, check the SonarQube analysis of the `main` branch and assess its issues before starting the next Unit. (learned 2026-12-13, amended 2026-12-14) <!-- cid:261212-release-0-5-stations-boa:units-generation:770d99c7e7e9ff7afdb15f928865b0ca27f1934cff9c26339dfbf2d74b9683dc -->
+- Security scan cadence: check the security scan results for the `main` branch at least once a day while work is in flight, and not only on pull requests. The sources are Snyk (the `security/snyk` status, results at app.snyk.io, org `mazerunner70`), the SonarQube/SonarCloud security findings and security hotspots on `main`, and the GitHub secret scanning and dependency alerts. Each new finding is fixed, or recorded in Jira with a reason, before the next Unit starts. (learned 2026-12-14)
 
 ## Walking Skeleton
 
