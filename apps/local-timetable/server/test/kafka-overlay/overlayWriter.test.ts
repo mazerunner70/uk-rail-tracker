@@ -6,7 +6,9 @@ import {
   kafkaOffsetsForTopic,
   openOverlayWriter,
   startOffsetForPartition,
+  updateRunDateOf,
 } from "../../src/overlayWriter.js";
+import { columnsOf, createTempDb, indexNames, OLD_SCHEMA_SQL } from "../board/helpers.js";
 import {
   buildNetworkAnswer,
   buildStationPairAnswer,
@@ -413,5 +415,163 @@ describe("overlayWriter", () => {
   it("chooses seek offsets from saved rows or the live end", () => {
     assert.equal(startOffsetForPartition(12, 100), 12);
     assert.equal(startOffsetForPartition(undefined, 100), 100);
+  });
+
+  describe("run dates (BR5.1 to BR5.3, BR5.8)", () => {
+    const ts = (rid: string, ssd: string | null, location: Record<string, unknown>) => ({
+      uR: {
+        TS: {
+          rid,
+          uid: "C16922",
+          ...(ssd === null ? {} : { ssd }),
+          Location: { tpl: "CREWE", ...location },
+        },
+      },
+    });
+    const meta = (offset: number) => ({ topic: "t", partition: 0, offset });
+
+    function crewe(db: import("better-sqlite3").Database) {
+      return db
+        .prepare(
+          `SELECT forecast_dep, platform, platform_suppressed, train_length, live_run_date
+           FROM calling_points WHERE tiploc = 'CREWE'`,
+        )
+        .get() as {
+          forecast_dep: string | null;
+          platform: string | null;
+          platform_suppressed: number;
+          train_length: number | null;
+          live_run_date: string | null;
+        };
+    }
+
+    it("works out the run date from ssd, else from the start of rid", () => {
+      assert.equal(updateRunDateOf("261102", "202611031234567"), "261102");
+      assert.equal(updateRunDateOf(null, "202611031234567"), "261103");
+      assert.equal(updateRunDateOf("not a date", "202611031234567"), "261103");
+      assert.equal(updateRunDateOf(null, "r-1"), null);
+      assert.equal(updateRunDateOf(null, "2026110"), null);
+      assert.equal(updateRunDateOf(null, null), null);
+    });
+
+    it("stores the run date on the call and on the recorded update", async () => {
+      const fixture = await createFixtureDb();
+      dirs.push(fixture.dir);
+      openOverlayWriter(fixture.db);
+      insertLmJourney(fixture.db, { serviceGuid: "guid-1", trainUid: "C16922" });
+      applyKafkaMessage(
+        fixture.db,
+        ts("r1", calendarSsd(), { dep: { et: "09:30" } }),
+        meta(1),
+      );
+      assert.equal(crewe(fixture.db).live_run_date, CALENDAR_YYMMDD);
+      const update = fixture.db
+        .prepare(`SELECT update_run_date FROM applied_updates WHERE service_guid = 'guid-1'`)
+        .get() as { update_run_date: string };
+      assert.equal(update.update_run_date, CALENDAR_YYMMDD);
+      fixture.db.close();
+    });
+
+    it("merges an update for the same run date: a field it lacks keeps its stored value", async () => {
+      const fixture = await createFixtureDb();
+      dirs.push(fixture.dir);
+      openOverlayWriter(fixture.db);
+      insertLmJourney(fixture.db, { serviceGuid: "guid-1", trainUid: "C16922" });
+      applyKafkaMessage(
+        fixture.db,
+        ts("r1", calendarSsd(), { dep: { et: "09:30" }, plat: { "": "3" }, length: 8 }),
+        meta(1),
+      );
+      applyKafkaMessage(fixture.db, ts("r1", calendarSsd(), { dep: { et: "09:35" } }), meta(2));
+      const point = crewe(fixture.db);
+      assert.equal(point.forecast_dep, "0935");
+      assert.equal(point.platform, "3");
+      assert.equal(point.train_length, 8);
+      fixture.db.close();
+    });
+
+    it("replaces, never merges, an update for another run date", async () => {
+      const fixture = await createFixtureDb();
+      dirs.push(fixture.dir);
+      openOverlayWriter(fixture.db);
+      insertLmJourney(fixture.db, { serviceGuid: "guid-1", trainUid: "C16922" });
+      applyKafkaMessage(
+        fixture.db,
+        ts("r1", calendarSsd(), { dep: { et: "09:30" }, plat: { "": "3" }, length: 8 }),
+        meta(1),
+      );
+      applyKafkaMessage(fixture.db, ts("r1", "2026-11-03", { dep: { et: "09:40" } }), meta(2));
+      assert.deepEqual(crewe(fixture.db), {
+        forecast_dep: "0940",
+        platform: null,
+        platform_suppressed: 0,
+        train_length: null,
+        live_run_date: "261103",
+      });
+      fixture.db.close();
+    });
+
+    it("applies an update with no derivable run date, and its values carry none", async () => {
+      const fixture = await createFixtureDb();
+      dirs.push(fixture.dir);
+      openOverlayWriter(fixture.db);
+      insertLmJourney(fixture.db, { serviceGuid: "guid-1", trainUid: "C16922" });
+      applyKafkaMessage(fixture.db, ts("r-plain", calendarSsd(), { dep: { et: "09:30" } }), meta(1));
+      applyKafkaMessage(fixture.db, ts("r-plain", null, { dep: { et: "09:45" } }), meta(2));
+      const point = crewe(fixture.db);
+      assert.equal(point.forecast_dep, "0945");
+      assert.equal(point.live_run_date, null);
+      const dates = fixture.db
+        .prepare(`SELECT update_run_date FROM applied_updates ORDER BY id`)
+        .all() as Array<{ update_run_date: string | null }>;
+      assert.deepEqual(dates.map((row) => row.update_run_date), [CALENDAR_YYMMDD, null]);
+      fixture.db.close();
+    });
+
+    it("takes the run date from the start of the rid when there is no ssd", async () => {
+      const fixture = await createFixtureDb();
+      dirs.push(fixture.dir);
+      openOverlayWriter(fixture.db);
+      insertLmJourney(fixture.db, { serviceGuid: "guid-1", trainUid: "C16922" });
+      applyKafkaMessage(fixture.db, ts("202611021234567", calendarSsd(), { dep: { et: "09:30" } }), meta(1));
+      applyKafkaMessage(fixture.db, ts("202611021234567", null, { dep: { et: "09:31" } }), meta(2));
+      assert.equal(crewe(fixture.db).live_run_date, "261102");
+      fixture.db.close();
+    });
+
+    it("records a deactivation per run date and still marks the schedule", async () => {
+      const fixture = await createFixtureDb();
+      dirs.push(fixture.dir);
+      openOverlayWriter(fixture.db);
+      insertLmJourney(fixture.db, { serviceGuid: "guid-1", trainUid: "C16922" });
+      applyKafkaMessage(
+        fixture.db,
+        { uR: { deactivated: { rid: "r1", uid: "C16922", ssd: calendarSsd() } } },
+        meta(1),
+      );
+      const update = fixture.db
+        .prepare(
+          `SELECT update_type, update_run_date FROM applied_updates WHERE service_guid = 'guid-1'`,
+        )
+        .get() as { update_type: string; update_run_date: string };
+      assert.deepEqual(update, { update_type: "deactivated", update_run_date: CALENDAR_YYMMDD });
+      const journey = fixture.db
+        .prepare(`SELECT status FROM journeys WHERE service_guid = 'guid-1'`)
+        .get() as { status: string };
+      assert.equal(journey.status, "deactivated");
+      fixture.db.close();
+    });
+
+    it("adds the run-date columns and index to an older file when the writer opens it, twice without error", async () => {
+      const old = await createTempDb(OLD_SCHEMA_SQL);
+      dirs.push(old.dir);
+      assert.equal(columnsOf(old.db, "calling_points").includes("live_run_date"), false);
+      openOverlayWriter(old.db);
+      openOverlayWriter(old.db);
+      assert.equal(columnsOf(old.db, "calling_points").includes("live_run_date"), true);
+      assert.equal(columnsOf(old.db, "applied_updates").includes("update_run_date"), true);
+      assert.equal(indexNames(old.db).includes("idx_applied_updates_guid_run"), true);
+      old.db.close();
+    });
   });
 });

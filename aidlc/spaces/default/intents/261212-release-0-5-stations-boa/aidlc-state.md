@@ -42,6 +42,28 @@
 
 - **Construction Verification Command**: export PATH=/home/william/.nvm/versions/node/v22.18.0/bin:$PATH && cd /home/william/code/personal/2025/uk-rail-tracker/apps/local-timetable/server && pnpm build && pnpm test && cd ../fe && pnpm test && cd ../android && ./gradlew :domain:test :app:testDebugUnitTest --stacktrace
 
+- **Unit Ownership**: solo
+
+- **Skeleton Stance**: off
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
 
@@ -103,7 +125,9 @@ Per unit: [TBD]
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-12-13T16:59:12Z
+- **Last Updated**: 2026-12-14T11:55:31Z
+
+- **Construction Autonomy Mode**: autonomous
 
 ## Session Resume Point
 - **Last Completed Stage**: delivery-planning

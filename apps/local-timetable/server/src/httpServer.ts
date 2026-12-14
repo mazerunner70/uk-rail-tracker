@@ -1,8 +1,17 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createGzip } from "node:zlib";
 import type { LoadProgress } from "./loadProgress.js";
+import { createKnownStationRegistry } from "./board/knownStations.js";
+import { DEFAULT_CUTOVER } from "./board/serviceDay.js";
+import {
+  toErrorBody,
+  validateBoardParams,
+  validateServiceParams,
+} from "./board/validators.js";
 import { readNetworkDiagram } from "./networkSchematicFile.js";
 import { CONTAINER_SQLITE_PATH } from "./paths.js";
+import type { AccessFile, OpenDatabase } from "./sqliteReader.js";
+import { loadStationGeo } from "./stationGeo.js";
 import {
   buildBoardAnswer,
   buildNetworkAnswer,
@@ -22,6 +31,13 @@ export type HttpServerOptions = {
   sqlitePath?: string;
   clock?: LondonClock;
   load?: LoadHandlers;
+  /** The board cutover as `HHMM`, already parsed by `parseCutover` (BR3.1). Default `0400`. */
+  cutover?: string;
+  /** The station codes of the geo file. Default: read from the geo file once at start. */
+  geoCodes?: ReadonlySet<string>;
+  /** Test seams for the timetable reader (the 503 reasons). */
+  openDatabase?: OpenDatabase;
+  accessFile?: AccessFile;
 };
 
 const GZIP_MIN_BYTES = 1024;
@@ -84,6 +100,17 @@ export function createTimetableHttpServer(
   const sqlitePath = options.sqlitePath ?? CONTAINER_SQLITE_PATH;
   const clock = options.clock;
   const load = options.load;
+  const cutover = options.cutover ?? DEFAULT_CUTOVER;
+  const knownStations = createKnownStationRegistry(
+    options.geoCodes ?? new Set(loadStationGeo().keys()),
+  );
+  const viewDeps = {
+    sqlitePath,
+    clock,
+    cutover,
+    openDatabase: options.openDatabase,
+    accessFile: options.accessFile,
+  };
 
   return createServer(async (req, res) => {
     try {
@@ -160,22 +187,36 @@ export function createTimetableHttpServer(
         return;
       }
 
+      // The board and service handlers log nothing (NFR8.2): the reply is the only output.
       if (url === "/board" && req.method === "GET") {
-        const crs = requestUrl.searchParams.get("crs")?.trim() ?? "";
-        if (!crs) {
-          sendJson(res, 400, { error: "crs required" }, req);
+        // BR2.7: validate (400), open the file (503), known station (400), query.
+        const validation = validateBoardParams(requestUrl.searchParams, cutover);
+        if (!validation.ok) {
+          sendJson(res, 400, toErrorBody(validation.error), req);
           return;
         }
-        const toCrsRaw = requestUrl.searchParams.get("toCrs")?.trim() ?? "";
-        const toCrs = toCrsRaw !== "" ? toCrsRaw : undefined;
-        const answer = buildBoardAnswer({
-          sqlitePath,
-          clock,
-          crs,
-          toCrs,
-        });
+        const params = validation.params;
+        const answer =
+          params.kind === "legacy"
+            ? buildBoardAnswer({ ...viewDeps, crs: params.crs, toCrs: params.toCrs })
+            : buildBoardAnswer({
+                ...viewDeps,
+                crs: params.crs,
+                toCrs: params.toCrs,
+                knownStations,
+                serviceDay: {
+                  mode: params.mode,
+                  after: params.after,
+                  before: params.before,
+                  limit: params.limit,
+                },
+              });
         if (isFailureBody(answer)) {
           sendJson(res, 503, answer, req);
+          return;
+        }
+        if ("unknownStation" in answer) {
+          sendJson(res, 400, toErrorBody("unknown station"), req);
           return;
         }
         sendJson(res, 200, answer, req);
@@ -183,22 +224,22 @@ export function createTimetableHttpServer(
       }
 
       if (url === "/service" && req.method === "GET") {
-        const serviceGuid = requestUrl.searchParams.get("guid")?.trim() ?? "";
-        if (!serviceGuid) {
-          sendJson(res, 400, { error: "guid required" }, req);
+        const validation = validateServiceParams(requestUrl.searchParams);
+        if (!validation.ok) {
+          sendJson(res, 400, toErrorBody(validation.error), req);
           return;
         }
         const answer = buildServiceDetailAnswer({
-          sqlitePath,
-          clock,
-          serviceGuid,
+          ...viewDeps,
+          serviceGuid: validation.params.guid,
+          runDate: validation.params.runDate,
         });
         if (isFailureBody(answer)) {
           sendJson(res, 503, answer, req);
           return;
         }
         if ("missing" in answer) {
-          sendJson(res, 404, { error: "service not found" }, req);
+          sendJson(res, 404, toErrorBody("service not found"), req);
           return;
         }
         sendJson(res, 200, answer, req);

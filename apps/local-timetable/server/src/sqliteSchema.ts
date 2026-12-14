@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS calling_points (
     platform TEXT,
     platform_suppressed INTEGER NOT NULL DEFAULT 0,
     train_length INTEGER,
+    live_run_date TEXT,
     activity TEXT NOT NULL DEFAULT 'call',
     UNIQUE (service_guid, seq)
 );
@@ -51,7 +52,8 @@ CREATE TABLE IF NOT EXISTS applied_updates (
     payload_json TEXT NOT NULL,
     applied_at TEXT NOT NULL,
     source_offset INTEGER,
-    event_tags TEXT NOT NULL DEFAULT '[]'
+    event_tags TEXT NOT NULL DEFAULT '[]',
+    update_run_date TEXT
 );
 
 CREATE TABLE IF NOT EXISTS service_aliases (
@@ -79,6 +81,7 @@ CREATE INDEX IF NOT EXISTS idx_service_day_guid ON service_day(service_guid);
 CREATE INDEX IF NOT EXISTS idx_aliases_guid ON service_aliases(service_guid);
 CREATE INDEX IF NOT EXISTS idx_calling_guid ON calling_points(service_guid);
 CREATE INDEX IF NOT EXISTS idx_calling_crs ON calling_points(crs);
+CREATE INDEX IF NOT EXISTS idx_applied_updates_guid_run ON applied_updates(service_guid, update_run_date);
 `;
 
 export const TABLE_NAMES = [

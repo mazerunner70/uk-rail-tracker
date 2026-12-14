@@ -1,3 +1,4 @@
+import { parseCutover } from "./board/serviceDay.js";
 import { createKafkaOverlay } from "./kafkaOverlay.js";
 import { createLoadController } from "./start.js";
 import { createTimetableHttpServer } from "./httpServer.js";
@@ -23,7 +24,10 @@ const load = createLoadController({
   ...(envCalendarDate ? { calendarDate: envCalendarDate } : {}),
 });
 
+const cutover = parseCutover(process.env.BOARD_CUTOVER, (message) => console.warn(message));
+
 const server = createTimetableHttpServer({
+  cutover,
   load: {
     startLoad: load.start,
     getLoadProgress: load.progress,
