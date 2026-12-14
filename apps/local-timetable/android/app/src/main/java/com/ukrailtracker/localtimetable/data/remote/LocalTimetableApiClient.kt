@@ -105,60 +105,73 @@ class LocalTimetableApiClient(
         crossinline map: (String) -> T,
     ): AskResult<T> = withContext(Dispatchers.IO) {
         try {
-            val target = url ?: "$base$path"
-            // OkHttp requires a non-null body for POST/PUT/PATCH (empty OK for startLoad).
-            val requestBody = when {
-                body != null -> body.toRequestBody(contentType ?: JSON_MEDIA)
-                method == "POST" || method == "PUT" || method == "PATCH" ->
-                    ByteArray(0).toRequestBody(null)
-                else -> null
-            }
-            val builder = Request.Builder()
-                .url(target)
-                .method(method, requestBody)
-                .header("Accept", "application/json")
-            // Do NOT set Accept-Encoding: gzip manually — OkHttp then skips transparent
-            // gunzip and response.body.string() is raw compressed bytes (network-map fail).
-            if (body != null && contentType != null) {
-                builder.header("Content-Type", contentType.toString())
-            }
-            val token = getAccessToken?.invoke()
-            if (!token.isNullOrBlank()) {
-                builder.header("Authorization", "Bearer $token")
-            }
-            client.newCall(builder.build()).execute().use { response ->
-                val text = response.body?.string().orEmpty()
-                val parsedBody = runCatching {
-                    if (text.isBlank()) "{}" else text
-                }.getOrDefault("{}")
-                if (trainAsk && response.code == 503) {
-                    val failure = runCatching {
-                        json.decodeFromString(FailureBodyDto.serializer(), parsedBody)
-                    }.getOrNull()
-                    if (failure != null && failure.reason in FAILURE_REASONS) {
-                        return@withContext AskResult.Err(
-                            kind = AskResult.Kind.TrainFailure,
-                            reason = failure.reason,
-                        )
-                    }
+            val request = buildRequest(url ?: "$base$path", method, body, contentType, getAccessToken?.invoke())
+            client.newCall(request).execute().use { response ->
+                val text = response.body?.string().orEmpty().ifBlank { "{}" }
+                val failure = failureOf(response.code, response.isSuccessful, trainAsk, text)
+                if (failure != null) {
+                    failure
+                } else {
+                    runCatching { map(text) }.fold(
+                        onSuccess = { AskResult.Ok(it) },
+                        onFailure = { AskResult.Err(kind = AskResult.Kind.Parse) },
+                    )
                 }
-                if (!response.isSuccessful) {
-                    val kind =
-                        if (trainAsk) AskResult.Kind.TrainFailure else AskResult.Kind.Parse
-                    val reason = when (response.code) {
-                        401, 403 -> "sign-in required"
-                        else -> null
-                    }
-                    return@withContext AskResult.Err(kind = kind, reason = reason)
-                }
-                val data = runCatching { map(parsedBody) }.getOrElse {
-                    return@withContext AskResult.Err(kind = AskResult.Kind.Parse)
-                }
-                AskResult.Ok(data)
             }
         } catch (_: Exception) {
             AskResult.Err(kind = AskResult.Kind.Comms)
         }
+    }
+
+    private fun buildRequest(
+        target: String,
+        method: String,
+        body: String?,
+        contentType: okhttp3.MediaType?,
+        token: String?,
+    ): Request {
+        // OkHttp requires a non-null body for POST/PUT/PATCH (empty OK for startLoad).
+        val requestBody = when {
+            body != null -> body.toRequestBody(contentType ?: JSON_MEDIA)
+            method == "POST" || method == "PUT" || method == "PATCH" ->
+                ByteArray(0).toRequestBody(null)
+            else -> null
+        }
+        val builder = Request.Builder()
+            .url(target)
+            .method(method, requestBody)
+            .header("Accept", "application/json")
+        // Do NOT set Accept-Encoding: gzip manually — OkHttp then skips transparent
+        // gunzip and response.body.string() is raw compressed bytes (network-map fail).
+        if (body != null && contentType != null) {
+            builder.header("Content-Type", contentType.toString())
+        }
+        if (!token.isNullOrBlank()) {
+            builder.header("Authorization", "Bearer $token")
+        }
+        return builder.build()
+    }
+
+    /** The error to return for this response, or null when the body should be mapped. */
+    private fun failureOf(
+        code: Int,
+        successful: Boolean,
+        trainAsk: Boolean,
+        text: String,
+    ): AskResult.Err? {
+        if (trainAsk && code == 503) {
+            val reason = runCatching {
+                json.decodeFromString(FailureBodyDto.serializer(), text)
+            }.getOrNull()?.reason
+            if (reason != null && reason in FAILURE_REASONS) {
+                return AskResult.Err(kind = AskResult.Kind.TrainFailure, reason = reason)
+            }
+        }
+        if (successful) return null
+        return AskResult.Err(
+            kind = if (trainAsk) AskResult.Kind.TrainFailure else AskResult.Kind.Parse,
+            reason = if (code == 401 || code == 403) "sign-in required" else null,
+        )
     }
 
     private inline fun <reified T> String.decode(): T =

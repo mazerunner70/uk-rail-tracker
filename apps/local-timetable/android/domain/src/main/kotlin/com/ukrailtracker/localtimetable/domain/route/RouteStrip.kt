@@ -146,45 +146,70 @@ private fun spineIndex(spine: List<String>): Map<String, Int> {
 fun placeOnSpine(place: TrainPlace, spine: List<String>): PlaceOnSpineResult? {
     val index = spineIndex(spine)
     if (spine.size < 2) {
-        if (place is TrainPlace.AtStation && index.containsKey(place.crs)) {
-            return PlaceOnSpineResult(progress = 0.0, towardDest = true)
+        return if (place is TrainPlace.AtStation && index.containsKey(place.crs)) {
+            PlaceOnSpineResult(progress = 0.0, towardDest = true)
+        } else {
+            null
         }
-        return null
     }
     val last = spine.size - 1
-    when (place) {
-        is TrainPlace.AtStation -> {
-            val at = index[place.crs] ?: return null
-            val toward = place.towardCrs?.let { index[it] }
-            val towardDest = toward == null || toward >= at
-            return PlaceOnSpineResult(progress = at.toDouble() / last, towardDest = towardDest)
-        }
-        is TrainPlace.Between -> {
-            val from = index[place.fromCrs]
-            val to = index[place.toCrs]
-            // Hop fully on the strip.
-            if (from != null && to != null) {
-                val span = kotlin.math.abs(to - from)
-                if (span == 0) return PlaceOnSpineResult(progress = from.toDouble() / last, towardDest = true)
+    return when (place) {
+        is TrainPlace.AtStation -> stationOnSpine(place, index, last)
+        is TrainPlace.Between -> hopOnSpine(place, index, last)
+    }
+}
+
+private fun stationOnSpine(
+    place: TrainPlace.AtStation,
+    index: Map<String, Int>,
+    last: Int,
+): PlaceOnSpineResult? {
+    val at = index[place.crs] ?: return null
+    val toward = place.towardCrs?.let { index[it] }
+    return PlaceOnSpineResult(
+        progress = at.toDouble() / last,
+        towardDest = toward == null || toward >= at,
+    )
+}
+
+private fun hopOnSpine(
+    place: TrainPlace.Between,
+    index: Map<String, Int>,
+    last: Int,
+): PlaceOnSpineResult? {
+    val from = index[place.fromCrs]
+    val to = index[place.toCrs]
+    return when {
+        // Hop fully on the strip.
+        from != null && to != null -> {
+            val span = kotlin.math.abs(to - from)
+            if (span == 0) {
+                PlaceOnSpineResult(progress = from.toDouble() / last, towardDest = true)
+            } else {
                 val local = if (from < to) place.fraction else 1 - place.fraction
-                val lo = minOf(from, to)
-                val progress = (lo + local * span) / last
-                return PlaceOnSpineResult(progress = progress, towardDest = from < to)
+                PlaceOnSpineResult(
+                    progress = (minOf(from, to) + local * span) / last,
+                    towardDest = from < to,
+                )
             }
-            // Entering the window.
-            if (from == null && to != null) {
-                val prev = maxOf(0, to - 1)
-                val progress = (prev + place.fraction * (to - prev)) / last
-                return PlaceOnSpineResult(progress = progress, towardDest = true)
-            }
-            // Leaving the window.
-            if (from != null && to == null) {
-                val next = minOf(last, from + 1)
-                val progress = (from + place.fraction * (next - from)) / last
-                return PlaceOnSpineResult(progress = progress, towardDest = next >= from)
-            }
-            return null
         }
+        // Entering the window.
+        to != null -> {
+            val prev = maxOf(0, to - 1)
+            PlaceOnSpineResult(
+                progress = (prev + place.fraction * (to - prev)) / last,
+                towardDest = true,
+            )
+        }
+        // Leaving the window.
+        from != null -> {
+            val next = minOf(last, from + 1)
+            PlaceOnSpineResult(
+                progress = (from + place.fraction * (next - from)) / last,
+                towardDest = next >= from,
+            )
+        }
+        else -> null
     }
 }
 
@@ -443,88 +468,68 @@ fun selectedProgress(
     return placeOnSpine(place, spine)?.progress
 }
 
-/**
- * Layout geometry for the route strip Canvas — port of FE `stripLayout`.
- */
-fun stripLayout(
-    spine: List<String>,
-    trains: List<NetworkTrain>,
-    nowHhmm: String,
-    selectedServiceGuid: String?,
-    sideBranches: List<SideBranch> = emptyList(),
-): StripLayout {
-    val stations = spine.mapIndexed { i, crs ->
-        StripStation(crs = crs, x = STRIP_PAD_X + i * STATION_GAP, y = STRIP_Y)
-    }.toMutableList()
-    val byCrs = stations.associateBy { it.crs }
-
-    val segments = mutableListOf<StripSegment>()
-    for (i in 0 until spine.size - 1) {
-        val from = stations[i]
-        val to = stations[i + 1]
-        segments.add(
-            StripSegment(
-                fromCrs = spine[i],
-                toCrs = spine[i + 1],
-                severity = SegmentSeverity.OnTime,
-                x1 = from.x,
-                x2 = to.x,
-                y = STRIP_Y,
-            ),
+private fun spineSegments(spine: List<String>, stations: List<StripStation>): List<StripSegment> =
+    (0 until spine.size - 1).map { i ->
+        StripSegment(
+            fromCrs = spine[i],
+            toCrs = spine[i + 1],
+            severity = SegmentSeverity.OnTime,
+            x1 = stations[i].x,
+            x2 = stations[i + 1].x,
+            y = STRIP_Y,
         )
     }
 
-    val spurLayouts = mutableListOf<StripSideBranchLayout>()
-    var spurIndex = 0
+/** One side branch hanging off [junction], on its own row at [spurY]. */
+private fun layoutSpur(
+    branch: SideBranch,
+    junction: StripStation,
+    spurY: Double,
+): StripSideBranchLayout {
+    val spurStations = branch.stations.mapIndexed { i, crs ->
+        StripStation(crs = crs, x = junction.x + (i + 1) * SPUR_GAP, y = spurY)
+    }
+    val chain = listOf(branch.junctionCrs) + branch.stations
+    val xs = listOf(junction.x) + spurStations.map { it.x }
+    val spurSegments = (0 until chain.size - 1).map { i ->
+        StripSegment(
+            fromCrs = chain[i],
+            toCrs = chain[i + 1],
+            severity = SegmentSeverity.OnTime,
+            x1 = xs[i],
+            x2 = xs[i + 1],
+            y = spurY,
+        )
+    }
+    return StripSideBranchLayout(
+        junctionCrs = branch.junctionCrs,
+        fromX = junction.x,
+        fromY = junction.y,
+        stations = spurStations,
+        segments = spurSegments,
+    )
+}
+
+private fun layoutSpurs(
+    sideBranches: List<SideBranch>,
+    byCrs: Map<String, StripStation>,
+): List<StripSideBranchLayout> {
+    val layouts = mutableListOf<StripSideBranchLayout>()
     for (branch in sideBranches) {
         val junction = byCrs[branch.junctionCrs] ?: continue
         if (branch.stations.isEmpty()) continue
-        val spurY = STRIP_Y + SPUR_DROP_Y + spurIndex * 36
-        spurIndex += 1
-        val spurStations = branch.stations.mapIndexed { i, crs ->
-            StripStation(
-                crs = crs,
-                x = junction.x + (i + 1) * SPUR_GAP,
-                y = spurY,
-            )
-        }.toMutableList()
-        val spurSegments = mutableListOf(
-            StripSegment(
-                fromCrs = branch.junctionCrs,
-                toCrs = branch.stations[0],
-                severity = SegmentSeverity.OnTime,
-                x1 = junction.x,
-                x2 = spurStations[0].x,
-                y = spurY,
-            ),
-        )
-        for (i in 0 until spurStations.size - 1) {
-            spurSegments.add(
-                StripSegment(
-                    fromCrs = branch.stations[i],
-                    toCrs = branch.stations[i + 1],
-                    severity = SegmentSeverity.OnTime,
-                    x1 = spurStations[i].x,
-                    x2 = spurStations[i + 1].x,
-                    y = spurY,
-                ),
-            )
-        }
-        spurLayouts.add(
-            StripSideBranchLayout(
-                junctionCrs = branch.junctionCrs,
-                fromX = junction.x,
-                fromY = junction.y,
-                stations = spurStations,
-                segments = spurSegments,
-            ),
-        )
+        val spurY = STRIP_Y + SPUR_DROP_Y + layouts.size * 36
+        layouts.add(layoutSpur(branch, junction, spurY))
     }
+    return layouts
+}
 
+/** Places train markers, stacking those that share a location and side. */
+private class MarkerPlacer(private val nowHhmm: String) {
     val markers = mutableListOf<StripTrainMarker>()
-    val stackByLocation = mutableMapOf<String, Int>()
+    private val stackByLocation = mutableMapOf<String, Int>()
 
-    fun placeMarker(
+    fun place(
         train: NetworkTrain,
         on: PlaceOnSpineResult,
         path: List<String>,
@@ -537,13 +542,11 @@ fun stripLayout(
         val locationKey = "${windowKeyForPlace(place)}:${if (above) "above" else "below"}:$originY"
         val stack = stackByLocation[locationKey] ?: 0
         stackByLocation[locationKey] = stack + 1
-        val x = originX + on.progress * maxOf(1, path.size - 1) * gap
-        val y = originY + (if (above) -1 else 1) * (TRAIN_OFFSET_Y + stack * TRAIN_STACK_GAP)
         markers.add(
             StripTrainMarker(
                 serviceGuid = train.serviceGuid,
-                x = x,
-                y = y,
+                x = originX + on.progress * maxOf(1, path.size - 1) * gap,
+                y = originY + (if (above) -1 else 1) * (TRAIN_OFFSET_Y + stack * TRAIN_STACK_GAP),
                 angle = if (above) 0.0 else MATH_PI,
                 severity = statusSeverity(train.statusLabel, train.problem),
                 progress = on.progress,
@@ -552,12 +555,19 @@ fun stripLayout(
         )
     }
 
-    for (train in trains) {
-        val place = placeTrain(train.stops, nowHhmm) ?: continue
+    /** Puts [train] on the main spine, else on the first side branch that carries it. */
+    fun placeOnLayout(
+        train: NetworkTrain,
+        spine: List<String>,
+        sideBranches: List<SideBranch>,
+        spurLayouts: List<StripSideBranchLayout>,
+        byCrs: Map<String, StripStation>,
+    ) {
+        val place = placeTrain(train.stops, nowHhmm) ?: return
         val onMain = placeOnSpine(place, spine)
         if (onMain != null) {
-            placeMarker(train, onMain, spine, STRIP_PAD_X, STRIP_Y, STATION_GAP)
-            continue
+            place(train, onMain, spine, STRIP_PAD_X, STRIP_Y, STATION_GAP)
+            return
         }
         for (spur in spurLayouts) {
             val branch = sideBranches.find { it.junctionCrs == spur.junctionCrs } ?: continue
@@ -565,52 +575,71 @@ fun stripLayout(
             val on = placeOnSpine(place, path) ?: continue
             val junction = byCrs[branch.junctionCrs] ?: continue
             val spurY = spur.stations.firstOrNull()?.y ?: (STRIP_Y + SPUR_DROP_Y)
-            placeMarker(train, on, path, junction.x, spurY, SPUR_GAP)
-            break
+            place(train, on, path, junction.x, spurY, SPUR_GAP)
+            return
         }
     }
+}
 
-    val selected = selectedServiceGuid?.let { guid ->
-        trains.find { it.serviceGuid == guid }
-    }
-    var width = STRIP_PAD_X * 2 + maxOf(0, spine.size - 1) * STATION_GAP
+private fun stripWidth(spine: List<String>, spurLayouts: List<StripSideBranchLayout>): Double {
+    val main = STRIP_PAD_X * 2 + maxOf(0, spine.size - 1) * STATION_GAP
+    val spurRight = spurLayouts.flatMap { it.stations }.maxOfOrNull { it.x + STRIP_PAD_X } ?: main
+    return maxOf(main, spurRight, STRIP_PAD_X * 2)
+}
+
+/** Moves everything down by [shift] so nothing sits above y = 0. */
+private fun shiftStripDown(
+    shift: Double,
+    stations: List<StripStation>,
+    segments: List<StripSegment>,
+    markers: List<StripTrainMarker>,
+    spurLayouts: List<StripSideBranchLayout>,
+) {
+    if (shift <= 0) return
+    for (station in stations) station.y += shift
+    for (segment in segments) segment.y += shift
+    for (marker in markers) marker.y += shift
     for (spur in spurLayouts) {
-        for (st in spur.stations) {
-            width = maxOf(width, st.x + STRIP_PAD_X)
-        }
+        spur.fromY += shift
+        for (st in spur.stations) st.y += shift
+        for (seg in spur.segments) seg.y += shift
     }
-    var minY = STRIP_Y
-    var maxY = STRIP_Y
-    for (marker in markers) {
-        minY = minOf(minY, marker.y)
-        maxY = maxOf(maxY, marker.y)
+}
+
+/**
+ * Layout geometry for the route strip Canvas — port of FE `stripLayout`.
+ */
+fun stripLayout(
+    spine: List<String>,
+    trains: List<NetworkTrain>,
+    nowHhmm: String,
+    selectedServiceGuid: String?,
+    sideBranches: List<SideBranch> = emptyList(),
+): StripLayout {
+    val stations = spine.mapIndexed { i, crs ->
+        StripStation(crs = crs, x = STRIP_PAD_X + i * STATION_GAP, y = STRIP_Y)
     }
-    for (spur in spurLayouts) {
-        for (st in spur.stations) {
-            minY = minOf(minY, st.y)
-            maxY = maxOf(maxY, st.y)
-        }
-    }
-    val top = minOf(0.0, minY - STRIP_PAD_Y)
-    val bottom = maxOf(STRIP_HEIGHT, maxY + STRIP_PAD_Y + 28)
+    val byCrs = stations.associateBy { it.crs }
+    val segments = spineSegments(spine, stations)
+    val spurLayouts = layoutSpurs(sideBranches, byCrs)
+
+    val placer = MarkerPlacer(nowHhmm)
+    for (train in trains) placer.placeOnLayout(train, spine, sideBranches, spurLayouts, byCrs)
+    val markers = placer.markers
+
+    val ys = markers.map { it.y } + spurLayouts.flatMap { spur -> spur.stations.map { it.y } } + STRIP_Y
+    val top = minOf(0.0, ys.min() - STRIP_PAD_Y)
+    val bottom = maxOf(STRIP_HEIGHT, ys.max() + STRIP_PAD_Y + 28)
     val shift = -top
-    if (shift > 0) {
-        for (station in stations) station.y += shift
-        for (segment in segments) segment.y += shift
-        for (marker in markers) marker.y += shift
-        for (spur in spurLayouts) {
-            spur.fromY += shift
-            for (st in spur.stations) st.y += shift
-            for (seg in spur.segments) seg.y += shift
-        }
-    }
+    shiftStripDown(shift, stations, segments, markers, spurLayouts)
 
+    val selected = selectedServiceGuid?.let { guid -> trains.find { it.serviceGuid == guid } }
     return StripLayout(
         stations = stations,
         segments = segments,
         markers = markers,
         sideBranches = spurLayouts,
-        width = maxOf(width, STRIP_PAD_X * 2),
+        width = stripWidth(spine, spurLayouts),
         height = bottom + shift,
         selectedProgress = selectedProgress(selected, spine, nowHhmm),
     )

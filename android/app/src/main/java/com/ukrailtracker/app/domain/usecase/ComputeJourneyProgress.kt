@@ -340,41 +340,42 @@ object ComputeJourneyProgress {
         if ((originIndex..destIndex).none { coords[it] != null }) {
             return List(callingPoints.size) { null }
         }
-        val cumulative = DoubleArray(callingPoints.size) { 0.0 }
-        var lastLat: Double? = null
-        var lastLng: Double? = null
-        var travelled = 0.0
-        for (i in originIndex..destIndex) {
-            val st = coords[i]
-            if (st != null) {
-                if (lastLat != null && lastLng != null) {
-                    travelled += GeoUtils.haversineMetres(lastLat, lastLng, st.latitude, st.longitude)
-                }
-                lastLat = st.latitude
-                lastLng = st.longitude
-            }
-            cumulative[i] = travelled
-        }
+        val cumulative = cumulativeMetres(coords, originIndex, destIndex)
         val total = cumulative[destIndex]
-        if (total <= 0.0) {
-            return callingPoints.indices.map { i ->
-                when {
-                    i < originIndex || i > destIndex -> null
-                    i == originIndex -> 0f
-                    i == destIndex -> 1f
-                    else -> indexShare(originIndex, destIndex, i)
-                }
-            }
-        }
         return callingPoints.indices.map { i ->
             when {
                 i < originIndex || i > destIndex -> null
                 i == originIndex -> 0f
                 i == destIndex -> 1f
+                total <= 0.0 -> indexShare(originIndex, destIndex, i)
                 coords[i] == null -> null
                 else -> (cumulative[i] / total).toFloat().coerceIn(0f, 1f)
             }
         }
+    }
+
+    /** Distance travelled (m) at each calling point between origin and destination; gaps carry forward. */
+    private fun cumulativeMetres(
+        coords: List<RouteStation?>,
+        originIndex: Int,
+        destIndex: Int,
+    ): DoubleArray {
+        val cumulative = DoubleArray(coords.size) { 0.0 }
+        var previous: RouteStation? = null
+        var travelled = 0.0
+        for (i in originIndex..destIndex) {
+            val st = coords[i]
+            if (st != null) {
+                if (previous != null) {
+                    travelled += GeoUtils.haversineMetres(
+                        previous.latitude, previous.longitude, st.latitude, st.longitude,
+                    )
+                }
+                previous = st
+            }
+            cumulative[i] = travelled
+        }
+        return cumulative
     }
 
     private fun indexFallbackFraction(
