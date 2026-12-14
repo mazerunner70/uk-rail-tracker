@@ -226,6 +226,71 @@ export function polesAtS(
   return { leftPole, rightPole };
 }
 
+type JourneySplit = { left: string[]; right: string[] };
+
+/** Splits journeys into away-from-S paths for the left and right sides of the spine. */
+function awayPaths(
+  journeys: readonly (readonly string[])[],
+  S: string,
+  poles: { leftPole: string | null; rightPole: string | null } | null,
+): { lefts: string[][]; rights: string[][] } {
+  const lefts: string[][] = [];
+  const rights: string[][] = [];
+  for (const journey of journeys) {
+    const split = splitJourney(journey, S);
+    if (!split) continue;
+    if (poles) {
+      assignByPoles(split, poles, lefts, rights);
+    } else {
+      // One-sided / single-neighbour: classic merge (preserves insert-skipped stops).
+      if (split.left.length > 0) lefts.push([...split.left].reverse());
+      if (split.right.length > 0) rights.push([...split.right]);
+    }
+  }
+  return { lefts, rights };
+}
+
+/** Paths from S toward leftPole / rightPole (away-from-S sequences). */
+function assignByPoles(
+  split: JourneySplit,
+  poles: { leftPole: string | null; rightPole: string | null },
+  lefts: string[][],
+  rights: string[][],
+): void {
+  const before = split.left.at(-1) ?? null;
+  const after = split.right[0] ?? null;
+  if (before === poles.leftPole && split.left.length > 0) {
+    lefts.push([...split.left].reverse());
+  } else if (after === poles.leftPole && split.right.length > 0) {
+    lefts.push([...split.right]);
+  }
+  if (after === poles.rightPole && split.right.length > 0) {
+    rights.push([...split.right]);
+  } else if (before === poles.rightPole && split.left.length > 0) {
+    rights.push([...split.left].reverse());
+  }
+}
+
+/** Re-merges the right side without the first hop the left side already uses (mirrored spine). */
+function mergeRightWithout(rights: readonly string[][], banned: string): ReturnType<typeof mergeAwayFromS> {
+  const filteredRights = rights
+    .map((side) => (side[0] === banned ? side.slice(1) : side))
+    .filter((side) => side.length > 0);
+  // Prefer reassigning journeys that headed the banned way onto the other pole.
+  return mergeAwayFromS(
+    filteredRights.length > 0
+      ? filteredRights
+      : rights.filter((side) => side[0] !== banned),
+  );
+}
+
+function forksFromS(forks: readonly ForkCandidate[], S: string): ForkCandidate[] {
+  return forks.map((fork) => ({
+    atCrs: fork.atCrs === START ? S : fork.atCrs,
+    nextCrs: fork.nextCrs,
+  }));
+}
+
 /**
  * Spine = reverse(Left*) + [S] + Right* from merging all journeys through S.
  * Orient sides with distinct poles so opposing OD directions do not mirror.
@@ -235,67 +300,18 @@ export function mergeSpine(
   selectedCrs: string,
 ): MergeSpineResult {
   const S = selectedCrs.trim().toUpperCase();
-  const { leftPole, rightPole } = polesAtS(journeys, S);
-  const usePoles = Boolean(leftPole && rightPole && leftPole !== rightPole);
-  const lefts: string[][] = [];
-  const rights: string[][] = [];
-  for (const journey of journeys) {
-    const split = splitJourney(journey, S);
-    if (!split) continue;
-    const before = split.left.at(-1) ?? null;
-    const after = split.right[0] ?? null;
-    if (usePoles) {
-      // Paths from S toward leftPole / rightPole (away-from-S sequences).
-      if (before === leftPole && split.left.length > 0) {
-        lefts.push([...split.left].reverse());
-      } else if (after === leftPole && split.right.length > 0) {
-        lefts.push([...split.right]);
-      }
-      if (after === rightPole && split.right.length > 0) {
-        rights.push([...split.right]);
-      } else if (before === rightPole && split.left.length > 0) {
-        rights.push([...split.left].reverse());
-      }
-    } else {
-      // One-sided / single-neighbour: classic merge (preserves insert-skipped stops).
-      if (split.left.length > 0) lefts.push([...split.left].reverse());
-      if (split.right.length > 0) rights.push([...split.right]);
-    }
-  }
-  let leftMerge = mergeAwayFromS(lefts);
+  const poles = polesAtS(journeys, S);
+  const usePoles = Boolean(poles.leftPole && poles.rightPole && poles.leftPole !== poles.rightPole);
+  const { lefts, rights } = awayPaths(journeys, S, usePoles ? poles : null);
+  const leftMerge = mergeAwayFromS(lefts);
   let rightMerge = mergeAwayFromS(rights);
   // Safety: never allow the same first hop on both sides (mirrored spine).
-  if (
-    leftMerge.chain[0]
-    && rightMerge.chain[0]
-    && leftMerge.chain[0] === rightMerge.chain[0]
-  ) {
-    const banned = leftMerge.chain[0];
-    const filteredRights = rights
-      .map((side) => (side[0] === banned ? side.slice(1) : side))
-      .filter((side) => side.length > 0);
-    // Prefer reassigning journeys that headed the banned way onto the other pole.
-    rightMerge = mergeAwayFromS(
-      filteredRights.length > 0
-        ? filteredRights
-        : rights.filter((side) => side[0] !== banned),
-    );
+  const leftFirst = leftMerge.chain[0];
+  if (leftFirst && leftFirst === rightMerge.chain[0]) {
+    rightMerge = mergeRightWithout(rights, leftFirst);
   }
   const spine = [...leftMerge.chain].reverse().concat(S, rightMerge.chain);
-
-  const forks: ForkCandidate[] = [];
-  for (const fork of leftMerge.forks) {
-    forks.push({
-      atCrs: fork.atCrs === START ? S : fork.atCrs,
-      nextCrs: fork.nextCrs,
-    });
-  }
-  for (const fork of rightMerge.forks) {
-    forks.push({
-      atCrs: fork.atCrs === START ? S : fork.atCrs,
-      nextCrs: fork.nextCrs,
-    });
-  }
+  const forks = [...forksFromS(leftMerge.forks, S), ...forksFromS(rightMerge.forks, S)];
   return { spine, forks };
 }
 
