@@ -200,8 +200,7 @@ export function recordPollUpdates(
   next: NetworkAnswer,
 ): void {
   if (
-    previous &&
-    previous.generation === next.generation &&
+    previous?.generation === next.generation &&
     !next.full
   ) {
     vm.updatesPerMin = updatesPerMinute(
@@ -210,7 +209,7 @@ export function recordPollUpdates(
     );
     return;
   }
-  if (!previous || previous.generation !== next.generation) {
+  if (previous?.generation !== next.generation) {
     vm.updatesPerMin = null;
   }
 }
@@ -781,7 +780,7 @@ async function loadServiceDetail(
   api: ApiClient,
 ): Promise<void> {
   const track = vm.routeTrack;
-  if (!track || track.kind !== "train") {
+  if (track?.kind !== "train") {
     vm.serviceDetailHeld = null;
     return;
   }
@@ -1229,7 +1228,7 @@ export function previewTrain(vm: ScreenViewModel, now = new Date()): NetworkTrai
 
 export function selectedRouteTrain(vm: ScreenViewModel, now = new Date()): NetworkTrain | null {
   const track = vm.routeTrack;
-  if (!track || track.kind !== "train" || !vm.networkHeld) return null;
+  if (track?.kind !== "train" || !vm.networkHeld) return null;
   const held = findHeldTrain(vm, track.serviceGuid);
   if (!held) return null;
   return withLiveFields([held], londonHhmm(now))[0] ?? null;

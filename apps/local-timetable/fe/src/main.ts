@@ -40,7 +40,17 @@ function clearAuthBanner(message: string): void {
   if (root) root.textContent = message;
 }
 
-async function startApp(auth: CognitoAuth | null): Promise<void> {
+/** The `data-service` attribute (comma-separated service guids) of a DOM or SVG element. */
+function serviceAttr(element: Element): string | null {
+  return (element as HTMLElement | SVGElement).dataset.service ?? null;
+}
+
+function firstServiceGuid(raw: string | null): string | null {
+  if (!raw) return null;
+  return raw.split(",").find((id) => id.length > 0) ?? null;
+}
+
+function startApp(auth: CognitoAuth | null): void {
   const api = createApiClient(apiBase, {
     getAccessToken: auth ? () => auth.getBearerToken() : undefined,
   });
@@ -103,12 +113,6 @@ async function startApp(auth: CognitoAuth | null): Promise<void> {
     void controller.refreshServiceDetail().then(refresh);
   }
 
-  function firstServiceGuid(raw: string | null): string | null {
-    if (!raw) return null;
-    const ids = raw.split(",").filter((id) => id.length > 0);
-    return ids[0] ?? null;
-  }
-
   function bindControlsOnce(): void {
     if (controlsBound) return;
     controlsBound = true;
@@ -153,7 +157,7 @@ async function startApp(auth: CognitoAuth | null): Promise<void> {
       }
       const eventFilterRow = target.closest("[data-event-filter]");
       if (eventFilterRow instanceof HTMLElement) {
-        const value = eventFilterRow.getAttribute("data-event-filter") ?? "";
+        const value = eventFilterRow.dataset.eventFilter ?? "";
         if (isEventTag(value)) {
           const current = controller.getView().networkEventFilter;
           controller.setNetworkEventFilter(nextNetworkEventFilter(current, value));
@@ -163,7 +167,7 @@ async function startApp(auth: CognitoAuth | null): Promise<void> {
       }
       const scheduleRow = target.closest(".schedule-row");
       if (scheduleRow instanceof HTMLElement) {
-        const guid = scheduleRow.getAttribute("data-service");
+        const guid = scheduleRow.dataset.service;
         if (guid && openTrainByGuid(guid)) {
           afterOpenTrainRoute();
           return;
@@ -171,7 +175,7 @@ async function startApp(auth: CognitoAuth | null): Promise<void> {
       }
       const routeTrain = target.closest(".route-train");
       if (routeTrain instanceof Element) {
-        const guid = firstServiceGuid(routeTrain.getAttribute("data-service"));
+        const guid = firstServiceGuid(serviceAttr(routeTrain));
         if (guid) {
           controller.selectRouteTrain(guid);
           afterOpenTrainRoute();
@@ -182,7 +186,7 @@ async function startApp(auth: CognitoAuth | null): Promise<void> {
       if (map instanceof Element && !ev.shiftKey) {
         const train = target.closest(".train-marker");
         if (train) {
-          const guid = firstServiceGuid(train.getAttribute("data-service"));
+          const guid = firstServiceGuid(serviceAttr(train));
           if (guid && openTrainByGuid(guid)) {
             afterOpenTrainRoute();
             return;
@@ -201,7 +205,7 @@ async function startApp(auth: CognitoAuth | null): Promise<void> {
       }
       const filterButton = target.closest("[data-pair-filter]");
       if (filterButton instanceof HTMLElement) {
-        const value = filterButton.getAttribute("data-pair-filter") ?? "";
+        const value = filterButton.dataset.pairFilter ?? "";
         if (isPairFilter(value)) {
           controller.setPairFilter(value);
           refresh();
@@ -215,13 +219,13 @@ async function startApp(auth: CognitoAuth | null): Promise<void> {
       if (!(target instanceof Element)) return;
       const row = target.closest(".schedule-row");
       if (row) {
-        const guid = row.getAttribute("data-service");
+        const guid = serviceAttr(row);
         if (guid && controller.setRoutePreview({ serviceGuid: guid })) refresh();
         return;
       }
       const train = target.closest(".train-marker");
       if (train) {
-        const guid = firstServiceGuid(train.getAttribute("data-service"));
+        const guid = firstServiceGuid(serviceAttr(train));
         if (guid && controller.setRoutePreview({ serviceGuid: guid })) refresh();
       }
     });
@@ -282,11 +286,7 @@ async function startApp(auth: CognitoAuth | null): Promise<void> {
     const onViewportChange = (): void => {
       refresh();
     };
-    if (typeof mobileQuery.addEventListener === "function") {
-      mobileQuery.addEventListener("change", onViewportChange);
-    } else if (typeof mobileQuery.addListener === "function") {
-      mobileQuery.addListener(onViewportChange);
-    }
+    mobileQuery.addEventListener("change", onViewportChange);
   }
   refresh();
   scheduleTick();
@@ -297,11 +297,8 @@ async function startApp(auth: CognitoAuth | null): Promise<void> {
   void controller.tick().then(refresh);
 }
 
-void (async () => {
-  const auth = await ensureAuth();
-  if (readCognitoConfigFromDocument() && !auth) {
-    // Redirecting to Hosted UI.
-    return;
-  }
-  await startApp(auth);
-})();
+const auth = await ensureAuth();
+// With Cognito configured but no auth, the page is redirecting to the Hosted UI.
+if (auth || !readCognitoConfigFromDocument()) {
+  startApp(auth);
+}
