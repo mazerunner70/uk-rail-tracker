@@ -255,31 +255,29 @@ function matchCalls(data: CandidateData, query: BoardQuery): SelectedCall[] {
       const { scheduled, physical } = kindTimes(stop, kind);
       if (!inServiceDay(record.runDate, physical, query.serviceDate, query.cutover)) return;
       if (query.toCrs !== undefined && !callsLaterAt(schedule.stops, position, query.toCrs)) return;
-      matched.push(
-        toSelectedCall(record, schedule, stop, position, index, kind, scheduled, query),
-      );
+      matched.push(toSelectedCall({ record, schedule, stop, position, callIndex: index, kind, scheduled }, query));
     });
   }
   return matched;
 }
 
-function toSelectedCall(
-  record: DayRecordRow,
-  schedule: Schedule,
-  stop: PublicStop,
-  position: number,
-  callIndex: number,
-  kind: CallKind,
-  scheduled: string,
-  query: BoardQuery,
-): SelectedCall {
+/** Where a call sits: its day record, schedule, stop and position, and which side of it the board shows. */
+type CallSite = {
+  record: DayRecordRow;
+  schedule: Schedule;
+  stop: PublicStop;
+  position: number;
+  callIndex: number;
+  kind: CallKind;
+  scheduled: string;
+};
+
+function toSelectedCall(site: CallSite, query: BoardQuery): SelectedCall {
+  const { record, schedule, stop, position, callIndex, kind, scheduled } = site;
   const live = schedule.atStation.get(stop.seq);
-  const expected =
-    live && liveApplies(live.liveRunDate, record.runDate)
-      ? kind === "dep"
-        ? live.forecastDep
-        : live.forecastArr
-      : null;
+  const liveForDay = live && liveApplies(live.liveRunDate, record.runDate) ? live : undefined;
+  const forecast = kind === "dep" ? liveForDay?.forecastDep : liveForDay?.forecastArr;
+  const expected = forecast ?? null;
   const delay = delayAtCall(scheduled, expected, record.cancelled);
   return {
     serviceGuid: record.serviceGuid,
@@ -309,7 +307,7 @@ export function selectBoardCalls(data: CandidateData, query: BoardQuery): BoardS
   const overCeiling = query.limit === undefined || query.limit > ROW_CEILING;
   const appliedLimit = overCeiling ? ROW_CEILING : (query.limit ?? ROW_CEILING);
   const rows = windowed.slice(0, appliedLimit);
-  const last = rows[rows.length - 1];
+  const last = rows.at(-1);
   const hasMoreAfter = last
     ? matched.some((call) => compareCalls(call, last) > 0)
     : matched.some((call) => call.effectiveKey >= window.start);
@@ -335,41 +333,52 @@ function boardMinutes(boardTime: string | null): number {
   return boardTime === null ? Number.POSITIVE_INFINITY : minutesOf(boardTime);
 }
 
+type LegacyPick = { call: SelectedCall; boardTime: string | null };
+
+/** The first public call at the station for one day record, or null when the record is left out. */
+function pickLegacyCall(
+  record: DayRecordRow,
+  schedules: ReadonlyMap<string, Schedule>,
+  query: LegacyQuery,
+): LegacyPick | null {
+  if (record.runDate !== query.calendarDate) return null;
+  const schedule = schedules.get(record.serviceGuid);
+  if (!schedule) return null;
+  const position = schedule.stops.findIndex((stop) => stop.crs === query.crs);
+  const stop = schedule.stops[position];
+  if (!stop) return null;
+  if (query.toCrs !== undefined && !callsLaterAt(schedule.stops, position, query.toCrs)) return null;
+  const live = schedule.atStation.get(stop.seq);
+  const applies = live ? liveApplies(live.liveRunDate, record.runDate) : false;
+  const boardTime = pickStopTimeHhmm({
+    publicArr: stop.publicArr,
+    publicDep: stop.publicDep,
+    forecastArr: applies ? (live?.forecastArr ?? null) : null,
+    forecastDep: applies ? (live?.forecastDep ?? null) : null,
+  });
+  const kind = callKind(stop, undefined);
+  const scheduled = kind === null ? "0000" : kindTimes(stop, kind).scheduled;
+  const site: CallSite = { record, schedule, stop, position, callIndex: 0, kind: kind ?? "dep", scheduled };
+  const call = toSelectedCall(site, {
+    crs: query.crs,
+    window: { start: 0, end: null },
+    serviceDate: query.calendarDate,
+    cutover: query.cutover,
+    hasRunDateColumns: query.hasRunDateColumns,
+  });
+  return { boardTime, call };
+}
+
 /**
  * The legacy selection (BR6.1, BR6.2): one row per schedule for its first public call at the
  * station, ordered by board time in minutes with a fixed tie-break.
  */
 export function selectLegacyCalls(data: CandidateData, query: LegacyQuery): SelectedCall[] {
   const schedules = buildSchedules(data.stops, query.crs);
-  const picked: Array<{ call: SelectedCall; boardTime: string | null }> = [];
+  const picked: LegacyPick[] = [];
   for (const record of data.dayRecords) {
-    if (record.runDate !== query.calendarDate) continue;
-    const schedule = schedules.get(record.serviceGuid);
-    if (!schedule) continue;
-    const position = schedule.stops.findIndex((stop) => stop.crs === query.crs);
-    const stop = schedule.stops[position];
-    if (!stop) continue;
-    if (query.toCrs !== undefined && !callsLaterAt(schedule.stops, position, query.toCrs)) continue;
-    const live = schedule.atStation.get(stop.seq);
-    const applies = live ? liveApplies(live.liveRunDate, record.runDate) : false;
-    const boardTime = pickStopTimeHhmm({
-      publicArr: stop.publicArr,
-      publicDep: stop.publicDep,
-      forecastArr: applies ? (live?.forecastArr ?? null) : null,
-      forecastDep: applies ? (live?.forecastDep ?? null) : null,
-    });
-    const kind = callKind(stop, undefined);
-    const scheduled = kind === null ? "0000" : kindTimes(stop, kind).scheduled;
-    picked.push({
-      boardTime,
-      call: toSelectedCall(record, schedule, stop, position, 0, kind ?? "dep", scheduled, {
-        crs: query.crs,
-        window: { start: 0, end: null },
-        serviceDate: query.calendarDate,
-        cutover: query.cutover,
-        hasRunDateColumns: query.hasRunDateColumns,
-      }),
-    });
+    const pick = pickLegacyCall(record, schedules, query);
+    if (pick !== null) picked.push(pick);
   }
   picked.sort((a, b) => {
     const byTime = boardMinutes(a.boardTime) - boardMinutes(b.boardTime);
