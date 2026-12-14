@@ -5,7 +5,6 @@ import type {
   ScheduleFocus,
   ScreenViewModel,
 } from "./controller.js";
-import type { EventTag } from "./types.js";
 import { stationName } from "./stationNames.js";
 import {
   calendarLabelFor,
@@ -53,10 +52,12 @@ import {
 } from "./stationBoard.js";
 import {
   markersOn,
+  placeTrain,
   stationBadgeOffset,
   type MarkerLayout,
   type Schematic,
   type StationLayout,
+  type TrainPlace,
 } from "./networkMap.js";
 import {
   corridorHopsOnSpine,
@@ -68,13 +69,13 @@ import {
   type StationAggregate,
   type StripLayout,
 } from "./routeStrip.js";
-import { placeTrain, type TrainPlace } from "./networkMap.js";
 import {
   serviceShortLabel,
   serviceShortLabelsForGuids,
   trainLabelMap,
 } from "./serviceLabel.js";
 import type {
+  EventTag,
   NetworkDiagram,
   NetworkStop,
   NetworkTrain,
@@ -672,8 +673,8 @@ function scheduleFocusNote(vm: ScreenViewModel): HTMLElement | null {
   if (focus?.kind === "station") {
     parts.push(
       el("button", { type: "button", "data-testid": "focus-route" }, ["Focus"]),
+      " ",
     );
-    parts.push(" ");
   }
   parts.push(
     el("button", { type: "button", "data-testid": "clear-schedule-focus" }, ["Show all"]),
@@ -907,9 +908,9 @@ function tipText(target: Element): string | null {
   if (station) return stationName(station.getAttribute("data-crs") ?? "");
   const train = target.closest(".train-marker") ?? target.closest(".route-train");
   if (!train) return null;
-  const tip = train.getAttribute("data-tip");
+  const tip = (train as HTMLElement).dataset.tip;
   if (tip) return tip;
-  const ids = (train.getAttribute("data-service") ?? "").split(",").filter((id) => id.length > 0);
+  const ids = ((train as HTMLElement).dataset.service ?? "").split(",").filter((id) => id.length > 0);
   if (ids.length === 0) return null;
   return ids.join("\n");
 }
@@ -1177,7 +1178,9 @@ function schematicSvg(
     const onSpine = spineHops
       ? corridorTouchesSpine(corridor.from, corridor.to, corridor.via, spineHops)
       : false;
-    const classes = onSpine ? "corridor is-spine" : spine ? "corridor is-dim" : "corridor";
+    let classes = "corridor";
+    if (onSpine) classes = "corridor is-spine";
+    else if (spine) classes = "corridor is-dim";
     svg.append(svgEl("path", {
       class: classes,
       d: pathD(corridor.points),
@@ -1264,14 +1267,12 @@ function renderNetwork(vm: ScreenViewModel, now: Date): HTMLElement {
   const problems = problemTrains(vm, now);
   const summary = disruptionSummary(vm, now);
   const disruption = disruptionMessage(vm, now);
-  const incidentEmpty =
-    vm.commsLost && !vm.networkHeld
-      ? ""
-      : !vm.networkHeld
-        ? vm.emptyMessage || "Loading"
-        : problems.length === 0
-          ? "No problems"
-          : "";
+  let incidentEmpty = "";
+  if (!vm.networkHeld) {
+    incidentEmpty = vm.commsLost ? "" : vm.emptyMessage || "Loading";
+  } else if (problems.length === 0) {
+    incidentEmpty = "No problems";
+  }
   const schedules = panel("Live schedules", "live-schedules", [
     ...(note ? [note] : []),
     ...(message ? [el("p", { "data-testid": "network-message", class: "panel-message" }, [message])] : []),
@@ -1656,7 +1657,7 @@ function stationsPane(
         el("span", { class: "mono" }, [row.crs]),
         el("span", {}, [
           stationName(row.crs)
-          + (via ? ` (branch @ ${via})` : onSpine ? "" : ""),
+          + (via ? ` (branch @ ${via})` : ""),
         ]),
         el("span", {}, [
           `at ${row.atCount} · app ${row.approachingCount}`,
@@ -1750,18 +1751,16 @@ function renderRoute(vm: ScreenViewModel, now: Date): HTMLElement {
       ? `Tracking station ${stationName(track.crs)}`
       : routeTrackTitle(track);
 
-  const entityPane =
-    track.kind === "station"
-      ? stationEntityCard(track.crs, model.aggregates)
-      : model.selected
-        ? routeJourneyCard(
-            model.selected,
-            model.selectedDetail,
-            "selected-entity-card",
-          )
-        : el("aside", { class: "journey-card", "data-testid": "selected-entity-card" }, [
-            el("p", { class: "nodata" }, ["Tracked train not in feed"]),
-          ]);
+  let entityPane: HTMLElement;
+  if (track.kind === "station") {
+    entityPane = stationEntityCard(track.crs, model.aggregates);
+  } else if (model.selected) {
+    entityPane = routeJourneyCard(model.selected, model.selectedDetail, "selected-entity-card");
+  } else {
+    entityPane = el("aside", { class: "journey-card", "data-testid": "selected-entity-card" }, [
+      el("p", { class: "nodata" }, ["Tracked train not in feed"]),
+    ]);
+  }
 
   return el("div", { class: "page route-page" }, [
     el("div", { class: "toolbar" }, [
@@ -1803,11 +1802,11 @@ function renderRoute(vm: ScreenViewModel, now: Date): HTMLElement {
 
 export function renderApp(root: HTMLElement, vm: ScreenViewModel, now = new Date()): void {
   root.replaceChildren();
-  const title = vm.page === "pair" && vm.phase === "loaded"
-    ? "WEST COAST SOUTH CONTROL"
-    : vm.page === "route" && vm.phase === "loaded"
-      ? "Route & Live Track"
-      : "JOURNEY CONTROL CENTRE";
+  let title = "JOURNEY CONTROL CENTRE";
+  if (vm.phase === "loaded") {
+    if (vm.page === "pair") title = "WEST COAST SOUTH CONTROL";
+    else if (vm.page === "route") title = "Route & Live Track";
+  }
   const shell = el("div", { class: isMobileViewport() ? "shell is-mobile" : "shell" }, [
     header(vm, title),
     statusBar(vm),

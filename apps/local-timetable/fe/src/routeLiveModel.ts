@@ -118,7 +118,7 @@ export function rowsForTrain(
   train: NetworkTrain,
   detail: ServiceDetail | null,
 ): StopRow[] {
-  if (detail && detail.serviceGuid === train.serviceGuid && detail.stops.length > 0) {
+  if (detail?.serviceGuid === train.serviceGuid && detail.stops.length > 0) {
     return detailStopsAsRows(detail);
   }
   return networkStopsAsRows(train.stops ?? []);
@@ -148,7 +148,7 @@ export function normalizeRouteTrain(
       ? reachedAndNextCrs(stops, nowHhmm)
       : { reachedCrs: train.reachedCrs ?? null, nextCrs: train.nextCrs ?? null };
   const useDetail =
-    detail && detail.serviceGuid === train.serviceGuid ? detail : null;
+    detail?.serviceGuid === train.serviceGuid ? detail : null;
   return {
     serviceGuid: train.serviceGuid,
     originCrs: useDetail?.originCrs ?? train.originCrs ?? null,

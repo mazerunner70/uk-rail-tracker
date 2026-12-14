@@ -108,6 +108,6 @@ export function scheduledHhmm(points: StopRow[], nowHhmm: string): string | null
   if (next) {
     return pickStopTimeHhmm(next);
   }
-  const terminus = points[points.length - 1];
+  const terminus = points.at(-1);
   return terminus ? terminusArrivalHhmm(terminus) : null;
 }

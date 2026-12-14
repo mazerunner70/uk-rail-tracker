@@ -31,8 +31,10 @@ export type CognitoAuth = {
 function b64url(bytes: ArrayBuffer | Uint8Array): string {
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   let s = "";
-  for (const b of u8) s += String.fromCharCode(b);
-  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  for (const b of u8) s += String.fromCodePoint(b);
+  let base64 = btoa(s).replaceAll("+", "-").replaceAll("/", "_");
+  while (base64.endsWith("=")) base64 = base64.slice(0, -1);
+  return base64;
 }
 
 function randomBytes(n: number): Uint8Array {

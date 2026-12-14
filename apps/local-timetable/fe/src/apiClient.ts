@@ -112,8 +112,9 @@ export function createApiClient(
         params.set("generation", cursor.generation);
       }
       const query = params.toString();
+      const suffix = query ? `?${query}` : "";
       return ask<NetworkAnswer>(
-        `/network${query ? `?${query}` : ""}`,
+        `/network${suffix}`,
         { method: "GET" },
         true,
       );

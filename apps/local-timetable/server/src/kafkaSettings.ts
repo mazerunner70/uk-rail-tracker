@@ -13,7 +13,7 @@ export type KafkaSettingsResult =
 
 function trim(value: string | undefined): string | null {
   const text = value?.trim();
-  return text ? text : null;
+  return text || null;
 }
 
 export function readKafkaSettings(

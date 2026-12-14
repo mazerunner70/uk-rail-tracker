@@ -330,7 +330,7 @@ export function corridorThroughStation(
   if (best.length > 2) return best;
 
   const links = adjacency(diagram);
-  const neighbors = [...(links.get(crs) ?? [])].sort();
+  const neighbors = [...(links.get(crs) ?? [])].sort((a, b) => a.localeCompare(b));
   if (neighbors.length === 0) return best;
   const before = walkHopChain(links, neighbors[0]!, crs, WINDOW_RADIUS).reverse();
   const after =

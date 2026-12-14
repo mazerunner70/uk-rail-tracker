@@ -47,7 +47,7 @@ function nonEmptyString(value: unknown): string | null {
     return null;
   }
   const text = value.trim();
-  return text ? text : null;
+  return text || null;
 }
 
 function truthyFlag(value: unknown): boolean {

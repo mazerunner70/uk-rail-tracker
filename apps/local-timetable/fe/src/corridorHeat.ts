@@ -26,8 +26,8 @@ function corridorStations(corridor: CorridorLayout): string[] {
   return [corridor.from, ...corridor.via, corridor.to];
 }
 
-function hopKey(a: string, b: string): string {
-  return `${a}|${b}`;
+function hopKey(from: string, to: string): string {
+  return `${from}|${to}`;
 }
 
 /** Adjacent Station pairs on a corridor stroke, either direction. */

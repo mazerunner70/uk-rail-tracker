@@ -248,9 +248,10 @@ export function createTimetableHttpServer(
 
       res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
       res.end(JSON.stringify({ error: "not found" }));
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      sendJson(res, 500, { error: message }, req);
+    } catch {
+      // Never send internal error text to the client. Nothing is logged here:
+      // /board and /service must stay silent in the log (NFR8.2).
+      sendJson(res, 500, { error: "internal server error" }, req);
     }
   });
 }

@@ -1,0 +1,10 @@
+# Snyk policy file.
+# AI-DLC workflow tooling and its records are not shipped application code.
+version: v1.25.0
+exclude:
+  code:
+    - .cursor/**
+    - aidlc/**
+  global:
+    - .cursor/**
+    - aidlc/**

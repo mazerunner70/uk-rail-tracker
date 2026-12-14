@@ -118,7 +118,8 @@ function pickPrimary(
   const sorted = [...candidates].sort((a, b) => {
     const diff = (counts.get(b) ?? 0) - (counts.get(a) ?? 0);
     if (diff !== 0) return diff;
-    return a < b ? -1 : a > b ? 1 : 0;
+    if (a === b) return 0;
+    return a < b ? -1 : 1;
   });
   return sorted[0]!;
 }
@@ -204,7 +205,7 @@ export function polesAtS(
   for (const journey of journeys) {
     const split = splitJourney(journey, S);
     if (!split) continue;
-    bumpVote(beforeVotes, split.left[split.left.length - 1]);
+    bumpVote(beforeVotes, split.left.at(-1));
     bumpVote(afterVotes, split.right[0]);
   }
   if (beforeVotes.size === 0 || afterVotes.size === 0) {
@@ -241,7 +242,7 @@ export function mergeSpine(
   for (const journey of journeys) {
     const split = splitJourney(journey, S);
     if (!split) continue;
-    const before = split.left[split.left.length - 1] ?? null;
+    const before = split.left.at(-1) ?? null;
     const after = split.right[0] ?? null;
     if (usePoles) {
       // Paths from S toward leftPole / rightPole (away-from-S sequences).
