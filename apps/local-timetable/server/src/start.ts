@@ -82,7 +82,7 @@ function insertIfReady(
   }
 }
 
-async function runLoad(options: {
+type LoadOptions = {
   mcaDir: string;
   sqlitePath: string;
   store: LoadProgressStore;
@@ -90,7 +90,88 @@ async function runLoad(options: {
   beforeWork?: () => Promise<void>;
   openDatabase?: OpenDatabase;
   overlay?: OverlayHooks;
-}): Promise<void> {
+};
+
+/** What a load has accepted so far, shared with the failure handler. */
+type LoadRun = {
+  headerAccepted: boolean;
+  sequence: string;
+  session: ReplacementSession | null;
+};
+
+function acceptHeader(options: LoadOptions, run: LoadRun, sequence: string): void {
+  const { store } = options;
+  run.headerAccepted = true;
+  run.sequence = sequence;
+  setRunningProgress(store, store.get().howFar ?? "0", true);
+  const afterHeader = store.get();
+  store.set({
+    state: "running",
+    howFar: afterHeader.howFar ?? "0",
+    sentence: "Writing the timetable file.",
+    bytesRead: afterHeader.bytesRead,
+    fileBytes: afterHeader.fileBytes,
+  });
+  run.session = openReplacement(options.sqlitePath, {
+    openDatabase: options.openDatabase,
+  });
+}
+
+/** Streams the MCA file into the replacement session; "header-refused" if the header is invalid. */
+async function ingestMca(
+  options: LoadOptions,
+  path: string,
+  run: LoadRun,
+): Promise<"header-refused" | "done"> {
+  const body = createMcaBodyState();
+  for await (const line of iterateMcaLines(path, (readProgress) => {
+    setRunningProgress(
+      options.store,
+      readProgress.howFar,
+      run.headerAccepted,
+      readProgress.bytesRead,
+      readProgress.fileBytes,
+    );
+  })) {
+    if (!run.headerAccepted) {
+      const header = seekHeaderRecord(line, path);
+      if (header.kind === "blank") continue;
+      if (header.kind === "invalid") return "header-refused";
+      acceptHeader(options, run, header.sequence);
+      continue;
+    }
+    if (!run.session) break;
+    const step = stepMcaBodyLine(body, line);
+    insertIfReady(run.session, step.flush);
+    if (step.stop) break;
+  }
+  if (run.session) insertIfReady(run.session, flushBodyDraft(body));
+  return "done";
+}
+
+/** Lays out the network map; on failure marks the load failed and returns false. */
+async function layoutNetworkMap(options: LoadOptions): Promise<boolean> {
+  const { store } = options;
+  const afterWrite = store.get();
+  store.set({
+    state: "running",
+    howFar: afterWrite.howFar ?? "100",
+    sentence: "Laying out the network map.",
+    bytesRead: afterWrite.bytesRead,
+    fileBytes: afterWrite.fileBytes,
+  });
+  try {
+    await writeNetworkDiagram(options.sqlitePath);
+    return true;
+  } catch (layoutErr) {
+    const message = layoutErr instanceof Error ? layoutErr.message : String(layoutErr);
+    console.error("network schematic layout failed", message);
+    failLoad(store, "The network map could not be laid out.");
+    return false;
+  }
+}
+
+async function runLoad(options: LoadOptions): Promise<void> {
   const { store, overlay } = options;
   await overlay?.pause();
   await options.beforeWork?.();
@@ -105,86 +186,24 @@ async function runLoad(options: {
     return;
   }
 
-  let headerAccepted = false;
-  let sequence = "";
-  let session: ReplacementSession | null = null;
-  const body = createMcaBodyState();
-
+  const run: LoadRun = { headerAccepted: false, sequence: "", session: null };
   try {
-    for await (const line of iterateMcaLines(located.path, (readProgress) => {
-      setRunningProgress(
-        store,
-        readProgress.howFar,
-        headerAccepted,
-        readProgress.bytesRead,
-        readProgress.fileBytes,
-      );
-    })) {
-      if (!headerAccepted) {
-        const header = seekHeaderRecord(line, located.path);
-        if (header.kind === "blank") {
-          continue;
-        }
-        if (header.kind === "invalid") {
-          failLoadReason(store, "headerRefused");
-          await overlay?.resume();
-          return;
-        }
-        headerAccepted = true;
-        sequence = header.sequence;
-        setRunningProgress(store, store.get().howFar ?? "0", true);
-        const afterHeader = store.get();
-        store.set({
-          state: "running",
-          howFar: afterHeader.howFar ?? "0",
-          sentence: "Writing the timetable file.",
-          bytesRead: afterHeader.bytesRead,
-          fileBytes: afterHeader.fileBytes,
-        });
-        session = openReplacement(options.sqlitePath, {
-          openDatabase: options.openDatabase,
-        });
-        continue;
-      }
-      if (!session) {
-        break;
-      }
-      const step = stepMcaBodyLine(body, line);
-      insertIfReady(session, step.flush);
-      if (step.stop) {
-        break;
-      }
-    }
-
-    if (!headerAccepted) {
+    const outcome = await ingestMca(options, located.path, run);
+    if (outcome === "header-refused" || !run.headerAccepted) {
       failLoadReason(store, "headerRefused");
       await overlay?.resume();
       return;
     }
-    if (!session) {
+    if (!run.session) {
       failLoadReason(store, "mcaFileUnreadable");
       await overlay?.resume();
       return;
     }
-    insertIfReady(session, flushBodyDraft(body));
-    session.finalize({
+    run.session.finalize({
       loadDay: options.calendarDate,
-      hdSequence: sequence,
+      hdSequence: run.sequence,
     });
-    const afterWrite = store.get();
-    store.set({
-      state: "running",
-      howFar: afterWrite.howFar ?? "100",
-      sentence: "Laying out the network map.",
-      bytesRead: afterWrite.bytesRead,
-      fileBytes: afterWrite.fileBytes,
-    });
-    try {
-      await writeNetworkDiagram(options.sqlitePath);
-    } catch (layoutErr) {
-      const message = layoutErr instanceof Error ? layoutErr.message : String(layoutErr);
-      console.error("network schematic layout failed", message);
-      failLoad(store, "The network map could not be laid out.");
+    if (!(await layoutNetworkMap(options))) {
       // Timetable file remains; overlay resumes so live data can still attach.
       await overlay?.resume();
       return;
@@ -198,9 +217,9 @@ async function runLoad(options: {
     });
     await overlay?.resume();
   } catch (err) {
-    session?.abortMissing();
-    failLoadReason(store, headerAccepted ? "writeFailed" : "mcaFileUnreadable");
-    if (headerAccepted) {
+    run.session?.abortMissing();
+    failLoadReason(store, run.headerAccepted ? "writeFailed" : "mcaFileUnreadable");
+    if (run.headerAccepted) {
       const message = err instanceof Error ? err.message : String(err);
       console.error("mca-load failed", message);
       // File deleted by abortMissing — stay paused.

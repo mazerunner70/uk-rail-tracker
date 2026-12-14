@@ -145,6 +145,46 @@ function add(tags: Set<EventTag>, tag: EventTag): void {
   tags.add(tag);
 }
 
+type Movement = ReturnType<typeof asObject>;
+
+function isLateAgainst(movement: Movement, booked: string | null): boolean {
+  const moved = movementTime(movement);
+  return Boolean(moved && booked && isLaterThanBooked(moved, booked));
+}
+
+/** Tags from the arrival, departure and pass movements of one location. */
+function addMovementTags(tags: Set<EventTag>, arr: Movement, dep: Movement, pass: Movement): void {
+  if (movementHasAt(arr)) add(tags, "arrived");
+  if (movementHasAt(dep)) add(tags, "departed");
+  if (
+    (!movementHasAt(arr) && movementHasEstimate(arr)) ||
+    (!movementHasAt(dep) && movementHasEstimate(dep))
+  ) {
+    add(tags, "call_forecast");
+  }
+  if (movementHasAt(pass)) {
+    add(tags, "passed_location");
+  } else if (movementHasEstimate(pass)) {
+    add(tags, "pass_forecast");
+  }
+  if (movementAtRemoved(arr) || movementAtRemoved(dep) || movementAtRemoved(pass)) {
+    add(tags, "actual_removed");
+  }
+}
+
+/** Platform and train-length tags of one location. */
+function addPlatformAndLengthTags(tags: Set<EventTag>, location: Record<string, unknown>): void {
+  if (platformPresent(location)) add(tags, "platform_set");
+  if (
+    truthyFlag(location.platsup) ||
+    truthyFlag(location.cisPlatsup) ||
+    truthyFlag(location.suppr)
+  ) {
+    add(tags, "platform_suppressed");
+  }
+  if (lengthReported(location)) add(tags, "length_reported");
+}
+
 function detectTsTags(item: PushPortItem, tags: Set<EventTag>): void {
   if (truthyFlag(item.delayed) || truthyFlag(item.etUnknown) || item.LateReason != null) {
     add(tags, "delayed");
@@ -154,59 +194,15 @@ function detectTsTags(item: PushPortItem, tags: Set<EventTag>): void {
     const arr = asObject(location.arr);
     const dep = asObject(location.dep);
     const pass = asObject(location.pass);
-
-    if (movementHasAt(arr)) {
-      add(tags, "arrived");
-    }
-    if (movementHasAt(dep)) {
-      add(tags, "departed");
-    }
+    addMovementTags(tags, arr, dep, pass);
     if (
-      (!movementHasAt(arr) && movementHasEstimate(arr)) ||
-      (!movementHasAt(dep) && movementHasEstimate(dep))
+      isLateAgainst(arr, bookedForArr(location)) ||
+      isLateAgainst(dep, bookedForDep(location)) ||
+      isLateAgainst(pass, bookedForPass(location))
     ) {
-      add(tags, "call_forecast");
-    }
-
-    if (movementHasAt(pass)) {
-      add(tags, "passed_location");
-    } else if (movementHasEstimate(pass)) {
-      add(tags, "pass_forecast");
-    }
-
-    if (movementAtRemoved(arr) || movementAtRemoved(dep) || movementAtRemoved(pass)) {
-      add(tags, "actual_removed");
-    }
-
-    const arrMove = movementTime(arr);
-    const arrBooked = bookedForArr(location);
-    if (arrMove && arrBooked && isLaterThanBooked(arrMove, arrBooked)) {
       add(tags, "delayed");
     }
-    const depMove = movementTime(dep);
-    const depBooked = bookedForDep(location);
-    if (depMove && depBooked && isLaterThanBooked(depMove, depBooked)) {
-      add(tags, "delayed");
-    }
-    const passMove = movementTime(pass);
-    const passBooked = bookedForPass(location);
-    if (passMove && passBooked && isLaterThanBooked(passMove, passBooked)) {
-      add(tags, "delayed");
-    }
-
-    if (platformPresent(location)) {
-      add(tags, "platform_set");
-    }
-    if (
-      truthyFlag(location.platsup) ||
-      truthyFlag(location.cisPlatsup) ||
-      truthyFlag(location.suppr)
-    ) {
-      add(tags, "platform_suppressed");
-    }
-    if (lengthReported(location)) {
-      add(tags, "length_reported");
-    }
+    addPlatformAndLengthTags(tags, location);
   }
 }
 
