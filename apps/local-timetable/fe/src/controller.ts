@@ -492,6 +492,28 @@ export function rebuildRouteLive(
 export type { ResolvedRouteWindow };
 
 /** Window of stations around the tracked train place or station. */
+function stationRouteWindow(
+  vm: ScreenViewModel,
+  diagram: NetworkDiagram,
+  crs: string,
+): ResolvedRouteWindow {
+  const merged = vm.networkHeld ? mergedStationWindow(vm.networkHeld.trains, crs) : null;
+  if (merged && merged.window.length > 0) {
+    return {
+      window: merged.window,
+      windowKey: `at:${crs}`,
+      selectedServiceGuid: null,
+      sideBranches: merged.sideBranches,
+    };
+  }
+  return {
+    window: windowAroundStation(diagram, crs),
+    windowKey: `at:${crs}`,
+    selectedServiceGuid: null,
+    sideBranches: [],
+  };
+}
+
 export function resolveRouteWindow(
   vm: ScreenViewModel,
   nowHhmm = londonHhmm(),
@@ -500,26 +522,7 @@ export function resolveRouteWindow(
   const diagram = vm.diagramHeld;
   if (!track || !diagram) return null;
 
-  if (track.kind === "station") {
-    const merged = vm.networkHeld
-      ? mergedStationWindow(vm.networkHeld.trains, track.crs)
-      : null;
-    if (merged && merged.window.length > 0) {
-      return {
-        window: merged.window,
-        windowKey: `at:${track.crs}`,
-        selectedServiceGuid: null,
-        sideBranches: merged.sideBranches,
-      };
-    }
-    const window = windowAroundStation(diagram, track.crs);
-    return {
-      window,
-      windowKey: `at:${track.crs}`,
-      selectedServiceGuid: null,
-      sideBranches: [],
-    };
-  }
+  if (track.kind === "station") return stationRouteWindow(vm, diagram, track.crs);
 
   const train = findHeldTrain(vm, track.serviceGuid);
   if (!train) return null;

@@ -111,23 +111,25 @@ function spineIndex(spine: readonly string[]): Map<string, number> {
   return index;
 }
 
-export function placeOnSpine(
-  place: TrainPlace,
-  spine: readonly string[],
-): { progress: number; towardDest: boolean } | null {
-  const index = spineIndex(spine);
-  if (spine.length < 2) {
-    if (place.atStation && index.has(place.crs)) return { progress: 0, towardDest: true };
-    return null;
-  }
-  const last = spine.length - 1;
-  if (place.atStation) {
-    const at = index.get(place.crs);
-    if (at === undefined) return null;
-    const toward = place.towardCrs ? index.get(place.towardCrs) : undefined;
-    const towardDest = toward === undefined ? true : toward >= at;
-    return { progress: at / last, towardDest };
-  }
+type SpinePlacement = { progress: number; towardDest: boolean };
+
+function stationOnSpine(
+  place: Extract<TrainPlace, { atStation: true }>,
+  index: ReadonlyMap<string, number>,
+  last: number,
+): SpinePlacement | null {
+  const at = index.get(place.crs);
+  if (at === undefined) return null;
+  const toward = place.towardCrs ? index.get(place.towardCrs) : undefined;
+  const towardDest = toward === undefined ? true : toward >= at;
+  return { progress: at / last, towardDest };
+}
+
+function hopOnSpine(
+  place: Extract<TrainPlace, { atStation: false }>,
+  index: ReadonlyMap<string, number>,
+  last: number,
+): SpinePlacement | null {
   const from = index.get(place.fromCrs);
   const to = index.get(place.toCrs);
   // Hop fully on the strip.
@@ -136,23 +138,33 @@ export function placeOnSpine(
     if (span === 0) return { progress: from / last, towardDest: true };
     const local = from < to ? place.fraction : 1 - place.fraction;
     const lo = Math.min(from, to);
-    const progress = (lo + local * span) / last;
-    return { progress, towardDest: from < to };
+    return { progress: (lo + local * span) / last, towardDest: from < to };
   }
   // Entering the window: map the external→on-spine hop onto the last strip
   // hop into `to` (e.g. MKC→APS while the window starts at CED).
-  if (from === undefined && to !== undefined) {
+  if (to !== undefined) {
     const prev = Math.max(0, to - 1);
-    const progress = (prev + place.fraction * (to - prev)) / last;
-    return { progress, towardDest: true };
+    return { progress: (prev + place.fraction * (to - prev)) / last, towardDest: true };
   }
   // Leaving the window: keep the marker at/near the last on-spine station.
-  if (from !== undefined && to === undefined) {
+  if (from !== undefined) {
     const next = Math.min(last, from + 1);
-    const progress = (from + place.fraction * (next - from)) / last;
-    return { progress, towardDest: next >= from };
+    return { progress: (from + place.fraction * (next - from)) / last, towardDest: next >= from };
   }
   return null;
+}
+
+export function placeOnSpine(
+  place: TrainPlace,
+  spine: readonly string[],
+): SpinePlacement | null {
+  const index = spineIndex(spine);
+  if (spine.length < 2) {
+    if (place.atStation && index.has(place.crs)) return { progress: 0, towardDest: true };
+    return null;
+  }
+  const last = spine.length - 1;
+  return place.atStation ? stationOnSpine(place, index, last) : hopOnSpine(place, index, last);
 }
 
 export function trainsOnSpine(
@@ -180,6 +192,28 @@ function worse(a: SegmentSeverity, b: SegmentSeverity): SegmentSeverity {
   return rank[a] >= rank[b] ? a : b;
 }
 
+function applyTrainSeverity(
+  sevs: SegmentSeverity[],
+  index: ReadonlyMap<string, number>,
+  place: TrainPlace,
+  severity: SegmentSeverity,
+): void {
+  if (place.atStation) {
+    const at = index.get(place.crs);
+    if (at === undefined) return;
+    if (at > 0) sevs[at - 1] = worse(sevs[at - 1]!, severity);
+    if (at < sevs.length) sevs[at] = worse(sevs[at]!, severity);
+    return;
+  }
+  const from = index.get(place.fromCrs);
+  const to = index.get(place.toCrs);
+  if (from === undefined || to === undefined) return;
+  const hi = Math.max(from, to);
+  for (let hop = Math.min(from, to); hop < hi; hop++) {
+    sevs[hop] = worse(sevs[hop]!, severity);
+  }
+}
+
 export function segmentSeverity(
   spine: readonly string[],
   trains: readonly NetworkTrain[],
@@ -191,22 +225,7 @@ export function segmentSeverity(
   for (const train of trains) {
     const place = placeTrain(train.stops ?? [], nowHhmm);
     if (!place) continue;
-    const severity = statusSeverity(train.statusLabel, train.problem);
-    if (place.atStation) {
-      const at = index.get(place.crs);
-      if (at === undefined) continue;
-      if (at > 0) sevs[at - 1] = worse(sevs[at - 1]!, severity);
-      if (at < spine.length - 1) sevs[at] = worse(sevs[at]!, severity);
-      continue;
-    }
-    const from = index.get(place.fromCrs);
-    const to = index.get(place.toCrs);
-    if (from === undefined || to === undefined) continue;
-    const lo = Math.min(from, to);
-    const hi = Math.max(from, to);
-    for (let hop = lo; hop < hi; hop++) {
-      sevs[hop] = worse(sevs[hop]!, severity);
-    }
+    applyTrainSeverity(sevs, index, place, statusSeverity(train.statusLabel, train.problem));
   }
   return sevs;
 }
@@ -407,6 +426,155 @@ export function stationAggregates(
   return rows;
 }
 
+function layoutSpur(
+  branch: SideBranch,
+  junction: StripStation,
+  spurIndex: number,
+): StripSideBranchLayout {
+  const spurY = STRIP_Y + SPUR_DROP_Y + spurIndex * 36;
+  const spurStations: StripStation[] = branch.stations.map((crs, i) => ({
+    crs,
+    x: junction.x + (i + 1) * SPUR_GAP,
+    y: spurY,
+  }));
+  const spurSegments: StripSegment[] = [
+    {
+      fromCrs: branch.junctionCrs,
+      toCrs: branch.stations[0]!,
+      severity: "on-time",
+      x1: junction.x,
+      x2: spurStations[0]!.x,
+      y: spurY,
+    },
+  ];
+  for (let i = 0; i < spurStations.length - 1; i++) {
+    spurSegments.push({
+      fromCrs: branch.stations[i]!,
+      toCrs: branch.stations[i + 1]!,
+      severity: "on-time",
+      x1: spurStations[i]!.x,
+      x2: spurStations[i + 1]!.x,
+      y: spurY,
+    });
+  }
+  return {
+    junctionCrs: branch.junctionCrs,
+    fromX: junction.x,
+    fromY: junction.y,
+    stations: spurStations,
+    segments: spurSegments,
+  };
+}
+
+function layoutSpurs(
+  sideBranches: readonly SideBranch[],
+  byCrs: ReadonlyMap<string, StripStation>,
+): StripSideBranchLayout[] {
+  const spurLayouts: StripSideBranchLayout[] = [];
+  for (const branch of sideBranches) {
+    const junction = byCrs.get(branch.junctionCrs);
+    if (!junction || branch.stations.length === 0) continue;
+    spurLayouts.push(layoutSpur(branch, junction, spurLayouts.length));
+  }
+  return spurLayouts;
+}
+
+type MarkerPlacer = (
+  train: NetworkTrain,
+  on: { progress: number; towardDest: boolean },
+  path: readonly string[],
+  originX: number,
+  originY: number,
+  gap: number,
+) => void;
+
+function markerPlacer(nowHhmm: string, markers: StripTrainMarker[]): MarkerPlacer {
+  // Stack only trains that share the same place + side, so a cluster at one
+  // end of the strip cannot push a mid-hop marker out of the viewBox.
+  const stackByLocation = new Map<string, number>();
+  return (train, on, path, originX, originY, gap) => {
+    const above = on.towardDest;
+    const locationKey = `${windowKeyForPlace(placeTrain(train.stops ?? [], nowHhmm)!)}:${above ? "above" : "below"}:${originY}`;
+    const stack = stackByLocation.get(locationKey) ?? 0;
+    stackByLocation.set(locationKey, stack + 1);
+    const x = originX + on.progress * Math.max(1, path.length - 1) * gap;
+    const y =
+      originY + (above ? -1 : 1) * (TRAIN_OFFSET_Y + stack * TRAIN_STACK_GAP);
+    markers.push({
+      serviceGuid: train.serviceGuid,
+      x,
+      y,
+      angle: above ? 0 : Math.PI,
+      severity: statusSeverity(train.statusLabel, train.problem),
+      progress: on.progress,
+      above,
+    });
+  };
+}
+
+/** Places a train on the first side branch it travels along, if any. */
+function placeOnSpur(
+  place: TrainPlace,
+  train: NetworkTrain,
+  spurLayouts: readonly StripSideBranchLayout[],
+  sideBranches: readonly SideBranch[],
+  byCrs: ReadonlyMap<string, StripStation>,
+  placeMarker: MarkerPlacer,
+): void {
+  for (const spur of spurLayouts) {
+    const branch = sideBranches.find((b) => b.junctionCrs === spur.junctionCrs);
+    if (!branch) continue;
+    const path = [branch.junctionCrs, ...branch.stations];
+    const on = placeOnSpine(place, path);
+    if (!on) continue;
+    const junction = byCrs.get(branch.junctionCrs)!;
+    placeMarker(train, on, path, junction.x, spur.stations[0]?.y ?? STRIP_Y + SPUR_DROP_Y, SPUR_GAP);
+    return;
+  }
+}
+
+/** Width and vertical extent of everything on the strip. */
+function stripExtent(
+  spineLength: number,
+  spurLayouts: readonly StripSideBranchLayout[],
+  markers: readonly StripTrainMarker[],
+): { width: number; minY: number; maxY: number } {
+  let width = STRIP_PAD_X * 2 + Math.max(0, spineLength - 1) * STATION_GAP;
+  let minY = STRIP_Y;
+  let maxY = STRIP_Y;
+  for (const marker of markers) {
+    minY = Math.min(minY, marker.y);
+    maxY = Math.max(maxY, marker.y);
+  }
+  for (const spur of spurLayouts) {
+    for (const st of spur.stations) {
+      width = Math.max(width, st.x + STRIP_PAD_X);
+      minY = Math.min(minY, st.y);
+      maxY = Math.max(maxY, st.y);
+    }
+  }
+  return { width, minY, maxY };
+}
+
+function shiftStripDown(
+  shift: number,
+  parts: {
+    stations: StripStation[];
+    segments: StripSegment[];
+    markers: StripTrainMarker[];
+    spurLayouts: StripSideBranchLayout[];
+  },
+): void {
+  for (const station of parts.stations) station.y += shift;
+  for (const segment of parts.segments) segment.y += shift;
+  for (const marker of parts.markers) marker.y += shift;
+  for (const spur of parts.spurLayouts) {
+    spur.fromY += shift;
+    for (const st of spur.stations) st.y += shift;
+    for (const seg of spur.segments) seg.y += shift;
+  }
+}
+
 export function stripLayout(
   spine: readonly string[],
   trains: readonly NetworkTrain[],
@@ -435,132 +603,25 @@ export function stripLayout(
     });
   }
 
-  const spurLayouts: StripSideBranchLayout[] = [];
-  let spurIndex = 0;
-  for (const branch of sideBranches) {
-    const junction = byCrs.get(branch.junctionCrs);
-    if (!junction || branch.stations.length === 0) continue;
-    const spurY = STRIP_Y + SPUR_DROP_Y + spurIndex * 36;
-    spurIndex += 1;
-    const spurStations: StripStation[] = branch.stations.map((crs, i) => ({
-      crs,
-      x: junction.x + (i + 1) * SPUR_GAP,
-      y: spurY,
-    }));
-    const spurSegments: StripSegment[] = [
-      {
-        fromCrs: branch.junctionCrs,
-        toCrs: branch.stations[0]!,
-        severity: "on-time",
-        x1: junction.x,
-        x2: spurStations[0]!.x,
-        y: spurY,
-      },
-    ];
-    for (let i = 0; i < spurStations.length - 1; i++) {
-      spurSegments.push({
-        fromCrs: branch.stations[i]!,
-        toCrs: branch.stations[i + 1]!,
-        severity: "on-time",
-        x1: spurStations[i]!.x,
-        x2: spurStations[i + 1]!.x,
-        y: spurY,
-      });
-    }
-    spurLayouts.push({
-      junctionCrs: branch.junctionCrs,
-      fromX: junction.x,
-      fromY: junction.y,
-      stations: spurStations,
-      segments: spurSegments,
-    });
-  }
-
+  const spurLayouts = layoutSpurs(sideBranches, byCrs);
   const markers: StripTrainMarker[] = [];
-  // Stack only trains that share the same place + side, so a cluster at one
-  // end of the strip cannot push a mid-hop marker out of the viewBox.
-  const stackByLocation = new Map<string, number>();
-  const placeMarker = (
-    train: NetworkTrain,
-    on: { progress: number; towardDest: boolean },
-    path: readonly string[],
-    originX: number,
-    originY: number,
-    gap: number,
-  ) => {
-    const above = on.towardDest;
-    const locationKey = `${windowKeyForPlace(placeTrain(train.stops ?? [], nowHhmm)!)}:${above ? "above" : "below"}:${originY}`;
-    const stack = stackByLocation.get(locationKey) ?? 0;
-    stackByLocation.set(locationKey, stack + 1);
-    const x = originX + on.progress * Math.max(1, path.length - 1) * gap;
-    const y =
-      originY + (above ? -1 : 1) * (TRAIN_OFFSET_Y + stack * TRAIN_STACK_GAP);
-    markers.push({
-      serviceGuid: train.serviceGuid,
-      x,
-      y,
-      angle: above ? 0 : Math.PI,
-      severity: statusSeverity(train.statusLabel, train.problem),
-      progress: on.progress,
-      above,
-    });
-  };
-
+  const placeMarker = markerPlacer(nowHhmm, markers);
   for (const train of trains) {
     const place = placeTrain(train.stops ?? [], nowHhmm);
     if (!place) continue;
     const onMain = placeOnSpine(place, spine);
-    if (onMain) {
-      placeMarker(train, onMain, spine, STRIP_PAD_X, STRIP_Y, STATION_GAP);
-      continue;
-    }
-    for (const spur of spurLayouts) {
-      const branch = sideBranches.find((b) => b.junctionCrs === spur.junctionCrs);
-      if (!branch) continue;
-      const path = [branch.junctionCrs, ...branch.stations];
-      const on = placeOnSpine(place, path);
-      if (!on) continue;
-      const junction = byCrs.get(branch.junctionCrs)!;
-      placeMarker(train, on, path, junction.x, spur.stations[0]?.y ?? STRIP_Y + SPUR_DROP_Y, SPUR_GAP);
-      break;
-    }
+    if (onMain) placeMarker(train, onMain, spine, STRIP_PAD_X, STRIP_Y, STATION_GAP);
+    else placeOnSpur(place, train, spurLayouts, sideBranches, byCrs, placeMarker);
   }
   const selected = selectedServiceGuid
     ? trains.find((train) => train.serviceGuid === selectedServiceGuid)
     : undefined;
-  let width =
-    STRIP_PAD_X * 2 + Math.max(0, spine.length - 1) * STATION_GAP;
-  for (const spur of spurLayouts) {
-    for (const st of spur.stations) {
-      width = Math.max(width, st.x + STRIP_PAD_X);
-    }
-  }
-  let minY = STRIP_Y;
-  let maxY = STRIP_Y;
-  for (const marker of markers) {
-    minY = Math.min(minY, marker.y);
-    maxY = Math.max(maxY, marker.y);
-  }
-  for (const spur of spurLayouts) {
-    for (const st of spur.stations) {
-      minY = Math.min(minY, st.y);
-      maxY = Math.max(maxY, st.y);
-    }
-  }
+  const { width, minY, maxY } = stripExtent(spine.length, spurLayouts, markers);
   // Keep station labels (~+28) and train tags (~±18) inside the viewBox.
   const top = Math.min(0, minY - STRIP_PAD_Y);
   const bottom = Math.max(STRIP_HEIGHT, maxY + STRIP_PAD_Y + 28);
   const shift = -top;
-  if (shift > 0) {
-    for (const station of stations) station.y += shift;
-    for (const segment of segments) segment.y += shift;
-    for (const marker of markers) marker.y += shift;
-    for (const spur of spurLayouts) {
-      spur.fromY += shift;
-      for (const st of spur.stations) st.y += shift;
-      for (const seg of spur.segments) seg.y += shift;
-    }
-  }
+  if (shift > 0) shiftStripDown(shift, { stations, segments, markers, spurLayouts });
   return {
     stations,
     segments,

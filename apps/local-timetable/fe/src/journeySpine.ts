@@ -352,6 +352,12 @@ function growBranch(
   return stations;
 }
 
+/** True when `other` is the spine station immediately before or after `crs`. */
+function isSpineNeighbour(spine: readonly string[], crs: string, other: string): boolean {
+  const index = spine.indexOf(crs);
+  return index >= 0 && (spine[index - 1] === other || spine[index + 1] === other);
+}
+
 export function sideBranchesAtWindow(args: {
   spineWindow: readonly string[];
   fullSpine: readonly string[];
@@ -369,15 +375,8 @@ export function sideBranchesAtWindow(args: {
 
   const consider = (junctionCrs: string, nextCrs: string) => {
     if (!windowSet.has(junctionCrs)) return;
-    if (spineSet.has(nextCrs) && args.fullSpine.includes(nextCrs)) {
-      // Skip if next is the spine neighbour of junction
-      const ji = args.fullSpine.indexOf(junctionCrs);
-      if (ji >= 0) {
-        const pred = ji > 0 ? args.fullSpine[ji - 1] : null;
-        const succ = ji < args.fullSpine.length - 1 ? args.fullSpine[ji + 1] : null;
-        if (nextCrs === pred || nextCrs === succ) return;
-      }
-    }
+    // Skip if next is the spine neighbour of junction
+    if (spineSet.has(nextCrs) && isSpineNeighbour(args.fullSpine, junctionCrs, nextCrs)) return;
     const key = `${junctionCrs}|${nextCrs}`;
     if (seen.has(key)) return;
     seen.add(key);
@@ -400,12 +399,8 @@ export function sideBranchesAtWindow(args: {
 
   // Also catch alternatives present in G but not recorded during merge.
   for (const crs of args.spineWindow) {
-    const ji = args.fullSpine.indexOf(crs);
-    const pred = ji > 0 ? args.fullSpine[ji - 1]! : null;
-    const succ =
-      ji >= 0 && ji < args.fullSpine.length - 1 ? args.fullSpine[ji + 1]! : null;
     for (const n of args.graph.get(crs) ?? []) {
-      if (n === pred || n === succ) continue;
+      if (isSpineNeighbour(args.fullSpine, crs, n)) continue;
       consider(crs, n);
     }
   }
