@@ -1,6 +1,7 @@
 package com.ukrailtracker.app.domain.session.host
 
 import com.ukrailtracker.app.domain.geo.GeoUtils
+import com.ukrailtracker.app.domain.model.JourneyOption
 import com.ukrailtracker.app.domain.session.SessionReduceContext
 import com.ukrailtracker.app.domain.session.SessionWalkUpSupport
 import com.ukrailtracker.app.domain.session.toAtSession
@@ -350,8 +351,7 @@ class AtStationHost(
     private suspend fun pingPlatform(watch: PlatformWatchUi) {
         val svc = services ?: return
         svc.updateAtStationAux { at ->
-            val current = at.platformWatch?.takeIf { it.serviceId == watch.serviceId } ?: return@updateAtStationAux at
-            at.copy(platformWatch = current.copy(polling = true, errorMessage = null))
+            updatePlatformWatch(at, watch) { it.copy(polling = true, errorMessage = null) }
         }
         syncFromServices()
         try {
@@ -363,39 +363,7 @@ class AtStationHost(
             )
             val platform = option?.platform?.trim()?.takeIf { it.isNotEmpty() }
             val checked = formatCheckedNow()
-            svc.updateAtStationAux { at ->
-                val current = at.platformWatch?.takeIf { it.serviceId == watch.serviceId }
-                    ?: return@updateAtStationAux at
-                val destinations = at.destinations.map { dest ->
-                    if (!dest.destinationCrs.equals(watch.destinationCrs, ignoreCase = true)) {
-                        dest
-                    } else {
-                        dest.copy(
-                            services = dest.services.map { svcRow ->
-                                if (svcRow.serviceId == watch.serviceId && platform != null) {
-                                    svcRow.copy(platform = platform)
-                                } else {
-                                    svcRow
-                                }
-                            },
-                        )
-                    }
-                }
-                at.copy(
-                    destinations = destinations,
-                    platformWatch = current.copy(
-                        platform = platform ?: current.platform,
-                        scheduledDepartureLabel = option?.scheduledDepartureLabel
-                            ?.takeIf { it.isNotBlank() }
-                            ?: current.scheduledDepartureLabel,
-                        expectedDepartureLabel = option?.expectedDepartureLabel
-                            ?: current.expectedDepartureLabel,
-                        checkedAtLabel = checked,
-                        polling = false,
-                        errorMessage = if (option == null) "Service not found on board" else null,
-                    ),
-                )
-            }
+            svc.updateAtStationAux { at -> applyPlatformRefresh(at, watch, option, platform, checked) }
             syncFromServices()
             if (platform != null && !liveHandoff.platformNotified) {
                 liveHandoff = liveHandoff.copy(platformNotified = true)
@@ -404,17 +372,63 @@ class AtStationHost(
             }
         } catch (t: Throwable) {
             svc.updateAtStationAux { at ->
-                val current = at.platformWatch?.takeIf { it.serviceId == watch.serviceId }
-                    ?: return@updateAtStationAux at
-                at.copy(
-                    platformWatch = current.copy(
-                        polling = false,
-                        errorMessage = t.message ?: "Could not refresh service",
-                    ),
-                )
+                updatePlatformWatch(at, watch) {
+                    it.copy(polling = false, errorMessage = t.message ?: "Could not refresh service")
+                }
             }
             syncFromServices()
         }
+    }
+
+    /** Applies [transform] to the platform watch when it is still the one for [watch]'s service. */
+    private fun updatePlatformWatch(
+        at: AtStationAux,
+        watch: PlatformWatchUi,
+        transform: (PlatformWatchUi) -> PlatformWatchUi,
+    ): AtStationAux {
+        val current = at.platformWatch?.takeIf { it.serviceId == watch.serviceId } ?: return at
+        return at.copy(platformWatch = transform(current))
+    }
+
+    private fun applyPlatformRefresh(
+        at: AtStationAux,
+        watch: PlatformWatchUi,
+        option: JourneyOption?,
+        platform: String?,
+        checked: String,
+    ): AtStationAux {
+        if (at.platformWatch?.serviceId != watch.serviceId) return at
+        val withRows = at.copy(
+            destinations = at.destinations.map { dest ->
+                if (dest.destinationCrs.equals(watch.destinationCrs, ignoreCase = true)) {
+                    dest.withPlatform(watch.serviceId, platform)
+                } else {
+                    dest
+                }
+            },
+        )
+        return updatePlatformWatch(withRows, watch) { current ->
+            current.copy(
+                platform = platform ?: current.platform,
+                scheduledDepartureLabel = option?.scheduledDepartureLabel
+                    ?.takeIf { it.isNotBlank() }
+                    ?: current.scheduledDepartureLabel,
+                expectedDepartureLabel = option?.expectedDepartureLabel
+                    ?: current.expectedDepartureLabel,
+                checkedAtLabel = checked,
+                polling = false,
+                errorMessage = if (option == null) "Service not found on board" else null,
+            )
+        }
+    }
+
+    private fun WalkUpDestinationUi.withPlatform(serviceId: String, platform: String?): WalkUpDestinationUi {
+        if (platform == null) return this
+        return copy(
+            services = services.map { row ->
+                if (row.serviceId == serviceId) row.copy(platform = platform) else row
+            },
+        )
     }
 
     private fun stopPlatformWatch() {

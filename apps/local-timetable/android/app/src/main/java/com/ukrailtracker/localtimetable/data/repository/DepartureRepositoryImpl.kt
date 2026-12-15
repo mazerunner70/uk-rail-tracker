@@ -72,60 +72,65 @@ class TimetableLoadGate(
     @Volatile
     private var ready = false
 
-    suspend fun ensureReady() {
-        if (ready) return
+    /** Progress carried between polls. */
+    private class LoadPoll {
         var lastSentence = "Waiting for timetable load"
         var started = false
+    }
+
+    suspend fun ensureReady() {
+        if (ready) return
+        val poll = LoadPoll()
         repeat(maxPolls) { attempt ->
-            // Prefer GET first so a process restart does not re-POST and restart MCA
-            // when the server already has today's timetable loaded.
-            when (val progress = api.getLoadProgress()) {
-                is AskResult.Ok -> {
-                    lastSentence = progress.data.sentence
-                    when (progress.data.state) {
-                        LoadState.Succeeded -> {
-                            ready = true
-                            return
-                        }
-                        LoadState.Failed -> throw IOException(
-                            "Timetable load failed: ${progress.data.sentence}",
-                        )
-                        LoadState.Running -> Unit
-                        LoadState.Idle -> {
-                            if (!started) {
-                                started = true
-                                when (val start = api.startLoad()) {
-                                    is AskResult.Ok -> {
-                                        if (start.data.state == LoadState.Succeeded) {
-                                            ready = true
-                                            return
-                                        }
-                                        lastSentence = start.data.sentence
-                                    }
-                                    is AskResult.Err -> {
-                                        lastSentence = start.reason ?: "Load start failed"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                is AskResult.Err -> {
-                    if (attempt == 0 && !started) {
-                        // Auth/network blip on first GET — try start once, then re-poll.
-                        started = true
-                        when (val start = api.startLoad()) {
-                            is AskResult.Ok -> lastSentence = start.data.sentence
-                            is AskResult.Err -> throw TimetableApiException(start)
-                        }
-                    } else {
-                        throw TimetableApiException(progress)
-                    }
-                }
+            if (pollOnce(attempt, poll)) {
+                ready = true
+                return
             }
             sleeper(delayMs)
         }
-        throw IOException("Timetable load timed out: $lastSentence")
+        throw IOException("Timetable load timed out: ${poll.lastSentence}")
+    }
+
+    /** One load poll; true once the timetable load has succeeded. */
+    private suspend fun pollOnce(attempt: Int, poll: LoadPoll): Boolean {
+        // Prefer GET first so a process restart does not re-POST and restart MCA
+        // when the server already has today's timetable loaded.
+        when (val progress = api.getLoadProgress()) {
+            is AskResult.Ok -> {
+                poll.lastSentence = progress.data.sentence
+                return when (progress.data.state) {
+                    LoadState.Succeeded -> true
+                    LoadState.Failed -> throw IOException(
+                        "Timetable load failed: ${progress.data.sentence}",
+                    )
+                    LoadState.Running -> false
+                    LoadState.Idle -> !poll.started && startLoadOnce(poll)
+                }
+            }
+            is AskResult.Err -> {
+                if (attempt != 0 || poll.started) throw TimetableApiException(progress)
+                // Auth/network blip on first GET — try start once, then re-poll.
+                poll.started = true
+                when (val start = api.startLoad()) {
+                    is AskResult.Ok -> poll.lastSentence = start.data.sentence
+                    is AskResult.Err -> throw TimetableApiException(start)
+                }
+                return false
+            }
+        }
+    }
+
+    /** Kicks off the load when the server is idle; true if it already finished. */
+    private suspend fun startLoadOnce(poll: LoadPoll): Boolean {
+        poll.started = true
+        when (val start = api.startLoad()) {
+            is AskResult.Ok -> {
+                if (start.data.state == LoadState.Succeeded) return true
+                poll.lastSentence = start.data.sentence
+            }
+            is AskResult.Err -> poll.lastSentence = start.reason ?: "Load start failed"
+        }
+        return false
     }
 
     fun reset() {

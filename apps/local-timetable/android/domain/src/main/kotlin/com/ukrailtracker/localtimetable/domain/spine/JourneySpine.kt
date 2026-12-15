@@ -209,6 +209,76 @@ fun polesAtS(
     return Pair(leftPole, rightPole)
 }
 
+/** Journey halves around S: (before, after), each possibly empty. */
+private typealias Split = Pair<List<String>, List<String>>
+
+/**
+ * With distinct poles, route each journey onto the side whose pole it visits first,
+ * as away-from-S sequences.
+ */
+private fun assignByPoles(
+    split: Split,
+    leftPole: String?,
+    rightPole: String?,
+    lefts: MutableList<List<String>>,
+    rights: MutableList<List<String>>,
+) {
+    val before = split.first.lastOrNull()
+    val after = split.second.firstOrNull()
+    if (before == leftPole && split.first.isNotEmpty()) {
+        lefts.add(split.first.reversed())
+    } else if (after == leftPole && split.second.isNotEmpty()) {
+        lefts.add(split.second)
+    }
+    if (after == rightPole && split.second.isNotEmpty()) {
+        rights.add(split.second)
+    } else if (before == rightPole && split.first.isNotEmpty()) {
+        rights.add(split.first.reversed())
+    }
+}
+
+/** Away-from-S paths for the left and right sides. */
+private fun awayPaths(
+    journeys: List<List<String>>,
+    s: String,
+    leftPole: String?,
+    rightPole: String?,
+): Pair<List<List<String>>, List<List<String>>> {
+    val usePoles = leftPole != null && rightPole != null && leftPole != rightPole
+    val lefts = mutableListOf<List<String>>()
+    val rights = mutableListOf<List<String>>()
+    for (journey in journeys) {
+        val split = splitJourney(journey, s) ?: continue
+        if (usePoles) {
+            assignByPoles(split, leftPole, rightPole, lefts, rights)
+        } else {
+            // One-sided / single-neighbour: classic merge (preserves insert-skipped stops).
+            if (split.first.isNotEmpty()) lefts.add(split.first.reversed())
+            if (split.second.isNotEmpty()) rights.add(split.second)
+        }
+    }
+    return Pair(lefts, rights)
+}
+
+/** Re-merge the right side after removing paths that start with [banned] (the left's first hop). */
+private fun mergeRightWithout(
+    rights: List<List<String>>,
+    banned: String,
+): Pair<List<String>, List<ForkCandidate>> {
+    val filteredRights = rights
+        .map { side -> if (side.firstOrNull() == banned) side.drop(1) else side }
+        .filter { it.isNotEmpty() }
+    // Prefer reassigning journeys that headed the banned way onto the other pole.
+    return mergeAwayFromS(
+        filteredRights.ifEmpty { rights.filter { it.firstOrNull() != banned } },
+    )
+}
+
+private fun forksFromS(forks: List<ForkCandidate>, s: String): List<ForkCandidate> =
+    forks.map { fork ->
+        ForkCandidate(atCrs = if (fork.atCrs == START) s else fork.atCrs, nextCrs = fork.nextCrs)
+    }
+
 /**
  * Spine = reverse(Left*) + [S] + Right* from merging all journeys through S.
  * Orient sides with distinct poles so opposing OD directions do not mirror.
@@ -219,71 +289,17 @@ fun mergeSpine(
 ): MergeSpineResult {
     val s = selectedCrs.trim().uppercase()
     val (leftPole, rightPole) = polesAtS(journeys, s)
-    val usePoles = leftPole != null && rightPole != null && leftPole != rightPole
-    val lefts = mutableListOf<List<String>>()
-    val rights = mutableListOf<List<String>>()
-    for (journey in journeys) {
-        val split = splitJourney(journey, s) ?: continue
-        val before = split.first.lastOrNull()
-        val after = split.second.firstOrNull()
-        if (usePoles) {
-            // Paths from S toward leftPole / rightPole (away-from-S sequences).
-            if (before == leftPole && split.first.isNotEmpty()) {
-                lefts.add(split.first.reversed())
-            } else if (after == leftPole && split.second.isNotEmpty()) {
-                lefts.add(split.second)
-            }
-            if (after == rightPole && split.second.isNotEmpty()) {
-                rights.add(split.second)
-            } else if (before == rightPole && split.first.isNotEmpty()) {
-                rights.add(split.first.reversed())
-            }
-        } else {
-            // One-sided / single-neighbour: classic merge (preserves insert-skipped stops).
-            if (split.first.isNotEmpty()) lefts.add(split.first.reversed())
-            if (split.second.isNotEmpty()) rights.add(split.second)
-        }
-    }
-    var (leftChain, leftForks) = mergeAwayFromS(lefts)
+    val (lefts, rights) = awayPaths(journeys, s, leftPole, rightPole)
+    val (leftChain, leftForks) = mergeAwayFromS(lefts)
     var (rightChain, rightForks) = mergeAwayFromS(rights)
     // Safety: never allow the same first hop on both sides (mirrored spine).
-    if (
-        leftChain.isNotEmpty() &&
-        rightChain.isNotEmpty() &&
-        leftChain[0] == rightChain[0]
-    ) {
-        val banned = leftChain[0]
-        val filteredRights = rights
-            .map { side -> if (side.firstOrNull() == banned) side.drop(1) else side }
-            .filter { it.isNotEmpty() }
-        // Prefer reassigning journeys that headed the banned way onto the other pole.
-        val remerged = mergeAwayFromS(
-            if (filteredRights.isNotEmpty()) filteredRights
-            else rights.filter { it.firstOrNull() != banned }
-        )
+    if (leftChain.isNotEmpty() && rightChain.isNotEmpty() && leftChain[0] == rightChain[0]) {
+        val remerged = mergeRightWithout(rights, leftChain[0])
         rightChain = remerged.first
         rightForks = remerged.second
     }
     val spine = leftChain.reversed() + s + rightChain
-
-    val forks = mutableListOf<ForkCandidate>()
-    for (fork in leftForks) {
-        forks.add(
-            ForkCandidate(
-                atCrs = if (fork.atCrs == START) s else fork.atCrs,
-                nextCrs = fork.nextCrs,
-            )
-        )
-    }
-    for (fork in rightForks) {
-        forks.add(
-            ForkCandidate(
-                atCrs = if (fork.atCrs == START) s else fork.atCrs,
-                nextCrs = fork.nextCrs,
-            )
-        )
-    }
-    return MergeSpineResult(spine, forks)
+    return MergeSpineResult(spine, forksFromS(leftForks, s) + forksFromS(rightForks, s))
 }
 
 fun windowAroundMergedSpine(
@@ -348,57 +364,57 @@ data class SideBranchesAtWindowArgs(
     val radius: Int = WINDOW_RADIUS,
 )
 
-fun sideBranchesAtWindow(args: SideBranchesAtWindowArgs): List<SideBranch> {
-    val radius = args.radius
-    val s = args.selectedCrs.trim().uppercase()
-    val spineSet = args.fullSpine.toSet()
-    val windowSet = args.spineWindow.toSet()
-    val branches = mutableListOf<SideBranch>()
-    val seen = mutableSetOf<String>()
+/** True when [nextCrs] is the spine predecessor or successor of [junctionCrs]. */
+private fun isSpineNeighbour(fullSpine: List<String>, junctionCrs: String, nextCrs: String): Boolean {
+    if (!fullSpine.contains(nextCrs)) return false
+    val ji = fullSpine.indexOf(junctionCrs)
+    if (ji < 0) return false
+    val pred = if (ji > 0) fullSpine[ji - 1] else null
+    val succ = if (ji < fullSpine.size - 1) fullSpine[ji + 1] else null
+    return nextCrs == pred || nextCrs == succ
+}
 
-    fun consider(junctionCrs: String, nextCrs: String) {
-        if (!windowSet.contains(junctionCrs)) return
-        if (spineSet.contains(nextCrs) && args.fullSpine.contains(nextCrs)) {
-            // Skip if next is the spine neighbour of junction
-            val ji = args.fullSpine.indexOf(junctionCrs)
-            if (ji >= 0) {
-                val pred = if (ji > 0) args.fullSpine[ji - 1] else null
-                val succ = if (ji < args.fullSpine.size - 1) args.fullSpine[ji + 1] else null
-                if (nextCrs == pred || nextCrs == succ) return
-            }
-        }
-        val key = "$junctionCrs|$nextCrs"
-        if (seen.contains(key)) return
-        seen.add(key)
-        val dist = hopDistanceOnSpine(args.fullSpine, s, junctionCrs) ?: 0
-        val stations = growBranch(
-            junctionCrs,
-            nextCrs,
-            args.graph,
-            spineSet,
-            dist,
-            radius,
-        )
-        if (stations.isEmpty()) return
-        branches.add(SideBranch(junctionCrs, stations))
-    }
+/** Branch off [junctionCrs] via [nextCrs], or null when it is not in the window, a duplicate or empty. */
+private fun sideBranchFrom(
+    args: SideBranchesAtWindowArgs,
+    s: String,
+    seen: MutableSet<String>,
+    junctionCrs: String,
+    nextCrs: String,
+): SideBranch? {
+    if (!args.spineWindow.contains(junctionCrs)) return null
+    if (isSpineNeighbour(args.fullSpine, junctionCrs, nextCrs)) return null
+    if (!seen.add("$junctionCrs|$nextCrs")) return null
+    val dist = hopDistanceOnSpine(args.fullSpine, s, junctionCrs) ?: 0
+    val stations = growBranch(
+        junctionCrs,
+        nextCrs,
+        args.graph,
+        args.fullSpine.toSet(),
+        dist,
+        args.radius,
+    )
+    return if (stations.isEmpty()) null else SideBranch(junctionCrs, stations)
+}
 
-    for (fork in args.forks) {
-        consider(if (fork.atCrs == START) s else fork.atCrs, fork.nextCrs)
-    }
-
-    // Also catch alternatives present in G but not recorded during merge.
-    for (crs in args.spineWindow) {
+/** Alternatives present in G but not recorded during merge: non-spine neighbours of window stations. */
+private fun windowAlternatives(args: SideBranchesAtWindowArgs): List<Pair<String, String>> =
+    args.spineWindow.flatMap { crs ->
         val ji = args.fullSpine.indexOf(crs)
         val pred = if (ji > 0) args.fullSpine[ji - 1] else null
         val succ = if (ji >= 0 && ji < args.fullSpine.size - 1) args.fullSpine[ji + 1] else null
-        for (n in args.graph[crs].orEmpty()) {
-            if (n == pred || n == succ) continue
-            consider(crs, n)
-        }
+        args.graph[crs].orEmpty()
+            .filter { it != pred && it != succ }
+            .map { crs to it }
     }
 
-    return branches
+fun sideBranchesAtWindow(args: SideBranchesAtWindowArgs): List<SideBranch> {
+    val s = args.selectedCrs.trim().uppercase()
+    val seen = mutableSetOf<String>()
+    val fromForks = args.forks.map { (if (it.atCrs == START) s else it.atCrs) to it.nextCrs }
+    return (fromForks + windowAlternatives(args)).mapNotNull { (junctionCrs, nextCrs) ->
+        sideBranchFrom(args, s, seen, junctionCrs, nextCrs)
+    }
 }
 
 /** Full KDD-003 station-tap resolution from network trains. */

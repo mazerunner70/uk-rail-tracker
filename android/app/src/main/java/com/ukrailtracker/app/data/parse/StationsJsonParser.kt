@@ -38,7 +38,8 @@ class StationsJsonParser {
         return StationWriteBatch(stations = stations)
     }
 
-    private fun parseStation(reader: JsonReader): StationEntity? {
+    /** Fields gathered while streaming one station object. */
+    private class StationFields {
         var crs: String? = null
         var name: String? = null
         var lat: Double? = null
@@ -49,89 +50,77 @@ class StationsJsonParser {
         var accessibilityJson: String? = null
         var stationMapUrl: String? = null
         var accessibleToilets: Boolean? = null
+    }
 
-        reader.beginObject()
-        while (reader.hasNext()) {
-            when (reader.nextName()) {
-                "crsCode" -> crs = reader.nextString()
-                "name" -> name = reader.nextString()
-                "location" -> {
-                    reader.beginObject()
-                    while (reader.hasNext()) {
-                        when (reader.nextName()) {
-                            "latitude" -> lat = reader.nextDouble()
-                            "longitude" -> lng = reader.nextDouble()
-                            else -> reader.skipValue()
-                        }
-                    }
-                    reader.endObject()
-                }
-                "stationOperator" -> {
-                    if (reader.peek() == JsonToken.NULL) {
-                        reader.nextNull()
-                    } else {
-                        reader.beginObject()
-                        while (reader.hasNext()) {
-                            when (reader.nextName()) {
-                                "name" -> operatorName = reader.nextString()
-                                "operatorCode" -> operatorCode = reader.nextString()
-                                else -> reader.skipValue()
-                            }
-                        }
-                        reader.endObject()
-                    }
-                }
-                "address" -> {
-                    if (reader.peek() == JsonToken.NULL) {
-                        reader.nextNull()
-                    } else {
-                        addressJson = readFlatObjectAsJsonString(reader)
-                    }
-                }
-                "stationAccessibility" -> {
-                    if (reader.peek() == JsonToken.NULL) {
-                        reader.nextNull()
-                    } else {
-                        accessibilityJson = parseAccessibilitySummary(reader)
-                    }
-                }
-                "toiletsAndChanging" -> {
-                    if (reader.peek() == JsonToken.NULL) {
-                        reader.nextNull()
-                    } else {
-                        accessibleToilets = parseAccessibleToilets(reader)
-                    }
-                }
-                "stationMap" -> {
-                    if (reader.peek() == JsonToken.NULL) {
-                        reader.nextNull()
-                    } else {
-                        stationMapUrl = parseStationMapUrl(reader)
-                    }
-                }
-                else -> reader.skipValue()
+    private fun parseStation(reader: JsonReader): StationEntity? {
+        val fields = StationFields()
+        readObject(reader) { key -> readStationField(reader, key, fields) }
+        return toEntity(fields)
+    }
+
+    /** Reads the value for [key]; false when the key is not one we use (caller skips it). */
+    private fun readStationField(reader: JsonReader, key: String, fields: StationFields): Boolean {
+        when (key) {
+            "crsCode" -> fields.crs = reader.nextString()
+            "name" -> fields.name = reader.nextString()
+            "location" -> readLocation(reader, fields)
+            "stationOperator" -> readOperator(reader, fields)
+            "address" -> if (!reader.consumeNull()) fields.addressJson = readFlatObjectAsJsonString(reader)
+            "stationAccessibility" ->
+                if (!reader.consumeNull()) fields.accessibilityJson = parseAccessibilitySummary(reader)
+            "toiletsAndChanging" ->
+                if (!reader.consumeNull()) fields.accessibleToilets = parseAccessibleToilets(reader)
+            "stationMap" -> if (!reader.consumeNull()) fields.stationMapUrl = parseStationMapUrl(reader)
+            else -> return false
+        }
+        return true
+    }
+
+    private fun readLocation(reader: JsonReader, fields: StationFields) {
+        readObject(reader) { key ->
+            when (key) {
+                "latitude" -> fields.lat = reader.nextDouble()
+                "longitude" -> fields.lng = reader.nextDouble()
+                else -> return@readObject false
             }
+            true
         }
-        reader.endObject()
+    }
 
-        if (crs.isNullOrBlank() || name.isNullOrBlank() || lat == null || lng == null) {
-            return null
+    private fun readOperator(reader: JsonReader, fields: StationFields) {
+        readObjectOrNull(reader) { key ->
+            when (key) {
+                "name" -> fields.operatorName = reader.nextString()
+                "operatorCode" -> fields.operatorCode = reader.nextString()
+                else -> return@readObjectOrNull false
+            }
+            true
         }
+    }
 
-        if (accessibleToilets != null) {
-            accessibilityJson = mergeAccessibleToilets(accessibilityJson, accessibleToilets)
+    private fun toEntity(fields: StationFields): StationEntity? {
+        val crs = fields.crs
+        val name = fields.name
+        val lat = fields.lat
+        val lng = fields.lng
+        if (crs.isNullOrBlank() || name.isNullOrBlank() || lat == null || lng == null) return null
+
+        val accessibleToilets = fields.accessibleToilets
+        val accessibilityJson = if (accessibleToilets != null) {
+            mergeAccessibleToilets(fields.accessibilityJson, accessibleToilets)
+        } else {
+            fields.accessibilityJson
         }
-
         return StationEntity(
             crsCode = crs,
             name = name,
             latitude = lat,
             longitude = lng,
-            operatorName = operatorName,
-            operatorCode = operatorCode,
-            addressJson = addressJson,
+            operatorName = fields.operatorName,
+            operatorCode = fields.operatorCode,
+            addressJson = fields.addressJson,
             accessibilityJson = accessibilityJson,
-            stationMapUrl = stationMapUrl,
+            stationMapUrl = fields.stationMapUrl,
         )
     }
 
@@ -141,49 +130,23 @@ class StationsJsonParser {
         var tactilePaving: String? = null
         var wheelchairsAvailable: Boolean? = null
 
-        reader.beginObject()
-        while (reader.hasNext()) {
-            when (reader.nextName()) {
-                "stepFreeCategory" -> {
-                    if (reader.peek() == JsonToken.NULL) {
-                        reader.nextNull()
-                    } else {
-                        reader.beginObject()
-                        while (reader.hasNext()) {
-                            when (reader.nextName()) {
-                                "category" -> stepFree = readNullableString(reader)
-                                else -> reader.skipValue()
-                            }
-                        }
-                        reader.endObject()
-                    }
+        readObject(reader) { key ->
+            when (key) {
+                "stepFreeCategory" -> readObjectOrNull(reader) { inner ->
+                    if (inner == "category") stepFree = readNullableString(reader)
+                    inner == "category"
                 }
-                "trainRamp" -> {
-                    if (reader.peek() == JsonToken.NULL) {
-                        reader.nextNull()
-                    } else {
-                        reader.beginObject()
-                        while (reader.hasNext()) {
-                            when (reader.nextName()) {
-                                "available" -> rampAvailable = reader.nextBoolean()
-                                else -> reader.skipValue()
-                            }
-                        }
-                        reader.endObject()
-                    }
+                "trainRamp" -> readObjectOrNull(reader) { inner ->
+                    if (inner == "available") rampAvailable = reader.nextBoolean()
+                    inner == "available"
                 }
                 "tactilePaving" -> tactilePaving = readNullableString(reader)
-                "wheelchairsAvailable" -> {
-                    if (reader.peek() == JsonToken.NULL) {
-                        reader.nextNull()
-                    } else {
-                        wheelchairsAvailable = reader.nextBoolean()
-                    }
-                }
-                else -> reader.skipValue()
+                "wheelchairsAvailable" ->
+                    if (!reader.consumeNull()) wheelchairsAvailable = reader.nextBoolean()
+                else -> return@readObject false
             }
+            true
         }
-        reader.endObject()
 
         val obj = JSONObject()
         stepFree?.let { obj.put("stepFree", it) }
@@ -195,34 +158,39 @@ class StationsJsonParser {
 
     private fun parseAccessibleToilets(reader: JsonReader): Boolean? {
         var result: Boolean? = null
+        readObject(reader) { key ->
+            if (key == "toilets") {
+                readObjectOrNull(reader) { inner ->
+                    if (inner == "accessibleToiletsAvailable" && !reader.consumeNull()) {
+                        result = reader.nextBoolean()
+                    }
+                    inner == "accessibleToiletsAvailable"
+                }
+            }
+            key == "toilets"
+        }
+        return result
+    }
+
+    /** Streams an object, calling [onField] per key; it returns false to have the value skipped. */
+    private fun readObject(reader: JsonReader, onField: (String) -> Boolean) {
         reader.beginObject()
         while (reader.hasNext()) {
-            when (reader.nextName()) {
-                "toilets" -> {
-                    if (reader.peek() == JsonToken.NULL) {
-                        reader.nextNull()
-                    } else {
-                        reader.beginObject()
-                        while (reader.hasNext()) {
-                            when (reader.nextName()) {
-                                "accessibleToiletsAvailable" -> {
-                                    if (reader.peek() == JsonToken.NULL) {
-                                        reader.nextNull()
-                                    } else {
-                                        result = reader.nextBoolean()
-                                    }
-                                }
-                                else -> reader.skipValue()
-                            }
-                        }
-                        reader.endObject()
-                    }
-                }
-                else -> reader.skipValue()
-            }
+            if (!onField(reader.nextName())) reader.skipValue()
         }
         reader.endObject()
-        return result
+    }
+
+    /** As [readObject], but a JSON null is consumed and nothing is read. */
+    private fun readObjectOrNull(reader: JsonReader, onField: (String) -> Boolean) {
+        if (!reader.consumeNull()) readObject(reader, onField)
+    }
+
+    /** Consumes a JSON null and returns true; false (nothing consumed) when the value is present. */
+    private fun JsonReader.consumeNull(): Boolean {
+        if (peek() != JsonToken.NULL) return false
+        nextNull()
+        return true
     }
 
     private fun parseStationMapUrl(reader: JsonReader): String? {

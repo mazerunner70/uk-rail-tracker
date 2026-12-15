@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.nativeCanvas
@@ -35,6 +36,82 @@ import com.ukrailtracker.localtimetable.ui.theme.NeonGreen
 import com.ukrailtracker.localtimetable.ui.theme.NeonSurface
 import kotlin.math.hypot
 import kotlin.math.max
+
+/** Fit (1f) is the farthest out; 12f ≈ 3× previous max for legible station labels. */
+private const val MIN_ZOOM = 1.0f
+private const val MAX_ZOOM = 12f
+private const val FIT_MARGIN = 0.92f
+
+/** Zoom factor and pan offset of the schematic within its canvas. */
+private data class Viewport(val scale: Float, val pan: Offset)
+
+private sealed interface TapTarget {
+    data class Train(val serviceGuid: String) : TapTarget
+    data class Station(val crs: String) : TapTarget
+}
+
+private fun contentWidth(diagram: NetworkDiagram): Float = max(diagram.width, 1.0).toFloat()
+
+private fun contentHeight(diagram: NetworkDiagram): Float = max(diagram.height, 1.0).toFloat()
+
+/** Scale at which the whole diagram fits the canvas of the given size. */
+private fun fitScale(diagram: NetworkDiagram, width: Float, height: Float): Float =
+    minOf(width / contentWidth(diagram), height / contentHeight(diagram)) * FIT_MARGIN
+
+/** New viewport after a pinch/pan gesture, keeping the pinch centroid fixed on screen. */
+private fun applyGesture(
+    diagram: NetworkDiagram,
+    width: Float,
+    height: Float,
+    view: Viewport,
+    centroid: Offset,
+    gesturePan: Offset,
+    zoom: Float,
+): Viewport {
+    val fit = fitScale(diagram, width, height)
+    val baseBefore = (fit * view.scale).coerceAtLeast(0.01f)
+    val cxBefore = width / 2f + view.pan.x
+    val cyBefore = height / 2f + view.pan.y
+    val newScale = (view.scale * zoom).coerceIn(MIN_ZOOM, MAX_ZOOM)
+    val baseAfter = (fit * newScale).coerceAtLeast(0.01f)
+    val zoomRatio = (baseAfter / baseBefore).coerceAtLeast(0.0001f)
+    val newCenterX = centroid.x + (cxBefore - centroid.x) * zoomRatio + gesturePan.x
+    val newCenterY = centroid.y + (cyBefore - centroid.y) * zoomRatio + gesturePan.y
+    return Viewport(
+        scale = newScale,
+        pan = Offset(newCenterX - width / 2f, newCenterY - height / 2f),
+    )
+}
+
+/** The train or station under [tap] (trains win), or null when nothing is close enough. */
+private fun tapTargetAt(
+    diagram: NetworkDiagram,
+    width: Float,
+    height: Float,
+    view: Viewport,
+    tap: Offset,
+    markers: List<SchematicTrainMarker>,
+    stations: List<StationLayout>,
+): TapTarget? {
+    val baseScale = fitScale(diagram, width, height) * view.scale
+    if (baseScale == 0f) return null
+    val worldX = (tap.x - (width / 2f + view.pan.x)) / baseScale + contentWidth(diagram) / 2f
+    val worldY = (tap.y - (height / 2f + view.pan.y)) / baseScale + contentHeight(diagram) / 2f
+    val hitRadius = 18.0 / baseScale
+
+    val trainHit = markers
+        .map { it to stackedOffset(it) }
+        .minByOrNull { (_, at) -> hypot(at.first - worldX, at.second - worldY) }
+    if (trainHit != null) {
+        val (marker, at) = trainHit
+        if (hypot(at.first - worldX, at.second - worldY) <= hitRadius) {
+            return TapTarget.Train(marker.serviceGuid.split(",").first())
+        }
+    }
+    val stationHit = stations.minByOrNull { hypot(it.x - worldX, it.y - worldY) } ?: return null
+    val withinReach = hypot(stationHit.x - worldX, stationHit.y - worldY) <= hitRadius * 1.2
+    return if (withinReach) TapTarget.Station(stationHit.crs) else null
+}
 
 @Composable
 fun NetworkSchematicCanvas(
@@ -63,138 +140,110 @@ fun NetworkSchematicCanvas(
             .background(NeonSurface, RoundedCornerShape(12.dp))
             .pointerInput(Unit) {
                 detectTransformGestures { centroid, gesturePan, zoom, _ ->
-                    // Fit (1f) is the farthest out; 12f ≈ 3× previous max for legible station labels.
-                    val contentW = max(diagram.width, 1.0).toFloat()
-                    val contentH = max(diagram.height, 1.0).toFloat()
-                    val fit = minOf(size.width / contentW, size.height / contentH) * 0.92f
-                    val oldScale = scale
-                    val oldPan = pan
-                    val baseBefore = (fit * oldScale).coerceAtLeast(0.01f)
-                    val cxBefore = size.width / 2f + oldPan.x
-                    val cyBefore = size.height / 2f + oldPan.y
-                    val newScale = (oldScale * zoom).coerceIn(1.0f, 12f)
-                    val baseAfter = (fit * newScale).coerceAtLeast(0.01f)
-                    val zoomRatio = (baseAfter / baseBefore).coerceAtLeast(0.0001f)
-                    val newCenterX = centroid.x + (cxBefore - centroid.x) * zoomRatio + gesturePan.x
-                    val newCenterY = centroid.y + (cyBefore - centroid.y) * zoomRatio + gesturePan.y
-                    val newPan = Offset(
-                        newCenterX - size.width / 2f,
-                        newCenterY - size.height / 2f,
+                    val next = applyGesture(
+                        diagram, size.width.toFloat(), size.height.toFloat(),
+                        Viewport(scale, pan), centroid, gesturePan, zoom,
                     )
-                    scale = newScale
-                    pan = newPan
+                    scale = next.scale
+                    pan = next.pan
                 }
             }
             .pointerInput(diagram, markers, scale, pan, stations) {
                 detectTapGestures { tap ->
-                    val contentW = max(diagram.width, 1.0).toFloat()
-                    val contentH = max(diagram.height, 1.0).toFloat()
-                    val fit = minOf(size.width / contentW, size.height / contentH) * 0.92f
-                    val baseScale = fit * scale
-                    if (baseScale == 0f) return@detectTapGestures
-                    val cx = size.width / 2f + pan.x
-                    val cy = size.height / 2f + pan.y
-                    val worldX = (tap.x - cx) / baseScale + contentW / 2f
-                    val worldY = (tap.y - cy) / baseScale + contentH / 2f
-                    val hitRadius = 18.0 / baseScale
-
-                    val trainHit = markers.minByOrNull { marker ->
-                        val (mx, my) = stackedOffset(marker)
-                        hypot(mx - worldX, my - worldY)
-                    }
-                    if (trainHit != null) {
-                        val (mx, my) = stackedOffset(trainHit)
-                        if (hypot(mx - worldX, my - worldY) <= hitRadius) {
-                            onTrainClick(trainHit.serviceGuid.split(",").first())
-                            return@detectTapGestures
-                        }
-                    }
-                    val stationHit = stations.minByOrNull { station ->
-                        hypot(station.x - worldX, station.y - worldY)
-                    } ?: return@detectTapGestures
-                    if (hypot(stationHit.x - worldX, stationHit.y - worldY) <= hitRadius * 1.2) {
-                        onStationClick(stationHit.crs)
+                    val target = tapTargetAt(
+                        diagram, size.width.toFloat(), size.height.toFloat(),
+                        Viewport(scale, pan), tap, markers, stations,
+                    )
+                    when (target) {
+                        is TapTarget.Train -> onTrainClick(target.serviceGuid)
+                        is TapTarget.Station -> onStationClick(target.crs)
+                        null -> Unit
                     }
                 }
             },
     ) {
-        val contentW = max(diagram.width, 1.0).toFloat()
-        val contentH = max(diagram.height, 1.0).toFloat()
-        val fit = minOf(size.width / contentW, size.height / contentH) * 0.92f
-        val baseScale = fit * scale
+        val contentW = contentWidth(diagram)
+        val contentH = contentHeight(diagram)
+        val baseScale = fitScale(diagram, size.width, size.height) * scale
         val cx = size.width / 2f + pan.x
         val cy = size.height / 2f + pan.y
         val stroke = (4f / baseScale.coerceAtLeast(0.01f)).coerceIn(0.5f, 12f)
         val stationR = (5f / baseScale.coerceAtLeast(0.01f)).coerceIn(1f, 10f)
         val trainR = (6f / baseScale.coerceAtLeast(0.01f)).coerceIn(1.5f, 12f)
         // Fixed diagram units so CRS text scales with the map (smaller out, larger in).
-        val labelSize = 12f
+        labelPaint.textSize = 12f
 
         withTransform({
             translate(cx, cy)
             scale(baseScale, baseScale, pivot = Offset.Zero)
             translate(-contentW / 2f, -contentH / 2f)
         }) {
-            for (corridor in corridors) {
-                val color = parseHexColor(corridor.color)
-                val points = corridor.points
-                if (points.size >= 2) {
-                    val path = Path().apply {
-                        moveTo(points[0].x.toFloat(), points[0].y.toFloat())
-                        for (i in 1 until points.size) {
-                            lineTo(points[i].x.toFloat(), points[i].y.toFloat())
-                        }
-                    }
-                    drawPath(
-                        path,
-                        color = color,
-                        style = Stroke(
-                            width = stroke,
-                            cap = StrokeCap.Round,
-                            join = StrokeJoin.Round,
-                        ),
-                    )
-                } else {
-                    val seq = listOf(corridor.from) + corridor.via + corridor.to
-                    val coords = seq.mapNotNull { crs -> stations.find { it.crs == crs } }
-                    if (coords.size >= 2) {
-                        val path = Path().apply {
-                            moveTo(coords[0].x.toFloat(), coords[0].y.toFloat())
-                            for (i in 1 until coords.size) {
-                                lineTo(coords[i].x.toFloat(), coords[i].y.toFloat())
-                            }
-                        }
-                        drawPath(
-                            path,
-                            color = color,
-                            style = Stroke(width = stroke, cap = StrokeCap.Round),
-                        )
-                    }
-                }
-            }
-            labelPaint.textSize = labelSize
-            for (station in stations) {
-                drawCircle(
-                    color = NeonCyan,
-                    radius = stationR,
-                    center = Offset(station.x.toFloat(), station.y.toFloat()),
-                )
-                drawContext.canvas.nativeCanvas.drawText(
-                    station.crs,
-                    station.x.toFloat(),
-                    station.y.toFloat() - stationR * 1.6f,
-                    labelPaint,
-                )
-            }
-            for (marker in markers) {
-                val (mx, my) = stackedOffset(marker)
-                drawCircle(
-                    color = if (marker.problem) NeonAmber else NeonGreen,
-                    radius = trainR,
-                    center = Offset(mx.toFloat(), my.toFloat()),
-                )
-            }
+            for (corridor in corridors) drawCorridor(corridor, stations, stroke)
+            drawStations(stations, stationR, labelPaint)
+            drawTrainMarkers(markers, trainR)
         }
+    }
+}
+
+private fun DrawScope.drawCorridor(
+    corridor: CorridorLayout,
+    stations: List<StationLayout>,
+    stroke: Float,
+) {
+    val color = parseHexColor(corridor.color)
+    val points = corridor.points
+    if (points.size >= 2) {
+        drawPath(
+            polyline(points.map { Offset(it.x.toFloat(), it.y.toFloat()) }),
+            color = color,
+            style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round),
+        )
+        return
+    }
+    val seq = listOf(corridor.from) + corridor.via + corridor.to
+    val coords = seq.mapNotNull { crs -> stations.find { it.crs == crs } }
+    if (coords.size >= 2) {
+        drawPath(
+            polyline(coords.map { Offset(it.x.toFloat(), it.y.toFloat()) }),
+            color = color,
+            style = Stroke(width = stroke, cap = StrokeCap.Round),
+        )
+    }
+}
+
+private fun polyline(points: List<Offset>): Path = Path().apply {
+    moveTo(points[0].x, points[0].y)
+    for (i in 1 until points.size) lineTo(points[i].x, points[i].y)
+}
+
+private fun DrawScope.drawStations(
+    stations: List<StationLayout>,
+    radius: Float,
+    labelPaint: android.graphics.Paint,
+) {
+    for (station in stations) {
+        drawCircle(
+            color = NeonCyan,
+            radius = radius,
+            center = Offset(station.x.toFloat(), station.y.toFloat()),
+        )
+        drawContext.canvas.nativeCanvas.drawText(
+            station.crs,
+            station.x.toFloat(),
+            station.y.toFloat() - radius * 1.6f,
+            labelPaint,
+        )
+    }
+}
+
+private fun DrawScope.drawTrainMarkers(markers: List<SchematicTrainMarker>, radius: Float) {
+    for (marker in markers) {
+        val (mx, my) = stackedOffset(marker)
+        drawCircle(
+            color = if (marker.problem) NeonAmber else NeonGreen,
+            radius = radius,
+            center = Offset(mx.toFloat(), my.toFloat()),
+        )
     }
 }
 

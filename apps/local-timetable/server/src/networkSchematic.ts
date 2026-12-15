@@ -306,64 +306,58 @@ function markGeoShortcuts(graph: Graph, geo: GeoIndex, drop: Set<string>): void 
   }
 }
 
+type DetourState = { crs: string; hops: number; pathKm: number };
+
+/** Next BFS states from `cur` that stay within `limit` km and improve on what was seen. */
+function detourSteps(
+  graph: Graph,
+  geo: GeoIndex,
+  cur: DetourState,
+  blocked: string,
+  limit: number,
+  best: Map<string, { hops: number; pathKm: number }>,
+): DetourState[] {
+  const steps: DetourState[] = [];
+  for (const next of graph.adj.get(cur.crs)?.keys() ?? []) {
+    if (edgeKey(cur.crs, next) === blocked) continue;
+    const hopKm = geoDist(cur.crs, next, geo);
+    if (hopKm === null) continue;
+    const pathKm = cur.pathKm + hopKm;
+    if (pathKm > limit) continue;
+    const hops = cur.hops + 1;
+    const prev = best.get(next);
+    if (prev && prev.pathKm <= pathKm && prev.hops <= hops) continue;
+    best.set(next, { hops, pathKm });
+    steps.push({ crs: next, hops, pathKm });
+  }
+  return steps;
+}
+
 /** True when a path of 2+ hops from `left` to `right` is within the slack of the direct distance. */
 function hasGeoDetour(graph: Graph, geo: GeoIndex, left: string, right: string, direct: number): boolean {
   const maxHops = 12;
-  const slack = 1.35;
+  const limit = direct * 1.35;
   const blocked = edgeKey(left, right);
-  const queue: { crs: string; hops: number; pathKm: number }[] = [{ crs: left, hops: 0, pathKm: 0 }];
+  const queue: DetourState[] = [{ crs: left, hops: 0, pathKm: 0 }];
   const best = new Map<string, { hops: number; pathKm: number }>([[left, { hops: 0, pathKm: 0 }]]);
   while (queue.length > 0) {
     const cur = queue.shift()!;
     if (cur.crs === right && cur.hops >= 2) {
-      if (cur.pathKm <= direct * slack) return true;
+      if (cur.pathKm <= limit) return true;
       continue;
     }
     if (cur.hops >= maxHops) continue;
-    for (const next of graph.adj.get(cur.crs)?.keys() ?? []) {
-      if (edgeKey(cur.crs, next) === blocked) continue;
-      const hopKm = geoDist(cur.crs, next, geo);
-      if (hopKm === null) continue;
-      const pathKm = cur.pathKm + hopKm;
-      if (pathKm > direct * slack) continue;
-      const hops = cur.hops + 1;
-      const prev = best.get(next);
-      if (prev && prev.pathKm <= pathKm && prev.hops <= hops) continue;
-      best.set(next, { hops, pathKm });
-      queue.push({ crs: next, hops, pathKm });
-    }
+    queue.push(...detourSteps(graph, geo, cur, blocked, limit, best));
   }
   return false;
 }
 
-/**
- * Put back dropped hops that would split the hop graph into more components
- * than the full adjacency (e.g. WOS–DTW / WOF–DTW both marked as skip chords).
- * Prefers heavier edges when several candidates reconnect the same cut.
- */
-function restoreConnectivityDrops(graph: Graph, drop: Set<string>): void {
-  if (drop.size === 0) return;
+type WeightedEdge = { left: string; right: string; weight: number };
 
-  const parent = new Map<string, string>();
-  const find = (crs: string): string => {
-    const current = parent.get(crs) ?? crs;
-    if (current === crs) return crs;
-    const root = find(current);
-    parent.set(crs, root);
-    return root;
-  };
-  const unite = (left: string, right: string): boolean => {
-    const a = find(left);
-    const b = find(right);
-    if (a === b) return false;
-    parent.set(a, b);
-    return true;
-  };
-
-  for (const crs of graph.adj.keys()) parent.set(crs, crs);
-
-  const kept: { left: string; right: string; weight: number }[] = [];
-  const candidates: { left: string; right: string; weight: number }[] = [];
+/** Every undirected edge once (left < right), split into kept and dropped. */
+function splitByDrop(graph: Graph, drop: Set<string>): { kept: WeightedEdge[]; dropped: WeightedEdge[] } {
+  const kept: WeightedEdge[] = [];
+  const dropped: WeightedEdge[] = [];
   const seen = new Set<string>();
   for (const [left, neighbors] of graph.adj) {
     for (const [right, weight] of neighbors) {
@@ -375,18 +369,48 @@ function restoreConnectivityDrops(graph: Graph, drop: Set<string>): void {
         right: left < right ? right : left,
         weight,
       };
-      if (drop.has(key)) candidates.push(edge);
-      else kept.push(edge);
+      (drop.has(key) ? dropped : kept).push(edge);
     }
   }
+  return { kept, dropped };
+}
 
+/** Union-find over the graph's nodes; `unite` returns false when already joined. */
+function makeUnionFind(nodes: Iterable<string>): (left: string, right: string) => boolean {
+  const parent = new Map<string, string>();
+  for (const crs of nodes) parent.set(crs, crs);
+  const find = (crs: string): string => {
+    const current = parent.get(crs) ?? crs;
+    if (current === crs) return crs;
+    const root = find(current);
+    parent.set(crs, root);
+    return root;
+  };
+  return (left, right) => {
+    const a = find(left);
+    const b = find(right);
+    if (a === b) return false;
+    parent.set(a, b);
+    return true;
+  };
+}
+
+/**
+ * Put back dropped hops that would split the hop graph into more components
+ * than the full adjacency (e.g. WOS–DTW / WOF–DTW both marked as skip chords).
+ * Prefers heavier edges when several candidates reconnect the same cut.
+ */
+function restoreConnectivityDrops(graph: Graph, drop: Set<string>): void {
+  if (drop.size === 0) return;
+  const unite = makeUnionFind(graph.adj.keys());
+  const { kept, dropped } = splitByDrop(graph, drop);
   for (const edge of kept) unite(edge.left, edge.right);
 
-  candidates.sort((a, b) => {
+  dropped.sort((a, b) => {
     if (b.weight !== a.weight) return b.weight - a.weight;
     return edgeKey(a.left, a.right) < edgeKey(b.left, b.right) ? -1 : 1;
   });
-  for (const edge of candidates) {
+  for (const edge of dropped) {
     if (unite(edge.left, edge.right)) drop.delete(edgeKey(edge.left, edge.right));
   }
 }
@@ -832,9 +856,60 @@ function preferMove(
   return left.crs > right.crs ? left : right;
 }
 
+type Adjacency = Map<string, Map<string, number>>;
+
+function meanOf(points: readonly { x: number; y: number }[]): { x: number; y: number } {
+  const n = Math.max(1, points.length);
+  return {
+    x: points.reduce((sum, point) => sum + point.x, 0) / n,
+    y: points.reduce((sum, point) => sum + point.y, 0) / n,
+  };
+}
+
+function moveStation(byCrs: Map<string, StationLayout>, crs: string, to: { x: number; y: number }): void {
+  byCrs.set(crs, { ...byCrs.get(crs)!, x: to.x, y: to.y });
+}
+
+/** Put `crs` at the mean of its already-placed neighbours; false when it has none. */
+function placeFromNeighbours(
+  crs: string,
+  byCrs: Map<string, StationLayout>,
+  placed: Set<string>,
+  adj: Adjacency,
+): boolean {
+  const neighbors = [...(adj.get(crs)?.keys() ?? [])].filter((neighbor) => placed.has(neighbor));
+  if (neighbors.length === 0) return false;
+  moveStation(byCrs, crs, meanOf(neighbors.map((neighbor) => byCrs.get(neighbor)!)));
+  placed.add(crs);
+  return true;
+}
+
+/** Stations with no coordinates: average placed neighbours, else fall back to the placed centroid. */
+function settleUnplaced(
+  unplaced: string[],
+  byCrs: Map<string, StationLayout>,
+  placed: Set<string>,
+  adj: Adjacency,
+): void {
+  let pending = unplaced;
+  let guard = pending.length + 3;
+  while (pending.length > 0 && guard-- > 0) {
+    const still = pending.filter((crs) => !placeFromNeighbours(crs, byCrs, placed, adj));
+    if (still.length === pending.length) {
+      const centre = meanOf([...placed].map((crs) => byCrs.get(crs)!));
+      for (const crs of still) {
+        moveStation(byCrs, crs, centre);
+        placed.add(crs);
+      }
+      return;
+    }
+    pending = still;
+  }
+}
+
 function northUpPlace(
   meta: readonly StationLayout[],
-  adj: Map<string, Map<string, number>>,
+  adj: Adjacency,
   geo: GeoIndex,
 ): { stations: StationLayout[]; applied: boolean } {
   const withGeo = meta.flatMap((station) => {
@@ -850,116 +925,106 @@ function northUpPlace(
   for (const station of meta) {
     const point = geo.get(station.crs);
     if (!point) continue;
-    const xy = proj.toXY(point.lat, point.lon);
-    const current = byCrs.get(station.crs)!;
-    byCrs.set(station.crs, { ...current, x: xy.x, y: xy.y });
+    moveStation(byCrs, station.crs, proj.toXY(point.lat, point.lon));
     placed.add(station.crs);
   }
 
-  let pending = meta.filter((station) => !placed.has(station.crs)).map((station) => station.crs);
-  let guard = pending.length + 3;
-  while (pending.length > 0 && guard-- > 0) {
-    const still: string[] = [];
-    let progressed = false;
-    for (const crs of pending) {
-      const neighbors = [...(adj.get(crs)?.keys() ?? [])].filter((neighbor) => placed.has(neighbor));
-      if (neighbors.length === 0) {
-        still.push(crs);
-        continue;
-      }
-      const x = neighbors.reduce((sum, neighbor) => sum + byCrs.get(neighbor)!.x, 0) / neighbors.length;
-      const y = neighbors.reduce((sum, neighbor) => sum + byCrs.get(neighbor)!.y, 0) / neighbors.length;
-      const current = byCrs.get(crs)!;
-      byCrs.set(crs, { ...current, x, y });
-      placed.add(crs);
-      progressed = true;
-    }
-    if (!progressed) {
-      const anchored = [...placed].map((crs) => byCrs.get(crs)!);
-      const cx = anchored.reduce((sum, station) => sum + station.x, 0) / Math.max(1, anchored.length);
-      const cy = anchored.reduce((sum, station) => sum + station.y, 0) / Math.max(1, anchored.length);
-      for (const crs of still) {
-        const current = byCrs.get(crs)!;
-        byCrs.set(crs, { ...current, x: cx, y: cy });
-        placed.add(crs);
-      }
-      break;
-    }
-    pending = still;
-  }
-
+  settleUnplaced(
+    meta.filter((station) => !placed.has(station.crs)).map((station) => station.crs),
+    byCrs,
+    placed,
+    adj,
+  );
   return { stations: [...byCrs.values()], applied: true };
 }
 
-function resolveCollisions(
-  stations: readonly StationLayout[],
-  adj: Map<string, Map<string, number>>,
-): StationLayout[] {
-  const out = stations.map((station) => ({ ...station }));
-  const byCrs = () => new Map(out.map((station) => [station.crs, station]));
+/** Push two adjacent dots apart along their edge when closer than DOT_MIN_DIST. */
+function separateHop(left: StationLayout, right: StationLayout): boolean {
+  const dx = right.x - left.x;
+  const dy = right.y - left.y;
+  const dist = Math.hypot(dx, dy) || 0.01;
+  if (dist >= DOT_MIN_DIST) return false;
+  const push = (DOT_MIN_DIST - dist) / 2;
+  const ux = dx / dist;
+  const uy = dy / dist;
+  left.x -= ux * push;
+  left.y -= uy * push;
+  right.x += ux * push;
+  right.y += uy * push;
+  return true;
+}
 
-  // Phase 1: expand short graph hops along the edge so corridor order stays geographic.
-  for (let step = 0; step < NUDGE_ITERATIONS; step++) {
-    let moved = false;
-    const seen = new Set<string>();
-    for (const [leftCrs, neighbors] of adj) {
-      for (const rightCrs of neighbors.keys()) {
-        const key = edgeKey(leftCrs, rightCrs);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const left = byCrs().get(leftCrs);
-        const right = byCrs().get(rightCrs);
-        if (!left || !right) continue;
-        const dx = right.x - left.x;
-        const dy = right.y - left.y;
-        const dist = Math.hypot(dx, dy) || 0.01;
-        if (dist >= DOT_MIN_DIST) continue;
-        const push = (DOT_MIN_DIST - dist) / 2;
-        const ux = dx / dist;
-        const uy = dy / dist;
-        left.x -= ux * push;
-        left.y -= uy * push;
-        right.x += ux * push;
-        right.y += uy * push;
-        moved = true;
-      }
+/** One pass over every undirected graph edge, pushing close pairs apart; true if any moved. */
+function separateShortHopsOnce(byCrs: ReadonlyMap<string, StationLayout>, adj: Adjacency): boolean {
+  let moved = false;
+  const seen = new Set<string>();
+  for (const [leftCrs, neighbors] of adj) {
+    for (const rightCrs of neighbors.keys()) {
+      const key = edgeKey(leftCrs, rightCrs);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const left = byCrs.get(leftCrs);
+      const right = byCrs.get(rightCrs);
+      if (left && right && separateHop(left, right)) moved = true;
     }
-    if (!moved) break;
   }
+  return moved;
+}
 
-  // Phase 2: clear badge overlaps with a perpendicular nudge (preserves along-track place).
+/** Phase 1: expand short graph hops along the edge so corridor order stays geographic. */
+function expandShortHops(out: StationLayout[], adj: Adjacency): void {
+  const byCrs = new Map(out.map((station) => [station.crs, station]));
+  for (let step = 0; step < NUDGE_ITERATIONS; step++) {
+    if (!separateShortHopsOnce(byCrs, adj)) break;
+  }
+}
+
+/** Try moving `primary` one step either side of its corridor; keep a move only if it lowers the score. */
+function nudgeBadgePair(
+  left: StationLayout,
+  right: StationLayout,
+  byCrs: ReadonlyMap<string, StationLayout>,
+  adj: Adjacency,
+): boolean {
+  const primary = preferMove(left, right, adj);
+  const along = neighbourAverageDir(primary, byCrs, adj);
+  // Perpendicular to the local corridor / neighbour average.
+  const dir = { x: -along.y, y: along.x };
+  const before = collisionScore([left, right]);
+  const ox = primary.x;
+  const oy = primary.y;
+  for (const sign of [1, -1]) {
+    primary.x = ox + sign * dir.x * NUDGE_STEP;
+    primary.y = oy + sign * dir.y * NUDGE_STEP;
+    if (collisionScore([left, right]) < before) return true;
+  }
+  primary.x = ox;
+  primary.y = oy;
+  return false;
+}
+
+/** Phase 2: clear badge overlaps with a perpendicular nudge (preserves along-track place). */
+function nudgeBadgeOverlaps(out: StationLayout[], adj: Adjacency): void {
+  const byCrs = new Map(out.map((station) => [station.crs, station]));
   for (let step = 0; step < NUDGE_ITERATIONS; step++) {
     let moved = false;
     for (let i = 0; i < out.length; i++) {
       for (let j = i + 1; j < out.length; j++) {
         const left = out[i]!;
         const right = out[j]!;
-        if (!boxesOverlap(badgeBox(left), badgeBox(right))) continue;
-        const primary = preferMove(left, right, adj);
-        const along = neighbourAverageDir(primary, byCrs(), adj);
-        // Perpendicular to the local corridor / neighbour average.
-        const dir = { x: -along.y, y: along.x };
-        const before = collisionScore([left, right]);
-        const ox = primary.x;
-        const oy = primary.y;
-        primary.x += dir.x * NUDGE_STEP;
-        primary.y += dir.y * NUDGE_STEP;
-        if (collisionScore([left, right]) < before) {
+        if (boxesOverlap(badgeBox(left), badgeBox(right)) && nudgeBadgePair(left, right, byCrs, adj)) {
           moved = true;
-          continue;
         }
-        primary.x = ox - dir.x * NUDGE_STEP;
-        primary.y = oy - dir.y * NUDGE_STEP;
-        if (collisionScore([left, right]) < before) {
-          moved = true;
-          continue;
-        }
-        primary.x = ox;
-        primary.y = oy;
       }
     }
     if (!moved) break;
   }
+}
+
+function resolveCollisions(stations: readonly StationLayout[], adj: Adjacency): StationLayout[] {
+  const out = stations.map((station) => ({ ...station }));
+  expandShortHops(out, adj);
+  nudgeBadgeOverlaps(out, adj);
   return out;
 }
 

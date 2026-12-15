@@ -64,7 +64,6 @@ internal fun OnJourneyHome(
     val remainingPoints = remember(journey.points) {
         remainingJourneyPoints(journey.points)
     }
-    val preDeparture = journey.preDeparture
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -76,168 +75,13 @@ internal fun OnJourneyHome(
                 expectedNext = journey.expectedNextStopName,
             )
         }
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(NeonSurface, RoundedCornerShape(12.dp))
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            if (liveUnavailable) {
-                Text(
-                    text = stringResource(R.string.home_on_train_countdown_unavailable),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = NeonAmber,
-                    fontWeight = FontWeight.Bold,
-                )
-            } else if (preDeparture != null) {
-                PreDepartureHero(preDeparture = preDeparture, journey = journey)
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = journey.minutesRemaining?.let { "$it" } ?: "…",
-                        color = NeonCyan,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 28.sp,
-                        lineHeight = 30.sp,
-                    )
-                    if (journey.minutesRemaining != null) {
-                        Text(
-                            text = stringResource(R.string.home_on_train_countdown_unit),
-                            color = NeonCyan,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.home_on_train_hero_sep),
-                        color = NeonMuted,
-                    )
-                    Text(
-                        text = journey.destinationName,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    journey.delayMinutes?.takeIf { it > 0 }?.let { delay ->
-                        Text(
-                            text = stringResource(R.string.home_on_train_delay, delay),
-                            color = NeonAmber,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    } ?: Text(
-                        text = statusKindLabel(journey.statusKind),
-                        color = statusKindColor(journey.statusKind),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    if (journey.refreshing) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(14.dp),
-                            strokeWidth = 2.dp,
-                            color = NeonCyan,
-                        )
-                    }
-                }
-                val metaParts = buildList {
-                    if (journey.scheduledDepartureLabel.isNotBlank()) {
-                        add(
-                            stringResource(
-                                R.string.home_on_train_scheduled,
-                                journey.scheduledDepartureLabel,
-                            ),
-                        )
-                    }
-                    journey.nextStopName?.let { next ->
-                        add(stringResource(R.string.home_on_train_next_stop, next))
-                    }
-                    if (journey.stoppedAtStation) {
-                        add(stringResource(R.string.home_on_train_refreshing_eta))
-                    }
-                }
-                if (metaParts.isNotEmpty()) {
-                    Text(
-                        text = metaParts.joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = NeonMuted,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            if (liveUnavailable) {
-                Text(
-                    text = stringResource(R.string.home_on_train_service_missing),
-                    color = NeonMagenta,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            } else {
-                journey.errorMessage?.let { err ->
-                    Text(text = err, color = NeonMagenta, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(NeonSurface, RoundedCornerShape(12.dp))
-                .padding(horizontal = 10.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            if (preDeparture != null && !journey.showJourneyProgress) {
-                PreDeparturePanel(
-                    preDeparture = preDeparture,
-                    onConfirmBoarded = onConfirmBoarded,
-                )
-            } else {
-                JourneyProgressTimeline(
-                    points = journey.points,
-                    fractionComplete = journey.fractionComplete,
-                    predictedDurationMinutes = journey.predictedDurationMinutes,
-                )
-                if (remainingPoints.isEmpty()) {
-                    Text(
-                        text = stringResource(
-                            if (liveUnavailable) {
-                                R.string.home_on_train_progress_unavailable
-                            } else {
-                                R.string.journey_calling_points_empty
-                            },
-                        ),
-                        color = NeonMuted,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                } else {
-                    val viewportRows = remainingPoints.size.coerceAtMost(REMAINING_STOP_VIEWPORT)
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(remainingStopListHeight(viewportRows)),
-                        verticalArrangement = Arrangement.spacedBy(REMAINING_STOP_GAP),
-                        contentPadding = PaddingValues(vertical = 2.dp),
-                    ) {
-                        itemsIndexed(
-                            items = remainingPoints,
-                            key = { index, point ->
-                                "${point.crs.orEmpty()}-${point.name}-$index"
-                            },
-                        ) { _, point ->
-                            ProgressPointRow(point = point)
-                        }
-                    }
-                }
-            }
-        }
-
+        JourneySummaryCard(journey = journey, liveUnavailable = liveUnavailable)
+        JourneyProgressCard(
+            journey = journey,
+            remainingPoints = remainingPoints,
+            liveUnavailable = liveUnavailable,
+            onConfirmBoarded = onConfirmBoarded,
+        )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -250,6 +94,197 @@ internal fun OnJourneyHome(
             TextButton(onClick = onEndTrip) {
                 Text(stringResource(R.string.home_on_train_end), color = NeonMagenta)
             }
+        }
+    }
+}
+
+@Composable
+private fun JourneySummaryCard(
+    journey: HomeBodyUi.OnJourney,
+    liveUnavailable: Boolean,
+) {
+    val preDeparture = journey.preDeparture
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(NeonSurface, RoundedCornerShape(12.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (liveUnavailable) {
+            Text(
+                text = stringResource(R.string.home_on_train_countdown_unavailable),
+                style = MaterialTheme.typography.titleLarge,
+                color = NeonAmber,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = stringResource(R.string.home_on_train_service_missing),
+                color = NeonMagenta,
+                style = MaterialTheme.typography.bodySmall,
+            )
+            return@Column
+        }
+        if (preDeparture != null) {
+            PreDepartureHero(preDeparture = preDeparture, journey = journey)
+        } else {
+            LiveCountdownRow(journey)
+            JourneyMetaLine(journey)
+        }
+        journey.errorMessage?.let { err ->
+            Text(text = err, color = NeonMagenta, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun LiveCountdownRow(journey: HomeBodyUi.OnJourney) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = journey.minutesRemaining?.let { "$it" } ?: "…",
+            color = NeonCyan,
+            fontWeight = FontWeight.Bold,
+            fontSize = 28.sp,
+            lineHeight = 30.sp,
+        )
+        if (journey.minutesRemaining != null) {
+            Text(
+                text = stringResource(R.string.home_on_train_countdown_unit),
+                color = NeonCyan,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+        Text(
+            text = stringResource(R.string.home_on_train_hero_sep),
+            color = NeonMuted,
+        )
+        Text(
+            text = journey.destinationName,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        journey.delayMinutes?.takeIf { it > 0 }?.let { delay ->
+            Text(
+                text = stringResource(R.string.home_on_train_delay, delay),
+                color = NeonAmber,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+            )
+        } ?: Text(
+            text = statusKindLabel(journey.statusKind),
+            color = statusKindColor(journey.statusKind),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        if (journey.refreshing) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(14.dp),
+                strokeWidth = 2.dp,
+                color = NeonCyan,
+            )
+        }
+    }
+}
+
+@Composable
+private fun JourneyMetaLine(journey: HomeBodyUi.OnJourney) {
+    val metaParts = buildList {
+        if (journey.scheduledDepartureLabel.isNotBlank()) {
+            add(
+                stringResource(
+                    R.string.home_on_train_scheduled,
+                    journey.scheduledDepartureLabel,
+                ),
+            )
+        }
+        journey.nextStopName?.let { next ->
+            add(stringResource(R.string.home_on_train_next_stop, next))
+        }
+        if (journey.stoppedAtStation) {
+            add(stringResource(R.string.home_on_train_refreshing_eta))
+        }
+    }
+    if (metaParts.isNotEmpty()) {
+        Text(
+            text = metaParts.joinToString(" · "),
+            style = MaterialTheme.typography.bodySmall,
+            color = NeonMuted,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun JourneyProgressCard(
+    journey: HomeBodyUi.OnJourney,
+    remainingPoints: List<ProgressPointUiModel>,
+    liveUnavailable: Boolean,
+    onConfirmBoarded: () -> Unit,
+) {
+    val preDeparture = journey.preDeparture
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(NeonSurface, RoundedCornerShape(12.dp))
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (preDeparture != null && !journey.showJourneyProgress) {
+            PreDeparturePanel(
+                preDeparture = preDeparture,
+                onConfirmBoarded = onConfirmBoarded,
+            )
+            return@Column
+        }
+        JourneyProgressTimeline(
+            points = journey.points,
+            fractionComplete = journey.fractionComplete,
+            predictedDurationMinutes = journey.predictedDurationMinutes,
+        )
+        if (remainingPoints.isEmpty()) {
+            Text(
+                text = stringResource(
+                    if (liveUnavailable) {
+                        R.string.home_on_train_progress_unavailable
+                    } else {
+                        R.string.journey_calling_points_empty
+                    },
+                ),
+                color = NeonMuted,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        } else {
+            RemainingStopsList(remainingPoints)
+        }
+    }
+}
+
+@Composable
+private fun RemainingStopsList(remainingPoints: List<ProgressPointUiModel>) {
+    val viewportRows = remainingPoints.size.coerceAtMost(REMAINING_STOP_VIEWPORT)
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(remainingStopListHeight(viewportRows)),
+        verticalArrangement = Arrangement.spacedBy(REMAINING_STOP_GAP),
+        contentPadding = PaddingValues(vertical = 2.dp),
+    ) {
+        itemsIndexed(
+            items = remainingPoints,
+            key = { index, point ->
+                "${point.crs.orEmpty()}-${point.name}-$index"
+            },
+        ) { _, point ->
+            ProgressPointRow(point = point)
         }
     }
 }

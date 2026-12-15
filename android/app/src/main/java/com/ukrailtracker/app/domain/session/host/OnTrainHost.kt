@@ -291,26 +291,14 @@ class OnTrainHost(
             config = context.stationStopConfig,
         )
 
-        var working = session
-        if (!session.ridePhase.tracksJourneyProgress()) {
-            val approach = context.onTrainCallingPoints.takeIf { it.isNotEmpty() }?.let {
-                ComputeTrainApproach.compute(
-                    callingPoints = it,
-                    originCrs = session.pin.originCrs,
-                    destinationCrs = session.pin.destinationCrs,
-                    now = context.progressNow,
-                )
-            }
-            var ridePhase = approach?.let { applyApproachToRidePhase(session.ridePhase, it) }
-                ?: session.ridePhase
-            ridePhase = maybePromoteToEnRoute(ridePhase, event.speedMps)
+        val working = if (session.ridePhase.tracksJourneyProgress()) {
+            session
+        } else {
+            val ridePhase = preDepartureRidePhase(session, event, context)
             if (!ridePhase.tracksJourneyProgress()) {
                 return preDepartureLocationResult(session, nextMotion, ridePhase)
             }
-            working = session.copy(
-                gpsMotion = nextMotion,
-                ridePhase = ridePhase,
-            )
+            session.copy(gpsMotion = nextMotion, ridePhase = ridePhase)
         }
 
         val confirmed = nextMotion as? GpsMotion.Confirmed
@@ -320,59 +308,17 @@ class OnTrainHost(
             return abandonTrip(log = true, clearPin = true)
         }
 
-        val previousAtCalling = working.ridePhase.atCallingPointOrNull()
-        val ridePhase: OnTrainRidePhase
-        val progressAnchorCrs: String?
-        val effects: List<CommuteEffect>
-        val atCallingCrs: String?
-
-        if (confirmed != null) {
-            val isNewCrs = !confirmed.crs.equals(working.progressAnchorCrs, ignoreCase = true)
-            val enteredOrChanged = previousAtCalling == null ||
-                !previousAtCalling.crs.equals(confirmed.crs, ignoreCase = true)
-            val expectation = if (
-                enteredOrChanged ||
-                previousAtCalling?.expectation is StopExpectation.Unknown
-            ) {
-                ComputeJourneyProgress.judgeStopExpectation(
-                    confirmedCrs = confirmed.crs,
-                    callingPoints = context.onTrainCallingPoints,
-                    originCrs = working.pin.originCrs,
-                    destinationCrs = working.pin.destinationCrs,
-                    now = context.progressNow,
-                )
-            } else {
-                previousAtCalling!!.expectation
-            }
-            ridePhase = OnTrainRidePhase.AtCallingPoint(
-                crs = confirmed.crs,
-                name = confirmed.name,
-                confirmedAtEpochMs = confirmed.confirmedAtEpochMs,
-                expectation = expectation,
-            )
-            progressAnchorCrs = confirmed.crs
-            atCallingCrs = confirmed.crs
-            effects = if (isNewCrs || enteredOrChanged) {
-                listOf(CommuteEffect.RefreshServiceDetails)
-            } else {
-                emptyList()
-            }
+        val step = if (confirmed != null) {
+            stopStepAtCallingPoint(working, confirmed, context)
         } else {
-            ridePhase = if (working.ridePhase is OnTrainRidePhase.AtCallingPoint) {
-                OnTrainRidePhase.EnRoute
-            } else {
-                working.ridePhase
-            }
-            progressAnchorCrs = working.progressAnchorCrs
-            atCallingCrs = null
-            effects = emptyList()
+            stopStepBetweenStations(working)
         }
 
         val journeyFraction = ComputeJourneyProgress.spatialJourneyFraction(
             latitude = event.sample.latitude,
             longitude = event.sample.longitude,
-            progressAnchorCrs = progressAnchorCrs,
-            atCallingPointCrs = atCallingCrs,
+            progressAnchorCrs = step.progressAnchorCrs,
+            atCallingPointCrs = step.atCallingCrs,
             originCrs = working.pin.originCrs,
             destinationCrs = working.pin.destinationCrs,
             callingPoints = context.onTrainCallingPoints,
@@ -383,13 +329,91 @@ class OnTrainHost(
         return CommuteTransition(
             session = working.copy(
                 gpsMotion = nextMotion,
-                ridePhase = ridePhase,
-                progressAnchorCrs = progressAnchorCrs,
+                ridePhase = step.ridePhase,
+                progressAnchorCrs = step.progressAnchorCrs,
                 journeyFraction = journeyFraction,
             ),
-            effects = effects,
+            effects = step.effects,
         )
     }
+
+    /** Ride phase before the journey is being tracked: approach state, then speed-based promotion. */
+    private fun preDepartureRidePhase(
+        session: CommuteSession.OnTrain,
+        event: CommuteEvent.Location,
+        context: SessionReduceContext,
+    ): OnTrainRidePhase {
+        val approach = context.onTrainCallingPoints.takeIf { it.isNotEmpty() }?.let {
+            ComputeTrainApproach.compute(
+                callingPoints = it,
+                originCrs = session.pin.originCrs,
+                destinationCrs = session.pin.destinationCrs,
+                now = context.progressNow,
+            )
+        }
+        val ridePhase = approach?.let { applyApproachToRidePhase(session.ridePhase, it) }
+            ?: session.ridePhase
+        return maybePromoteToEnRoute(ridePhase, event.speedMps)
+    }
+
+    /** Ride-phase outcome of one location fix, before journey fraction is computed. */
+    private data class StopStep(
+        val ridePhase: OnTrainRidePhase,
+        val progressAnchorCrs: String?,
+        val atCallingCrs: String?,
+        val effects: List<CommuteEffect>,
+    )
+
+    private fun stopStepAtCallingPoint(
+        working: CommuteSession.OnTrain,
+        confirmed: GpsMotion.Confirmed,
+        context: SessionReduceContext,
+    ): StopStep {
+        val previousAtCalling = working.ridePhase.atCallingPointOrNull()
+        val isNewCrs = !confirmed.crs.equals(working.progressAnchorCrs, ignoreCase = true)
+        val enteredOrChanged = previousAtCalling == null ||
+            !previousAtCalling.crs.equals(confirmed.crs, ignoreCase = true)
+        val expectation = if (
+            enteredOrChanged ||
+            previousAtCalling?.expectation is StopExpectation.Unknown
+        ) {
+            ComputeJourneyProgress.judgeStopExpectation(
+                confirmedCrs = confirmed.crs,
+                callingPoints = context.onTrainCallingPoints,
+                originCrs = working.pin.originCrs,
+                destinationCrs = working.pin.destinationCrs,
+                now = context.progressNow,
+            )
+        } else {
+            previousAtCalling!!.expectation
+        }
+        return StopStep(
+            ridePhase = OnTrainRidePhase.AtCallingPoint(
+                crs = confirmed.crs,
+                name = confirmed.name,
+                confirmedAtEpochMs = confirmed.confirmedAtEpochMs,
+                expectation = expectation,
+            ),
+            progressAnchorCrs = confirmed.crs,
+            atCallingCrs = confirmed.crs,
+            effects = if (isNewCrs || enteredOrChanged) {
+                listOf(CommuteEffect.RefreshServiceDetails)
+            } else {
+                emptyList()
+            },
+        )
+    }
+
+    private fun stopStepBetweenStations(working: CommuteSession.OnTrain): StopStep = StopStep(
+        ridePhase = if (working.ridePhase is OnTrainRidePhase.AtCallingPoint) {
+            OnTrainRidePhase.EnRoute
+        } else {
+            working.ridePhase
+        },
+        progressAnchorCrs = working.progressAnchorCrs,
+        atCallingCrs = null,
+        effects = emptyList(),
+    )
 
     private fun preDepartureLocationResult(
         session: CommuteSession.OnTrain,
