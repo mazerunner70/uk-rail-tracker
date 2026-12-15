@@ -57,9 +57,11 @@
             android:name=".location.geofence.GeofenceTransitionsReceiver"
             android:exported="false" />
 
+        <!-- BROADCAST_BOOT_COMPLETED is signature|privileged (system-only), so third-party apps cannot forge these intents. -->
         <receiver
             android:name=".location.geofence.GeofenceBootReceiver"
-            android:exported="true">
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_BOOT_COMPLETED">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
