@@ -954,23 +954,28 @@ function separateHop(left: StationLayout, right: StationLayout): boolean {
   return true;
 }
 
+/** One pass over every undirected graph edge, pushing close pairs apart; true if any moved. */
+function separateShortHopsOnce(byCrs: ReadonlyMap<string, StationLayout>, adj: Adjacency): boolean {
+  let moved = false;
+  const seen = new Set<string>();
+  for (const [leftCrs, neighbors] of adj) {
+    for (const rightCrs of neighbors.keys()) {
+      const key = edgeKey(leftCrs, rightCrs);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const left = byCrs.get(leftCrs);
+      const right = byCrs.get(rightCrs);
+      if (left && right && separateHop(left, right)) moved = true;
+    }
+  }
+  return moved;
+}
+
 /** Phase 1: expand short graph hops along the edge so corridor order stays geographic. */
 function expandShortHops(out: StationLayout[], adj: Adjacency): void {
   const byCrs = new Map(out.map((station) => [station.crs, station]));
   for (let step = 0; step < NUDGE_ITERATIONS; step++) {
-    let moved = false;
-    const seen = new Set<string>();
-    for (const [leftCrs, neighbors] of adj) {
-      for (const rightCrs of neighbors.keys()) {
-        const key = edgeKey(leftCrs, rightCrs);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const left = byCrs.get(leftCrs);
-        const right = byCrs.get(rightCrs);
-        if (left && right && separateHop(left, right)) moved = true;
-      }
-    }
-    if (!moved) break;
+    if (!separateShortHopsOnce(byCrs, adj)) break;
   }
 }
 
