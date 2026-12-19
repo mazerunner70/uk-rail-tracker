@@ -1,0 +1,10 @@
+manifest	f290506935af58c4cc0bb6c170cf8ef514b49e3e9e6c8e5b9af299089eb808d6	-
+	apps/local-timetable/fe/src/stationBoard.ts	100644	8332115b111715eab969ab37bbbeec83d3a9cc5c62e1e078eb34965338135c2e
+	apps/local-timetable/fe/src/types.ts	100644	a6ce9e91ecec91920df7b8cfd72fd4622557c4a14f2b9227597c089008e4def5
+	apps/local-timetable/fe/test/apiClient.test.ts	100644	fd2989e924003bb0f23afca19460d4b6ac9f1e60bf0affebda01004fb7bda320
+	apps/local-timetable/fe/test/boardCompatibility.test.ts	100644	e8d0edef2cc375ec4ce854f44b04918940c286a5a0a07e5e7f38c76e0d25f49c
+	apps/local-timetable/fe/test/controller.test.ts	100644	7741688ab4200656d4c91c3c1f2bc22bb1e9078b55c1623901677d1d9b9827ce
+	apps/local-timetable/fe/test/dom.test.ts	100644	3247f4ad993e2a6ee614e3550e6b6c861ca0548f71daa7654ded23073208d5cb
+	apps/local-timetable/fe/test/stationBoard.test.ts	100644	ddd1ee5e0098e8c48e31fe0ec4d86c1712856cc21eab1b40c58da3568cc4c21b
+	apps/local-timetable/fe/test/stopTimeCopy.test.ts	100644	3d567e4715e6d76640bf02de682b45d7257231c4fb75ec134b8c3190c4e19be6
+	apps/local-timetable/fe/test/webBoardFixture.test.ts	100644	7dd77b2d5aa8ccbc6828460dd418a59c93892629cff842f9101837e543a9aabb

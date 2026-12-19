@@ -1,0 +1,68 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u3-web-board",
+  "upstream_ids": [
+    "NFR2",
+    "NFR6",
+    "NFR1",
+    "NFR3",
+    "NFR4",
+    "NFR5",
+    "NFR7",
+    "NFR8",
+    "NFR9",
+    "NFR10"
+  ],
+  "coverage": [
+    {
+      "id": "NFR2",
+      "status": "N/A",
+      "target": "TalkBack phrase builder is an Android concern; this Unit does not change accessibility"
+    },
+    {
+      "id": "NFR6",
+      "status": "OK",
+      "target": "NFR6.1, NFR6.2, NFR6.3, NFR6.4, NFR6.5, NFR6.6, NFR6.7, NFR6.8, NFR6.9, NFR6.10"
+    },
+    {
+      "id": "NFR1",
+      "status": "OK",
+      "target": "NFR1.1, NFR1.2"
+    },
+    {
+      "id": "NFR3",
+      "status": "N/A",
+      "target": "offline cache and last-good board paint are Android (U6); the web screen keeps its existing held-answer behaviour and gains no offline store"
+    },
+    {
+      "id": "NFR4",
+      "status": "OK",
+      "target": "NFR4.1, NFR4.2, NFR4.3, NFR4.4"
+    },
+    {
+      "id": "NFR5",
+      "status": "N/A",
+      "target": "this Unit does not touch the timetable database, Room, or the board cache"
+    },
+    {
+      "id": "NFR7",
+      "status": "OK",
+      "target": "NFR7.1, NFR7.2, NFR7.3, NFR7.4, NFR7.5, NFR7.6"
+    },
+    {
+      "id": "NFR8",
+      "status": "N/A",
+      "target": "BoardTiming debug output is Android (FR10); the web screen adds no timing log"
+    },
+    {
+      "id": "NFR9",
+      "status": "N/A",
+      "target": "dense phone row count and platform fallback acceptance are Android; the web LED board keeps its existing four-row client cap"
+    },
+    {
+      "id": "NFR10",
+      "status": "OK",
+      "target": "NFR10.1, NFR4.1"
+    }
+  ]
+}

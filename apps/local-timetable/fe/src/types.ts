@@ -164,6 +164,7 @@ export type BoardStopTimes = {
 export type BoardTrain = {
   serviceGuid: string | null;
   trainUid?: string;
+  runDate?: string;
   originCrs: string;
   destCrs: string;
   statusLabel: StatusLabel;
@@ -179,6 +180,8 @@ export type BoardTrain = {
 
 export type BoardAnswer = {
   calendarDate: string;
+  serviceDate?: string;
+  cutover?: string;
   crs: string;
   toCrs?: string;
   trains: BoardTrain[];

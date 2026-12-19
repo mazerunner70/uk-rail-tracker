@@ -1,0 +1,16 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-web-board",
+  "version": 1,
+  "writes": [
+    { "path": "apps/local-timetable/fe/src/stationBoard.ts" },
+    { "path": "apps/local-timetable/fe/src/types.ts" },
+    { "path": "apps/local-timetable/fe/test/apiClient.test.ts" },
+    { "path": "apps/local-timetable/fe/test/boardCompatibility.test.ts" },
+    { "path": "apps/local-timetable/fe/test/controller.test.ts" },
+    { "path": "apps/local-timetable/fe/test/dom.test.ts" },
+    { "path": "apps/local-timetable/fe/test/stationBoard.test.ts" },
+    { "path": "apps/local-timetable/fe/test/stopTimeCopy.test.ts" },
+    { "path": "apps/local-timetable/fe/test/webBoardFixture.test.ts" }
+  ]
+}
