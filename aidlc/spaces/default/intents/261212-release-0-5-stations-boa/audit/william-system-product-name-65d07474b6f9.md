@@ -14508,3 +14508,5371 @@
 **Duration ms**: 1536
 
 ---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:05:21Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: eed84868
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:05:42Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: 09eabb86
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:06:00Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: 708568f2
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:06:20Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: 66268822
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:06:39Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: 6b5c7f06
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:08:10Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: b58ee2ce
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-14T14:12:26Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Unit Skipped
+**Timestamp**: 2026-12-14T14:13:35Z
+**Event**: UNIT_SKIPPED
+**Stage**: functional-design
+**Unit**: u3-web-board
+**Reason**: Planned skip in unit-of-work.md: U3 is two web behaviour fixes (keep future cancelled rows, hide past ones, send no window or limit) whose cases are fully stated in US5.4 and the shared fixture; no new entities, rules or workflows to design
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:14:44Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: e8f247e2
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:14:48Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: 77f1b43b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:15:05Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: 994b4d51
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:15:17Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: 0227bbd8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:18:38Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: 609e1964
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-14T14:18:49Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:18:51Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: ee7a862e
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:19:00Z
+**Event**: HUMAN_TURN
+**Session**: b97b436c-d72a-4a68-b788-ac2e82298500
+**Origin**: person
+**Source**: typed
+**Message Id**: 3ca2c6d1
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:19:39Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: cf6f0b4b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:20:14Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: c861edf2
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:21:35Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: 4f1cea1c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:22:22Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: 6adbb778
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:32:06Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: 4465cc18
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:40:03Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3ec3f8ad
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:40:03Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3ec3f8ad
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+**Duration ms**: 371
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:40:03Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1c46432b
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:40:04Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1c46432b
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+**Duration ms**: 1231
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:40:25Z
+**Event**: SENSOR_FIRED
+**Fire id**: f9ddf658
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:40:26Z
+**Event**: SENSOR_PASSED
+**Fire id**: f9ddf658
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+**Duration ms**: 380
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:40:26Z
+**Event**: SENSOR_FIRED
+**Fire id**: aacd665f
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:40:27Z
+**Event**: SENSOR_PASSED
+**Fire id**: aacd665f
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+**Duration ms**: 1226
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:40:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5f9a98f2
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:40:29Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5f9a98f2
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+**Duration ms**: 408
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:40:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: fece695c
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:40:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: fece695c
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/httpServer.ts
+**Duration ms**: 1228
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:40:51Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: 71085c18
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:44:11Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: fa4a0ba0
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:53:58Z
+**Event**: SENSOR_FIRED
+**Fire id**: 64ac959e
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/corridorHeat.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:53:58Z
+**Event**: SENSOR_PASSED
+**Fire id**: 64ac959e
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/corridorHeat.ts
+**Duration ms**: 441
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:53:59Z
+**Event**: SENSOR_FIRED
+**Fire id**: ddc8aac9
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/corridorHeat.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:53:59Z
+**Event**: SENSOR_FIRED
+**Fire id**: c40931f0
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/cognitoAuth.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:00Z
+**Event**: SENSOR_PASSED
+**Fire id**: c40931f0
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/cognitoAuth.ts
+**Duration ms**: 503
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:00Z
+**Event**: SENSOR_FIRED
+**Fire id**: 669a5405
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/cognitoAuth.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:00Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7bd0aabe
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/apiClient.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7bd0aabe
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/apiClient.ts
+**Duration ms**: 615
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: 08bc0031
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/apiClient.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5fdfa7c9
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/stopTime.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:02Z
+**Event**: SENSOR_PASSED
+**Fire id**: ddc8aac9
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/corridorHeat.ts
+**Duration ms**: 3222
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:02Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5fdfa7c9
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/stopTime.ts
+**Duration ms**: 593
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:02Z
+**Event**: SENSOR_FIRED
+**Fire id**: dd092a04
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/stopTime.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:02Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2e199f2e
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:03Z
+**Event**: SENSOR_PASSED
+**Fire id**: 2e199f2e
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+**Duration ms**: 520
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:03Z
+**Event**: SENSOR_FIRED
+**Fire id**: b393ea9a
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:03Z
+**Event**: SENSOR_PASSED
+**Fire id**: 669a5405
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/cognitoAuth.ts
+**Duration ms**: 3284
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:04Z
+**Event**: SENSOR_PASSED
+**Fire id**: 08bc0031
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/apiClient.ts
+**Duration ms**: 3000
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:05Z
+**Event**: SENSOR_PASSED
+**Fire id**: dd092a04
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/stopTime.ts
+**Duration ms**: 2804
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:06Z
+**Event**: SENSOR_PASSED
+**Fire id**: b393ea9a
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+**Duration ms**: 2525
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:07Z
+**Event**: SENSOR_FIRED
+**Fire id**: 96b90d8e
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:08Z
+**Event**: SENSOR_PASSED
+**Fire id**: 96b90d8e
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+**Duration ms**: 409
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:08Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5c029073
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:09Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5c029073
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/routeLiveModel.ts
+**Duration ms**: 1495
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:32Z
+**Event**: SENSOR_FIRED
+**Fire id**: ff960403
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:33Z
+**Event**: SENSOR_PASSED
+**Fire id**: ff960403
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Duration ms**: 373
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:33Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2fbb7da8
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6fd0976a
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: 2fbb7da8
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Duration ms**: 2612
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:36Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6fd0976a
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 487
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:36Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4bf7bb22
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:37Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3803e651
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:38Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3803e651
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Duration ms**: 461
+**Note**: tool-unavailable
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:38Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4bf7bb22
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1893
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:38Z
+**Event**: SENSOR_FIRED
+**Fire id**: d31a957c
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:40Z
+**Event**: SENSOR_FIRED
+**Fire id**: 91b2f26b
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:40Z
+**Event**: SENSOR_PASSED
+**Fire id**: d31a957c
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Duration ms**: 1805
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:40Z
+**Event**: SENSOR_PASSED
+**Fire id**: 91b2f26b
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 453
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:40Z
+**Event**: SENSOR_FIRED
+**Fire id**: 880ed622
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: 67a64f91
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:42Z
+**Event**: SENSOR_PASSED
+**Fire id**: 67a64f91
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Duration ms**: 421
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: dc803259
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:42Z
+**Event**: SENSOR_PASSED
+**Fire id**: 880ed622
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1902
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: dc803259
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/journeySpine.ts
+**Duration ms**: 1627
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: f5a35924
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: f5a35924
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 415
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:45Z
+**Event**: SENSOR_FIRED
+**Fire id**: 383dbf19
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:46Z
+**Event**: SENSOR_PASSED
+**Fire id**: 383dbf19
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1638
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:48Z
+**Event**: SENSOR_FIRED
+**Fire id**: 49118d29
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:48Z
+**Event**: SENSOR_PASSED
+**Fire id**: 49118d29
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 496
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:54:49Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9f77ba1b
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/controller.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:54:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9f77ba1b
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/controller.ts
+**Duration ms**: 1700
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:55:18Z
+**Event**: SENSOR_FIRED
+**Fire id**: 844a795e
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:55:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: 844a795e
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 418
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:55:19Z
+**Event**: SENSOR_FIRED
+**Fire id**: e2865353
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-14T14:55:21Z
+**Event**: SENSOR_FAILED
+**Fire id**: e2865353
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/sensors/nfr-requirements/type-check-e2865353.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:55:25Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1affcb3a
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:55:25Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1affcb3a
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 410
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:55:25Z
+**Event**: SENSOR_FIRED
+**Fire id**: d6739e51
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-14T14:55:27Z
+**Event**: SENSOR_FAILED
+**Fire id**: d6739e51
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/sensors/nfr-requirements/type-check-d6739e51.md
+**Findings count**: 5
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:55:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: c48a398f
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:55:29Z
+**Event**: SENSOR_PASSED
+**Fire id**: c48a398f
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 477
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:55:30Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6a57be27
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-14T14:55:32Z
+**Event**: SENSOR_FAILED
+**Fire id**: 6a57be27
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Detail path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/sensors/nfr-requirements/type-check-6a57be27.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:55:34Z
+**Event**: SENSOR_FIRED
+**Fire id**: d8488024
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:55:34Z
+**Event**: SENSOR_PASSED
+**Fire id**: d8488024
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 504
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:55:34Z
+**Event**: SENSOR_FIRED
+**Fire id**: 81f17ca1
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:55:36Z
+**Event**: SENSOR_PASSED
+**Fire id**: 81f17ca1
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 2126
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:55:38Z
+**Event**: SENSOR_FIRED
+**Fire id**: 64d3b24a
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:55:39Z
+**Event**: SENSOR_PASSED
+**Fire id**: 64d3b24a
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 422
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:55:39Z
+**Event**: SENSOR_FIRED
+**Fire id**: a68011b5
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:55:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: a68011b5
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1979
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:55:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: 46aadfec
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:55:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: 46aadfec
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 414
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:55:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: a007046c
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:55:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: a007046c
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 2028
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:55:50Z
+**Event**: SENSOR_FIRED
+**Fire id**: 083331b1
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:55:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: 083331b1
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 397
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:55:50Z
+**Event**: SENSOR_FIRED
+**Fire id**: d58cd6f2
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:55:52Z
+**Event**: SENSOR_PASSED
+**Fire id**: d58cd6f2
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1879
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:55:56Z
+**Event**: SENSOR_FIRED
+**Fire id**: f5e0b3a3
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:55:56Z
+**Event**: SENSOR_PASSED
+**Fire id**: f5e0b3a3
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 440
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:55:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: b8bf3efc
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:55:59Z
+**Event**: SENSOR_PASSED
+**Fire id**: b8bf3efc
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 2060
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:00Z
+**Event**: SENSOR_FIRED
+**Fire id**: 95c1f9a2
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:56:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: 95c1f9a2
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 436
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: f69a7bb2
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:56:03Z
+**Event**: SENSOR_PASSED
+**Fire id**: f69a7bb2
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1933
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:05Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6b989f0b
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:56:05Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6b989f0b
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 424
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:05Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2dcd924c
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:56:07Z
+**Event**: SENSOR_PASSED
+**Fire id**: 2dcd924c
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 2083
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: b3a592a0
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:56:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: b3a592a0
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 427
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: 03523aa9
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:56:14Z
+**Event**: SENSOR_PASSED
+**Fire id**: 03523aa9
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 2018
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:39Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1c13ab6e
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:56:39Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1c13ab6e
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 387
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:39Z
+**Event**: SENSOR_FIRED
+**Fire id**: 35ccdf62
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:56:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: 35ccdf62
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1653
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: ef034669
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:56:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: ef034669
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 392
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1af34c5d
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:56:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1af34c5d
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1722
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:47Z
+**Event**: SENSOR_FIRED
+**Fire id**: ed075942
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:56:47Z
+**Event**: SENSOR_PASSED
+**Fire id**: ed075942
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 397
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:47Z
+**Event**: SENSOR_FIRED
+**Fire id**: d1a52092
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:56:49Z
+**Event**: SENSOR_PASSED
+**Fire id**: d1a52092
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1735
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2c3f22db
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:56:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: 2c3f22db
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 409
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: 00d717a1
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:56:53Z
+**Event**: SENSOR_PASSED
+**Fire id**: 00d717a1
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1691
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:55Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3dbd14c2
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:56:55Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3dbd14c2
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 403
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:55Z
+**Event**: SENSOR_FIRED
+**Fire id**: aa3ea38c
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:56:57Z
+**Event**: SENSOR_PASSED
+**Fire id**: aa3ea38c
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1656
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:59Z
+**Event**: SENSOR_FIRED
+**Fire id**: feada197
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:56:59Z
+**Event**: SENSOR_PASSED
+**Fire id**: feada197
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 459
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:56:59Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5845a7d9
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:57:02Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5845a7d9
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 2645
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:57:04Z
+**Event**: SENSOR_FIRED
+**Fire id**: f486e5af
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:57:04Z
+**Event**: SENSOR_PASSED
+**Fire id**: f486e5af
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 398
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:57:04Z
+**Event**: SENSOR_FIRED
+**Fire id**: 0146bee3
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:57:06Z
+**Event**: SENSOR_PASSED
+**Fire id**: 0146bee3
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1732
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:57:08Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8274bc6b
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:57:08Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8274bc6b
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 441
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:57:08Z
+**Event**: SENSOR_FIRED
+**Fire id**: 545c138c
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:57:10Z
+**Event**: SENSOR_PASSED
+**Fire id**: 545c138c
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1736
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:57:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: e623ed80
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:57:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: e623ed80
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 395
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:57:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4ec75c75
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:57:14Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4ec75c75
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1684
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:57:16Z
+**Event**: SENSOR_FIRED
+**Fire id**: 115d3f31
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:57:16Z
+**Event**: SENSOR_PASSED
+**Fire id**: 115d3f31
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 392
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:57:16Z
+**Event**: SENSOR_FIRED
+**Fire id**: b5a707c7
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:57:18Z
+**Event**: SENSOR_PASSED
+**Fire id**: b5a707c7
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1723
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:57:20Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8cbe15ba
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:57:20Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8cbe15ba
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 400
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:57:20Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1407b502
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:57:22Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1407b502
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 1686
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:57:34Z
+**Event**: SENSOR_FIRED
+**Fire id**: 385d94a1
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:57:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: 385d94a1
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Duration ms**: 494
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:57:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: df9b37cb
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:57:36Z
+**Event**: SENSOR_FIRED
+**Fire id**: 0f2a0bf0
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/eventTags.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:57:36Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3cdefaf7
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/kafkaSettings.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:57:37Z
+**Event**: SENSOR_PASSED
+**Fire id**: 0f2a0bf0
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/eventTags.ts
+**Duration ms**: 637
+**Note**: tool-unavailable
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:57:37Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3cdefaf7
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/kafkaSettings.ts
+**Duration ms**: 524
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:57:37Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8737928a
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/eventTags.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T14:57:37Z
+**Event**: SENSOR_FIRED
+**Fire id**: c26248fb
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/kafkaSettings.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:57:37Z
+**Event**: SENSOR_PASSED
+**Fire id**: df9b37cb
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/routeStrip.ts
+**Duration ms**: 2187
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:57:39Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8737928a
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/eventTags.ts
+**Duration ms**: 1908
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T14:57:39Z
+**Event**: SENSOR_PASSED
+**Fire id**: c26248fb
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/kafkaSettings.ts
+**Duration ms**: 1967
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T14:59:01Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: cdb4709c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T15:03:21Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: a66062d3
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:04:32Z
+**Event**: SENSOR_FIRED
+**Fire id**: dc0dd280
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:04:33Z
+**Event**: SENSOR_PASSED
+**Fire id**: dc0dd280
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Duration ms**: 367
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:04:33Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7567ae27
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:04:34Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7567ae27
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Duration ms**: 1426
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:04:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: a63957ff
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:04:42Z
+**Event**: SENSOR_PASSED
+**Fire id**: a63957ff
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Duration ms**: 366
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:04:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: 001847db
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-14T15:04:44Z
+**Event**: SENSOR_FAILED
+**Fire id**: 001847db
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Detail path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/sensors/nfr-requirements/type-check-001847db.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:04:45Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6e22c53b
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:04:46Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6e22c53b
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Duration ms**: 395
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:04:46Z
+**Event**: SENSOR_FIRED
+**Fire id**: db533c37
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:04:48Z
+**Event**: SENSOR_PASSED
+**Fire id**: db533c37
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Duration ms**: 1535
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:05:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: 34ffb212
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:05:02Z
+**Event**: SENSOR_PASSED
+**Fire id**: 34ffb212
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Duration ms**: 377
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:05:02Z
+**Event**: SENSOR_FIRED
+**Fire id**: 916be82f
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-14T15:05:03Z
+**Event**: SENSOR_FAILED
+**Fire id**: 916be82f
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Detail path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/sensors/nfr-requirements/type-check-916be82f.md
+**Findings count**: 3
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:05:05Z
+**Event**: SENSOR_FIRED
+**Fire id**: b0003daa
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:05:05Z
+**Event**: SENSOR_PASSED
+**Fire id**: b0003daa
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Duration ms**: 392
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:05:06Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6448d221
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-14T15:05:07Z
+**Event**: SENSOR_FAILED
+**Fire id**: 6448d221
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Detail path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/sensors/nfr-requirements/type-check-6448d221.md
+**Findings count**: 3
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:05:09Z
+**Event**: SENSOR_FIRED
+**Fire id**: f70a9990
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:05:10Z
+**Event**: SENSOR_PASSED
+**Fire id**: f70a9990
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Duration ms**: 422
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:05:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6283cfb9
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-14T15:05:11Z
+**Event**: SENSOR_FAILED
+**Fire id**: 6283cfb9
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Detail path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/sensors/nfr-requirements/type-check-6283cfb9.md
+**Findings count**: 3
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:05:13Z
+**Event**: SENSOR_FIRED
+**Fire id**: 417209fd
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:05:13Z
+**Event**: SENSOR_PASSED
+**Fire id**: 417209fd
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Duration ms**: 419
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:05:14Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5cbe5fa2
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-14T15:05:15Z
+**Event**: SENSOR_FAILED
+**Fire id**: 5cbe5fa2
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Detail path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/sensors/nfr-requirements/type-check-5cbe5fa2.md
+**Findings count**: 4
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:05:17Z
+**Event**: SENSOR_FIRED
+**Fire id**: c40df9e0
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:05:17Z
+**Event**: SENSOR_PASSED
+**Fire id**: c40df9e0
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Duration ms**: 389
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:05:17Z
+**Event**: SENSOR_FIRED
+**Fire id**: 96ff2c1e
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:05:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: 96ff2c1e
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/cognitoAuth.test.ts
+**Duration ms**: 1671
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:05:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: 05d723b7
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/test/kafka-overlay/kafkaSettings.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:05:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: 05d723b7
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/test/kafka-overlay/kafkaSettings.test.ts
+**Duration ms**: 386
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:05:45Z
+**Event**: SENSOR_FIRED
+**Fire id**: 643b674b
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/test/kafka-overlay/kafkaSettings.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:05:46Z
+**Event**: SENSOR_PASSED
+**Fire id**: 643b674b
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/test/kafka-overlay/kafkaSettings.test.ts
+**Duration ms**: 1179
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:06:16Z
+**Event**: SENSOR_FIRED
+**Fire id**: 89d19c18
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/main.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:06:16Z
+**Event**: SENSOR_PASSED
+**Fire id**: 89d19c18
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/main.test.ts
+**Duration ms**: 396
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:06:17Z
+**Event**: SENSOR_FIRED
+**Fire id**: 0fbb91aa
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/main.test.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:06:18Z
+**Event**: SENSOR_PASSED
+**Fire id**: 0fbb91aa
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/test/main.test.ts
+**Duration ms**: 1404
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T15:18:54Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: 207fbfbb
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T15:22:06Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: 347c07aa
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T15:23:06Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: d6260bc6
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T15:42:16Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: bcfce7d2
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T15:43:08Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: 9e4c3aae
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T15:49:02Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: c90e9ab0
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:14Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6baadb10
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:14Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6baadb10
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 415
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:15Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8da31346
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:17Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8da31346
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1969
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:18Z
+**Event**: SENSOR_FIRED
+**Fire id**: fd17cdf9
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: fd17cdf9
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 403
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:19Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4b9309c2
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4b9309c2
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 2000
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:23Z
+**Event**: SENSOR_FIRED
+**Fire id**: 54d45e49
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:23Z
+**Event**: SENSOR_FIRED
+**Fire id**: 721eab75
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:23Z
+**Event**: SENSOR_PASSED
+**Fire id**: 54d45e49
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 428
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:23Z
+**Event**: SENSOR_FIRED
+**Fire id**: bde17e3c
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:24Z
+**Event**: SENSOR_PASSED
+**Fire id**: 721eab75
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 464
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:24Z
+**Event**: SENSOR_FIRED
+**Fire id**: a65fbc4b
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:26Z
+**Event**: SENSOR_PASSED
+**Fire id**: bde17e3c
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 2288
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:26Z
+**Event**: SENSOR_PASSED
+**Fire id**: a65fbc4b
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/main.ts
+**Duration ms**: 2310
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:27Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3918d9ba
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:28Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3918d9ba
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 432
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:28Z
+**Event**: SENSOR_FIRED
+**Fire id**: 542ed1db
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: 542ed1db
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1940
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:32Z
+**Event**: SENSOR_FIRED
+**Fire id**: c9c91522
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:32Z
+**Event**: SENSOR_PASSED
+**Fire id**: c9c91522
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 419
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:32Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7cc2f69a
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:34Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7cc2f69a
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1959
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:36Z
+**Event**: SENSOR_FIRED
+**Fire id**: 38425aa6
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:36Z
+**Event**: SENSOR_PASSED
+**Fire id**: 38425aa6
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 426
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:36Z
+**Event**: SENSOR_FIRED
+**Fire id**: 18dc3405
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:38Z
+**Event**: SENSOR_PASSED
+**Fire id**: 18dc3405
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1904
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:40Z
+**Event**: SENSOR_FIRED
+**Fire id**: 38f5a6ee
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:40Z
+**Event**: SENSOR_PASSED
+**Fire id**: 38f5a6ee
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 411
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:40Z
+**Event**: SENSOR_FIRED
+**Fire id**: b3e7b2d3
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:42Z
+**Event**: SENSOR_PASSED
+**Fire id**: b3e7b2d3
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1904
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: 043e9fbe
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: 043e9fbe
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 401
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: 672570d3
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:46Z
+**Event**: SENSOR_PASSED
+**Fire id**: 672570d3
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 2009
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:48Z
+**Event**: SENSOR_FIRED
+**Fire id**: 499f136a
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:49Z
+**Event**: SENSOR_PASSED
+**Fire id**: 499f136a
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 426
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:49Z
+**Event**: SENSOR_FIRED
+**Fire id**: 53324165
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: 53324165
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1940
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:52Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6bcde66c
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:53Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6bcde66c
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 392
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-14T15:50:53Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8af1974e
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-14T15:50:55Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8af1974e
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/fe/src/dom.ts
+**Duration ms**: 1927
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-14T16:00:31Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T16:02:49Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: 2a3e4abb
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-15T08:58:04Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: a2705350
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-15T08:59:53Z
+**Event**: SENSOR_FIRED
+**Fire id**: bb391c7b
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/networkSchematic.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-15T08:59:53Z
+**Event**: SENSOR_PASSED
+**Fire id**: bb391c7b
+**Sensor ID**: linter
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/networkSchematic.ts
+**Duration ms**: 406
+**Note**: tool-unavailable
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-15T08:59:53Z
+**Event**: SENSOR_FIRED
+**Fire id**: 27d7e037
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/networkSchematic.ts
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-15T08:59:55Z
+**Event**: SENSOR_PASSED
+**Fire id**: 27d7e037
+**Sensor ID**: type-check
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: apps/local-timetable/server/src/networkSchematic.ts
+**Duration ms**: 1779
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-15T16:41:40Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: bab286db
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-15T16:55:08Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: 5b8ef653
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-15T16:56:51Z
+**Event**: HUMAN_TURN
+**Session**: ac29b87d-065e-425b-96cd-a6a4b19133de
+**Origin**: person
+**Source**: typed
+**Message Id**: 85c3ae8a
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-15T17:25:54Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-15T17:26:03Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: b91434aa
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-15T17:37:22Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/performance-requirements.md
+**Context**: construction > u3-web-board > nfr-requirements > performance-requirements.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-15T17:37:32Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/security-requirements.md
+**Context**: construction > u3-web-board > nfr-requirements > security-requirements.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-15T17:37:39Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/tech-stack-decisions.md
+**Context**: construction > u3-web-board > nfr-requirements > tech-stack-decisions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-15T17:37:48Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/traceability.json
+**Context**: construction > u3-web-board > nfr-requirements > traceability.json
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-15T17:37:54Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/memory.md
+**Context**: construction > u3-web-board > nfr-requirements > memory.md
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-15T17:38:11Z
+**Event**: SENSOR_FIRED
+**Fire id**: c13d9967
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/performance-requirements.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-15T17:38:11Z
+**Event**: SENSOR_PASSED
+**Fire id**: c13d9967
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/performance-requirements.md
+**Duration ms**: 143
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-15T17:38:11Z
+**Event**: SENSOR_FIRED
+**Fire id**: f640a74f
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/security-requirements.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-15T17:38:11Z
+**Event**: SENSOR_PASSED
+**Fire id**: f640a74f
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/security-requirements.md
+**Duration ms**: 145
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-15T17:38:11Z
+**Event**: SENSOR_FIRED
+**Fire id**: 240a6f45
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/tech-stack-decisions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-15T17:38:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: 240a6f45
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/tech-stack-decisions.md
+**Duration ms**: 147
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-15T17:38:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9021626a
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-15T17:38:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9021626a
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/traceability.json
+**Duration ms**: 147
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-15T17:38:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: ce64d495
+**Sensor ID**: upstream-coverage
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/performance-requirements.md
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-15T17:38:12Z
+**Event**: SENSOR_FAILED
+**Fire id**: ce64d495
+**Sensor ID**: upstream-coverage
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/performance-requirements.md
+**Detail path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/sensors/nfr-requirements/upstream-coverage-ce64d495.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-15T17:38:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: d53e52b9
+**Sensor ID**: traceability
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-15T17:38:13Z
+**Event**: SENSOR_PASSED
+**Fire id**: d53e52b9
+**Sensor ID**: traceability
+**Stage slug**: nfr-requirements
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/traceability.json
+**Duration ms**: 151
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-15T17:38:18Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/performance-requirements.md
+**Context**: construction > u3-web-board > nfr-requirements > performance-requirements.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-15T17:38:18Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/security-requirements.md
+**Context**: construction > u3-web-board > nfr-requirements > security-requirements.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-15T17:38:19Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/tech-stack-decisions.md
+**Context**: construction > u3-web-board > nfr-requirements > tech-stack-decisions.md
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-15T17:38:36Z
+**Event**: REVIEW_REQUESTED
+**Stage**: nfr-requirements
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u3-web-board
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:97a97f31e1265efcc80278364d11a12a80b0f92a5292d686cb2e4c72c701d8f9
+**Request Id**: review:18370d8080a2783b963f3823fa26a5b0
+**Review File**: .aidlc-engine/reviews/nfr-requirements/units/u3-web-board/686cb36e20dfc0e3/1.18370d8080a2783b963f3823fa26a5b0.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-15T17:38:39Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/reviewer-dispatch.json
+**Context**: .aidlc-engine > reviewer-dispatch.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-15T17:38:46Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-15T17:38:49Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: 4c9ef430-a90b-4b31-8c0f-74964b34cbcd
+**Stage**: nfr-requirements
+**Unit**: u3-web-board
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-15T17:38:50Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: 4c9ef430-a90b-4b31-8c0f-74964b34cbcd
+**Stage**: nfr-requirements
+**Unit**: u3-web-board
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-15T17:38:50Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: 4c9ef430-a90b-4b31-8c0f-74964b34cbcd
+**Stage**: nfr-requirements
+**Unit**: u3-web-board
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-15T17:38:50Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: 4c9ef430-a90b-4b31-8c0f-74964b34cbcd
+**Stage**: nfr-requirements
+**Unit**: u3-web-board
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-15T17:39:27Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: 4c9ef430-a90b-4b31-8c0f-74964b34cbcd
+**Stage**: nfr-requirements
+**Unit**: u3-web-board
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-15T17:39:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: afb561ac
+**Sensor ID**: traceability
+**Stage slug**: nfr-requirements
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-15T17:39:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: afb561ac
+**Sensor ID**: traceability
+**Stage slug**: nfr-requirements
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/traceability.json
+**Duration ms**: 155
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-15T17:39:39Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2a232937
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/security-requirements.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-15T17:39:39Z
+**Event**: SENSOR_PASSED
+**Fire id**: 2a232937
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/security-requirements.md
+**Duration ms**: 144
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-15T17:39:39Z
+**Event**: SENSOR_FIRED
+**Fire id**: de5ce537
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/performance-requirements.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-15T17:39:39Z
+**Event**: SENSOR_PASSED
+**Fire id**: de5ce537
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/performance-requirements.md
+**Duration ms**: 150
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-15T17:39:39Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2d4f8b50
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/tech-stack-decisions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-15T17:39:40Z
+**Event**: SENSOR_PASSED
+**Fire id**: 2d4f8b50
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/tech-stack-decisions.md
+**Duration ms**: 146
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-15T17:39:40Z
+**Event**: SENSOR_FIRED
+**Fire id**: 446b00c7
+**Sensor ID**: upstream-coverage
+**Stage slug**: nfr-requirements
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/security-requirements.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-15T17:39:40Z
+**Event**: SENSOR_PASSED
+**Fire id**: 446b00c7
+**Sensor ID**: upstream-coverage
+**Stage slug**: nfr-requirements
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/security-requirements.md
+**Duration ms**: 144
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-15T17:40:03Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/reviews/nfr-requirements/units/u3-web-board/686cb36e20dfc0e3/1.18370d8080a2783b963f3823fa26a5b0.review.md
+**Context**: .aidlc-engine > reviews > nfr-requirements > units > u3-web-board > 686cb36e20dfc0e3 > 1.18370d8080a2783b963f3823fa26a5b0.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-15T17:40:06Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Review File Digest**: .aidlc-engine/reviews/units-generation/stage/36e683d3f87ebe14/1.ea700a96dabeeecd7e794128fbe5aeee.review.md=8eb65eff61783417ce5ae0b82f92a94aae0817362fa4d42416cde0754f46b443; .aidlc-engine/reviews/nfr-requirements/units/u3-web-board/686cb36e20dfc0e3/1.18370d8080a2783b963f3823fa26a5b0.review.md=7f23b10fe1f2b01b748cfbff5faf87c47ebc154abfce9acfff20ceebc62e9457
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-15T17:40:10Z
+**Event**: REVIEW_COMPLETED
+**Stage**: nfr-requirements
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u3-web-board
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:97a97f31e1265efcc80278364d11a12a80b0f92a5292d686cb2e4c72c701d8f9
+**Artifact Fingerprint**: sha256:97a97f31e1265efcc80278364d11a12a80b0f92a5292d686cb2e4c72c701d8f9
+**Request Id**: review:18370d8080a2783b963f3823fa26a5b0
+**Review Record**: .aidlc-engine/reviews/nfr-requirements/units/u3-web-board/686cb36e20dfc0e3/1.json
+**Review Record Digest**: sha256:e4d20b03ba7ddc2872cfbe98856b0355c42abf56e07b6e9b3f795931331be361
+
+---
+
+## Unit Started
+**Timestamp**: 2026-12-15T17:41:03Z
+**Event**: UNIT_STARTED
+**Stage**: nfr-requirements
+**Unit**: u3-web-board
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Unit Completed
+**Timestamp**: 2026-12-15T17:41:03Z
+**Event**: UNIT_COMPLETED
+**Stage**: nfr-requirements
+**Unit**: u3-web-board
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T13:52:51Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: a4aa87ed
+
+---
+
+## Unit Started
+**Timestamp**: 2026-12-19T13:56:49Z
+**Event**: UNIT_STARTED
+**Stage**: nfr-design
+**Unit**: u3-web-board
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-19T13:56:59Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/performance-design.md
+**Context**: construction > u3-web-board > nfr-design > performance-design.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-19T13:57:03Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/security-design.md
+**Context**: construction > u3-web-board > nfr-design > security-design.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-19T13:57:07Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/logical-components.md
+**Context**: construction > u3-web-board > nfr-design > logical-components.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T13:57:25Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/traceability.json
+**Context**: construction > u3-web-board > nfr-design > traceability.json
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T13:57:27Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/memory.md
+**Context**: construction > u3-web-board > nfr-design > memory.md
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-19T13:57:45Z
+**Event**: SENSOR_FIRED
+**Fire id**: ddbeef13
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/performance-design.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-19T13:57:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: ddbeef13
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/performance-design.md
+**Duration ms**: 147
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-19T13:57:45Z
+**Event**: SENSOR_FIRED
+**Fire id**: 492e0669
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/security-design.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-19T13:57:46Z
+**Event**: SENSOR_PASSED
+**Fire id**: 492e0669
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/security-design.md
+**Duration ms**: 168
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-19T13:57:46Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7d82eb13
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/logical-components.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-19T13:57:46Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7d82eb13
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/logical-components.md
+**Duration ms**: 145
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-19T13:57:46Z
+**Event**: SENSOR_FIRED
+**Fire id**: edd88714
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-19T13:57:46Z
+**Event**: SENSOR_PASSED
+**Fire id**: edd88714
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/traceability.json
+**Duration ms**: 151
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-19T13:57:46Z
+**Event**: SENSOR_FIRED
+**Fire id**: 397998d0
+**Sensor ID**: upstream-coverage
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/performance-design.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-19T13:57:47Z
+**Event**: SENSOR_PASSED
+**Fire id**: 397998d0
+**Sensor ID**: upstream-coverage
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/performance-design.md
+**Duration ms**: 160
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-19T13:57:47Z
+**Event**: SENSOR_FIRED
+**Fire id**: d25cff43
+**Sensor ID**: traceability
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-19T13:57:47Z
+**Event**: SENSOR_PASSED
+**Fire id**: d25cff43
+**Sensor ID**: traceability
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/traceability.json
+**Duration ms**: 149
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-19T13:57:47Z
+**Event**: REVIEW_REQUESTED
+**Stage**: nfr-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u3-web-board
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:0e667948a739104e8d76149dd5c016acba68fe5b6fb576c87f712eb7e1d7a80c
+**Request Id**: review:139a17a96515610983b16fe0e9aac42f
+**Review File**: .aidlc-engine/reviews/nfr-design/units/u3-web-board/686cb36e20dfc0e3/1.139a17a96515610983b16fe0e9aac42f.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-19T13:57:51Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/reviewer-dispatch.json
+**Context**: .aidlc-engine > reviewer-dispatch.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-19T13:57:53Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-19T13:57:56Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: e09a6f65-de5a-45d6-954d-2fca8d349388
+**Stage**: nfr-design
+**Unit**: u3-web-board
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-19T13:57:56Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: e09a6f65-de5a-45d6-954d-2fca8d349388
+**Stage**: nfr-design
+**Unit**: u3-web-board
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-19T13:57:57Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: e09a6f65-de5a-45d6-954d-2fca8d349388
+**Stage**: nfr-design
+**Unit**: u3-web-board
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-19T13:57:57Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: e09a6f65-de5a-45d6-954d-2fca8d349388
+**Stage**: nfr-design
+**Unit**: u3-web-board
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-19T13:58:07Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: e09a6f65-de5a-45d6-954d-2fca8d349388
+**Stage**: nfr-design
+**Unit**: u3-web-board
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-19T13:59:48Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: e09a6f65-de5a-45d6-954d-2fca8d349388
+**Stage**: nfr-design
+**Unit**: u3-web-board
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-19T13:59:49Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: e09a6f65-de5a-45d6-954d-2fca8d349388
+**Stage**: nfr-design
+**Unit**: u3-web-board
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-19T13:59:59Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Read
+**Target**: <project-dir>/.cursor/aidlc-common/stages/construction/nfr-requirements.md
+**Session**: e09a6f65-de5a-45d6-954d-2fca8d349388
+**Stage**: nfr-design
+**Unit**: u3-web-board
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-19T14:01:27Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-19T14:01:34Z
+**Event**: SENSOR_FIRED
+**Fire id**: bb1cac29
+**Sensor ID**: traceability
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/traceability.json
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-19T14:01:34Z
+**Event**: SENSOR_FIRED
+**Fire id**: fb53e92a
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/security-design.md
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-19T14:01:34Z
+**Event**: SENSOR_FIRED
+**Fire id**: 291ba095
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/performance-design.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-19T14:01:34Z
+**Event**: SENSOR_PASSED
+**Fire id**: fb53e92a
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/security-design.md
+**Duration ms**: 152
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-19T14:01:34Z
+**Event**: SENSOR_PASSED
+**Fire id**: bb1cac29
+**Sensor ID**: traceability
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/traceability.json
+**Duration ms**: 162
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-19T14:01:34Z
+**Event**: SENSOR_PASSED
+**Fire id**: 291ba095
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/performance-design.md
+**Duration ms**: 159
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-19T14:01:34Z
+**Event**: SENSOR_FIRED
+**Fire id**: 480fab0a
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/logical-components.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-19T14:01:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: 480fab0a
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/logical-components.md
+**Duration ms**: 244
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-19T14:01:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: d2aa9a64
+**Sensor ID**: upstream-coverage
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/security-design.md
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-19T14:01:35Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: e09a6f65-de5a-45d6-954d-2fca8d349388
+**Stage**: nfr-design
+**Unit**: u3-web-board
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-19T14:01:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: d2aa9a64
+**Sensor ID**: upstream-coverage
+**Stage slug**: nfr-design
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/security-design.md
+**Duration ms**: 235
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-19T14:02:11Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: e09a6f65-de5a-45d6-954d-2fca8d349388
+**Stage**: nfr-design
+**Unit**: u3-web-board
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-19T14:02:11Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: e09a6f65-de5a-45d6-954d-2fca8d349388
+**Stage**: nfr-design
+**Unit**: u3-web-board
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-19T14:02:11Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: e09a6f65-de5a-45d6-954d-2fca8d349388
+**Stage**: nfr-design
+**Unit**: u3-web-board
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-19T14:02:11Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: e09a6f65-de5a-45d6-954d-2fca8d349388
+**Stage**: nfr-design
+**Unit**: u3-web-board
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:03:27Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 97a9e803
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-19T14:04:11Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/reviews/nfr-design/units/u3-web-board/686cb36e20dfc0e3/1.139a17a96515610983b16fe0e9aac42f.review.md
+**Context**: .aidlc-engine > reviews > nfr-design > units > u3-web-board > 686cb36e20dfc0e3 > 1.139a17a96515610983b16fe0e9aac42f.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-19T14:04:15Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Review File Digest**: .aidlc-engine/reviews/units-generation/stage/36e683d3f87ebe14/1.ea700a96dabeeecd7e794128fbe5aeee.review.md=8eb65eff61783417ce5ae0b82f92a94aae0817362fa4d42416cde0754f46b443; .aidlc-engine/reviews/nfr-design/units/u3-web-board/686cb36e20dfc0e3/1.139a17a96515610983b16fe0e9aac42f.review.md=3a837f56ce52fdabc82f1ad299bde27f76d81ba11f8a755feebec2a34c36e729
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-19T14:04:18Z
+**Event**: REVIEW_COMPLETED
+**Stage**: nfr-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u3-web-board
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:0e667948a739104e8d76149dd5c016acba68fe5b6fb576c87f712eb7e1d7a80c
+**Artifact Fingerprint**: sha256:0e667948a739104e8d76149dd5c016acba68fe5b6fb576c87f712eb7e1d7a80c
+**Request Id**: review:139a17a96515610983b16fe0e9aac42f
+**Review Record**: .aidlc-engine/reviews/nfr-design/units/u3-web-board/686cb36e20dfc0e3/1.json
+**Review Record Digest**: sha256:f4e734844b17e1eb57c795a26866512165496e478d17e5dba439e93882d1e4b3
+
+---
+
+## Unit Completed
+**Timestamp**: 2026-12-19T14:04:44Z
+**Event**: UNIT_COMPLETED
+**Stage**: nfr-design
+**Unit**: u3-web-board
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Error Logged
+**Timestamp**: 2026-12-19T14:12:36Z
+**Event**: ERROR_LOGGED
+**Tool**: aidlc-state
+**Command**: aidlc-state engine state unit complete --stage nfr-design --unit u3-web-board
+**Error**: Refusing to complete unit "u3-web-board" for "nfr-design": it is already completed. Nothing more to do for it; run `aidlc engine orchestrate next` for the next step.
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:13:27Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: d1030530
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-19T14:14:08Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:14:14Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 63366508
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:14:42Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: b6198747
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:15:08Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 2741f745
+
+---
+
+## Unit Started
+**Timestamp**: 2026-12-19T14:15:43Z
+**Event**: UNIT_STARTED
+**Stage**: infrastructure-design
+**Unit**: u3-web-board
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:15:44Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 4f56b315
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:16:12Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: d258ba0d
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T14:16:23Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/infrastructure-design/memory.md
+**Context**: construction > u3-web-board > infrastructure-design > memory.md
+
+---
+
+## Unit Skipped
+**Timestamp**: 2026-12-19T14:16:27Z
+**Event**: UNIT_SKIPPED
+**Stage**: infrastructure-design
+**Unit**: u3-web-board
+**Reason**: U3 changes board projection in the existing screen container; no new process, container, volume, secret, env var or cloud resource. The screen container, compose stack and AWS edge are already defined. The approved unit plan skips infrastructure-design for every Unit because nothing new is deployed.
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:16:40Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: e635f924
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:17:43Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 8543cd84
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-19T14:17:55Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 12f4e7e1-2656-40b6-85e1-6ec4905518bb
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:18:03Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: c9e0ff06
+
+---
+
+## Unit Started
+**Timestamp**: 2026-12-19T14:18:24Z
+**Event**: UNIT_STARTED
+**Stage**: code-generation
+**Unit**: u3-web-board
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:18:34Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 55a7bdf4
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-19T14:18:44Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:19:02Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: e748b190
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:19:29Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 6f1cf427
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:19:57Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: b8538433
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:20:25Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: b378a161
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:20:51Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 5828944b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:23:53Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 5584f830
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T14:27:45Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/memory.md
+**Context**: construction > u3-web-board > code-generation > memory.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-19T14:27:53Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-plan.md
+**Context**: construction > u3-web-board > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-19T14:27:58Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/unit-test-instructions.md
+**Context**: construction > u3-web-board > code-generation > unit-test-instructions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T14:28:02Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/memory.md
+**Context**: construction > u3-web-board > code-generation > memory.md
+
+---
+
+## Question Asked
+**Timestamp**: 2026-12-19T14:28:20Z
+**Event**: QUESTION_ASKED
+**Question Id**: e81dc2ff
+**Question Type**: plan-approval
+**Question Chat**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Question Shows**: sha256:92b79d44cc54a72890e44c0ec7b5c007f223aef7ed4274d251ee0ee1375432fc
+**Stage**: code-generation
+**Unit**: u3-web-board
+**Ask Id**: 38dbeccee79dfc56573c4bc926229ded
+**Options**: ["Approve Plan","Request Changes","I'll edit the files"]
+**Question Text SHA-256**: b8a3ebc2bfb5f00107b1ff33d08a55d61cd5a62deabf9464d64f62062da6d5ed
+**Questions File**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:29:04Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 5a8fa04c
+**Open Questions**: e81dc2ff
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-questions.md","entries":{"Plan Approval":"8710e904344c58a9"}}
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-19T14:29:46Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:31:46Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 9a855cd6
+**Open Questions**: e81dc2ff
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-questions.md","entries":{"Plan Approval":"8710e904344c58a9"}}
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:34:41Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: 0ec6976d
+**Open Questions**: e81dc2ff
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-questions.md","entries":{"Plan Approval":"8710e904344c58a9"}}
+
+---
+
+## Plan Approval Recorded
+**Timestamp**: 2026-12-19T14:35:13Z
+**Event**: PLAN_APPROVAL_RECORDED
+**Stage**: code-generation
+**Details**: Approve Plan
+**Checkpoint**: plan-approval
+**Plan Target**: unit:u3-web-board
+**Intent**: 01a26aeb-0ab9-7445-9346-89999cffed36
+**Directive Epoch**: sha256:075f4d170bcc11d43903aa9cc3b3abf377d67499a6b0290224f88b59f1b2ba66
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+**Approval Fingerprint**: sha256:v3:d82ca4247daba0e1b1619b41cfb90015731acc0dd9dd11a5fa2f61ad0880f505
+**Questions File**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-questions.md
+**Questions SHA-256**: e2461f951307a654da6bd48ecb23ee772a86b8ec4f4baf22b4dca815945117b6
+**Prompt SHA-256**: df9a48348cd8b09526aeb2b971aee43762290b9ae418c1acb8e14eb1b52290ec
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Asked By**: engine
+**Person Reply**: @server/poc/timetable/RSPS5046 P-04-02 Timetable Information Data Feed Interface Specification.pdf ther eare many update codes and initial states that may not be covererd how to cater fr them?\nmy question is can we describe the spec formally and validate rather than flood qwith tests?\nApprove Plan
+**Message Id**: 0ec6976d
+**Unit**: u3-web-board
+**Git Name**: William
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:36:46Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: d4a78ca3
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-questions.md","entries":{"Plan Approval":"8710e904344c58a9"}}
+
+---
+
+## Plan Approval Blocked
+**Timestamp**: 2026-12-19T14:37:48Z
+**Event**: PLAN_APPROVAL_BLOCKED
+**Guard**: plan-approval-guard
+**Reason**: plan-approval
+**Tool**: Task
+**Target**: aidlc-developer-agent
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Stage**: code-generation
+**Unit**: (missing marker)
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-19T14:38:18Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:46:14Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 956964eb
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-questions.md","entries":{"Plan Approval":"8710e904344c58a9"}}
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T14:47:57Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-plan.md
+**Context**: construction > u3-web-board > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T14:48:15Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-plan.md
+**Context**: construction > u3-web-board > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T14:48:56Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-plan.md
+**Context**: construction > u3-web-board > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T14:49:16Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-plan.md
+**Context**: construction > u3-web-board > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T14:49:43Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-plan.md
+**Context**: construction > u3-web-board > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T14:50:01Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-plan.md
+**Context**: construction > u3-web-board > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T14:50:27Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-plan.md
+**Context**: construction > u3-web-board > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T14:50:44Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-plan.md
+**Context**: construction > u3-web-board > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T14:51:44Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-plan.md
+**Context**: construction > u3-web-board > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T14:52:04Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-plan.md
+**Context**: construction > u3-web-board > code-generation > code-generation-plan.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:52:32Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: fc9394ac
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-questions.md","entries":{"Plan Approval":"8710e904344c58a9"}}
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T14:52:43Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-plan.md
+**Context**: construction > u3-web-board > code-generation > code-generation-plan.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:52:53Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 68ea239a
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-questions.md","entries":{"Plan Approval":"8710e904344c58a9"}}
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-19T14:53:02Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-developer-agent
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:53:27Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 47331642
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-questions.md","entries":{"Plan Approval":"8710e904344c58a9"}}
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:53:52Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 57ec91ee
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-questions.md","entries":{"Plan Approval":"8710e904344c58a9"}}
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-19T14:54:15Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/source-manifest.json
+**Context**: construction > u3-web-board > code-generation > source-manifest.json
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:54:19Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 957bea3b
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-questions.md","entries":{"Plan Approval":"8710e904344c58a9"}}
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T14:54:21Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/memory.md
+**Context**: construction > u3-web-board > code-generation > memory.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-19T14:54:31Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-summary.md
+**Context**: construction > u3-web-board > code-generation > code-summary.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T14:54:35Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-plan.md
+**Context**: construction > u3-web-board > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-19T14:54:35Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/traceability.json
+**Context**: construction > u3-web-board > code-generation > traceability.json
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:54:46Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 6cfada44
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-questions.md","entries":{"Plan Approval":"8710e904344c58a9"}}
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-19T14:54:58Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9e232baa
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-plan.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-19T14:54:58Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9e232baa
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-plan.md
+**Duration ms**: 149
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-19T14:54:58Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7f6dc70f
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/unit-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-19T14:54:58Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7f6dc70f
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/unit-test-instructions.md
+**Duration ms**: 156
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-19T14:54:59Z
+**Event**: SENSOR_FIRED
+**Fire id**: 17dbe348
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-19T14:54:59Z
+**Event**: SENSOR_PASSED
+**Fire id**: 17dbe348
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-summary.md
+**Duration ms**: 156
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-19T14:54:59Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7b2311fe
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-19T14:54:59Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7b2311fe
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/traceability.json
+**Duration ms**: 164
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-19T14:54:59Z
+**Event**: SENSOR_FIRED
+**Fire id**: 51cb01f6
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-19T14:54:59Z
+**Event**: SENSOR_PASSED
+**Fire id**: 51cb01f6
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Unit**: u3-web-board
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/traceability.json
+**Duration ms**: 167
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-12-19T14:55:15Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u2-server-board
+**Checkpoint**: review-receipt
+**Changed**: apps/local-timetable/server/package.json, apps/local-timetable/server/src/board/boardPipeline.ts, apps/local-timetable/server/src/board/knownStations.ts, apps/local-timetable/server/src/board/serviceDay.ts, apps/local-timetable/server/src/board/validators.ts, apps/local-timetable/server/src/cif.ts, apps/local-timetable/server/src/httpServer.ts, apps/local-timetable/server/src/overlayWriter.ts, apps/local-timetable/server/test/board/runDateColumns.test.ts
+**Recorded**: sha256:8d268c2c426fbd7bbf1eb46d82c640c115176b8c34c44d35fa6248ac3672d448
+**Current**: sha256:ee1b0e37c8ea3a97905c5503d348c65ad74c25f10a38e8719f0a69702cd85cfe
+**Details**: apps/local-timetable/server/package.json, apps/local-timetable/server/src/board/boardPipeline.ts, apps/local-timetable/server/src/board/knownStations.ts, apps/local-timetable/server/src/board/serviceDay.ts, apps/local-timetable/server/src/board/validators.ts, apps/local-timetable/server/src/cif.ts, apps/local-timetable/server/src/httpServer.ts, apps/local-timetable/server/src/overlayWriter.ts, apps/local-timetable/server/test/board/runDateColumns.test.ts changed after the server board Unit was reviewed; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-12-19T14:55:15Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u1-foundations
+**Checkpoint**: review-receipt
+**Changed**: apps/local-timetable/fe/package.json
+**Recorded**: sha256:e8f49870e2d106588e6ee8f53d6e691ae72fb418d9e69065b59b020d8b0bcded
+**Current**: sha256:4cf43fa3fb0e6495cb97e51cce56936901b38f5d6a8b1a1d29ad2a02509da886
+**Details**: apps/local-timetable/fe/package.json changed after the foundations Unit was reviewed; carrying on.
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-19T14:55:30Z
+**Event**: REVIEW_REQUESTED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u3-web-board
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:8ca9241e3a5c38a0a74bd0075fb66c3072e0a04e82f6163838e094b47a1579c0
+**Request Id**: review:94189258138c0676174260d31aad0dd1
+**Source Fingerprint**: 2941d9f19167b521c6692c57117528c3170f7b69473549880ecda3e9998df3e9
+**Unit Source Fingerprint**: sha256:625b7b0576160436bb65f114f3db6e3da3349c6def55cf4267e16fb92d2b334f
+**Review File**: .aidlc-engine/reviews/code-generation/units/u3-web-board/686cb36e20dfc0e3/1.94189258138c0676174260d31aad0dd1.review.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:55:30Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 8458316c
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-questions.md","entries":{"Plan Approval":"8710e904344c58a9"}}
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-19T14:55:45Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:56:11Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: ccf4efee
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-questions.md","entries":{"Plan Approval":"8710e904344c58a9"}}
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:56:48Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: c51aabdf
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-questions.md","entries":{"Plan Approval":"8710e904344c58a9"}}
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T14:57:22Z
+**Event**: HUMAN_TURN
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+**Origin**: person
+**Source**: typed
+**Message Id**: 9c42ade5
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-questions.md","entries":{"Plan Approval":"8710e904344c58a9"}}
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-19T15:00:56Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/reviews/code-generation/units/u3-web-board/686cb36e20dfc0e3/1.94189258138c0676174260d31aad0dd1.review.md
+**Context**: .aidlc-engine > reviews > code-generation > units > u3-web-board > 686cb36e20dfc0e3 > 1.94189258138c0676174260d31aad0dd1.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-19T15:01:03Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Review File Digest**: .aidlc-engine/reviews/units-generation/stage/36e683d3f87ebe14/1.ea700a96dabeeecd7e794128fbe5aeee.review.md=8eb65eff61783417ce5ae0b82f92a94aae0817362fa4d42416cde0754f46b443; .aidlc-engine/reviews/code-generation/units/u3-web-board/686cb36e20dfc0e3/1.94189258138c0676174260d31aad0dd1.review.md=7731bf468d8043156c155f2807d7eb42d5373792e20b1593cb2a488524687427
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-19T15:01:23Z
+**Event**: REVIEW_COMPLETED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u3-web-board
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:8ca9241e3a5c38a0a74bd0075fb66c3072e0a04e82f6163838e094b47a1579c0
+**Artifact Fingerprint**: sha256:8ca9241e3a5c38a0a74bd0075fb66c3072e0a04e82f6163838e094b47a1579c0
+**Request Id**: review:94189258138c0676174260d31aad0dd1
+**Request Source Fingerprint**: 2941d9f19167b521c6692c57117528c3170f7b69473549880ecda3e9998df3e9
+**Source Fingerprint**: 2941d9f19167b521c6692c57117528c3170f7b69473549880ecda3e9998df3e9
+**Source Listing**: sha256:ddb2c773cf7159b477b84286bbcc786855903f5271ff1c334b1de7afeb59a9fa
+**Unit Source Fingerprint**: sha256:625b7b0576160436bb65f114f3db6e3da3349c6def55cf4267e16fb92d2b334f
+**Review Record**: .aidlc-engine/reviews/code-generation/units/u3-web-board/686cb36e20dfc0e3/1.json
+**Review Record Digest**: sha256:f48799dc1ff75379cabf437b2ba3359dade39897d0eef6f4de313f8bc4ab9f3a
+**Testing Contract**: sha256:4d5a5b2d249af2dd838dcc7ead80c514ef95ef975e86d1d7474c49d7b04e828c
+
+---
+
+## Unit Completed
+**Timestamp**: 2026-12-19T15:03:17Z
+**Event**: UNIT_COMPLETED
+**Stage**: code-generation
+**Unit**: u3-web-board
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-19T15:04:53Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Checkpoint Verification Recorded
+**Timestamp**: 2026-12-19T15:06:24Z
+**Event**: CHECKPOINT_VERIFICATION_RECORDED
+**Unit**: u3-web-board
+**Kind**: unit
+**Stage**: code-generation
+**Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Verification Id**: 42d0bec6-76d2-44bf-ba47-e1fee7b8e2a2
+**Fingerprint**: sha256:631303951d6937ef839efe83dd77137c6c625da0c18d457d26c6c709610450a1
+**Command SHA-256**: 7441961a3e37b1ad33eed5db126d7ccb287b34d87f4b53ce3c669f75e24e3d24
+**Exit Code**: 0
+**Verified**: true
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-19T15:08:40Z
+**Event**: GATE_APPROVED
+**Unit**: u3-web-board
+**Stage**: code-generation
+**Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Gate Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Gate Scope**: unit-end
+**Checkpoint**: construction-unit
+**Fingerprint**: sha256:631303951d6937ef839efe83dd77137c6c625da0c18d457d26c6c709610450a1
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+**Run floors**: {"functional-design":"WORKFLOW_STARTED:2026-12-12T15:42:07Z#1","nfr-requirements":"WORKFLOW_STARTED:2026-12-12T15:42:07Z#1","nfr-design":"WORKFLOW_STARTED:2026-12-12T15:42:07Z#1","infrastructure-design":"WORKFLOW_STARTED:2026-12-12T15:42:07Z#1","code-generation":"WORKFLOW_STARTED:2026-12-12T15:42:07Z#1"}
+**Verification Command SHA-256**: 7441961a3e37b1ad33eed5db126d7ccb287b34d87f4b53ce3c669f75e24e3d24
+**Verification Id**: 42d0bec6-76d2-44bf-ba47-e1fee7b8e2a2
+**Approved Evidence**: {"nfr-requirements":["sha256:97a97f31e1265efcc80278364d11a12a80b0f92a5292d686cb2e4c72c701d8f9",null],"nfr-design":["sha256:0e667948a739104e8d76149dd5c016acba68fe5b6fb576c87f712eb7e1d7a80c",null],"code-generation":["sha256:8ca9241e3a5c38a0a74bd0075fb66c3072e0a04e82f6163838e094b47a1579c0","sha256:625b7b0576160436bb65f114f3db6e3da3349c6def55cf4267e16fb92d2b334f",{"\u0000apps/local-timetable/fe/src/stationBoard.ts":"100644 8332115b111715eab969ab37bbbeec83d3a9cc5c62e1e078eb34965338135c2e","\u0000apps/local-timetable/fe/src/types.ts":"100644 a6ce9e91ecec91920df7b8cfd72fd4622557c4a14f2b9227597c089008e4def5","\u0000apps/local-timetable/fe/test/apiClient.test.ts":"100644 fd2989e924003bb0f23afca19460d4b6ac9f1e60bf0affebda01004fb7bda320","\u0000apps/local-timetable/fe/test/boardCompatibility.test.ts":"100644 e8d0edef2cc375ec4ce854f44b04918940c286a5a0a07e5e7f38c76e0d25f49c","\u0000apps/local-timetable/fe/test/controller.test.ts":"100644 7741688ab4200656d4c91c3c1f2bc22bb1e9078b55c1623901677d1d9b9827ce","\u0000apps/local-timetable/fe/test/dom.test.ts":"100644 3247f4ad993e2a6ee614e3550e6b6c861ca0548f71daa7654ded23073208d5cb","\u0000apps/local-timetable/fe/test/stationBoard.test.ts":"100644 ddd1ee5e0098e8c48e31fe0ec4d86c1712856cc21eab1b40c58da3568cc4c21b","\u0000apps/local-timetable/fe/test/stopTimeCopy.test.ts":"100644 3d567e4715e6d76640bf02de682b45d7257231c4fb75ec134b8c3190c4e19be6","\u0000apps/local-timetable/fe/test/webBoardFixture.test.ts":"100644 7dd77b2d5aa8ccbc6828460dd418a59c93892629cff842f9101837e543a9aabb"}]}
+**Autonomous**: true
+**Review Finding Dispositions**: {"version":1,"dispositions":[{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-plan.md","id":"R-01","fingerprint":"sha256:cc96103b9583e6ea0068f105f46864df34a08cc8ec9709ded74b9242e8a39785","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u3-web-board/686cb36e20dfc0e3/1.json","digest":"sha256:f48799dc1ff75379cabf437b2ba3359dade39897d0eef6f4de313f8bc4ab9f3a"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/code-generation/code-generation-plan.md","id":"R-02","fingerprint":"sha256:4b57316774bd8a354a31cfa0170075e9d693b7549eba4e7fc737f20593de96d6","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u3-web-board/686cb36e20dfc0e3/1.json","digest":"sha256:f48799dc1ff75379cabf437b2ba3359dade39897d0eef6f4de313f8bc4ab9f3a"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/security-design.md","id":"R-01","fingerprint":"sha256:164c07296e2e59ab9a535ed6268baf1f01a3324b7c7f3e0a19d9e8dedb71f8cf","status":"Approved autonomously","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u3-web-board/686cb36e20dfc0e3/1.json","digest":"sha256:f4e734844b17e1eb57c795a26866512165496e478d17e5dba439e93882d1e4b3"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/security-design.md","id":"R-02","fingerprint":"sha256:dff526c8ac2dcbd32b35f7bb02f83c45638712661e0a866530fa782b1246fa2f","status":"Approved autonomously","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u3-web-board/686cb36e20dfc0e3/1.json","digest":"sha256:f4e734844b17e1eb57c795a26866512165496e478d17e5dba439e93882d1e4b3"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/security-design.md","id":"R-03","fingerprint":"sha256:feb7c4efb68e9e422d79a22bdce1b9784c9f93241369d7066bfd8b0dbbab54d6","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u3-web-board/686cb36e20dfc0e3/1.json","digest":"sha256:f4e734844b17e1eb57c795a26866512165496e478d17e5dba439e93882d1e4b3"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/security-design.md","id":"R-04","fingerprint":"sha256:1628cbafba7014d9e05926b8a6a43959970747b1cfcd37fb1f54bba586b1bc00","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u3-web-board/686cb36e20dfc0e3/1.json","digest":"sha256:f4e734844b17e1eb57c795a26866512165496e478d17e5dba439e93882d1e4b3"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/security-design.md","id":"R-05","fingerprint":"sha256:51455f1d8bfdafed92721146c22486788421709ca150050e34efad6e79830ca5","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u3-web-board/686cb36e20dfc0e3/1.json","digest":"sha256:f4e734844b17e1eb57c795a26866512165496e478d17e5dba439e93882d1e4b3"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/security-design.md","id":"R-06","fingerprint":"sha256:2a66d4c0dd5116e0aa1cf26a2093d559f7b93bde046eef02ca6098cb148c3fa5","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u3-web-board/686cb36e20dfc0e3/1.json","digest":"sha256:f4e734844b17e1eb57c795a26866512165496e478d17e5dba439e93882d1e4b3"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-design/security-design.md","id":"R-07","fingerprint":"sha256:d514202ecbfb8d8688d11911ba4a3e7523061be883fda414e927b69d2c271169","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u3-web-board/686cb36e20dfc0e3/1.json","digest":"sha256:f4e734844b17e1eb57c795a26866512165496e478d17e5dba439e93882d1e4b3"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/security-requirements.md","id":"R-01","fingerprint":"sha256:1cacf6ff4404a9d297580a565e1e3fa586a2b7a666e04600494292a2e58caf8f","status":"Approved autonomously","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u3-web-board/686cb36e20dfc0e3/1.json","digest":"sha256:e4d20b03ba7ddc2872cfbe98856b0355c42abf56e07b6e9b3f795931331be361"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u3-web-board/nfr-requirements/security-requirements.md","id":"R-02","fingerprint":"sha256:34eb884ec996e6983d445112ac3621111ae6b35cc49dceb464e972d1be54fab2","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u3-web-board/686cb36e20dfc0e3/1.json","digest":"sha256:e4d20b03ba7ddc2872cfbe98856b0355c42abf56e07b6e9b3f795931331be361"}}]}
+
+---
+
+## Session End
+**Timestamp**: 2026-12-19T15:08:55Z
+**Event**: SESSION_ENDED
+**Reason**: user_close
+**Session**: 2d074f89-8f45-47a9-92df-60e18ae21f70
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T15:12:13Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: 7c9012d8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T15:15:17Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: b59442c0
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-19T15:18:05Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: The web board pull request is still uncommitted. Open it, load against the November MCA, or hold here?
+**Options**: Open the pull request,Load against the November MCA,Hold here
+**Question Id**: 943e37c2
+**Question Type**: stage-question
+**Question Chat**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Question Shows**: sha256:7a03a844f9663b28b38e84c99f285f9912588ff8e145109ef10e3f8f4257bb29
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T15:18:15Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: 65362173
+**Open Questions**: 943e37c2
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-19T15:24:52Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: 08a9c4fc
+**Open Questions**: 943e37c2
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-19T15:24:57Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Open the pull request
+
+---

@@ -840,6 +840,67 @@ describe("route detail page", () => {
     assert.match(text(arrivals, "station-board"), /Euston|London Euston/);
   });
 
+  it("paints a cancelled board row as text children and does not treat it as a service fetch", () => {
+    const vm = createInitialViewModel();
+    vm.phase = "loaded";
+    vm.loadSucceeded = true;
+    vm.page = "route";
+    vm.diagramHeld = heldDiagram([["EUS", "WFJ", "MKC", "NMP", "BHM"]]);
+    vm.routeTrack = {
+      kind: "station",
+      crs: "MKC",
+      lastWindowKey: "at:MKC",
+    };
+    vm.networkHeld = {
+      calendarDate: "261106",
+      generation: "g1",
+      revision: 0,
+      full: true,
+      removed: [],
+      trains: [],
+    };
+    vm.boardMode = "departures";
+    vm.boardCrs = "MKC";
+    vm.boardHeld = {
+      calendarDate: "261106",
+      crs: "MKC",
+      trains: [
+        {
+          serviceGuid: null,
+          trainUid: "U-CX",
+          originCrs: "EUS",
+          destCrs: "BHM",
+          statusLabel: "cancelled",
+          problem: true,
+          delayMinutes: null,
+          reachedCrs: null,
+          nextCrs: null,
+          boardTime: "1330",
+          board: {
+            publicArr: "1328",
+            publicDep: "1330",
+            forecastArr: null,
+            forecastDep: null,
+            arr: "1328",
+            dep: "1330",
+            platform: "5",
+            platformSuppressed: false,
+            trainLength: null,
+          },
+          eventTags: [],
+          cancellationLabel: "cancelled",
+        },
+      ],
+    };
+    const root = render(vm);
+    const board = root.querySelector('[data-testid="station-board"]');
+    assert.ok(board);
+    assert.match(text(root, "station-board"), /13:30/);
+    assert.match(text(root, "station-board"), /Cancelled/);
+    assert.equal(board?.querySelectorAll("tr").length ?? 0, 2);
+    assert.equal(board?.innerHTML.includes("<script"), false);
+  });
+
   it("draws a side-branch spur for station-tap merged journeys", () => {
     const vm = createInitialViewModel();
     vm.phase = "loaded";

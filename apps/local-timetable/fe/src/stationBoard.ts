@@ -96,6 +96,7 @@ function toRow(train: BoardTrain, mode: BoardMode): StationBoardRow | null {
       : train.originCrs.trim().toUpperCase();
   if (!placeCrs) return null;
   return {
+    // A cancelled row may arrive with a null serviceGuid; that is paint-only.
     serviceGuid: train.serviceGuid?.trim() ? train.serviceGuid.trim() : null,
     placeCrs,
     scheduledTimeLabel,
@@ -112,6 +113,14 @@ function toRow(train: BoardTrain, mode: BoardMode): StationBoardRow | null {
 }
 
 /**
+ * Keep a row while its scheduled sort time is upcoming.
+ * Cancelled and deactivated rows follow that same rule, including when serviceGuid is null.
+ */
+function keepProjectedRow(row: StationBoardRow, nowHhmm: string): boolean {
+  return isUpcomingHhmm(row.sortHhmm, nowHhmm);
+}
+
+/**
  * Project GET /board into compact LED rows for departures or arrivals.
  * Arrivals reuse the same payload (arr times + origin); no server mode param.
  */
@@ -125,7 +134,7 @@ export function projectStationBoard(
   return answer.trains
     .map((train) => toRow(train, mode))
     .filter((row): row is StationBoardRow => row != null)
-    .filter((row) => isUpcomingHhmm(row.sortHhmm, nowHhmm))
+    .filter((row) => keepProjectedRow(row, nowHhmm))
     .sort((a, b) => {
       const am = minutes(a.sortHhmm) ?? 0;
       const bm = minutes(b.sortHhmm) ?? 0;

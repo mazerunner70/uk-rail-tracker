@@ -1,0 +1,152 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-web-board",
+  "upstream_ids": [
+    "AC5.4.3",
+    "AC1.2.1",
+    "AC1.2.2",
+    "AC1.2.3",
+    "AC1.2.4",
+    "AC1.2.5",
+    "AC1.2.6",
+    "AC1.2.7",
+    "AC1.2.8",
+    "AC1.2.9",
+    "AC5.4.1",
+    "AC5.4.2",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR4.1",
+    "NFR10.1",
+    "NFR4.2",
+    "NFR7.1",
+    "NFR7.2",
+    "NFR7.3",
+    "NFR7.4",
+    "NFR7.5",
+    "NFR7.6",
+    "NFR4.3"
+  ],
+  "coverage": [
+    {
+      "id": "AC5.4.3",
+      "status": "OK",
+      "target": "apps/local-timetable/fe/test/boardCompatibility.test.ts"
+    },
+    {
+      "id": "AC1.2.1",
+      "status": "N/A",
+      "target": "u4-android-board-foundation"
+    },
+    {
+      "id": "AC1.2.2",
+      "status": "N/A",
+      "target": "u4-android-board-foundation"
+    },
+    {
+      "id": "AC1.2.3",
+      "status": "N/A",
+      "target": "u4-android-board-foundation"
+    },
+    {
+      "id": "AC1.2.4",
+      "status": "N/A",
+      "target": "u4-android-board-foundation"
+    },
+    {
+      "id": "AC1.2.5",
+      "status": "N/A",
+      "target": "u5-board-first-page"
+    },
+    {
+      "id": "AC1.2.6",
+      "status": "N/A",
+      "target": "u5-board-first-page"
+    },
+    {
+      "id": "AC1.2.7",
+      "status": "OK",
+      "target": "apps/local-timetable/fe/src/stationBoard.ts"
+    },
+    {
+      "id": "AC1.2.8",
+      "status": "N/A",
+      "target": "u5-board-first-page"
+    },
+    {
+      "id": "AC1.2.9",
+      "status": "N/A",
+      "target": "u4-android-board-foundation"
+    },
+    {
+      "id": "AC5.4.1",
+      "status": "OK",
+      "target": "apps/local-timetable/fe/src/stationBoard.ts"
+    },
+    {
+      "id": "AC5.4.2",
+      "status": "OK",
+      "target": "apps/local-timetable/fe/test/webBoardFixture.test.ts"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "apps/local-timetable/fe/src/stationBoard.ts"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "apps/local-timetable/fe/test/controller.test.ts"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "apps/local-timetable/fe/test/apiClient.test.ts"
+    },
+    {
+      "id": "NFR10.1",
+      "status": "OK",
+      "target": "apps/local-timetable/fe/src/stationBoard.ts"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "apps/local-timetable/fe/test/boardCompatibility.test.ts"
+    },
+    {
+      "id": "NFR7.1",
+      "status": "OK",
+      "target": "apps/local-timetable/fe/src/types.ts"
+    },
+    {
+      "id": "NFR7.2",
+      "status": "OK",
+      "target": "apps/local-timetable/fe/test/apiClient.test.ts"
+    },
+    {
+      "id": "NFR7.3",
+      "status": "OK",
+      "target": "apps/local-timetable/fe/src/apiClient.ts"
+    },
+    {
+      "id": "NFR7.4",
+      "status": "OK",
+      "target": "apps/local-timetable/fe/package.json"
+    },
+    {
+      "id": "NFR7.5",
+      "status": "OK",
+      "target": "apps/local-timetable/fe/test/controller.test.ts"
+    },
+    {
+      "id": "NFR7.6",
+      "status": "OK",
+      "target": "apps/local-timetable/fe/test/dom.test.ts"
+    },
+    {
+      "id": "NFR4.3",
+      "status": "OK",
+      "target": "apps/local-timetable/fe/test/apiClient.test.ts"
+    }
+  ]
+}

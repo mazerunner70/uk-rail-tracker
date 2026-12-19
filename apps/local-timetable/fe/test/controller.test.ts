@@ -24,7 +24,15 @@ import {
   nextScheduleFocus,
 } from "../src/controller.js";
 import type { ApiClient } from "../src/apiClient.js";
-import type { AskResult, LoadProgress, NetworkAnswer, NetworkDiagram, StationPairAnswer } from "../src/types.js";
+import { projectStationBoard } from "../src/stationBoard.js";
+import type {
+  AskResult,
+  LoadProgress,
+  NetworkAnswer,
+  NetworkDiagram,
+  ServiceDetail,
+  StationPairAnswer,
+} from "../src/types.js";
 
 function stubApi(handlers: Partial<ApiClient>): ApiClient {
   const fail = (): Promise<AskResult<never>> =>
@@ -1072,5 +1080,106 @@ describe("route page controller", () => {
     assert.equal(syncRouteWindowKey(vm, "1032"), false);
     assert.equal(syncRouteWindowKey(vm, "1102"), true);
     assert.equal(vm.routeTrack?.lastWindowKey, "at:MKC");
+  });
+});
+
+describe("service detail and cancelled board characterisation", () => {
+  const train = {
+    serviceGuid: "1M45",
+    originCrs: "EUS",
+    destCrs: "BHM",
+    problem: false,
+    stops: [
+      { crs: "EUS", arr: null, dep: "1530" },
+      { crs: "BHM", arr: "1700", dep: null },
+    ],
+  };
+
+  const detail: ServiceDetail = {
+    serviceGuid: "1M45",
+    originCrs: "EUS",
+    destCrs: "BHM",
+    reachedCrs: null,
+    nextCrs: "EUS",
+    scheduledTime: "1530",
+    problem: false,
+    statusLabel: "on time",
+    delayMinutes: null,
+    trainLength: null,
+    stops: [],
+    updates: [],
+    eventTags: [],
+  };
+
+  it("asks getService only for a train track", async () => {
+    const asked: string[] = [];
+    const api = stubApi({
+      getService: async (guid) => {
+        asked.push(guid);
+        return { ok: true, data: detail };
+      },
+    });
+
+    const trainRoute = createScreenController(api);
+    assert.equal(trainRoute.openRouteFromTrain(train), true);
+    await trainRoute.refreshServiceDetail();
+    assert.deepEqual(asked, ["1M45"]);
+    assert.equal(trainRoute.getView().serviceDetailHeld?.serviceGuid, "1M45");
+
+    asked.length = 0;
+    const stationRoute = createScreenController(api);
+    assert.equal(stationRoute.openRouteFromStation("MKC"), true);
+    await stationRoute.refreshServiceDetail();
+    assert.deepEqual(asked, []);
+    assert.equal(stationRoute.getView().serviceDetailHeld, null);
+  });
+
+  it("does not call getService when projecting a cancelled board row", async () => {
+    let serviceCalls = 0;
+    const api = stubApi({
+      getService: async () => {
+        serviceCalls += 1;
+        return { ok: true, data: detail };
+      },
+    });
+    const c = createScreenController(api);
+    assert.equal(c.openRouteFromStation("MKC"), true);
+    c.getView().boardHeld = {
+      calendarDate: "261106",
+      crs: "MKC",
+      trains: [
+        {
+          serviceGuid: null,
+          trainUid: "U-CX",
+          originCrs: "EUS",
+          destCrs: "BHM",
+          statusLabel: "cancelled",
+          problem: true,
+          delayMinutes: null,
+          reachedCrs: null,
+          nextCrs: null,
+          boardTime: "1330",
+          board: {
+            publicArr: "1328",
+            publicDep: "1330",
+            forecastArr: null,
+            forecastDep: null,
+            arr: "1328",
+            dep: "1330",
+            platform: "5",
+            platformSuppressed: false,
+            trainLength: null,
+          },
+          eventTags: [],
+          cancellationLabel: "cancelled",
+        },
+      ],
+    };
+    const rows = projectStationBoard(c.getView().boardHeld!, "departures", "1300");
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]?.expectedLabel, "Cancelled");
+    assert.equal(rows[0]?.serviceGuid, null);
+    await c.refreshServiceDetail();
+    assert.equal(serviceCalls, 0);
   });
 });

@@ -1,0 +1,80 @@
+{
+  "stage": "nfr-design",
+  "unit": "u3-web-board",
+  "upstream_ids": [
+    "NFR1.1",
+    "NFR1.2",
+    "NFR4.1",
+    "NFR10.1",
+    "NFR4.2",
+    "NFR7.1",
+    "NFR7.2",
+    "NFR7.3",
+    "NFR7.4",
+    "NFR7.5",
+    "NFR7.6",
+    "NFR4.3"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "pure O(n log n) projection; 50 ms is a local smoke check, merge gate is correctness tests"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "existing loadBoard path and screen interval only; no second board timer"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "getBoard URL uses crs and optional toCrs only"
+    },
+    {
+      "id": "NFR10.1",
+      "status": "OK",
+      "target": "WebScreen unchanged; no service-day windowing on the web"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "existing fe tests and typecheck stay green against additive C2 fields"
+    },
+    {
+      "id": "NFR7.1",
+      "status": "OK",
+      "target": "accept C2 additives serviceDate, cutover, runDate; ignore unknown keys; C1-shaped fixture answers only in web cases"
+    },
+    {
+      "id": "NFR7.2",
+      "status": "OK",
+      "target": "characterisation test that getBoard never sends mode, after, before or limit"
+    },
+    {
+      "id": "NFR7.3",
+      "status": "OK",
+      "target": "no new location, favourite or personal request parameter or log"
+    },
+    {
+      "id": "NFR7.4",
+      "status": "OK",
+      "target": "fe/package.json dependencies unchanged; no new credential file"
+    },
+    {
+      "id": "NFR7.5",
+      "status": "OK",
+      "target": "cancelled row with serviceGuid null cannot open /service"
+    },
+    {
+      "id": "NFR7.6",
+      "status": "OK",
+      "target": "board paint through el() text children, no innerHTML of train fields"
+    },
+    {
+      "id": "NFR4.3",
+      "status": "OK",
+      "target": "apiClient keeps {error} and shared 503 {reason} mapping"
+    }
+  ]
+}
