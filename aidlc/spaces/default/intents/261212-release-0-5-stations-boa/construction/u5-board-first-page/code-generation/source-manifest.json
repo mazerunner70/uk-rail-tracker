@@ -1,0 +1,32 @@
+{
+  "stage": "code-generation",
+  "unit": "u5-board-first-page",
+  "version": 1,
+  "writes": [
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/navigation/AppNavHost.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/BoardRowMapper.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardScreen.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardUiState.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardViewModel.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationDetailScreen.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationDetailViewModel.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StatusKind.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/theme/BoardDesignSystem.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/theme/Color.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/res/values/strings.xml" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/data/repository/DepartureRepositoryCharacterisationTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/nearby/NearbySearchCharacterisationTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardRowMapperTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardRouteTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardUiStateTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardViewModelTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationInfoSheetTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/theme/BoardDesignSystemTest.kt" },
+    { "path": "apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/board/RowPhraseBuilder.kt" },
+    { "path": "apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSession.kt" },
+    { "path": "apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSessionModels.kt" },
+    { "path": "apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/board/RowPhraseBuilderTest.kt" },
+    { "path": "apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSessionStateDefaultsTest.kt" },
+    { "path": "apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSessionTest.kt" }
+  ]
+}

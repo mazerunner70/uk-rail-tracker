@@ -70,7 +70,7 @@ object Routes {
     const val RouteTrain = "explore/route/train/{serviceGuid}"
     const val PairExplore = "explore/pair/{earlier}/{later}"
 
-    fun stationDetail(crs: String) = "station/${crs.uppercase()}"
+    fun stationDetail(crs: String) = "station/${crs.trim().uppercase()}"
     fun journeyOptions(origin: String, dest: String) =
         "journey_options/${origin.uppercase()}/${dest.uppercase()}"
 
@@ -368,9 +368,7 @@ fun AppNavHost() {
                 StationDetailRoute(
                     crsCode = crs,
                     onBack = { navController.popBackStack() },
-                    onLiveTrack = {
-                        navController.navigate(Routes.routeStation(crs))
-                    },
+                    onSearchStations = { navController.navigate(Routes.Search) },
                 )
             }
             composable(Routes.NetworkExplore) {
