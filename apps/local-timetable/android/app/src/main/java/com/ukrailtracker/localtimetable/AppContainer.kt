@@ -1,6 +1,7 @@
 package com.ukrailtracker.localtimetable
 
 import android.app.Application
+import android.util.Log
 import androidx.room.Room
 import com.ukrailtracker.localtimetable.auth.CognitoAuthManager
 import com.ukrailtracker.localtimetable.config.AppConfig
@@ -17,6 +18,7 @@ import com.ukrailtracker.localtimetable.data.local.parse.StationsJsonParser
 import com.ukrailtracker.localtimetable.data.local.source.AssetStationsDataSource
 import com.ukrailtracker.localtimetable.data.local.store.StationStore
 import com.ukrailtracker.localtimetable.data.remote.LocalTimetableApiClient
+import com.ukrailtracker.localtimetable.data.repository.BoardRepositoryImpl
 import com.ukrailtracker.localtimetable.data.repository.DepartureRepositoryImpl
 import com.ukrailtracker.localtimetable.data.repository.JourneyLogRepository
 import com.ukrailtracker.localtimetable.data.repository.JourneyRepositoryImpl
@@ -25,9 +27,14 @@ import com.ukrailtracker.localtimetable.data.repository.StationRepositoryImpl
 import com.ukrailtracker.localtimetable.data.repository.TimetableLoadGate
 import com.ukrailtracker.localtimetable.domain.commute.CommuteSessionController
 import com.ukrailtracker.localtimetable.domain.location.LocationProvider
+import com.ukrailtracker.localtimetable.domain.repository.BoardRepository
 import com.ukrailtracker.localtimetable.domain.repository.DepartureRepository
 import com.ukrailtracker.localtimetable.domain.repository.JourneyRepository
 import com.ukrailtracker.localtimetable.domain.repository.StationRepository
+import com.ukrailtracker.localtimetable.domain.time.LondonServiceDayClock
+import com.ukrailtracker.localtimetable.domain.time.ServiceDayClock
+import com.ukrailtracker.localtimetable.domain.timing.BoardTimingRecorder
+import com.ukrailtracker.localtimetable.domain.timing.BoardTimingSink
 import com.ukrailtracker.localtimetable.domain.usecase.GetNearbyStationsUseCase
 import com.ukrailtracker.localtimetable.location.FusedLocationProvider
 import com.ukrailtracker.localtimetable.location.geofence.StationGeofenceController
@@ -89,6 +96,18 @@ class AppContainer(
     val departureRepository: DepartureRepository = DepartureRepositoryImpl(
         api = apiClient,
         stationRepository = stationRepository,
+        loadGate = loadGate,
+    )
+
+    val serviceDayClock: ServiceDayClock = LondonServiceDayClock()
+
+    val boardTimingRecorder: BoardTimingRecorder = BoardTimingRecorder(
+        enabled = BuildConfig.DEBUG,
+        sink = BoardTimingSink { line -> Log.d("BoardTiming", line) },
+    )
+
+    val boardRepository: BoardRepository = BoardRepositoryImpl(
+        api = apiClient,
         loadGate = loadGate,
     )
 

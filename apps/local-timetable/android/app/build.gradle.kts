@@ -125,6 +125,13 @@ dependencies {
     testImplementation("org.json:json:20261213")
 }
 
+tasks.withType<Test>().configureEach {
+    systemProperty(
+        "board.contract.dir",
+        rootProject.projectDir.resolve("../contract/board").canonicalPath,
+    )
+}
+
 // Copy repo-root stations.xml into assets as stations.json (do not commit the generated copy).
 val copyStationsAsset by tasks.registering(Copy::class) {
     from(rootProject.file("../../../stations.xml"))

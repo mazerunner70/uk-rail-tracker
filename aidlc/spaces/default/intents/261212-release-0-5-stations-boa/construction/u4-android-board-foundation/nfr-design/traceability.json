@@ -1,0 +1,62 @@
+{
+  "stage": "nfr-design",
+  "unit": "u4-android-board-foundation",
+  "upstream_ids": [
+    "NFR7.1",
+    "NFR8.1",
+    "NFR7.2",
+    "NFR7.3",
+    "NFR4.1",
+    "NFR7.4",
+    "NFR7.5",
+    "NFR5.1",
+    "NFR7.6"
+  ],
+  "coverage": [
+    {
+      "id": "NFR7.1",
+      "status": "OK",
+      "target": "allow-list regex on BoardTimingSink; fake-sink tests"
+    },
+    {
+      "id": "NFR8.1",
+      "status": "OK",
+      "target": "composition root binds enabled to BuildConfig.DEBUG; domain tests inject the flag"
+    },
+    {
+      "id": "NFR7.2",
+      "status": "OK",
+      "target": "request builders send only C6 and C3 fields"
+    },
+    {
+      "id": "NFR7.3",
+      "status": "OK",
+      "target": "Json ignoreUnknownKeys plus BR2.1 additive defaults"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "Kotlin 503 reason list compared with the shared C4 fixture"
+    },
+    {
+      "id": "NFR7.4",
+      "status": "OK",
+      "target": "no new Gradle dependency or credential file"
+    },
+    {
+      "id": "NFR7.5",
+      "status": "OK",
+      "target": "blank guid is BadRequest with no network call; cancelled rows never ask"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "repository I/O is load gate plus HTTP only"
+    },
+    {
+      "id": "NFR7.6",
+      "status": "OK",
+      "target": "typed failures as data; no raw body, token or secret-bearing stack on the new path"
+    }
+  ]
+}

@@ -8,15 +8,23 @@ import com.ukrailtracker.localtimetable.data.remote.dto.NetworkDiagramDto
 import com.ukrailtracker.localtimetable.data.remote.dto.PairRequestDto
 import com.ukrailtracker.localtimetable.data.remote.dto.ServiceDetailDto
 import com.ukrailtracker.localtimetable.data.remote.dto.StationPairAnswerDto
+import com.ukrailtracker.localtimetable.data.remote.mapper.toCallingPointsView
 import com.ukrailtracker.localtimetable.data.remote.mapper.toDomain
 import com.ukrailtracker.localtimetable.domain.AskResult
+import com.ukrailtracker.localtimetable.domain.board.BoardMode
 import com.ukrailtracker.localtimetable.domain.model.BoardAnswer
+import com.ukrailtracker.localtimetable.domain.model.BoardFailure
+import com.ukrailtracker.localtimetable.domain.model.BoardRequest
+import com.ukrailtracker.localtimetable.domain.model.BoardResult
+import com.ukrailtracker.localtimetable.domain.model.CallingPointsResult
 import com.ukrailtracker.localtimetable.domain.model.LoadProgress
 import com.ukrailtracker.localtimetable.domain.model.NetworkAnswer
 import com.ukrailtracker.localtimetable.domain.model.NetworkDiagram
 import com.ukrailtracker.localtimetable.domain.model.ServiceDetail
 import com.ukrailtracker.localtimetable.domain.model.StationPairAnswer
 import com.ukrailtracker.localtimetable.domain.network.NetworkCursor
+import java.io.InterruptedIOException
+import java.net.SocketTimeoutException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -72,13 +80,42 @@ class LocalTimetableApiClient(
         }
     }
 
-    suspend fun getService(serviceGuid: String): AskResult<ServiceDetail> {
+    suspend fun getBoard(request: BoardRequest): BoardResult {
+        val url = "$base/board".toHttpUrl().newBuilder()
+            .addQueryParameter("crs", request.crs)
+            .addQueryParameter("mode", request.mode.wire)
+            .apply {
+                request.toCrs?.takeIf { it.isNotBlank() }?.let { addQueryParameter("toCrs", it) }
+                request.after?.takeIf { it.isNotBlank() }?.let { addQueryParameter("after", it) }
+                request.before?.takeIf { it.isNotBlank() }?.let { addQueryParameter("before", it) }
+                request.limit?.let { addQueryParameter("limit", it.toString()) }
+            }
+            .build()
+        return typedBoardAsk(url.toString()) { text ->
+            BoardResult.Success(text.decode<BoardAnswerDto>().toDomain())
+        }
+    }
+
+    suspend fun getService(serviceGuid: String, runDate: String? = null): AskResult<ServiceDetail> {
         val url = "$base/service".toHttpUrl().newBuilder()
             .addQueryParameter("guid", serviceGuid)
+            .apply {
+                if (!runDate.isNullOrBlank()) addQueryParameter("runDate", runDate)
+            }
             .build()
         return ask(url = url.toString(), method = "GET", trainAsk = true) {
             it.decode<ServiceDetailDto>().toDomain()
         }
+    }
+
+    suspend fun getCallingPoints(serviceGuid: String, runDate: String): CallingPointsResult {
+        val url = "$base/service".toHttpUrl().newBuilder()
+            .addQueryParameter("guid", serviceGuid)
+            .apply {
+                if (runDate.isNotBlank()) addQueryParameter("runDate", runDate)
+            }
+            .build()
+        return typedCallingPointsAsk(url.toString(), runDate)
     }
 
     suspend fun postPair(earlierCrs: String, laterCrs: String): AskResult<StationPairAnswer> {
@@ -174,12 +211,86 @@ class LocalTimetableApiClient(
         )
     }
 
+    private suspend fun typedBoardAsk(
+        url: String,
+        map: (String) -> BoardResult.Success,
+    ): BoardResult = withContext(Dispatchers.IO) {
+        try {
+            val request = buildRequest(url, "GET", null, null, getAccessToken?.invoke())
+            client.newCall(request).execute().use { response ->
+                val text = response.body?.string().orEmpty()
+                boardFailureOf(response.code, response.isSuccessful, text)?.let {
+                    return@withContext BoardResult.Failure(it)
+                }
+                runCatching { map(text.ifBlank { "{}" }) }.fold(
+                    onSuccess = { it },
+                    onFailure = { BoardResult.Failure(BoardFailure.Decode) },
+                )
+            }
+        } catch (timeout: SocketTimeoutException) {
+            BoardResult.Failure(BoardFailure.Timeout)
+        } catch (timeout: InterruptedIOException) {
+            BoardResult.Failure(BoardFailure.Timeout)
+        } catch (_: Exception) {
+            BoardResult.Failure(BoardFailure.Network)
+        }
+    }
+
+    private suspend fun typedCallingPointsAsk(url: String, runDate: String): CallingPointsResult =
+        withContext(Dispatchers.IO) {
+            try {
+                val request = buildRequest(url, "GET", null, null, getAccessToken?.invoke())
+                client.newCall(request).execute().use { response ->
+                    val text = response.body?.string().orEmpty()
+                    if (response.code == 404) return@withContext CallingPointsResult.NotFound
+                    boardFailureOf(response.code, response.isSuccessful, text)?.let {
+                        return@withContext CallingPointsResult.Failure(it)
+                    }
+                    runCatching {
+                        text.ifBlank { "{}" }.decode<ServiceDetailDto>().toDomain()
+                            .toCallingPointsView(runDate)
+                    }.fold(
+                        onSuccess = { CallingPointsResult.Success(it) },
+                        onFailure = { CallingPointsResult.Failure(BoardFailure.Decode) },
+                    )
+                }
+            } catch (timeout: SocketTimeoutException) {
+                CallingPointsResult.Failure(BoardFailure.Timeout)
+            } catch (timeout: InterruptedIOException) {
+                CallingPointsResult.Failure(BoardFailure.Timeout)
+            } catch (_: Exception) {
+                CallingPointsResult.Failure(BoardFailure.Network)
+            }
+        }
+
+    private fun boardFailureOf(code: Int, successful: Boolean, text: String): BoardFailure? {
+        if (code == 503) {
+            val reason = runCatching {
+                json.decodeFromString(FailureBodyDto.serializer(), text)
+            }.getOrNull()?.reason
+            return when (reason) {
+                "missing" -> BoardFailure.Missing
+                "deleted" -> BoardFailure.Deleted
+                "locked" -> BoardFailure.Locked
+                "older-schema" -> BoardFailure.OlderSchema
+                else -> BoardFailure.ServerError
+            }
+        }
+        if (successful) return null
+        return when (code) {
+            400 -> BoardFailure.BadRequest
+            401, 403 -> BoardFailure.SignInRequired
+            else -> BoardFailure.ServerError
+        }
+    }
+
     private inline fun <reified T> String.decode(): T =
         json.decodeFromString(kotlinx.serialization.serializer(), this)
 
     companion object {
         private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
-        private val FAILURE_REASONS = setOf("missing", "deleted", "locked", "older-schema")
+        val BOARD_FAILURE_REASONS = listOf("missing", "deleted", "locked", "older-schema")
+        private val FAILURE_REASONS = BOARD_FAILURE_REASONS.toSet()
 
         fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
@@ -193,3 +304,9 @@ class LocalTimetableApiClient(
         }
     }
 }
+
+private val BoardMode.wire: String
+    get() = when (this) {
+        BoardMode.Departures -> "departures"
+        BoardMode.Arrivals -> "arrivals"
+    }

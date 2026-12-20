@@ -8,6 +8,7 @@ kotlin {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20261213")
 }
 
 // The shared board fixture folder (C4) lives outside android/, so there is one copy on disk.

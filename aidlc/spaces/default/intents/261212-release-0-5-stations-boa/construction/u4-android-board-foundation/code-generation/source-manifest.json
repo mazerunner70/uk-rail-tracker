@@ -1,0 +1,30 @@
+{
+  "stage": "code-generation",
+  "unit": "u4-android-board-foundation",
+  "version": 1,
+  "writes": [
+    { "path": "apps/local-timetable/android/app/build.gradle.kts" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/AppContainer.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/remote/LocalTimetableApiClient.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/remote/dto/ApiDtos.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/remote/mapper/ApiMappers.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/repository/BoardRepositoryImpl.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/domain/repository/BoardRepository.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/data/remote/LocalTimetableApiClientTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/data/repository/BoardRepositoryImplTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/data/repository/DepartureRepositoryCharacterisationTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/domain/model/BoardResultShapeTest.kt" },
+    { "path": "apps/local-timetable/android/domain/build.gradle.kts" },
+    { "path": "apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/board/BoardProjector.kt" },
+    { "path": "apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/model/BoardFoundationModels.kt" },
+    { "path": "apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/model/BoardModels.kt" },
+    { "path": "apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/time/ServiceDayClock.kt" },
+    { "path": "apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/timing/BoardTimingRecorder.kt" },
+    { "path": "apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/timing/BoardTimingSink.kt" },
+    { "path": "apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/board/AndroidBoardFixtureTest.kt" },
+    { "path": "apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/board/BoardProjectorTest.kt" },
+    { "path": "apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/model/BoardModelsDefaultsTest.kt" },
+    { "path": "apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/time/ServiceDayClockTest.kt" },
+    { "path": "apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/timing/BoardTimingRecorderTest.kt" }
+  ]
+}
