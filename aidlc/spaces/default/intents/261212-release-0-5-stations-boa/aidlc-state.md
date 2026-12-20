@@ -97,6 +97,18 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
 
@@ -158,7 +170,7 @@ Per unit: [TBD]
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-12-20T18:26:38Z
+- **Last Updated**: 2026-12-20T21:59:15Z
 
 - **Construction Autonomy Mode**: autonomous
 

@@ -22,16 +22,68 @@ object BoardSession {
         is BoardEvent.OtherModeLoaded -> onOtherModeLoaded(state, event)
         is BoardEvent.ModeChanged -> onModeChanged(state, event)
         is BoardEvent.CallingPointsLoaded -> BoardStep(state, emptyList())
+        is BoardEvent.CacheHit -> onCacheHit(state, event)
+        is BoardEvent.CacheMiss -> onCacheMiss(state, event.now)
+        is BoardEvent.ScreenStarted -> BoardStep(
+            state.copy(screenStarted = true, lastPollAt = event.now),
+            emptyList(),
+        )
+        is BoardEvent.ScreenStopped -> BoardStep(
+            state.copy(screenStarted = false),
+            emptyList(),
+        )
+        BoardEvent.ChipDismissed -> BoardStep(
+            state.copy(chipVisible = false, disruptionSlot = state.disruptionSlot),
+            emptyList(),
+        )
     }
 
     private fun onOpened(event: BoardEvent.Opened): BoardStep {
         val crs = event.crs.trim().uppercase()
-        val requestId = 1
+        val clock: ServiceDayClock = LondonServiceDayClock { event.now }
+        val serviceDate = clock.serviceDate(LondonServiceDayClock.DEFAULT_CUTOVER)
         val state = BoardSessionState.openDefaults(crs).copy(
-            requestId = requestId,
             loadStartedAt = event.now,
         )
-        return BoardStep(state, listOf(load(requestId, crs, BoardMode.Departures)))
+        return BoardStep(state, listOf(BoardEffect.ReadCache(crs, serviceDate)))
+    }
+
+    private fun onCacheMiss(state: BoardSessionState, now: ZonedDateTime): BoardStep {
+        val requestId = 1
+        val next = state.copy(
+            requestId = requestId,
+            load = SessionLoad.Loading,
+            pane = BoardPane.Loading,
+            freshnessSlot = BoardSessionState.FRESHNESS_LOADING,
+            loadStartedAt = state.loadStartedAt ?: now,
+            fromCache = false,
+        )
+        return BoardStep(next, listOf(load(requestId, state.crs, state.mode)))
+    }
+
+    private fun onCacheHit(state: BoardSessionState, event: BoardEvent.CacheHit): BoardStep {
+        val painted = applyAnswer(
+            state = state,
+            answer = event.entry.answer,
+            now = event.now,
+            fromCache = true,
+            receivedAt = event.entry.fetchedAt,
+            writeCache = false,
+        )
+        val requestId = 1
+        val withLoad = painted.state.copy(
+            requestId = requestId,
+            load = SessionLoad.Refreshing,
+            loadStartedAt = event.now,
+        )
+        val effects = mutableListOf<BoardEffect>(
+            load(requestId, state.crs, state.mode),
+            BoardEffect.TouchCache(state.crs, event.now),
+        )
+        if (painted.state.awaitingOtherMode) {
+            effects += painted.effects
+        }
+        return BoardStep(withLoad, effects)
     }
 
     private fun onRefresh(state: BoardSessionState, now: ZonedDateTime): BoardStep {
@@ -48,11 +100,15 @@ object BoardSession {
             stillLoading = false,
             freshnessSlot = if (state.hasGoodBoard) state.freshnessSlot else BoardSessionState.FRESHNESS_LOADING,
             pane = if (state.hasGoodBoard) state.pane else BoardPane.Loading,
+            lastPollAt = now,
         )
         return BoardStep(next, listOf(load(requestId, state.crs, state.mode)))
     }
 
     private fun onTick(state: BoardSessionState, now: ZonedDateTime): BoardStep {
+        if (state.hasGoodBoard && state.lastGoodAnswer != null && state.receivedAt != null) {
+            return BoardStep(reproject(state, now), emptyList())
+        }
         if (state.hasGoodBoard || state.load != SessionLoad.Loading || state.loadStartedAt == null) {
             return BoardStep(state, emptyList())
         }
@@ -76,12 +132,12 @@ object BoardSession {
     }
 
     private fun onBoardLoaded(state: BoardSessionState, event: BoardEvent.BoardLoaded): BoardStep {
-        if (event.requestId != state.requestId || state.awaitingOtherMode) {
+        if (event.requestId != state.requestId) {
             return BoardStep(state, emptyList())
         }
         return when (val result = event.result) {
             is BoardResult.Success -> onActiveSuccess(state, result.answer, event.now)
-            is BoardResult.Failure -> onActiveFailure(state, result.kind)
+            is BoardResult.Failure -> onActiveFailure(state, result.kind, event.now)
         }
     }
 
@@ -89,44 +145,35 @@ object BoardSession {
         state: BoardSessionState,
         answer: BoardAnswer,
         now: ZonedDateTime,
-    ): BoardStep {
-        val projection = project(answer, state.mode, now)
-        if (projection.upcomingRows.isNotEmpty()) {
-            return BoardStep(
-                readyRows(state, projection),
-                emptyList(),
-            )
-        }
-        val otherMode = otherMode(state.mode)
-        val otherId = state.requestId + 1
-        val waiting = state.copy(
-            projection = projection,
-            hasGoodBoard = true,
-            error = null,
-            load = SessionLoad.Loading,
-            pane = BoardPane.Loading,
-            freshnessSlot = state.freshnessSlot ?: BoardSessionState.FRESHNESS_LOADING,
-            awaitingOtherMode = true,
-            otherModeRequestId = otherId,
-            otherModeHasUpcoming = false,
-        )
-        return BoardStep(waiting, listOf(load(otherId, state.crs, otherMode)))
-    }
+    ): BoardStep = applyAnswer(
+        state = state,
+        answer = answer,
+        now = now,
+        fromCache = false,
+        receivedAt = now,
+        writeCache = isDefaultView(state),
+    )
 
-    private fun onActiveFailure(state: BoardSessionState, kind: BoardFailure): BoardStep {
-        if (state.hasGoodBoard) {
-            return BoardStep(
+    private fun onActiveFailure(
+        state: BoardSessionState,
+        kind: BoardFailure,
+        now: ZonedDateTime,
+    ): BoardStep {
+        if (state.hasGoodBoard && state.lastGoodAnswer != null && state.receivedAt != null) {
+            val kept = reproject(
                 state.copy(
                     load = SessionLoad.Ready,
                     error = null,
                     awaitingOtherMode = false,
                     otherModeRequestId = null,
-                    pane = paneForGoodBoard(state.projection),
+                    fromCache = false,
+                    lastRefreshFailed = true,
                     freshnessSlot = null,
                     stillLoading = false,
                 ),
-                emptyList(),
+                now,
             )
+            return BoardStep(kept, emptyList())
         }
         val notReady = isNotReady(kind)
         return BoardStep(
@@ -138,6 +185,9 @@ object BoardSession {
                 stillLoading = false,
                 awaitingOtherMode = false,
                 otherModeRequestId = null,
+                freshness = null,
+                disruption = null,
+                chipVisible = false,
             ),
             emptyList(),
         )
@@ -151,22 +201,18 @@ object BoardSession {
             return BoardStep(state, emptyList())
         }
         val first = state.projection
-        return when (val result = event.result) {
+        val decorated = when (val result = event.result) {
             is BoardResult.Failure -> {
-                val mentionOther = false
-                BoardStep(
-                    state.copy(
-                        load = SessionLoad.Ready,
-                        error = null,
-                        awaitingOtherMode = false,
-                        otherModeRequestId = null,
-                        otherModeHasUpcoming = mentionOther,
-                        pane = BoardPane.NoMoreToday,
-                        hasGoodBoard = true,
-                        freshnessSlot = null,
-                        stillLoading = false,
-                    ),
-                    emptyList(),
+                state.copy(
+                    load = SessionLoad.Ready,
+                    error = null,
+                    awaitingOtherMode = false,
+                    otherModeRequestId = null,
+                    otherModeHasUpcoming = false,
+                    pane = BoardPane.NoMoreToday,
+                    hasGoodBoard = true,
+                    freshnessSlot = null,
+                    stillLoading = false,
                 )
             }
             is BoardResult.Success -> {
@@ -177,22 +223,20 @@ object BoardSession {
                 } else {
                     BoardPane.NoMoreToday
                 }
-                BoardStep(
-                    state.copy(
-                        load = SessionLoad.Ready,
-                        error = null,
-                        awaitingOtherMode = false,
-                        otherModeRequestId = null,
-                        otherModeHasUpcoming = otherUpcoming,
-                        pane = pane,
-                        hasGoodBoard = true,
-                        freshnessSlot = null,
-                        stillLoading = false,
-                    ),
-                    emptyList(),
+                state.copy(
+                    load = SessionLoad.Ready,
+                    error = null,
+                    awaitingOtherMode = false,
+                    otherModeRequestId = null,
+                    otherModeHasUpcoming = otherUpcoming,
+                    pane = pane,
+                    hasGoodBoard = true,
+                    freshnessSlot = null,
+                    stillLoading = false,
                 )
             }
         }
+        return BoardStep(withFreshnessAndChip(decorated, event.now), emptyList())
     }
 
     private fun onModeChanged(state: BoardSessionState, event: BoardEvent.ModeChanged): BoardStep {
@@ -211,30 +255,128 @@ object BoardSession {
             stillLoading = false,
             freshnessSlot = BoardSessionState.FRESHNESS_LOADING,
             pane = BoardPane.Loading,
+            lastGoodAnswer = null,
+            receivedAt = null,
+            fromCache = false,
+            lastRefreshFailed = false,
+            freshness = null,
+            disruption = null,
+            chipVisible = false,
+            hasGoodBoard = false,
         )
         return BoardStep(next, listOf(load(requestId, state.crs, event.mode)))
     }
 
-    private fun readyRows(state: BoardSessionState, projection: BoardProjection): BoardSessionState =
-        state.copy(
+    private fun applyAnswer(
+        state: BoardSessionState,
+        answer: BoardAnswer,
+        now: ZonedDateTime,
+        fromCache: Boolean,
+        receivedAt: ZonedDateTime,
+        writeCache: Boolean,
+    ): BoardStep {
+        val projection = project(answer, state.mode, now)
+        val base = state.copy(
+            lastGoodAnswer = answer,
+            receivedAt = receivedAt,
+            fromCache = fromCache,
+            lastRefreshFailed = false,
             projection = projection,
-            load = SessionLoad.Ready,
-            error = null,
             hasGoodBoard = true,
-            pane = BoardPane.Rows,
-            freshnessSlot = null,
+            error = null,
             stillLoading = false,
-            awaitingOtherMode = false,
-            otherModeRequestId = null,
-            otherModeHasUpcoming = false,
+            freshnessSlot = null,
         )
-
-    private fun paneForGoodBoard(projection: BoardProjection?): BoardPane =
-        if (projection != null && projection.upcomingRows.isNotEmpty()) {
-            BoardPane.Rows
-        } else {
-            BoardPane.NoMoreToday
+        if (projection.upcomingRows.isNotEmpty()) {
+            val ready = withFreshnessAndChip(
+                base.copy(
+                    load = if (fromCache) SessionLoad.Refreshing else SessionLoad.Ready,
+                    pane = BoardPane.Rows,
+                    awaitingOtherMode = false,
+                    otherModeRequestId = null,
+                    otherModeHasUpcoming = false,
+                ),
+                now,
+            )
+            val effects = if (writeCache) listOf(write(state, answer, now)) else emptyList()
+            return BoardStep(ready, effects)
         }
+        val otherMode = otherMode(state.mode)
+        val otherId = (if (state.requestId == 0) 1 else state.requestId) + 1
+        val waiting = withFreshnessAndChip(
+            base.copy(
+                load = SessionLoad.Loading,
+                pane = BoardPane.Loading,
+                awaitingOtherMode = true,
+                otherModeRequestId = otherId,
+                otherModeHasUpcoming = false,
+            ),
+            now,
+        )
+        val effects = mutableListOf<BoardEffect>(load(otherId, state.crs, otherMode))
+        if (writeCache) effects += write(state, answer, now)
+        return BoardStep(waiting, effects)
+    }
+
+    private fun reproject(state: BoardSessionState, now: ZonedDateTime): BoardSessionState {
+        val answer = state.lastGoodAnswer ?: return state
+        val projection = project(answer, state.mode, now)
+        val pane = when {
+            projection.upcomingRows.isNotEmpty() -> BoardPane.Rows
+            state.pane == BoardPane.NoData -> BoardPane.NoData
+            state.awaitingOtherMode -> state.pane
+            else -> BoardPane.NoMoreToday
+        }
+        return withFreshnessAndChip(
+            state.copy(
+                projection = projection,
+                pane = pane,
+                hasGoodBoard = true,
+            ),
+            now,
+        )
+    }
+
+    private fun withFreshnessAndChip(
+        state: BoardSessionState,
+        now: ZonedDateTime,
+    ): BoardSessionState {
+        val receivedAt = state.receivedAt ?: return state.copy(freshness = null)
+        val freshness = BoardFreshnessPolicy.choose(
+            fromCacheAwaitingLive = state.fromCache,
+            lastRefreshFailed = state.lastRefreshFailed,
+            receivedAt = receivedAt,
+            now = now,
+            previousState = state.freshness?.state,
+        )
+        val upcoming = state.projection?.upcomingRows.orEmpty()
+        val disruption = BoardDisruptionRule.from(state.crs, upcoming)
+        val dismissed = state.disruption != null &&
+            !state.chipVisible &&
+            state.disruption.severity != DisruptionSeverity.Green
+        val showChip = disruption.severity != DisruptionSeverity.Green && !dismissed
+        val hidePill = state.pane == BoardPane.NoData ||
+            ((state.pane == BoardPane.FirstLoadError || state.pane == BoardPane.NotReady) && !state.hasGoodBoard)
+        return state.copy(
+            freshness = if (hidePill) null else freshness,
+            disruption = disruption,
+            chipVisible = showChip,
+            disruptionSlot = showChip,
+            freshnessSlot = if (hidePill) null else state.freshnessSlot,
+        )
+    }
+
+    private fun write(
+        state: BoardSessionState,
+        answer: BoardAnswer,
+        now: ZonedDateTime,
+    ): BoardEffect.WriteCache {
+        val serviceDate = answer.serviceDate.ifBlank { answer.calendarDate }
+        return BoardEffect.WriteCache(state.crs, serviceDate, answer, now)
+    }
+
+    private fun isDefaultView(state: BoardSessionState): Boolean =
+        state.mode == BoardMode.Departures && state.filter == BoardSessionState.FILTER_ALL
 
     private fun project(answer: BoardAnswer, mode: BoardMode, now: ZonedDateTime): BoardProjection {
         val clock: ServiceDayClock = LondonServiceDayClock { now }

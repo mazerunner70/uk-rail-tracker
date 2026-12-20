@@ -8,14 +8,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDecoration
@@ -23,7 +30,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ukrailtracker.localtimetable.domain.model.RowStatus
+import com.ukrailtracker.localtimetable.domain.session.Freshness
+import com.ukrailtracker.localtimetable.domain.session.FreshnessView
 import com.ukrailtracker.localtimetable.ui.station.BoardRowUi
+import com.ukrailtracker.localtimetable.ui.station.DisruptionChipState
 
 object NeonRow {
     val stripWidth: Dp = 3.dp
@@ -34,6 +44,83 @@ object NeonRow {
 
 object BoardChromeMetrics {
     const val MIN_TOUCH_DP = 48
+}
+
+object FreshnessPillCopy {
+    fun visible(view: FreshnessView): String =
+        "${stateWord(view.state)} · ${view.shortAge}"
+
+    fun spoken(view: FreshnessView): String =
+        "${stateWord(view.state)}, updated ${view.spokenAge}"
+
+    fun color(state: Freshness): Color = when (state) {
+        Freshness.Live -> NeonGreen
+        Freshness.Cached -> NeonMuted
+        Freshness.Stale -> NeonAmber
+    }
+
+    fun stateWord(state: Freshness): String = when (state) {
+        Freshness.Live -> "Live"
+        Freshness.Cached -> "Cached"
+        Freshness.Stale -> "Stale"
+    }
+}
+
+@Composable
+fun FreshnessPill(
+    view: FreshnessView,
+    modifier: Modifier = Modifier,
+) {
+    val spoken = FreshnessPillCopy.spoken(view)
+    Text(
+        text = FreshnessPillCopy.visible(view),
+        style = MaterialTheme.typography.bodyMedium,
+        color = FreshnessPillCopy.color(view.state),
+        modifier = modifier.semantics {
+            contentDescription = spoken
+            if (view.announce != null) {
+                liveRegion = LiveRegionMode.Polite
+            }
+        },
+    )
+}
+
+@Composable
+fun DisruptionChip(
+    chip: DisruptionChipState,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = chip.text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = NeonAmber,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        IconButton(
+            onClick = onDismiss,
+            modifier = Modifier
+                .sizeIn(
+                    minWidth = BoardChromeMetrics.MIN_TOUCH_DP.dp,
+                    minHeight = BoardChromeMetrics.MIN_TOUCH_DP.dp,
+                )
+                .semantics { contentDescription = chip.closeName },
+        ) {
+            Icon(
+                imageVector = Icons.Default.Close,
+                contentDescription = chip.closeName,
+                tint = NeonAmber,
+            )
+        }
+    }
 }
 
 fun statusColor(status: RowStatus, cancelled: Boolean): Color = when {

@@ -5,6 +5,8 @@ import android.util.Log
 import androidx.room.Room
 import com.ukrailtracker.localtimetable.auth.CognitoAuthManager
 import com.ukrailtracker.localtimetable.config.AppConfig
+import com.ukrailtracker.localtimetable.data.cache.BoardCache
+import com.ukrailtracker.localtimetable.data.cache.ChipDismissalStore
 import com.ukrailtracker.localtimetable.data.local.datastore.AppPreferencesStore
 import com.ukrailtracker.localtimetable.data.local.datastore.CommuteWindowStore
 import com.ukrailtracker.localtimetable.data.local.datastore.FavouriteJourneysStore
@@ -110,6 +112,12 @@ class AppContainer(
         api = apiClient,
         loadGate = loadGate,
     )
+
+    val boardCache: BoardCache = BoardCache(
+        java.io.File(appContext.filesDir, BoardCache.DIRECTORY_NAME),
+    )
+
+    val chipDismissalStore: ChipDismissalStore = ChipDismissalStore()
 
     val journeyRepository: JourneyRepository = JourneyRepositoryImpl(
         api = apiClient,
