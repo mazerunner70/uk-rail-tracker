@@ -14,6 +14,7 @@ import com.ukrailtracker.localtimetable.domain.repository.StationRepository
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -95,6 +96,14 @@ class DepartureRepositoryCharacterisationTest {
             numRows = 10,
         )
         assertEquals("BHM", mapped.departures.single().destinationCrs)
+    }
+
+    @Test
+    fun homeStillUsesLegacyGetBoardSignature() {
+        val source = File("src/main/java/com/ukrailtracker/localtimetable/ui/home/HomeViewModel.kt")
+            .takeIf { it.isFile }
+            ?: File("app/src/main/java/com/ukrailtracker/localtimetable/ui/home/HomeViewModel.kt")
+        assertTrue(source.readText().contains("departureRepository.getBoard(crs, forceRefresh = forceRefresh)"))
     }
 
     @Test
