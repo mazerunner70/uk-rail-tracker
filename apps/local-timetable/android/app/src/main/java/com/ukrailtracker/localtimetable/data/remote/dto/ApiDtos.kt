@@ -130,6 +130,12 @@ data class BoardStopTimesDto(
 )
 
 @Serializable
+data class NextCallDto(
+    val crs: String,
+    val time: String? = null,
+)
+
+@Serializable
 data class BoardTrainDto(
     val serviceGuid: String? = null,
     val trainUid: String? = null,
@@ -144,6 +150,9 @@ data class BoardTrainDto(
     val board: BoardStopTimesDto,
     val eventTags: List<String> = emptyList(),
     val cancellationLabel: String? = null,
+    val runDate: String? = null,
+    val callIndex: Int = 0,
+    val nextCalls: List<NextCallDto> = emptyList(),
 )
 
 @Serializable
@@ -152,6 +161,13 @@ data class BoardAnswerDto(
     val crs: String,
     val toCrs: String? = null,
     val trains: List<BoardTrainDto> = emptyList(),
+    val serviceDate: String? = null,
+    val cutover: String? = null,
+    val hasMoreBefore: Boolean = false,
+    val hasMoreAfter: Boolean = false,
+    val earlierCount: Int = 0,
+    val appliedLimit: Int = 200,
+    val ceilingCut: Boolean = false,
 )
 
 @Serializable

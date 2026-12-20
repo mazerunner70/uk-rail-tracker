@@ -3,6 +3,7 @@ package com.ukrailtracker.localtimetable.data.remote.mapper
 import com.ukrailtracker.localtimetable.data.remote.dto.BoardAnswerDto
 import com.ukrailtracker.localtimetable.data.remote.dto.BoardStopTimesDto
 import com.ukrailtracker.localtimetable.data.remote.dto.BoardTrainDto
+import com.ukrailtracker.localtimetable.data.remote.dto.NextCallDto
 import com.ukrailtracker.localtimetable.data.remote.dto.CorridorLayoutDto
 import com.ukrailtracker.localtimetable.data.remote.dto.CorridorPointDto
 import com.ukrailtracker.localtimetable.data.remote.dto.LoadProgressDto
@@ -21,6 +22,10 @@ import com.ukrailtracker.localtimetable.data.remote.dto.StationPairAnswerDto
 import com.ukrailtracker.localtimetable.domain.model.BoardAnswer
 import com.ukrailtracker.localtimetable.domain.model.BoardStopTimes
 import com.ukrailtracker.localtimetable.domain.model.BoardTrain
+import com.ukrailtracker.localtimetable.domain.model.CallingPointStop
+import com.ukrailtracker.localtimetable.domain.model.CallingPointsView
+import com.ukrailtracker.localtimetable.domain.model.NextCall
+import com.ukrailtracker.localtimetable.domain.time.LondonServiceDayClock
 import com.ukrailtracker.localtimetable.domain.model.CorridorLayout
 import com.ukrailtracker.localtimetable.domain.model.CorridorPoint
 import com.ukrailtracker.localtimetable.domain.model.EventTag
@@ -117,16 +122,26 @@ fun SchematicLineDto.toDomain(): SchematicLine = SchematicLine(
     stations = stations,
 )
 
-fun BoardAnswerDto.toDomain(): BoardAnswer = BoardAnswer(
-    calendarDate = calendarDate,
-    crs = crs,
-    toCrs = toCrs,
-    trains = trains.map { it.toDomain() },
-)
+fun BoardAnswerDto.toDomain(): BoardAnswer {
+    val resolvedServiceDate = serviceDate?.takeIf { it.isNotBlank() } ?: calendarDate
+    return BoardAnswer(
+        calendarDate = calendarDate,
+        crs = crs,
+        toCrs = toCrs,
+        trains = trains.map { it.toDomain(resolvedServiceDate) },
+        serviceDate = resolvedServiceDate,
+        cutover = LondonServiceDayClock.validCutover(cutover),
+        hasMoreBefore = hasMoreBefore,
+        hasMoreAfter = hasMoreAfter,
+        earlierCount = earlierCount,
+        appliedLimit = appliedLimit,
+        ceilingCut = ceilingCut,
+    )
+}
 
-fun BoardTrainDto.toDomain(): BoardTrain = BoardTrain(
+fun BoardTrainDto.toDomain(answerServiceDate: String = ""): BoardTrain = BoardTrain(
     serviceGuid = serviceGuid,
-    trainUid = trainUid,
+    trainUid = trainUid.orEmpty(),
     originCrs = originCrs,
     destCrs = destCrs,
     statusLabel = StatusLabel.fromWire(statusLabel),
@@ -138,6 +153,14 @@ fun BoardTrainDto.toDomain(): BoardTrain = BoardTrain(
     board = board.toDomain(),
     eventTags = EventTag.fromWireList(eventTags),
     cancellationLabel = cancellationLabel,
+    runDate = runDate?.takeIf { it.isNotBlank() } ?: answerServiceDate,
+    callIndex = callIndex,
+    nextCalls = nextCalls.map { it.toDomain() },
+)
+
+fun NextCallDto.toDomain(): NextCall = NextCall(
+    crs = crs,
+    time = time,
 )
 
 fun BoardStopTimesDto.toDomain(): BoardStopTimes = BoardStopTimes(
@@ -183,6 +206,22 @@ fun ServiceDetailDto.toDomain(): ServiceDetail = ServiceDetail(
     stops = stops.map { it.toDomain() },
     updates = updates.map { it.toDomain() },
     eventTags = EventTag.fromWireList(eventTags),
+)
+
+fun ServiceDetail.toCallingPointsView(runDate: String): CallingPointsView = CallingPointsView(
+    serviceGuid = serviceGuid,
+    runDate = runDate,
+    stops = stops.map { stop ->
+        CallingPointStop(
+            crs = stop.crs,
+            publicArr = stop.publicArr,
+            publicDep = stop.publicDep,
+            forecastArr = stop.forecastArr,
+            forecastDep = stop.forecastDep,
+            platform = stop.platform,
+            platformSuppressed = stop.platformSuppressed,
+        )
+    },
 )
 
 fun ServiceDetailStopDto.toDomain(): ServiceDetailStop = ServiceDetailStop(

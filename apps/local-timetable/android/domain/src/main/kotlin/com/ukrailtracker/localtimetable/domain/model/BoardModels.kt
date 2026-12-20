@@ -12,9 +12,14 @@ data class BoardStopTimes(
     val trainLength: Int? = null,
 )
 
+data class NextCall(
+    val crs: String,
+    val time: String? = null,
+)
+
 data class BoardTrain(
     val serviceGuid: String?,
-    val trainUid: String? = null,
+    val trainUid: String = "",
     val originCrs: String,
     val destCrs: String,
     val statusLabel: StatusLabel,
@@ -26,6 +31,9 @@ data class BoardTrain(
     val board: BoardStopTimes,
     val eventTags: List<EventTag> = emptyList(),
     val cancellationLabel: String? = null,
+    val runDate: String = "",
+    val callIndex: Int = 0,
+    val nextCalls: List<NextCall> = emptyList(),
 )
 
 data class BoardAnswer(
@@ -33,4 +41,11 @@ data class BoardAnswer(
     val crs: String,
     val toCrs: String? = null,
     val trains: List<BoardTrain>,
+    val serviceDate: String = calendarDate,
+    val cutover: String = "0400",
+    val hasMoreBefore: Boolean = false,
+    val hasMoreAfter: Boolean = false,
+    val earlierCount: Int = 0,
+    val appliedLimit: Int = 200,
+    val ceilingCut: Boolean = false,
 )
