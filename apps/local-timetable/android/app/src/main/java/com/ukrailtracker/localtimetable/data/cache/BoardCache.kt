@@ -34,14 +34,14 @@ open class BoardCache(
         val parsed = try {
             BoardCacheJson.decode(file.readText())
         } catch (_: Exception) {
-            file.delete()
+            deleteCopy(file)
             return null
         }
         val valid = parsed.formatVersion == BoardCacheEntry.FORMAT_VERSION &&
             parsed.crs.trim().uppercase() == stem &&
             parsed.serviceDate == serviceDate
         if (!valid) {
-            file.delete()
+            deleteCopy(file)
             return null
         }
         return parsed.copy(crs = stem)
@@ -72,14 +72,14 @@ open class BoardCache(
         return try {
             temp.writeText(BoardCacheJson.encode(entry))
             if (!temp.renameTo(target)) {
-                temp.delete()
+                deleteCopy(temp)
                 restore(target, previous)
                 return false
             }
             evictLeastRecentlyOpened()
             true
         } catch (_: Exception) {
-            temp.delete()
+            deleteCopy(temp)
             restore(target, previous)
             false
         }
@@ -94,7 +94,7 @@ open class BoardCache(
         val parsed = try {
             BoardCacheJson.decode(file.readText())
         } catch (_: Exception) {
-            file.delete()
+            deleteCopy(file)
             return false
         }
         return write(
@@ -124,13 +124,13 @@ open class BoardCache(
             val opened = try {
                 BoardCacheJson.decode(file.readText()).lastOpenedAt
             } catch (_: Exception) {
-                file.delete()
+                deleteCopy(file)
                 null
             } ?: return@mapNotNull null
             file to opened
         }.sortedBy { it.second }
         val extra = ranked.size - MAX_STATIONS
-        ranked.take(extra.coerceAtLeast(0)).forEach { it.first.delete() }
+        ranked.take(extra.coerceAtLeast(0)).forEach { deleteCopy(it.first) }
     }
 
     private fun completedCopies(): List<File> =
@@ -141,7 +141,12 @@ open class BoardCache(
     private fun deleteLeftoverTemps() {
         directory.listFiles()
             ?.filter { it.isFile && it.name.endsWith(".json.tmp") }
-            ?.forEach { it.delete() }
+            ?.forEach { deleteCopy(it) }
+    }
+
+    private fun deleteCopy(file: File) {
+        if (!file.exists()) return
+        if (!file.delete() && file.exists()) return
     }
 
     private fun copyFile(crs: String): File = File(directory, "${stem(crs)}.json")
