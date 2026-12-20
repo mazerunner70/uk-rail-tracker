@@ -59,6 +59,17 @@ class BoardDesignSystemTest {
         assertEquals(0xFF0B0F1A.toInt(), NeonBackground.toArgb())
     }
 
+    @Test
+    fun neonGreenMeetsFourPointFiveAgainstCanvas() {
+        assertTrue(contrast(NeonGreen, NeonBackground) >= 4.5)
+        assertEquals(0xFF3DDC97.toInt(), NeonGreen.toArgb())
+    }
+
+    @Test
+    fun disruptionCloseTargetIsFortyEightDp() {
+        assertEquals(48, BoardChromeMetrics.MIN_TOUCH_DP)
+    }
+
     private fun readAndroid(relative: String): String {
         val roots = listOf(
             File(relative),

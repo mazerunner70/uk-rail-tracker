@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +44,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ukrailtracker.localtimetable.R
@@ -50,8 +54,11 @@ import com.ukrailtracker.localtimetable.appContainer
 import com.ukrailtracker.localtimetable.domain.board.BoardMode
 import com.ukrailtracker.localtimetable.domain.session.BoardEvent
 import com.ukrailtracker.localtimetable.domain.session.BoardPane
+import com.ukrailtracker.localtimetable.domain.session.FreshnessView
 import com.ukrailtracker.localtimetable.ui.theme.BoardPlaceholderRow
 import com.ukrailtracker.localtimetable.ui.theme.BoardRow
+import com.ukrailtracker.localtimetable.ui.theme.DisruptionChip
+import com.ukrailtracker.localtimetable.ui.theme.FreshnessPill
 import com.ukrailtracker.localtimetable.ui.theme.NeonBackground
 import com.ukrailtracker.localtimetable.ui.theme.NeonCyan
 import com.ukrailtracker.localtimetable.ui.theme.NeonMuted
@@ -75,12 +82,29 @@ fun StationDetailRoute(
             locationProvider = container.locationProvider,
             timingRecorder = container.boardTimingRecorder,
             now = { container.serviceDayClock.now() },
+            boardCache = container.boardCache,
+            chipDismissalStore = container.chipDismissalStore,
         ),
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val stationInfo by viewModel.stationInfo.collectAsStateWithLifecycle()
     var sheetOpen by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> viewModel.onScreenStarted()
+                Lifecycle.Event.ON_STOP -> viewModel.onScreenStopped()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            viewModel.onScreenStopped()
+        }
+    }
 
     StationBoardScreen(
         state = state,
@@ -167,7 +191,12 @@ fun StationBoardScreen(
                 BoardTopBar(
                     title = state.header.name,
                     subtitle = subtitle(state.header),
-                    freshness = state.freshnessSlot ?: state.header.freshnessSlot,
+                    freshness = if (state.freshness == null) {
+                        state.freshnessSlot ?: state.header.freshnessSlot
+                    } else {
+                        null
+                    },
+                    freshnessView = state.freshness,
                     showBoardActions = true,
                     menuOpen = menuOpen,
                     onBack = actions.onBack,
@@ -179,6 +208,12 @@ fun StationBoardScreen(
                     onStationInfo = actions.onStationInfoOpen,
                 )
                 EmptySlots()
+                state.chip?.let { chip ->
+                    DisruptionChip(
+                        chip = chip,
+                        onDismiss = { onEvent(BoardEvent.ChipDismissed) },
+                    )
+                }
                 if (state.pane == BoardPane.Loading) {
                     PlaceholderList()
                 } else {
@@ -197,6 +232,7 @@ fun StationBoardScreen(
                     title = state.header.name,
                     subtitle = subtitle(state.header),
                     freshness = if (state.hideModeChipsFreshness) null else state.header.freshnessSlot,
+                    freshnessView = if (state.hideModeChipsFreshness) null else state.freshness,
                     showBoardActions = true,
                     menuOpen = menuOpen,
                     onBack = actions.onBack,
@@ -209,6 +245,12 @@ fun StationBoardScreen(
                 )
                 if (!state.hideModeChipsFreshness) {
                     EmptySlots()
+                }
+                state.chip?.let { chip ->
+                    DisruptionChip(
+                        chip = chip,
+                        onDismiss = { onEvent(BoardEvent.ChipDismissed) },
+                    )
                 }
                 MessagePane(
                     message = state,
@@ -243,6 +285,7 @@ private fun BoardTopBar(
     title: String,
     subtitle: String?,
     freshness: String?,
+    freshnessView: FreshnessView? = null,
     showBoardActions: Boolean,
     menuOpen: Boolean,
     onBack: () -> Unit,
@@ -281,7 +324,12 @@ private fun BoardTopBar(
                     )
                 }
             }
-            if (freshness != null) {
+            if (freshnessView != null) {
+                FreshnessPill(
+                    view = freshnessView,
+                    modifier = Modifier.padding(end = 4.dp),
+                )
+            } else if (freshness != null) {
                 Text(
                     text = freshness,
                     style = MaterialTheme.typography.bodyMedium,

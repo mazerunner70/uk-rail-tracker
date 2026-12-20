@@ -71,4 +71,20 @@ class BoardSessionStateDefaultsTest {
         assertFalse(state.otherModeHasUpcoming)
         assertNull(state.loadStartedAt)
     }
+
+    @Test
+    fun openDefaultsLeaveFreshnessNullUntilABoardExists() {
+        val state = BoardSessionState.openDefaults("BHM")
+        assertNull(state.freshness)
+        assertNull(state.lastGoodAnswer)
+        assertNull(state.receivedAt)
+        assertNull(state.disruption)
+        assertNull(state.lastPollAt)
+        assertFalse(state.fromCache)
+        assertFalse(state.lastRefreshFailed)
+        assertFalse(state.chipVisible)
+        assertFalse(state.screenStarted)
+        assertEquals(BoardSessionState.FRESHNESS_LOADING, state.freshnessSlot)
+        assertFalse(state.disruptionSlot)
+    }
 }

@@ -1,0 +1,31 @@
+{
+  "stage": "code-generation",
+  "unit": "u6-freshness-disruption",
+  "version": 1,
+  "writes": [
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/AppContainer.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/cache/BoardCache.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/cache/BoardCacheJson.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/cache/ChipDismissalStore.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardScreen.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardUiState.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardViewModel.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/theme/BoardDesignSystem.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/data/cache/BoardCacheTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/domain/usecase/DeriveBoardDisruptionCharacterisationTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/DisruptionChipTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/FreshnessPillTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardUiStateTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardViewModelTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/theme/BoardDesignSystemTest.kt" },
+    { "path": "apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardDisruptionRule.kt" },
+    { "path": "apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardFreshnessPolicy.kt" },
+    { "path": "apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSession.kt" },
+    { "path": "apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSessionModels.kt" },
+    { "path": "apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardCacheEntryTest.kt" },
+    { "path": "apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardDisruptionRuleTest.kt" },
+    { "path": "apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardFreshnessPolicyTest.kt" },
+    { "path": "apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSessionStateDefaultsTest.kt" },
+    { "path": "apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSessionTest.kt" }
+  ]
+}

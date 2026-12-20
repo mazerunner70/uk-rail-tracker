@@ -3,6 +3,7 @@ package com.ukrailtracker.localtimetable.ui.station
 import com.ukrailtracker.localtimetable.domain.board.BoardMode
 import com.ukrailtracker.localtimetable.domain.model.RowStatus
 import com.ukrailtracker.localtimetable.domain.session.BoardPane
+import com.ukrailtracker.localtimetable.domain.session.FreshnessView
 
 enum class MessageKind {
     FirstLoadError,
@@ -21,6 +22,8 @@ sealed interface StationBoardUiState {
         val hideModeChipsFreshness: Boolean,
         val stripSlot: Boolean = false,
         val mode: BoardMode = BoardMode.Departures,
+        val freshness: FreshnessView? = null,
+        val chip: DisruptionChipState? = null,
     ) : StationBoardUiState
     data class Content(
         val header: HeaderState,
@@ -28,7 +31,18 @@ sealed interface StationBoardUiState {
         val pane: BoardPane,
         val freshnessSlot: String?,
         val stationInfo: StationInfoState?,
+        val freshness: FreshnessView? = null,
+        val chip: DisruptionChipState? = null,
     ) : StationBoardUiState
+}
+
+data class DisruptionChipState(
+    val text: String,
+    val closeName: String,
+) {
+    companion object {
+        const val CLOSE_NAME = "Dismiss disruption"
+    }
 }
 
 data class HeaderState(
