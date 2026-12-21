@@ -93,6 +93,31 @@ class BoardRowMapperTest {
             stations,
         )
         assertEquals("Wolverhampton", ui.placeName)
+        assertTrue(ui.arrivalsFrom)
+    }
+
+    @Test
+    fun callingHintFormatsViaNamesAndOmitsWhenEmpty() {
+        val named = BoardRowMapper.map(
+            row().copy(callingHint = listOf("WVH", "BHM")),
+            stations,
+        )
+        assertEquals("via Wolverhampton, Birmingham New Street", named.callingHint)
+        val empty = BoardRowMapper.map(row(), stations)
+        assertNull(empty.callingHint)
+        val missing = BoardRowMapper.callingHint(listOf("ABC"), stations)
+        assertEquals("via ABC", missing)
+    }
+
+    @Test
+    fun cancelledRowHasNoChevronAndLiveRowDoes() {
+        val live = BoardRowMapper.map(row(), stations)
+        assertTrue(live.showChevron)
+        val cancelled = BoardRowMapper.map(
+            row(status = RowStatus.Cancelled, cancelled = true),
+            stations,
+        )
+        assertFalse(cancelled.showChevron)
     }
 
     @Test

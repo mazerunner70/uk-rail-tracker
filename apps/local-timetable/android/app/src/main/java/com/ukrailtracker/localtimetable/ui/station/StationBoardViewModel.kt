@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.ukrailtracker.localtimetable.data.cache.BoardCache
 import com.ukrailtracker.localtimetable.data.cache.ChipDismissalStore
+import com.ukrailtracker.localtimetable.data.local.datastore.BoardFavouritesAccess
 import com.ukrailtracker.localtimetable.domain.geo.GeoUtils
 import com.ukrailtracker.localtimetable.domain.location.LocationProvider
 import com.ukrailtracker.localtimetable.domain.model.Station
@@ -42,6 +43,7 @@ class StationBoardViewModel(
     private val delayMs: suspend (Long) -> Unit = { delay(it) },
     private val boardCache: BoardCache? = null,
     private val chipDismissalStore: ChipDismissalStore = ChipDismissalStore(),
+    private val favouritesStore: BoardFavouritesAccess? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<StationBoardUiState>(StationBoardUiState.Loading)
@@ -49,6 +51,18 @@ class StationBoardViewModel(
 
     private val _stationInfo = MutableStateFlow<StationInfoState?>(null)
     val stationInfo: StateFlow<StationInfoState?> = _stationInfo.asStateFlow()
+
+    private val _openCallingAtPicker = MutableStateFlow(false)
+    val openCallingAtPicker: StateFlow<Boolean> = _openCallingAtPicker.asStateFlow()
+
+    private val _navigateExploreGuid = MutableStateFlow<String?>(null)
+    val navigateExploreGuid: StateFlow<String?> = _navigateExploreGuid.asStateFlow()
+
+    private val _stationCatalogue = MutableStateFlow<Map<String, Station>>(emptyMap())
+    val stationCatalogue: StateFlow<Map<String, Station>> = _stationCatalogue.asStateFlow()
+
+    private val _callingAtCrs = MutableStateFlow<String?>(null)
+    val callingAtCrs: StateFlow<String?> = _callingAtCrs.asStateFlow()
 
     private var session: BoardSessionState? = null
     private var station: Station? = null
@@ -61,10 +75,13 @@ class StationBoardViewModel(
     private var lastRefreshAt: ZonedDateTime? = null
     private var paintedFromCache: Boolean = false
     private var screenVisible: Boolean = false
+    private var pinMessage: String? = null
     private val inFlight = mutableSetOf<Int>()
+    private var visitGeneration: Int = 0
 
     init {
         open()
+        collectFavourites()
     }
 
     fun onEvent(event: BoardEvent) {
@@ -103,6 +120,47 @@ class StationBoardViewModel(
         apply(BoardSession.reduce(current, BoardEvent.ScreenStopped(now())))
     }
 
+    fun consumeCallingAtPicker() {
+        _openCallingAtPicker.value = false
+    }
+
+    fun consumeExplore() {
+        _navigateExploreGuid.value = null
+    }
+
+    fun applyPendingCallingAt(crs: String?) {
+        val code = crs?.trim()?.uppercase().orEmpty()
+        if (code.isBlank()) return
+        onEvent(BoardEvent.CallingAtPicked(code, now()))
+    }
+
+    fun resetVisit() {
+        visitGeneration += 1
+        session = null
+        paintedFromCache = false
+        timingRecorded = false
+        pinMessage = null
+        lastRefreshAt = null
+        inFlight.clear()
+        open()
+    }
+
+    fun trackTrain(serviceGuid: String?) {
+        val guid = serviceGuid?.trim().orEmpty()
+        if (guid.isBlank()) return
+        _navigateExploreGuid.value = guid
+    }
+
+    private fun collectFavourites() {
+        val store = favouritesStore ?: return
+        viewModelScope.launch {
+            store.orderedFavouritesFlow.collect { ordered ->
+                val current = session ?: return@collect
+                apply(BoardSession.reduce(current, BoardEvent.FavouritesChanged(ordered, now())))
+            }
+        }
+    }
+
     private fun open() {
         viewModelScope.launch {
             _uiState.value = StationBoardUiState.Loading
@@ -115,14 +173,19 @@ class StationBoardViewModel(
             }
             station = found
             stationsByCrs = stationRepository.getAll().associateBy { it.crsCode.trim().uppercase() }
+            _stationCatalogue.value = stationsByCrs
             _stationInfo.value = StationInfoMapper.from(found)
             tapStartedAtMs = elapsedRealtimeMs()
-            apply(
-                BoardSession.reduce(
-                    BoardSessionState.openDefaults(normalised),
-                    BoardEvent.Opened(normalised, now()),
-                ),
+            val ordered = favouritesStore?.getOrderedFavourites().orEmpty()
+            var opened = BoardSession.reduce(
+                BoardSessionState.openDefaults(normalised),
+                BoardEvent.Opened(normalised, now()),
             )
+            if (ordered.isNotEmpty()) {
+                opened = BoardSession.reduce(opened.state, BoardEvent.FavouritesChanged(ordered, now()))
+                    .let { BoardStep(it.state, opened.effects + it.effects) }
+            }
+            apply(opened)
             startDistanceLookup(found)
             startStillLoadingTick()
             if (screenVisible) {
@@ -139,10 +202,13 @@ class StationBoardViewModel(
         step.effects.forEach { effect ->
             when (effect) {
                 is BoardEffect.LoadBoard -> executeLoad(effect)
-                is BoardEffect.LoadCallingPoints -> Unit
+                is BoardEffect.LoadCallingPoints -> executeCallingPoints(effect)
                 is BoardEffect.ReadCache -> executeReadCache(effect)
                 is BoardEffect.WriteCache -> executeWriteCache(effect)
                 is BoardEffect.TouchCache -> executeTouchCache(effect)
+                is BoardEffect.WriteFavourites -> executeWriteFavourites(effect)
+                is BoardEffect.NavigateExplore -> _navigateExploreGuid.value = effect.serviceGuid
+                BoardEffect.OpenCallingAtPicker -> _openCallingAtPicker.value = true
             }
         }
         maybeRecordTiming()
@@ -195,9 +261,11 @@ class StationBoardViewModel(
     private fun executeLoad(effect: BoardEffect.LoadBoard) {
         if (!inFlight.add(effect.requestId)) return
         lastRefreshAt = now()
+        val generation = visitGeneration
         viewModelScope.launch {
             try {
                 val result = boardRepository.board(effect.request)
+                if (generation != visitGeneration) return@launch
                 val current = session ?: return@launch
                 val event = if (effect.requestId == current.otherModeRequestId) {
                     BoardEvent.OtherModeLoaded(effect.requestId, now(), result)
@@ -208,6 +276,41 @@ class StationBoardViewModel(
             } finally {
                 inFlight.remove(effect.requestId)
             }
+        }
+    }
+
+    private fun executeCallingPoints(effect: BoardEffect.LoadCallingPoints) {
+        viewModelScope.launch {
+            val result = boardRepository.callingPoints(effect.guid, effect.runDate)
+            val current = session ?: return@launch
+            apply(
+                BoardSession.reduce(
+                    current,
+                    BoardEvent.CallingPointsLoaded(effect.guid, effect.runDate, result),
+                ),
+            )
+        }
+    }
+
+    private fun executeWriteFavourites(effect: BoardEffect.WriteFavourites) {
+        val store = favouritesStore
+        viewModelScope.launch {
+            val pinned = if (store != null) {
+                store.toggle(effect.crs)
+            } else {
+                effect.pin
+            }
+            val name = station?.name?.trim()?.ifBlank { effect.crs } ?: effect.crs
+            pinMessage = PinStarCopy.message(name, pinned)
+            val ordered = store?.getOrderedFavourites().orEmpty()
+            val current = session ?: return@launch
+            apply(BoardSession.reduce(current, BoardEvent.FavouritesChanged(
+                ordered.ifEmpty {
+                    if (pinned) listOf(effect.crs) else emptyList()
+                },
+                now(),
+            )))
+            publish()
         }
     }
 
@@ -280,19 +383,26 @@ class StationBoardViewModel(
     private fun publish() {
         val found = station ?: return
         val current = session ?: return
+        _callingAtCrs.value = current.callingAtCrs
         _uiState.value = toUi(found, current)
     }
 
     private fun toUi(found: Station, current: BoardSessionState): StationBoardUiState {
+        val stationName = found.name.trim().ifBlank { found.crsCode }
+        val pin = BoardChromeMapper.pin(stationName, current.pinned, pinMessage)
         val header = HeaderState(
-            name = found.name.trim().ifBlank { found.crsCode },
+            name = stationName,
             crs = found.crsCode.trim().uppercase(),
             distanceMetres = distanceMetres,
             youAreHere = false,
             pinSlot = current.pinSlot,
             freshnessSlot = current.freshnessSlot,
+            pin = pin,
         )
         val chip = chipState(found, current)
+        val chips = BoardChromeMapper.chips(current, stationsByCrs)
+        val strip = BoardChromeMapper.strip(current, stationsByCrs, current.expansions)
+        val callingName = current.callingAtCrs?.let { BoardRowMapper.placeName(it, stationsByCrs) }
         return when (current.pane) {
             BoardPane.Loading -> StationBoardUiState.Content(
                 header = header,
@@ -302,18 +412,34 @@ class StationBoardViewModel(
                 stationInfo = null,
                 freshness = current.freshness,
                 chip = chip,
+                mode = current.mode,
+                chips = chips,
+                strip = strip,
+                pin = pin,
+                favouriteNote = current.favouriteNote,
+                ceilingNote = current.ceilingNote,
+                expansions = current.expansions,
             )
             BoardPane.Rows -> StationBoardUiState.Content(
                 header = header.copy(freshnessSlot = current.freshnessSlot),
                 rows = BoardRowMapper.mapAll(
                     current.projection?.upcomingRows.orEmpty(),
                     stationsByCrs,
+                    current.expansions,
                 ),
                 pane = BoardPane.Rows,
                 freshnessSlot = current.freshnessSlot,
                 stationInfo = null,
                 freshness = current.freshness,
                 chip = chip,
+                mode = current.mode,
+                chips = chips,
+                strip = strip,
+                pin = pin,
+                showMore = BoardChromeMapper.showMore(current),
+                expansions = current.expansions,
+                favouriteNote = current.favouriteNote,
+                ceilingNote = current.ceilingNote,
             )
             BoardPane.FirstLoadError -> message(header, MessageKind.FirstLoadError, current, chip = null)
             BoardPane.NotReady -> message(header, MessageKind.NotReady, current, chip = null)
@@ -329,6 +455,14 @@ class StationBoardViewModel(
                 current,
                 chip = chip,
                 freshness = current.freshness,
+            )
+            BoardPane.FilterEmpty -> message(
+                header,
+                BoardChromeMapper.filterEmptyKind(current.filterKind),
+                current,
+                chip = chip,
+                freshness = current.freshness,
+                callingAtName = callingName,
             )
         }
     }
@@ -352,6 +486,7 @@ class StationBoardViewModel(
         chip: DisruptionChipState? = null,
         hide: Boolean = false,
         freshness: FreshnessView? = null,
+        callingAtName: String? = null,
     ) = StationBoardUiState.Message(
         header = header,
         kind = kind,
@@ -361,6 +496,11 @@ class StationBoardViewModel(
         mode = current.mode,
         freshness = if (hide) null else freshness,
         chip = if (hide) null else chip,
+        chips = if (hide) emptyList() else BoardChromeMapper.chips(current, stationsByCrs),
+        strip = if (hide) null else BoardChromeMapper.strip(current, stationsByCrs, current.expansions),
+        pin = header.pin,
+        filterKind = current.filterKind,
+        callingAtName = callingAtName,
     )
 
     private fun maybeRecordTiming() {
@@ -389,6 +529,7 @@ class StationBoardViewModel(
             now: () -> ZonedDateTime,
             boardCache: BoardCache? = null,
             chipDismissalStore: ChipDismissalStore = ChipDismissalStore(),
+            favouritesStore: BoardFavouritesAccess? = null,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -401,6 +542,7 @@ class StationBoardViewModel(
                     now = now,
                     boardCache = boardCache,
                     chipDismissalStore = chipDismissalStore,
+                    favouritesStore = favouritesStore,
                 ) as T
             }
         }

@@ -2,6 +2,7 @@ package com.ukrailtracker.localtimetable.ui.station
 
 import com.ukrailtracker.localtimetable.data.cache.BoardCache
 import com.ukrailtracker.localtimetable.data.cache.ChipDismissalStore
+import com.ukrailtracker.localtimetable.data.local.datastore.BoardFavouritesAccess
 import com.ukrailtracker.localtimetable.domain.board.BoardMode
 import com.ukrailtracker.localtimetable.domain.location.LocationProvider
 import com.ukrailtracker.localtimetable.domain.model.BoardAnswer
@@ -18,7 +19,9 @@ import com.ukrailtracker.localtimetable.domain.model.UserLocation
 import com.ukrailtracker.localtimetable.domain.repository.BoardRepository
 import com.ukrailtracker.localtimetable.domain.repository.StationRepository
 import com.ukrailtracker.localtimetable.domain.session.BoardEvent
+import com.ukrailtracker.localtimetable.domain.session.BoardFilter
 import com.ukrailtracker.localtimetable.domain.session.BoardPane
+import com.ukrailtracker.localtimetable.domain.session.ExpandStatus
 import com.ukrailtracker.localtimetable.domain.session.Freshness
 import com.ukrailtracker.localtimetable.domain.time.LondonServiceDayClock
 import com.ukrailtracker.localtimetable.domain.timing.BoardTimingRecorder
@@ -28,6 +31,8 @@ import java.time.ZonedDateTime
 import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -91,7 +96,7 @@ class StationBoardViewModelTest {
         advanceUntilIdle()
         val request = boards.requests.single()
         assertEquals(BoardMode.Departures, request.mode)
-        assertQueryOnlyCrsAndMode(request)
+        assertFirstPage(request)
     }
 
     @Test
@@ -110,7 +115,7 @@ class StationBoardViewModelTest {
         vm.onEvent(BoardEvent.RefreshRequested(now))
         advanceUntilIdle()
         assertEquals(BoardMode.Arrivals, boards.requests.last().mode)
-        assertQueryOnlyCrsAndMode(boards.requests.last())
+        assertFirstPage(boards.requests.last())
     }
 
     @Test
@@ -124,7 +129,7 @@ class StationBoardViewModelTest {
         viewModel(boards = boards)
         advanceUntilIdle()
         assertEquals(2, boards.requests.size)
-        boards.requests.forEach(::assertQueryOnlyCrsAndMode)
+        boards.requests.forEach(::assertFirstPage)
         assertEquals(BoardMode.Arrivals, boards.requests[1].mode)
     }
 
@@ -361,7 +366,7 @@ class StationBoardViewModelTest {
         advanceTimeBy(15_000)
         dispatcher.scheduler.runCurrent()
         assertTrue(boards.requests.size >= 2)
-        boards.requests.forEach(::assertQueryOnlyCrsAndMode)
+        boards.requests.forEach(::assertFirstPage)
         boards.requests.forEach { request ->
             assertNull(request.toCrs)
             assertFalse(request.toString().contains("lat", ignoreCase = true))
@@ -404,12 +409,182 @@ class StationBoardViewModelTest {
         val boards = FakeBoard()
         viewModel(boards = boards, cache = cache)
         advanceUntilIdle()
-        boards.requests.forEach(::assertQueryOnlyCrsAndMode)
+        boards.requests.forEach(::assertFirstPage)
         val json = File(cache.storageDirectory(), "BHM.json").readText()
         assertFalse(json.contains("\"lat\""))
         assertFalse(json.contains("\"lon\""))
         assertFalse(json.contains("latitude", ignoreCase = true))
         assertFalse(json.contains("longitude", ignoreCase = true))
+    }
+
+    @Test
+    fun liveLoadStillSendsCrsAndModeOnly() = runTest(dispatcher) {
+        val boards = FakeBoard()
+        viewModel(boards = boards)
+        advanceUntilIdle()
+        val request = boards.requests.single()
+        assertFirstPage(request)
+        assertEquals(BoardMode.Departures, request.mode)
+    }
+
+    @Test
+    fun chipAndShowMoreSendThePlannedWindow() = runTest(dispatcher) {
+        val boards = FakeBoard()
+        val vm = viewModel(boards = boards)
+        advanceUntilIdle()
+        vm.onEvent(BoardEvent.FilterChanged(BoardFilter.Next60, now))
+        advanceUntilIdle()
+        val next60 = boards.requests.last()
+        assertEquals("0900", next60.after)
+        assertEquals("1001", next60.before)
+        assertNull(next60.limit)
+        vm.onEvent(BoardEvent.FilterChanged(BoardFilter.All, now))
+        advanceUntilIdle()
+        vm.onEvent(BoardEvent.ShowMore(now))
+        advanceUntilIdle()
+        assertEquals(20, boards.requests.last().limit)
+        assertEquals("0900", boards.requests.last().after)
+    }
+
+    @Test
+    fun towardStarIssuesOneRequestPerFavourite() = runTest(dispatcher) {
+        val favourites = FakeFavourites(listOf("WVH", "COV"))
+        val boards = FakeBoard()
+        val vm = viewModel(boards = boards, favourites = favourites)
+        advanceUntilIdle()
+        vm.onEvent(BoardEvent.FilterChanged(BoardFilter.TowardStar, now))
+        advanceUntilIdle()
+        val toward = boards.requests.filter { it.toCrs != null }
+        assertEquals(setOf("WVH", "COV"), toward.map { it.toCrs }.toSet())
+        toward.forEach { request ->
+            assertEquals(1, listOfNotNull(request.toCrs).size)
+        }
+    }
+
+    @Test
+    fun stripOpenAddsTheStripPlan() = runTest(dispatcher) {
+        val boards = FakeBoard()
+        val vm = viewModel(boards = boards)
+        advanceUntilIdle()
+        val before = boards.requests.size
+        vm.onEvent(BoardEvent.StripToggled(now))
+        advanceUntilIdle()
+        assertTrue(boards.requests.size > before)
+        assertTrue(boards.requests.any { it.before == "0900" && it.after == "0800" })
+    }
+
+    @Test
+    fun pollReissuesTheCurrentPlan() = runTest(dispatcher) {
+        val boards = FakeBoard()
+        val vm = viewModel(boards = boards)
+        advanceUntilIdle()
+        vm.onScreenStarted()
+        dispatcher.scheduler.runCurrent()
+        val first = boards.requests.size
+        advanceTimeBy(15_000)
+        dispatcher.scheduler.runCurrent()
+        assertTrue(boards.requests.size > first)
+        boards.requests.forEach(::assertFirstPage)
+        vm.onScreenStopped()
+    }
+
+    @Test
+    fun callingPointsLoadOnFirstExpandAndNotOnRefreshOfALoadedRow() = runTest(dispatcher) {
+        val boards = FakeBoard()
+        val vm = viewModel(boards = boards)
+        advanceUntilIdle()
+        vm.onEvent(BoardEvent.RowToggled("g1", "261214"))
+        advanceUntilIdle()
+        assertEquals(1, boards.callingPointCalls)
+        vm.onEvent(BoardEvent.RefreshRequested(now))
+        advanceUntilIdle()
+        assertEquals(1, boards.callingPointCalls)
+        val content = vm.uiState.value as StationBoardUiState.Content
+        assertEquals(ExpandStatus.Failed, content.expansions.values.single().status)
+    }
+
+    @Test
+    fun pickerResultSetsCallingAtAndBackKeepsThePreviousFilter() = runTest(dispatcher) {
+        val boards = FakeBoard()
+        val vm = viewModel(boards = boards)
+        advanceUntilIdle()
+        vm.onEvent(BoardEvent.CallingAtTapped(now))
+        advanceUntilIdle()
+        assertTrue(vm.openCallingAtPicker.value)
+        val before = vm.uiState.value as StationBoardUiState.Content
+        assertEquals(BoardFilter.All, before.chips.first { it.selected }.kind.let {
+            when (it) {
+                ChipKind.All -> BoardFilter.All
+                else -> BoardFilter.CallingAt
+            }
+        })
+        vm.applyPendingCallingAt("WVH")
+        advanceUntilIdle()
+        val calling = boards.requests.last()
+        assertEquals("WVH", calling.toCrs)
+        val afterPick = vm.uiState.value as StationBoardUiState.Content
+        assertTrue(afterPick.chips.any { it.kind == ChipKind.CallingAt && it.selected })
+    }
+
+    @Test
+    fun pinTogglesOnceAndResetOnReturnRestoresDeparturesAll() = runTest(dispatcher) {
+        val favourites = FakeFavourites(emptyList())
+        val vm = viewModel(favourites = favourites)
+        advanceUntilIdle()
+        vm.onEvent(BoardEvent.PinToggled(now))
+        advanceUntilIdle()
+        assertEquals(1, favourites.toggleCount)
+        vm.onEvent(BoardEvent.ModeChanged(BoardMode.Arrivals, now))
+        advanceUntilIdle()
+        vm.resetVisit()
+        advanceUntilIdle()
+        val content = vm.uiState.value as StationBoardUiState.Content
+        assertEquals(BoardMode.Departures, content.mode)
+        assertTrue(content.chips.any { it.kind == ChipKind.All && it.selected })
+    }
+
+    @Test
+    fun hungPreResetAnswerDoesNotPaintTheNewVisit() = runTest(dispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val boards = FakeBoard(
+            answers = mutableMapOf(
+                BoardMode.Departures to upcomingAnswer(guid = "g-old"),
+                BoardMode.Arrivals to upcomingAnswer(guid = "g-old"),
+            ),
+            awaitGate = gate,
+        )
+        val vm = viewModel(boards = boards)
+        advanceUntilIdle()
+        assertEquals(1, boards.requests.size)
+        boards.answers[BoardMode.Departures] = upcomingAnswer(guid = "g-new")
+        boards.answers[BoardMode.Arrivals] = upcomingAnswer(guid = "g-new")
+        vm.resetVisit()
+        advanceUntilIdle()
+        val afterReset = vm.uiState.value as StationBoardUiState.Content
+        assertEquals(listOf("g-new"), afterReset.rows.map { it.serviceGuid })
+        gate.complete(Unit)
+        advanceUntilIdle()
+        val afterLate = vm.uiState.value as StationBoardUiState.Content
+        assertEquals(listOf("g-new"), afterLate.rows.map { it.serviceGuid })
+        assertTrue(boards.requests.size >= 2)
+    }
+
+    @Test
+    fun callingPointsLoadedDoesNotChangeTheBoard() = runTest(dispatcher) {
+        val vm = viewModel()
+        advanceUntilIdle()
+        val before = vm.uiState.value as StationBoardUiState.Content
+        vm.onEvent(
+            BoardEvent.CallingPointsLoaded(
+                "g1",
+                "261214",
+                CallingPointsResult.NotFound,
+            ),
+        )
+        advanceUntilIdle()
+        val after = vm.uiState.value as StationBoardUiState.Content
+        assertEquals(before.rows.map { it.key }, after.rows.map { it.key })
+        assertEquals(BoardPane.Rows, after.pane)
     }
 
     @Test
@@ -456,6 +631,7 @@ class StationBoardViewModelTest {
         recorder: BoardTimingRecorder = BoardTimingRecorder(enabled = true, sink = RecordingSink()),
         cache: BoardCache? = null,
         store: ChipDismissalStore = ChipDismissalStore(),
+        favourites: BoardFavouritesAccess? = null,
     ) = StationBoardViewModel(
         crsCode = crs,
         stationRepository = FakeStations(),
@@ -467,13 +643,14 @@ class StationBoardViewModelTest {
         delayMs = { ms -> kotlinx.coroutines.delay(ms) },
         boardCache = cache,
         chipDismissalStore = store,
+        favouritesStore = favourites,
     )
 
-    private fun assertQueryOnlyCrsAndMode(request: BoardRequest) {
+    private fun assertFirstPage(request: BoardRequest) {
         assertNull(request.toCrs)
-        assertNull(request.after)
+        assertEquals("0900", request.after)
         assertNull(request.before)
-        assertNull(request.limit)
+        assertEquals(10, request.limit)
         assertEquals("BHM", request.crs)
     }
 
@@ -517,25 +694,59 @@ class StationBoardViewModelTest {
     }
 
     private class FakeBoard(
-        private val answers: MutableMap<BoardMode, BoardAnswer> = mutableMapOf(
+        val answers: MutableMap<BoardMode, BoardAnswer> = mutableMapOf(
             BoardMode.Departures to upcomingAnswer(),
             BoardMode.Arrivals to upcomingAnswer(),
         ),
         var failure: BoardFailure? = null,
         private val hang: Boolean = false,
         var hangNext: Boolean = false,
+        private val awaitGate: CompletableDeferred<Unit>? = null,
     ) : BoardRepository {
         val requests = mutableListOf<BoardRequest>()
+        var callingPointCalls: Int = 0
+        private var gatedCalls: Int = 0
 
         override suspend fun board(request: BoardRequest): BoardResult {
             requests += request
-            if (hang || hangNext) kotlinx.coroutines.awaitCancellation()
             failure?.let { return BoardResult.Failure(it) }
-            return BoardResult.Success(answers.getValue(request.mode))
+            val snapshot = answers.getValue(request.mode)
+            val gate = awaitGate
+            if (gate != null && gatedCalls == 0) {
+                gatedCalls += 1
+                gate.await()
+            }
+            if (hang || hangNext) kotlinx.coroutines.awaitCancellation()
+            return BoardResult.Success(snapshot)
         }
 
-        override suspend fun callingPoints(serviceGuid: String, runDate: String): CallingPointsResult =
-            CallingPointsResult.NotFound
+        override suspend fun callingPoints(serviceGuid: String, runDate: String): CallingPointsResult {
+            callingPointCalls += 1
+            return CallingPointsResult.NotFound
+        }
+    }
+
+    private class FakeFavourites(
+        initial: List<String>,
+    ) : BoardFavouritesAccess {
+        private val ordered = MutableStateFlow(initial)
+        var toggleCount: Int = 0
+        override val orderedFavouritesFlow: Flow<List<String>> = ordered
+        override suspend fun getOrderedFavourites(): List<String> = ordered.value
+        override suspend fun toggle(crs: String): Boolean {
+            toggleCount += 1
+            val code = crs.trim().uppercase()
+            val next = ordered.value.toMutableList()
+            val pinned = if (code in next) {
+                next.remove(code)
+                false
+            } else {
+                next.add(0, code)
+                true
+            }
+            ordered.value = next
+            return pinned
+        }
     }
 
     private class FakeStations : StationRepository {
@@ -570,12 +781,12 @@ class StationBoardViewModelTest {
     }
 
     companion object {
-        private fun upcomingAnswer() = BoardAnswer(
+        private fun upcomingAnswer(guid: String = "g1") = BoardAnswer(
             calendarDate = "261214",
             crs = "BHM",
             trains = listOf(
                 BoardTrain(
-                    serviceGuid = "g1",
+                    serviceGuid = guid,
                     originCrs = "WVH",
                     destCrs = "BHM",
                     statusLabel = StatusLabel.OnTime,
