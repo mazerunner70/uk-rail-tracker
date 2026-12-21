@@ -70,6 +70,24 @@ class BoardDesignSystemTest {
         assertEquals(48, BoardChromeMetrics.MIN_TOUCH_DP)
     }
 
+    @Test
+    fun u7ChromeKeepsFortyEightDpAndModeChipNames() {
+        assertEquals(48, BoardChromeMetrics.MIN_TOUCH_DP)
+        val source = readAndroid("src/main/java/com/ukrailtracker/localtimetable/ui/theme/BoardDesignSystem.kt")
+        assertTrue(source.contains("fun ModeSwitch("))
+        assertTrue(source.contains("fun ChipRow("))
+        assertTrue(source.contains("fun EarlierStrip("))
+        assertTrue(source.contains("fun PinStar("))
+        assertTrue(source.contains("minHeight = 48.dp") || source.contains("MIN_TOUCH_DP"))
+    }
+
+    @Test
+    fun noDataStillHidesModeAndChipsInTheScreenSource() {
+        val source = readAndroid("src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardScreen.kt")
+        assertTrue(source.contains("hideModeChipsFreshness"))
+        assertTrue(source.contains("FilterEmptyCopy"))
+    }
+
     private fun readAndroid(relative: String): String {
         val roots = listOf(
             File(relative),

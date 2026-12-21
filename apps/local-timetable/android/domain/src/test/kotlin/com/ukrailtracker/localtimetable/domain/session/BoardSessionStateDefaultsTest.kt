@@ -57,6 +57,7 @@ class BoardSessionStateDefaultsTest {
                 BoardPane.FirstLoadError,
                 BoardPane.NotReady,
                 BoardPane.Rows,
+                BoardPane.FilterEmpty,
                 BoardPane.NoData,
                 BoardPane.NoMoreToday,
             ),

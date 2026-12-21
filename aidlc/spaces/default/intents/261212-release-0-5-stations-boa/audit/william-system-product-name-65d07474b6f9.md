@@ -26160,3 +26160,1678 @@
 **Open Questions**: 943e37c2, eed4ab56
 
 ---
+
+## Human Turn
+**Timestamp**: 2026-12-20T22:49:49Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: bddc9455
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-20T22:50:14Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: bda3b61a
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-20T22:50:40Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: c84a4d1a
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-20T22:52:00Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: bbf54ac5
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-20T22:53:19Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-20T22:57:19Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: de3e5f3f
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-20T23:05:51Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: d148776e
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Unit Started
+**Timestamp**: 2026-12-21T10:31:05Z
+**Event**: UNIT_STARTED
+**Stage**: functional-design
+**Unit**: u7-modes-filters-depth
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-21T10:35:03Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-21T10:38:47Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md
+**Context**: construction > u7-modes-filters-depth > functional-design > functional-spec.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-21T10:39:09Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/frontend-components.md
+**Context**: construction > u7-modes-filters-depth > functional-design > frontend-components.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T10:39:14Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/traceability.json
+**Context**: construction > u7-modes-filters-depth > functional-design > traceability.json
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T10:39:16Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/memory.md
+**Context**: construction > u7-modes-filters-depth > functional-design > memory.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T10:39:43Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md
+**Context**: construction > u7-modes-filters-depth > functional-design > functional-spec.md
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-21T10:40:03Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8a0ff6af
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u7-modes-filters-depth
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-21T10:40:03Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8a0ff6af
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u7-modes-filters-depth
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md
+**Duration ms**: 144
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-21T10:40:03Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8281d20e
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u7-modes-filters-depth
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-21T10:40:03Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8281d20e
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u7-modes-filters-depth
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/traceability.json
+**Duration ms**: 154
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-21T10:40:03Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3f89c95a
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u7-modes-filters-depth
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/frontend-components.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-21T10:40:03Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3f89c95a
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u7-modes-filters-depth
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/frontend-components.md
+**Duration ms**: 148
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-21T10:40:04Z
+**Event**: SENSOR_FIRED
+**Fire id**: 26606aad
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Unit**: u7-modes-filters-depth
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-21T10:40:04Z
+**Event**: SENSOR_PASSED
+**Fire id**: 26606aad
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Unit**: u7-modes-filters-depth
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md
+**Duration ms**: 146
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-21T10:40:04Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1a6cc90b
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Unit**: u7-modes-filters-depth
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-21T10:40:04Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1a6cc90b
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Unit**: u7-modes-filters-depth
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/traceability.json
+**Duration ms**: 155
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-21T10:40:04Z
+**Event**: REVIEW_REQUESTED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u7-modes-filters-depth
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:aed3fc2605d247feee69bcc1fc89cb04cb274dc22cbc9170c144194fbd3dbce8
+**Request Id**: review:788bada28f8dcf3b1aba3d822fa0d81b
+**Review File**: .aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.788bada28f8dcf3b1aba3d822fa0d81b.review.md
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-21T10:40:15Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-21T10:45:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: 830b9729
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-21T10:45:13Z
+**Event**: SENSOR_PASSED
+**Fire id**: 830b9729
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md
+**Duration ms**: 172
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-21T10:45:13Z
+**Event**: SENSOR_FIRED
+**Fire id**: 46e0e69d
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/frontend-components.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-21T10:45:13Z
+**Event**: SENSOR_PASSED
+**Fire id**: 46e0e69d
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/frontend-components.md
+**Duration ms**: 199
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-21T10:45:13Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3499522c
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-21T10:45:13Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3499522c
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md
+**Duration ms**: 225
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-21T10:46:03Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.788bada28f8dcf3b1aba3d822fa0d81b.review.md
+**Context**: .aidlc-engine > reviews > functional-design > units > u7-modes-filters-depth > 686cb36e20dfc0e3 > 1.788bada28f8dcf3b1aba3d822fa0d81b.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-21T10:46:09Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Review File Digest**: .aidlc-engine/reviews/units-generation/stage/36e683d3f87ebe14/1.ea700a96dabeeecd7e794128fbe5aeee.review.md=8eb65eff61783417ce5ae0b82f92a94aae0817362fa4d42416cde0754f46b443; .aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.788bada28f8dcf3b1aba3d822fa0d81b.review.md=51473ba4e381797d8104c466e9a6ac0780aec382db95f6ea3e8e0103ac26d42f
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-21T10:46:19Z
+**Event**: REVIEW_COMPLETED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u7-modes-filters-depth
+**Iteration**: 1
+**Verdict**: NOT-READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:aed3fc2605d247feee69bcc1fc89cb04cb274dc22cbc9170c144194fbd3dbce8
+**Artifact Fingerprint**: sha256:aed3fc2605d247feee69bcc1fc89cb04cb274dc22cbc9170c144194fbd3dbce8
+**Request Id**: review:788bada28f8dcf3b1aba3d822fa0d81b
+**Review Record**: .aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json
+**Review Record Digest**: sha256:32eaf0d7c3104a893c5b29f29b7fa2815db1e81eb7f18d5208f95eff96676234
+
+---
+
+## Unit Completed
+**Timestamp**: 2026-12-21T10:46:23Z
+**Event**: UNIT_COMPLETED
+**Stage**: functional-design
+**Unit**: u7-modes-filters-depth
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Unit Skipped
+**Timestamp**: 2026-12-21T10:49:04Z
+**Event**: UNIT_SKIPPED
+**Stage**: nfr-requirements
+**Unit**: u7-modes-filters-depth
+**Reason**: unit-of-work.md skips U7 NFR Requirements: U7 has no NFR stage of its own; the up-to-10 requests per refresh are checked against the NFR1 timing record U6 takes
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Unit Skipped
+**Timestamp**: 2026-12-21T10:51:02Z
+**Event**: UNIT_SKIPPED
+**Stage**: nfr-design
+**Unit**: u7-modes-filters-depth
+**Reason**: unit-of-work.md skips U7 NFR Design: U7 has no NFR stage of its own; Functional Design already records the request cap against U6 NFR1
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-21T10:51:22Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-21T10:51:52Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Unit Skipped
+**Timestamp**: 2026-12-21T10:55:19Z
+**Event**: UNIT_SKIPPED
+**Stage**: infrastructure-design
+**Unit**: u7-modes-filters-depth
+**Reason**: unit-of-work.md skips U7 Infrastructure Design: infrastructure-design is skipped for every Unit because nothing new is deployed
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Unit Started
+**Timestamp**: 2026-12-21T10:57:32Z
+**Event**: UNIT_STARTED
+**Stage**: code-generation
+**Unit**: u7-modes-filters-depth
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T10:59:00Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/memory.md
+**Context**: construction > u7-modes-filters-depth > code-generation > memory.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-21T10:59:06Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-21T10:59:13Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/unit-test-instructions.md
+**Context**: construction > u7-modes-filters-depth > code-generation > unit-test-instructions.md
+
+---
+
+## Question Asked
+**Timestamp**: 2026-12-21T10:59:39Z
+**Event**: QUESTION_ASKED
+**Question Id**: 3fce72de
+**Question Type**: plan-approval
+**Question Chat**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Question Shows**: sha256:52ec753dca262aff1df31e6664ae36afd53ad30606dfe988cfcd540faef8ba5a
+**Stage**: code-generation
+**Unit**: u7-modes-filters-depth
+**Ask Id**: 892cf96eb2767332165cedb8747a29d7
+**Options**: ["Approve Plan","Request Changes","I'll edit the files"]
+**Question Text SHA-256**: ed7a1437089e709b13608a02dd112bfe58cf469cc2af95a4bdc1c1210ed00ab1
+**Questions File**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-21T11:00:13Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: 87290731
+**Open Questions**: 943e37c2, eed4ab56, 3fce72de
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-questions.md","entries":{"Plan Approval":"516564ae4924e6db"}}
+
+---
+
+## Plan Approval Recorded
+**Timestamp**: 2026-12-21T11:00:51Z
+**Event**: PLAN_APPROVAL_RECORDED
+**Stage**: code-generation
+**Details**: Approve Plan
+**Checkpoint**: plan-approval
+**Plan Target**: unit:u7-modes-filters-depth
+**Intent**: 01a26aeb-0ab9-7445-9346-89999cffed36
+**Directive Epoch**: sha256:2ebc8a59def5817a695a3b8a98494774fff3bc814e211f29f10c09a9c2884b72
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+**Approval Fingerprint**: sha256:v3:3fbd3142552305983a54e6e231bc92e0e195f0a9ed457c435796c428aa104939
+**Questions File**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-questions.md
+**Questions SHA-256**: 00fceb1dd8878ad59fac9fed06311a4b1e7d8de41891c9e5bffc24e8e52f1924
+**Prompt SHA-256**: 7a36f9b926eafd24da4525ab34feb7d691994af5adb7cef23a48627405ca6d75
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Asked By**: engine
+**Person Reply**: Approve Plan
+**Message Id**: 87290731
+**Unit**: u7-modes-filters-depth
+**Git Name**: William
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T11:06:32Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T11:14:18Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T11:14:45Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T11:16:12Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T11:16:34Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T11:17:49Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T11:20:07Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T11:21:44Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T11:23:04Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-21T11:31:57Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T13:07:15Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T13:07:31Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T13:07:47Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T13:08:03Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T13:08:19Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T13:08:34Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T13:08:50Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T13:09:06Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T13:09:21Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T13:09:36Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T13:09:51Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T13:10:07Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:08:23Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-21T20:23:32Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:36:05Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:36:22Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:36:39Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:36:56Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:37:12Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:37:29Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:37:46Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:38:03Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:38:19Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:38:36Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:38:52Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:39:09Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:39:26Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:39:42Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:39:59Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:40:16Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:40:32Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-21T20:41:16Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-developer-agent
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-21T20:42:17Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-developer-agent
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-21T20:44:00Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-21T20:46:31Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/source-manifest.json
+**Context**: construction > u7-modes-filters-depth > code-generation > source-manifest.json
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:46:41Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/memory.md
+**Context**: construction > u7-modes-filters-depth > code-generation > memory.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-21T20:46:43Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-summary.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-summary.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:46:56Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/traceability.json
+**Context**: construction > u7-modes-filters-depth > code-generation > traceability.json
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T20:46:56Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-generation-plan.md
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-21T20:47:08Z
+**Event**: SENSOR_FIRED
+**Fire id**: bcf8818a
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-21T20:47:08Z
+**Event**: SENSOR_PASSED
+**Fire id**: bcf8818a
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-summary.md
+**Duration ms**: 179
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-21T20:47:08Z
+**Event**: SENSOR_FIRED
+**Fire id**: 38ae91aa
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-21T20:47:08Z
+**Event**: SENSOR_PASSED
+**Fire id**: 38ae91aa
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md
+**Duration ms**: 192
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-21T20:47:09Z
+**Event**: SENSOR_FIRED
+**Fire id**: db94162a
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/unit-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-21T20:47:09Z
+**Event**: SENSOR_PASSED
+**Fire id**: db94162a
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/unit-test-instructions.md
+**Duration ms**: 161
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-12-21T20:47:45Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u6-freshness-disruption
+**Checkpoint**: review-receipt
+**Changed**: apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/cache/BoardCache.kt, apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardScreen.kt, apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardUiState.kt, apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardViewModel.kt, apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/theme/BoardDesignSystem.kt, apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardUiStateTest.kt, apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardViewModelTest.kt, apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/theme/BoardDesignSystemTest.kt, apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSession.kt, apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSessionModels.kt (and 2 more)
+**Recorded**: sha256:9e675a9fbc4f3768a674b9897422546a5baa2caff2cf9ccc10d1f7d8180d8aa5
+**Current**: sha256:fa470d7c78648a567f83380817ec8f7a712332189611e4873959a8bcb3866d3d
+**Details**: apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/cache/BoardCache.kt, apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardScreen.kt, apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardUiState.kt, apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardViewModel.kt, apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/theme/BoardDesignSystem.kt, apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardUiStateTest.kt, apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardViewModelTest.kt, apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/theme/BoardDesignSystemTest.kt, apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSession.kt, apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSessionModels.kt (and 2 more) changed after the freshness disruption Unit was reviewed; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-12-21T20:47:45Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u5-board-first-page
+**Checkpoint**: review-receipt
+**Changed**: apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/navigation/AppNavHost.kt, apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/BoardRowMapper.kt, apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardRowMapperTest.kt, apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardRouteTest.kt
+**Recorded**: sha256:5f14f7e54d9b0ba83d59700149a7c794d00e4bd9926f1d253549388f992cac98
+**Current**: sha256:2792b735e7fe49dfb4e082fa69a659a071d8a96ff829dec667059efd1114f0ec
+**Details**: apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/navigation/AppNavHost.kt, apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/BoardRowMapper.kt, apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardRowMapperTest.kt, apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardRouteTest.kt changed after the board first page Unit was reviewed; carrying on.
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-21T20:48:00Z
+**Event**: REVIEW_REQUESTED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u7-modes-filters-depth
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:20e50922df939f255c7d20f3900cdd6b3b812e3fbbec050a68a6fe6993643373
+**Request Id**: review:5a93a26aa119d8040bf7f130f5ad2f69
+**Source Fingerprint**: ea64b1cefae083babc362ce2f83bf37407901e656ca3647dab779f9b322e3ad1
+**Unit Source Fingerprint**: sha256:66c5199789b24de1d8d2c0d6acb9a1a302fdd6f5b774768d4e9e1686ac16425f
+**Review File**: .aidlc-engine/reviews/code-generation/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.5a93a26aa119d8040bf7f130f5ad2f69.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-21T20:48:17Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/reviewer-dispatch.json
+**Context**: .aidlc-engine > reviewer-dispatch.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-21T20:48:30Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-21T20:48:37Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: d0ca7a73-ee3f-4439-a3a1-81921d446b38
+**Stage**: code-generation
+**Unit**: u7-modes-filters-depth
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-21T20:48:37Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: d0ca7a73-ee3f-4439-a3a1-81921d446b38
+**Stage**: code-generation
+**Unit**: u7-modes-filters-depth
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-21T20:48:37Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: d0ca7a73-ee3f-4439-a3a1-81921d446b38
+**Stage**: code-generation
+**Unit**: u7-modes-filters-depth
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-21T20:48:37Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: d0ca7a73-ee3f-4439-a3a1-81921d446b38
+**Stage**: code-generation
+**Unit**: u7-modes-filters-depth
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-21T20:48:37Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: d0ca7a73-ee3f-4439-a3a1-81921d446b38
+**Stage**: code-generation
+**Unit**: u7-modes-filters-depth
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-21T20:49:35Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: d0ca7a73-ee3f-4439-a3a1-81921d446b38
+**Stage**: code-generation
+**Unit**: u7-modes-filters-depth
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-21T20:49:53Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: d0ca7a73-ee3f-4439-a3a1-81921d446b38
+**Stage**: code-generation
+**Unit**: u7-modes-filters-depth
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-21T20:50:34Z
+**Event**: SENSOR_FIRED
+**Fire id**: 27c17f64
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-21T20:50:34Z
+**Event**: SENSOR_PASSED
+**Fire id**: 27c17f64
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-summary.md
+**Duration ms**: 194
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-21T20:54:25Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-21T20:54:31Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: d0ca7a73-ee3f-4439-a3a1-81921d446b38
+**Stage**: code-generation
+**Unit**: u7-modes-filters-depth
+
+---
+
+## Reviewer Scope Blocked
+**Timestamp**: 2026-12-21T20:54:31Z
+**Event**: REVIEWER_SCOPE_BLOCKED
+**Guard**: reviewer-scope
+**Reason**: reviewer-read-scope
+**Tool**: Grep
+**Target**: .
+**Session**: d0ca7a73-ee3f-4439-a3a1-81921d446b38
+**Stage**: code-generation
+**Unit**: u7-modes-filters-depth
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-21T20:55:45Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7686add6
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-21T20:55:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7686add6
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-summary.md
+**Duration ms**: 167
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-21T21:09:36Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/reviews/code-generation/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.5a93a26aa119d8040bf7f130f5ad2f69.review.md
+**Context**: .aidlc-engine > reviews > code-generation > units > u7-modes-filters-depth > 686cb36e20dfc0e3 > 1.5a93a26aa119d8040bf7f130f5ad2f69.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-21T21:09:42Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Review File Digest**: .aidlc-engine/reviews/units-generation/stage/36e683d3f87ebe14/1.ea700a96dabeeecd7e794128fbe5aeee.review.md=8eb65eff61783417ce5ae0b82f92a94aae0817362fa4d42416cde0754f46b443; .aidlc-engine/reviews/code-generation/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.5a93a26aa119d8040bf7f130f5ad2f69.review.md=87ae26abd3af6aa9196f7d1875794a9843e6fe78a621be37bf4ddb7f6bb1440b
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-21T21:10:08Z
+**Event**: REVIEW_COMPLETED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u7-modes-filters-depth
+**Iteration**: 1
+**Verdict**: NOT-READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:20e50922df939f255c7d20f3900cdd6b3b812e3fbbec050a68a6fe6993643373
+**Artifact Fingerprint**: sha256:20e50922df939f255c7d20f3900cdd6b3b812e3fbbec050a68a6fe6993643373
+**Request Id**: review:5a93a26aa119d8040bf7f130f5ad2f69
+**Request Source Fingerprint**: ea64b1cefae083babc362ce2f83bf37407901e656ca3647dab779f9b322e3ad1
+**Source Fingerprint**: ea64b1cefae083babc362ce2f83bf37407901e656ca3647dab779f9b322e3ad1
+**Source Listing**: sha256:7fef493cf13f5e3265c62937f25d90b8e299c25b063d762c7154d3644837790d
+**Unit Source Fingerprint**: sha256:66c5199789b24de1d8d2c0d6acb9a1a302fdd6f5b774768d4e9e1686ac16425f
+**Review Record**: .aidlc-engine/reviews/code-generation/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json
+**Review Record Digest**: sha256:667395784b9ce53b47819c4514e5e5370dc906d3ad95e357183265d7e1dfeabe
+**Testing Contract**: sha256:4d5a5b2d249af2dd838dcc7ead80c514ef95ef975e86d1d7474c49d7b04e828c
+
+---
+
+## Unit Completed
+**Timestamp**: 2026-12-21T21:10:56Z
+**Event**: UNIT_COMPLETED
+**Stage**: code-generation
+**Unit**: u7-modes-filters-depth
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-12-21T21:13:16Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u7-modes-filters-depth
+**Checkpoint**: review-receipt
+**Changed**: (paths unavailable)
+**Recorded**: sha256:20e50922df939f255c7d20f3900cdd6b3b812e3fbbec050a68a6fe6993643373
+**Current**: sha256:7e872330d4670f1d22b16e21d6147cdd4fa7349267e472529b351131b2ddb646
+**Details**: The modes filters depth Unit's Code Generation documents changed after they were reviewed; carrying on.
+
+---
+
+## Checkpoint Verification Recorded
+**Timestamp**: 2026-12-21T21:13:38Z
+**Event**: CHECKPOINT_VERIFICATION_RECORDED
+**Unit**: u7-modes-filters-depth
+**Kind**: unit
+**Stage**: code-generation
+**Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Verification Id**: 42316a49-067a-49df-8598-b1cad8c1bd55
+**Fingerprint**: sha256:b7a7f4c3dc9b5fc0690a4d390b2e6d16b749cc8766545ddcb3d62722c4eabec0
+**Command SHA-256**: 7441961a3e37b1ad33eed5db126d7ccb287b34d87f4b53ce3c669f75e24e3d24
+**Exit Code**: 0
+**Verified**: true
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-21T21:15:12Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-21T21:16:13Z
+**Event**: GATE_APPROVED
+**Unit**: u7-modes-filters-depth
+**Stage**: code-generation
+**Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Gate Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Gate Scope**: unit-end
+**Checkpoint**: construction-unit
+**Fingerprint**: sha256:b7a7f4c3dc9b5fc0690a4d390b2e6d16b749cc8766545ddcb3d62722c4eabec0
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+**Run floors**: {"functional-design":"WORKFLOW_STARTED:2026-12-12T15:42:07Z#1","nfr-requirements":"WORKFLOW_STARTED:2026-12-12T15:42:07Z#1","nfr-design":"WORKFLOW_STARTED:2026-12-12T15:42:07Z#1","infrastructure-design":"WORKFLOW_STARTED:2026-12-12T15:42:07Z#1","code-generation":"WORKFLOW_STARTED:2026-12-12T15:42:07Z#1"}
+**Verification Command SHA-256**: 7441961a3e37b1ad33eed5db126d7ccb287b34d87f4b53ce3c669f75e24e3d24
+**Verification Id**: 42316a49-067a-49df-8598-b1cad8c1bd55
+**Approved Evidence**: {"functional-design":["sha256:aed3fc2605d247feee69bcc1fc89cb04cb274dc22cbc9170c144194fbd3dbce8",null],"code-generation":["sha256:20e50922df939f255c7d20f3900cdd6b3b812e3fbbec050a68a6fe6993643373","sha256:66c5199789b24de1d8d2c0d6acb9a1a302fdd6f5b774768d4e9e1686ac16425f",{"\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/local/datastore/BoardFavouritesAccess.kt":"100644 5872982fdb09db2ce7bc307a4e445042c4831f2edc4775eea6a76fa1441d9f65","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/local/datastore/FavouritesOrder.kt":"100644 520b8ebbe47c063114b01bb0ea9289188ea350c745eca2e7f6fa59813b58ad94","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/local/datastore/FavouritesStore.kt":"100644 020f0d5b81dc7086f6f4c7e905b418d5ccd03d08dc4c82758ab6b9b92b071686","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/navigation/AppNavHost.kt":"100644 74273d016d2da3940fa5aafeaf45e928a80aff04905062fdd429408c0dc90760","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/search/CallingAtPicker.kt":"100644 b9f8968d5f0e3ca1875e2533c9de3eca1c87afe3926eacd469315acb06a9ac43","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/BoardChromeCopy.kt":"100644 9ec1c9e2fb06643269680d7a1798fe65d306ca3f0e2bad34668a4b45bfce4435","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/BoardRowMapper.kt":"100644 5cbcf21e56d980c5d86f545321d36500612ff5fcb28447503a2210583e9ebb72","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardScreen.kt":"100644 a148d6c5b4770e40f947a074203f1edd89ebf529b768d7611267b680da8c3189","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardUiState.kt":"100644 fda66f27cfff68aacb22782a3932bde5b5cc1242d920fa49f32776389d1231e5","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardViewModel.kt":"100644 e4664011d44536dca88a82933a79e7e70407e9f786d9dd6e579abb820689e601","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/theme/BoardDesignSystem.kt":"100644 03d8c97fd1a56ed947d8a1c708d53c338897197f0d4c55149d029afdb458fe45","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/data/local/datastore/FavouritesStoreCharacterisationTest.kt":"100644 778e5f38e7fd55a4242d701af40e974b0a748d032faffdd9ef1551b316b6a931","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/data/local/datastore/FavouritesStoreTest.kt":"100644 9b1923191fc0f953f5056f05aca11542ef3a79f0434e53ee66104291ab10511c","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardRowMapperTest.kt":"100644 13d11560c69b445e3ac8385500fef70d0388cf07e3072de18640e942370f15f3","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/CallingPointsPaneTest.kt":"100644 c0060ce9be0a8d3bd746d612367e897114e41cdad0c7d41c6fd5723b2bd3ed44","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/ChipRowTest.kt":"100644 184f2e5441d5c5af0dd3b89aa3bc298f9095be0c054bbf55c8371123a134b521","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/EarlierStripTest.kt":"100644 50e2673425490948c731fa2efe801bfc5253ccb67664b9a48d4118370988df96","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/ModeSwitchTest.kt":"100644 d36901b5049cf5f64ecbf8bf08ea007b108f6ccead7d0007327fa8f9a87f1686","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/PinStarTest.kt":"100644 cd48b424c91156fafcdf6202182bb33ac5dc9a01273232a5590b15ec44eb75d4","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardPrivacyTest.kt":"100644 8069d4cbe3ce75599fce4259801f6040099987521e236385c16256f1bfed5ee6","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardRouteTest.kt":"100644 b88cee0394c9d1e6cbaf55fe61309f7b6bfa964523f1b44c9e4e00246179e403","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardUiStateTest.kt":"100644 bad47685eec73121783545fa244eaa086ed6ddf58aa13fa4b1cd2cdc4922e972","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardViewModelTest.kt":"100644 b9af2561f75d5adcd2b6357bfe9b3dce5d3df850f253fd25513bb9f008b0ef01","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/theme/BoardDesignSystemTest.kt":"100644 42b53b2ea41514adcbb1fc5d0019e153529d04fd6f670882ea54ab28722e3d54","\u0000apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/board/BoardPagePlanner.kt":"100644 447e1848a6adf46ad003fd2755c6d0be7394c4392015ddea3d277ace32d67a63","\u0000apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSession.kt":"100644 2bb5509d71a5ab71f035ef08206645c54a179f1addff85aff64105a13fc69a49","\u0000apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSessionModels.kt":"100644 6198ef6e146ea73acf4bd2ccf6213aa3f835984e630a837d0fe941a868c3fc8b","\u0000apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/board/BoardPagePlannerTest.kt":"100644 fbcd8859ae148187af9b78c6ee335d431b5f023a6231dd92f1004c75a4a0e397","\u0000apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSessionStateDefaultsTest.kt":"100644 7d79116211f565e4b57772ecdd46956da250cd1c71816ddc181ca3bed8f93dc5","\u0000apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSessionTest.kt":"100644 422c2b2024c4c0dc29e6629bedf421999db2f6396f5e5f720c4e3ef81f70020b","\u0000apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSessionU7DefaultsTest.kt":"100644 a2d8f6a6dad42f00f629ffc723909c59fa365c529661f8b483c86f8ca7db5b5c"}]}
+**Autonomous**: true
+**Review Finding Dispositions**: {"version":1,"dispositions":[{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md","id":"R-01","fingerprint":"sha256:3400ae8687aacb20c466b62ee355daaae582e0b248d3d89d6ffa4a876dac5cf2","status":"Changed after review","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:667395784b9ce53b47819c4514e5e5370dc906d3ad95e357183265d7e1dfeabe"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md","id":"R-02","fingerprint":"sha256:7e7c9c29d729ec35012bef81693134db8b806ee412ac29c408ce34acc72d246a","status":"Changed after review","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:667395784b9ce53b47819c4514e5e5370dc906d3ad95e357183265d7e1dfeabe"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md","id":"R-03","fingerprint":"sha256:7a6504c6566da2109012e9e1602b974f0224879e528121137adf1195b9b6306c","status":"Changed after review","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:667395784b9ce53b47819c4514e5e5370dc906d3ad95e357183265d7e1dfeabe"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md","id":"R-04","fingerprint":"sha256:8f9cb4c00e87294e467e5ec391f7693e78194a1adf6eef1c999d0fbfbdf9f485","status":"Changed after review","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:667395784b9ce53b47819c4514e5e5370dc906d3ad95e357183265d7e1dfeabe"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md","id":"R-05","fingerprint":"sha256:cec799501e72dd4d5e3b33adf54565b3949a60a77d1bb0eac11ce186ecb95a9c","status":"Changed after review","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:667395784b9ce53b47819c4514e5e5370dc906d3ad95e357183265d7e1dfeabe"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md","id":"R-06","fingerprint":"sha256:005566fa2da7f09fcca7c88674755d571a63f1a8802a0a0ad9e3bfc2fd409520","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:667395784b9ce53b47819c4514e5e5370dc906d3ad95e357183265d7e1dfeabe"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md","id":"R-07","fingerprint":"sha256:ba76b5327a82abe23a30bca87c861df6e210a87b7cd469ae71cc65e1cf461d6c","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:667395784b9ce53b47819c4514e5e5370dc906d3ad95e357183265d7e1dfeabe"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md","id":"R-08","fingerprint":"sha256:64785fbd1aabbcb0e7dd142beeb24d839dce4bed8294e97789f52aa0fb9d1a4f","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:667395784b9ce53b47819c4514e5e5370dc906d3ad95e357183265d7e1dfeabe"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md","id":"R-01","fingerprint":"sha256:5aa2e6b4d8b350534d55b853d6d49af7ab5271802797d5de22c0a975419bcc23","status":"Approved autonomously","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:32eaf0d7c3104a893c5b29f29b7fa2815db1e81eb7f18d5208f95eff96676234"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md","id":"R-02","fingerprint":"sha256:ddec238c8a7f114033af3bd016c1299bf62cce649df79d2fcc080db7da94b4fc","status":"Approved autonomously","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:32eaf0d7c3104a893c5b29f29b7fa2815db1e81eb7f18d5208f95eff96676234"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md","id":"R-03","fingerprint":"sha256:6a674a0d49c323cd1b98571cdfb915ad45a1a1b59b774738932c23139a4e244f","status":"Approved autonomously","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:32eaf0d7c3104a893c5b29f29b7fa2815db1e81eb7f18d5208f95eff96676234"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md","id":"R-04","fingerprint":"sha256:c5a9e6eeebb4dbbeece1c6f9bc0789000e615cd17908567f9cf10c523f8a371c","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:32eaf0d7c3104a893c5b29f29b7fa2815db1e81eb7f18d5208f95eff96676234"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md","id":"R-05","fingerprint":"sha256:01ced58535f510d3022c19925d2f990d22675a2d0189afbd93eb2b9c27db284c","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:32eaf0d7c3104a893c5b29f29b7fa2815db1e81eb7f18d5208f95eff96676234"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md","id":"R-06","fingerprint":"sha256:91eae5b3278be78c2915ea0f0e6d9e8624a68149fbc6dc360323fef591916f80","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:32eaf0d7c3104a893c5b29f29b7fa2815db1e81eb7f18d5208f95eff96676234"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md","id":"R-07","fingerprint":"sha256:d0c5ffc039f0ecdb5b0e1e1b42f2e2df83284251e1d939b2fbc184f593e65428","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:32eaf0d7c3104a893c5b29f29b7fa2815db1e81eb7f18d5208f95eff96676234"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md","id":"R-08","fingerprint":"sha256:61a183c75214018f0edff0dccf98282c3f5a097e246dce1bb980fcb1b62bd88a","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:32eaf0d7c3104a893c5b29f29b7fa2815db1e81eb7f18d5208f95eff96676234"}}]}
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-21T21:25:48Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: 07a3c186
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-21T21:26:21Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: 9f228f9b
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-21T21:27:11Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: 26a926e3
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-21T21:27:37Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: ede525ed
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-21T21:28:34Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: 6a42119d
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-21T21:29:11Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: 587051d6
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-21T21:30:03Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: dc48099e
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-21T21:30:46Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: 7836d38f
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-21T21:31:52Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: c7daf08e
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T21:37:43Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/reviews/review-01.md
+**Context**: construction > u7-modes-filters-depth > code-generation > reviews > review-01.md
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-12-21T21:38:01Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: grant
+**Grant**: turn-marker
+**Actor**: main
+**Stage**: code-generation
+**Tool**: Write
+**Details**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-summary.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T21:38:01Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-summary.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-summary.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T21:40:22Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/reviews/review-01.md
+**Context**: construction > u7-modes-filters-depth > code-generation > reviews > review-01.md
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-12-21T21:40:36Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: grant
+**Grant**: turn-marker
+**Actor**: main
+**Stage**: code-generation
+**Tool**: Write
+**Details**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-summary.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-21T21:40:36Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-summary.md
+**Context**: construction > u7-modes-filters-depth > code-generation > code-summary.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-21T21:42:13Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: 2270563f
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-21T21:43:06Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: 7eb9a3f8
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-12-21T21:44:12Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u6-freshness-disruption
+**Checkpoint**: review-receipt
+**Changed**: apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/cache/BoardCache.kt
+**Recorded**: sha256:9e675a9fbc4f3768a674b9897422546a5baa2caff2cf9ccc10d1f7d8180d8aa5
+**Current**: sha256:66b2c0ef2c4c1c0031d6a20da9e36a64c8c8ec55eee4cc745341108c0af3e08b
+**Details**: apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/cache/BoardCache.kt changed after the freshness disruption Unit was reviewed; carrying on.
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-21T21:44:27Z
+**Event**: REVIEW_REQUESTED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u7-modes-filters-depth
+**Iteration**: 2
+**Recovery**: stale-receipt
+**Recovery Cause**: artifact
+**Artifact Fingerprint**: sha256:f546840411b5eb17feb8be2367bdd74961fe234f2351e92301a77a3367033e43
+**Request Id**: review:c952496452f820509a83c0487e7abdad
+**Source Fingerprint**: 2a1ae855ae0793d5481e143a4c626f15c91bff6f98b93d948e9b6a3fac00e78a
+**Unit Source Fingerprint**: sha256:76f3ab0265f8f1a6ef0c674d45a9319fb7531bb95ebf7381327ca27f2a46ca5f
+**Review File**: .aidlc-engine/reviews/code-generation/units/u7-modes-filters-depth/686cb36e20dfc0e3/2.c952496452f820509a83c0487e7abdad.review.md
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-21T21:44:46Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-21T21:50:21Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261212-release-0-5-stations-boa/.aidlc-engine/reviews/code-generation/units/u7-modes-filters-depth/686cb36e20dfc0e3/2.c952496452f820509a83c0487e7abdad.review.md
+**Context**: .aidlc-engine > reviews > code-generation > units > u7-modes-filters-depth > 686cb36e20dfc0e3 > 2.c952496452f820509a83c0487e7abdad.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-21T21:50:26Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Review File Digest**: .aidlc-engine/reviews/units-generation/stage/36e683d3f87ebe14/1.ea700a96dabeeecd7e794128fbe5aeee.review.md=8eb65eff61783417ce5ae0b82f92a94aae0817362fa4d42416cde0754f46b443; .aidlc-engine/reviews/code-generation/units/u7-modes-filters-depth/686cb36e20dfc0e3/2.c952496452f820509a83c0487e7abdad.review.md=52151a5378931072e1800e5edca544b852063b3c6f311f9a6b7dc65e1790aa86
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-21T21:50:54Z
+**Event**: REVIEW_COMPLETED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u7-modes-filters-depth
+**Iteration**: 2
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:f546840411b5eb17feb8be2367bdd74961fe234f2351e92301a77a3367033e43
+**Artifact Fingerprint**: sha256:f546840411b5eb17feb8be2367bdd74961fe234f2351e92301a77a3367033e43
+**Request Id**: review:c952496452f820509a83c0487e7abdad
+**Request Source Fingerprint**: 2a1ae855ae0793d5481e143a4c626f15c91bff6f98b93d948e9b6a3fac00e78a
+**Source Fingerprint**: 2a1ae855ae0793d5481e143a4c626f15c91bff6f98b93d948e9b6a3fac00e78a
+**Unit Source Fingerprint**: sha256:76f3ab0265f8f1a6ef0c674d45a9319fb7531bb95ebf7381327ca27f2a46ca5f
+**Review Record**: .aidlc-engine/reviews/code-generation/units/u7-modes-filters-depth/686cb36e20dfc0e3/2.json
+**Review Record Digest**: sha256:9947e35c3e0fa4b15accdafc219b613d1f42bf4beef50ac7f0b8f454d6ecbc15
+**Testing Contract**: sha256:4d5a5b2d249af2dd838dcc7ead80c514ef95ef975e86d1d7474c49d7b04e828c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-21T21:54:35Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: 8d30ae04
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Plan Approval Blocked
+**Timestamp**: 2026-12-21T21:55:03Z
+**Event**: PLAN_APPROVAL_BLOCKED
+**Guard**: plan-approval-guard
+**Reason**: rules-arriving
+**Tool**: Bash
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Stage**: code-generation
+**Unit**: (missing marker)
+
+---
+
+## Checkpoint Verification Recorded
+**Timestamp**: 2026-12-21T21:57:23Z
+**Event**: CHECKPOINT_VERIFICATION_RECORDED
+**Unit**: u7-modes-filters-depth
+**Kind**: unit
+**Stage**: code-generation
+**Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Verification Id**: 7fc06f68-59f6-479e-81ab-5329116f079d
+**Fingerprint**: sha256:5dd9a45acd71f3c01215fe51ab9ac5f29f6c140af432d9483b2a6c3f52412a81
+**Command SHA-256**: 7441961a3e37b1ad33eed5db126d7ccb287b34d87f4b53ce3c669f75e24e3d24
+**Exit Code**: 0
+**Verified**: true
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-21T21:58:10Z
+**Event**: GATE_APPROVED
+**Unit**: u7-modes-filters-depth
+**Stage**: code-generation
+**Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Gate Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Gate Scope**: unit-end
+**Checkpoint**: construction-unit
+**Fingerprint**: sha256:5dd9a45acd71f3c01215fe51ab9ac5f29f6c140af432d9483b2a6c3f52412a81
+**Run floor**: WORKFLOW_STARTED:2026-12-12T15:42:07Z#1
+**Run floors**: {"functional-design":"WORKFLOW_STARTED:2026-12-12T15:42:07Z#1","nfr-requirements":"WORKFLOW_STARTED:2026-12-12T15:42:07Z#1","nfr-design":"WORKFLOW_STARTED:2026-12-12T15:42:07Z#1","infrastructure-design":"WORKFLOW_STARTED:2026-12-12T15:42:07Z#1","code-generation":"WORKFLOW_STARTED:2026-12-12T15:42:07Z#1"}
+**Verification Command SHA-256**: 7441961a3e37b1ad33eed5db126d7ccb287b34d87f4b53ce3c669f75e24e3d24
+**Verification Id**: 7fc06f68-59f6-479e-81ab-5329116f079d
+**Approved Evidence**: {"functional-design":["sha256:aed3fc2605d247feee69bcc1fc89cb04cb274dc22cbc9170c144194fbd3dbce8",null],"code-generation":["sha256:f546840411b5eb17feb8be2367bdd74961fe234f2351e92301a77a3367033e43","sha256:76f3ab0265f8f1a6ef0c674d45a9319fb7531bb95ebf7381327ca27f2a46ca5f",{"\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/local/datastore/BoardFavouritesAccess.kt":"100644 5872982fdb09db2ce7bc307a4e445042c4831f2edc4775eea6a76fa1441d9f65","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/local/datastore/FavouritesOrder.kt":"100644 520b8ebbe47c063114b01bb0ea9289188ea350c745eca2e7f6fa59813b58ad94","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/local/datastore/FavouritesStore.kt":"100644 020f0d5b81dc7086f6f4c7e905b418d5ccd03d08dc4c82758ab6b9b92b071686","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/navigation/AppNavHost.kt":"100644 74273d016d2da3940fa5aafeaf45e928a80aff04905062fdd429408c0dc90760","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/search/CallingAtPicker.kt":"100644 b9f8968d5f0e3ca1875e2533c9de3eca1c87afe3926eacd469315acb06a9ac43","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/BoardChromeCopy.kt":"100644 905c05607f2acabdcac4dee22a3b38dafcc0c08231d93c58460fa7d7db7a187a","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/BoardRowMapper.kt":"100644 5cbcf21e56d980c5d86f545321d36500612ff5fcb28447503a2210583e9ebb72","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardScreen.kt":"100644 a148d6c5b4770e40f947a074203f1edd89ebf529b768d7611267b680da8c3189","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardUiState.kt":"100644 fda66f27cfff68aacb22782a3932bde5b5cc1242d920fa49f32776389d1231e5","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardViewModel.kt":"100644 83485c4bf29841458895f91bd961a04ccf38712ffd068c807d5f22a56e458e4a","\u0000apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/theme/BoardDesignSystem.kt":"100644 1ad9fe1d087d8bd32f1b8c3a0d47b666f62f8fe7c2756bdde4ba5a7578198909","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/data/local/datastore/FavouritesStoreCharacterisationTest.kt":"100644 778e5f38e7fd55a4242d701af40e974b0a748d032faffdd9ef1551b316b6a931","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/data/local/datastore/FavouritesStoreTest.kt":"100644 8fa45bae46f3e8fa8135d522919738aaadf9675383bb2c5b6ba79dd4978e8831","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardRowMapperTest.kt":"100644 13d11560c69b445e3ac8385500fef70d0388cf07e3072de18640e942370f15f3","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/CallingPointsPaneTest.kt":"100644 9237676cf92dabb76d72b12112a725fc6dfadc0ef666fd92616e5c488a7fd18d","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/ChipRowTest.kt":"100644 f179910817a74c9124dc0fc6dc76853078c077a666ba1783e4b4ceda696462dc","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/EarlierStripTest.kt":"100644 50e2673425490948c731fa2efe801bfc5253ccb67664b9a48d4118370988df96","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/ModeSwitchTest.kt":"100644 d36901b5049cf5f64ecbf8bf08ea007b108f6ccead7d0007327fa8f9a87f1686","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/PinStarTest.kt":"100644 cd48b424c91156fafcdf6202182bb33ac5dc9a01273232a5590b15ec44eb75d4","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardPrivacyTest.kt":"100644 8069d4cbe3ce75599fce4259801f6040099987521e236385c16256f1bfed5ee6","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardRouteTest.kt":"100644 b88cee0394c9d1e6cbaf55fe61309f7b6bfa964523f1b44c9e4e00246179e403","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardUiStateTest.kt":"100644 bad47685eec73121783545fa244eaa086ed6ddf58aa13fa4b1cd2cdc4922e972","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardViewModelTest.kt":"100644 96ad5cc0bc6c2fb28fd6472a8c0ed24644df02571a5aed5a5aa5fffe3322a091","\u0000apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/theme/BoardDesignSystemTest.kt":"100644 42b53b2ea41514adcbb1fc5d0019e153529d04fd6f670882ea54ab28722e3d54","\u0000apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/board/BoardPagePlanner.kt":"100644 447e1848a6adf46ad003fd2755c6d0be7394c4392015ddea3d277ace32d67a63","\u0000apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSession.kt":"100644 cc50cd5d1406fbeeda21c9aabff8ba0b196d5f888f55015563c9d06282e72252","\u0000apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSessionModels.kt":"100644 cda0b3dce5c1e4ddcfbf9fa5dcfc10e6d03289a0e7d39c58303b4f7a70ca551e","\u0000apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/board/BoardPagePlannerTest.kt":"100644 fbcd8859ae148187af9b78c6ee335d431b5f023a6231dd92f1004c75a4a0e397","\u0000apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSessionStateDefaultsTest.kt":"100644 7d79116211f565e4b57772ecdd46956da250cd1c71816ddc181ca3bed8f93dc5","\u0000apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSessionTest.kt":"100644 ba633361fb78b813149f49759ce20cae53658c4f55d8bc3174c609cd9c18da95","\u0000apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/session/BoardSessionU7DefaultsTest.kt":"100644 a2d8f6a6dad42f00f629ffc723909c59fa365c529661f8b483c86f8ca7db5b5c"}]}
+**Autonomous**: true
+**Review Finding Dispositions**: {"version":1,"dispositions":[{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/code-generation/code-generation-plan.md","id":"R-09","fingerprint":"sha256:2ec0e79b0bf06298d813cd180f43d2fa083f71c7df2d629791a6d75b457619d1","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u7-modes-filters-depth/686cb36e20dfc0e3/2.json","digest":"sha256:9947e35c3e0fa4b15accdafc219b613d1f42bf4beef50ac7f0b8f454d6ecbc15"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md","id":"R-01","fingerprint":"sha256:5aa2e6b4d8b350534d55b853d6d49af7ab5271802797d5de22c0a975419bcc23","status":"Approved autonomously","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:32eaf0d7c3104a893c5b29f29b7fa2815db1e81eb7f18d5208f95eff96676234"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md","id":"R-02","fingerprint":"sha256:ddec238c8a7f114033af3bd016c1299bf62cce649df79d2fcc080db7da94b4fc","status":"Approved autonomously","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:32eaf0d7c3104a893c5b29f29b7fa2815db1e81eb7f18d5208f95eff96676234"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md","id":"R-03","fingerprint":"sha256:6a674a0d49c323cd1b98571cdfb915ad45a1a1b59b774738932c23139a4e244f","status":"Approved autonomously","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:32eaf0d7c3104a893c5b29f29b7fa2815db1e81eb7f18d5208f95eff96676234"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md","id":"R-04","fingerprint":"sha256:c5a9e6eeebb4dbbeece1c6f9bc0789000e615cd17908567f9cf10c523f8a371c","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:32eaf0d7c3104a893c5b29f29b7fa2815db1e81eb7f18d5208f95eff96676234"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md","id":"R-05","fingerprint":"sha256:01ced58535f510d3022c19925d2f990d22675a2d0189afbd93eb2b9c27db284c","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:32eaf0d7c3104a893c5b29f29b7fa2815db1e81eb7f18d5208f95eff96676234"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md","id":"R-06","fingerprint":"sha256:91eae5b3278be78c2915ea0f0e6d9e8624a68149fbc6dc360323fef591916f80","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:32eaf0d7c3104a893c5b29f29b7fa2815db1e81eb7f18d5208f95eff96676234"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md","id":"R-07","fingerprint":"sha256:d0c5ffc039f0ecdb5b0e1e1b42f2e2df83284251e1d939b2fbc184f593e65428","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:32eaf0d7c3104a893c5b29f29b7fa2815db1e81eb7f18d5208f95eff96676234"}},{"artifact":"aidlc/spaces/default/intents/261212-release-0-5-stations-boa/construction/u7-modes-filters-depth/functional-design/functional-spec.md","id":"R-08","fingerprint":"sha256:61a183c75214018f0edff0dccf98282c3f5a097e246dce1bb980fcb1b62bd88a","status":"Approved autonomously","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u7-modes-filters-depth/686cb36e20dfc0e3/1.json","digest":"sha256:32eaf0d7c3104a893c5b29f29b7fa2815db1e81eb7f18d5208f95eff96676234"}}]}
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-21T21:59:12Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: cf08533f
+**Open Questions**: 943e37c2, eed4ab56
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-21T21:59:19Z
+**Event**: HUMAN_TURN
+**Session**: 5f707bce-8b61-4149-93bb-7f527e06cfd4
+**Origin**: person
+**Source**: typed
+**Message Id**: 18a0c901
+**Open Questions**: 943e37c2, eed4ab56
+
+---

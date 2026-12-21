@@ -42,8 +42,10 @@ import com.ukrailtracker.localtimetable.ui.journey.JourneyOptionsRoute
 import com.ukrailtracker.localtimetable.ui.journey.JourneyPlannerRoute
 import com.ukrailtracker.localtimetable.ui.journey.JourneysRoute
 import com.ukrailtracker.localtimetable.ui.nearby.NearbyRoute
+import com.ukrailtracker.localtimetable.ui.search.CallingAtPickerRoute
 import com.ukrailtracker.localtimetable.ui.search.SearchRoute
 import com.ukrailtracker.localtimetable.ui.settings.SettingsRoute
+import com.ukrailtracker.localtimetable.ui.station.CallingAtPickerCopy
 import com.ukrailtracker.localtimetable.ui.station.StationDetailRoute
 import com.ukrailtracker.localtimetable.ui.theme.NeonBackground
 import com.ukrailtracker.localtimetable.ui.theme.NeonCyan
@@ -65,12 +67,14 @@ object Routes {
     const val JourneyOptions = "journey_options/{origin}/{dest}"
     const val JourneyDetail = "journey_detail/{origin}/{dest}/{serviceId}"
     const val StationDetail = "station/{crs}"
+    const val CallingAtPicker = "calling-at/{fromCrs}"
     const val NetworkExplore = "explore/network"
     const val RouteStation = "explore/route/station/{crs}"
     const val RouteTrain = "explore/route/train/{serviceGuid}"
     const val PairExplore = "explore/pair/{earlier}/{later}"
 
     fun stationDetail(crs: String) = "station/${crs.trim().uppercase()}"
+    fun callingAtPicker(fromCrs: String) = CallingAtPickerCopy.route(fromCrs)
     fun journeyOptions(origin: String, dest: String) =
         "journey_options/${origin.uppercase()}/${dest.uppercase()}"
 
@@ -365,10 +369,47 @@ fun AppNavHost() {
                 arguments = listOf(navArgument("crs") { type = NavType.StringType }),
             ) { entry ->
                 val crs = entry.arguments?.getString("crs").orEmpty()
+                val pendingCallingAt by entry.savedStateHandle
+                    .getStateFlow<String?>(CallingAtPickerCopy.PENDING_KEY, null)
+                    .collectAsStateWithLifecycle()
+                val resetOnReturn by entry.savedStateHandle
+                    .getStateFlow(CallingAtPickerCopy.RESET_KEY, false)
+                    .collectAsStateWithLifecycle()
                 StationDetailRoute(
                     crsCode = crs,
                     onBack = { navController.popBackStack() },
                     onSearchStations = { navController.navigate(Routes.Search) },
+                    pendingCallingAtCrs = pendingCallingAt,
+                    resetOnReturn = resetOnReturn,
+                    onCallingAtConsumed = {
+                        entry.savedStateHandle[CallingAtPickerCopy.PENDING_KEY] = null
+                    },
+                    onResetConsumed = {
+                        entry.savedStateHandle[CallingAtPickerCopy.RESET_KEY] = false
+                    },
+                    onOpenCallingAtPicker = {
+                        navController.navigate(Routes.callingAtPicker(crs))
+                    },
+                    onTrackTrain = { guid ->
+                        entry.savedStateHandle[CallingAtPickerCopy.RESET_KEY] = true
+                        navController.navigate(Routes.routeTrain(guid))
+                    },
+                )
+            }
+            composable(
+                route = Routes.CallingAtPicker,
+                arguments = listOf(navArgument("fromCrs") { type = NavType.StringType }),
+            ) { entry ->
+                val fromCrs = entry.arguments?.getString("fromCrs").orEmpty()
+                CallingAtPickerRoute(
+                    fromCrs = fromCrs,
+                    onBack = { navController.popBackStack() },
+                    onPicked = { picked ->
+                        navController.previousBackStackEntry
+                            ?.savedStateHandle
+                            ?.set(CallingAtPickerCopy.PENDING_KEY, picked)
+                        navController.popBackStack()
+                    },
                 )
             }
             composable(Routes.NetworkExplore) {

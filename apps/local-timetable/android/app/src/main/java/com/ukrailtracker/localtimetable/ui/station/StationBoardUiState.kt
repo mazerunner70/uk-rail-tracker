@@ -2,7 +2,9 @@ package com.ukrailtracker.localtimetable.ui.station
 
 import com.ukrailtracker.localtimetable.domain.board.BoardMode
 import com.ukrailtracker.localtimetable.domain.model.RowStatus
+import com.ukrailtracker.localtimetable.domain.session.BoardFilter
 import com.ukrailtracker.localtimetable.domain.session.BoardPane
+import com.ukrailtracker.localtimetable.domain.session.ExpandState
 import com.ukrailtracker.localtimetable.domain.session.FreshnessView
 
 enum class MessageKind {
@@ -10,7 +12,39 @@ enum class MessageKind {
     NotReady,
     NoData,
     NoMoreToday,
+    FilterEmptyNext60,
+    FilterEmptyToward,
+    FilterEmptyCallingAt,
 }
+
+enum class ChipKind { All, TowardStar, Next60, CallingAt }
+
+data class ChipState(
+    val kind: ChipKind,
+    val label: String,
+    val accessibleName: String,
+    val selected: Boolean,
+    val dimmed: Boolean,
+    val unavailable: Boolean,
+    val showClose: Boolean = false,
+)
+
+data class StripState(
+    val label: String,
+    val accessibleName: String,
+    val expanded: Boolean,
+    val count: Int?,
+    val rows: List<BoardRowUi> = emptyList(),
+    val showEarlier: Boolean = false,
+    val atCutover: Boolean = false,
+    val emptyHour: Boolean = false,
+)
+
+data class PinState(
+    val pinned: Boolean,
+    val accessibleName: String,
+    val message: String? = null,
+)
 
 sealed interface StationBoardUiState {
     data object NotFound : StationBoardUiState
@@ -24,6 +58,11 @@ sealed interface StationBoardUiState {
         val mode: BoardMode = BoardMode.Departures,
         val freshness: FreshnessView? = null,
         val chip: DisruptionChipState? = null,
+        val chips: List<ChipState> = emptyList(),
+        val strip: StripState? = null,
+        val pin: PinState? = null,
+        val filterKind: BoardFilter = BoardFilter.All,
+        val callingAtName: String? = null,
     ) : StationBoardUiState
     data class Content(
         val header: HeaderState,
@@ -33,6 +72,14 @@ sealed interface StationBoardUiState {
         val stationInfo: StationInfoState?,
         val freshness: FreshnessView? = null,
         val chip: DisruptionChipState? = null,
+        val mode: BoardMode = BoardMode.Departures,
+        val chips: List<ChipState> = emptyList(),
+        val strip: StripState? = null,
+        val pin: PinState? = null,
+        val showMore: Boolean = false,
+        val expansions: Map<String, ExpandState> = emptyMap(),
+        val favouriteNote: String? = null,
+        val ceilingNote: String? = null,
     ) : StationBoardUiState
 }
 
@@ -52,6 +99,7 @@ data class HeaderState(
     val youAreHere: Boolean,
     val pinSlot: Boolean,
     val freshnessSlot: String?,
+    val pin: PinState? = null,
 )
 
 data class BoardRowUi(
@@ -66,6 +114,13 @@ data class BoardRowUi(
     val statusWord: String,
     val status: RowStatus,
     val isCancelled: Boolean,
+    val callingHint: String? = null,
+    val showChevron: Boolean = false,
+    val expanded: Boolean = false,
+    val serviceGuid: String? = null,
+    val runDate: String = "",
+    val arrivalsFrom: Boolean = false,
+    val pastStrip: Boolean = false,
 )
 
 data class StationInfoState(

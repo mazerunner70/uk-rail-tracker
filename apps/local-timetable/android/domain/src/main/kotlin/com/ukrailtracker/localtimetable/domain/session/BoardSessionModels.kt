@@ -5,6 +5,7 @@ import com.ukrailtracker.localtimetable.domain.model.BoardAnswer
 import com.ukrailtracker.localtimetable.domain.model.BoardProjection
 import com.ukrailtracker.localtimetable.domain.model.BoardRequest
 import com.ukrailtracker.localtimetable.domain.model.BoardResult
+import com.ukrailtracker.localtimetable.domain.model.CallingPointStop
 import com.ukrailtracker.localtimetable.domain.model.CallingPointsResult
 import java.time.ZonedDateTime
 
@@ -12,7 +13,24 @@ enum class SessionLoad { Idle, Loading, Refreshing, Ready, Failed }
 
 enum class SessionError { FirstLoad, NotReady }
 
-enum class BoardPane { Loading, FirstLoadError, NotReady, Rows, NoData, NoMoreToday }
+enum class BoardPane { Loading, FirstLoadError, NotReady, Rows, FilterEmpty, NoData, NoMoreToday }
+
+enum class BoardFilter { All, Next60, TowardStar, CallingAt }
+
+enum class PlanPurpose { Upcoming, Strip, Both }
+
+enum class ExpandStatus { Loading, Loaded, Failed }
+
+data class ExpandState(
+    val guid: String,
+    val runDate: String,
+    val status: ExpandStatus,
+    val stops: List<CallingPointStop> = emptyList(),
+) {
+    companion object {
+        fun key(guid: String, runDate: String): String = "$guid|$runDate"
+    }
+}
 
 enum class Freshness { Live, Cached, Stale }
 
@@ -76,6 +94,23 @@ data class BoardSessionState(
     val chipVisible: Boolean = false,
     val screenStarted: Boolean = false,
     val lastPollAt: ZonedDateTime? = null,
+    val filterKind: BoardFilter = BoardFilter.All,
+    val callingAtCrs: String? = null,
+    val pageCount: Int = 1,
+    val stripPageCount: Int = 0,
+    val stripExpanded: Boolean = false,
+    val lastGoodByMode: Map<BoardMode, BoardAnswer> = emptyMap(),
+    val inFlightIds: Set<Int> = emptySet(),
+    val planPurpose: PlanPurpose = PlanPurpose.Upcoming,
+    val expansions: Map<String, ExpandState> = emptyMap(),
+    val favouriteNote: String? = null,
+    val ceilingNote: String? = null,
+    val pinned: Boolean = false,
+    val orderedFavourites: List<String> = emptyList(),
+    val pendingResults: Map<Int, BoardResult> = emptyMap(),
+    val inFlightRequests: Map<Int, BoardRequest> = emptyMap(),
+    val inFlightStripIds: Set<Int> = emptySet(),
+    val showMore: Boolean = false,
 ) {
     companion object {
         const val FILTER_ALL = "All"
@@ -111,6 +146,23 @@ data class BoardSessionState(
             chipVisible = false,
             screenStarted = false,
             lastPollAt = null,
+            filterKind = BoardFilter.All,
+            callingAtCrs = null,
+            pageCount = 1,
+            stripPageCount = 0,
+            stripExpanded = false,
+            lastGoodByMode = emptyMap(),
+            inFlightIds = emptySet(),
+            planPurpose = PlanPurpose.Upcoming,
+            expansions = emptyMap(),
+            favouriteNote = null,
+            ceilingNote = null,
+            pinned = false,
+            orderedFavourites = emptyList(),
+            pendingResults = emptyMap(),
+            inFlightRequests = emptyMap(),
+            inFlightStripIds = emptySet(),
+            showMore = false,
         )
     }
 }
@@ -140,6 +192,17 @@ sealed interface BoardEvent {
     data class ScreenStarted(val now: ZonedDateTime) : BoardEvent
     data class ScreenStopped(val now: ZonedDateTime) : BoardEvent
     data object ChipDismissed : BoardEvent
+    data class FilterChanged(val filter: BoardFilter, val now: ZonedDateTime) : BoardEvent
+    data class CallingAtTapped(val now: ZonedDateTime) : BoardEvent
+    data class CallingAtPicked(val crs: String, val now: ZonedDateTime) : BoardEvent
+    data object CallingAtCleared : BoardEvent
+    data class ShowMore(val now: ZonedDateTime) : BoardEvent
+    data class StripToggled(val now: ZonedDateTime) : BoardEvent
+    data class ShowEarlier(val now: ZonedDateTime) : BoardEvent
+    data class PinToggled(val now: ZonedDateTime) : BoardEvent
+    data class FavouritesChanged(val ordered: List<String>, val now: ZonedDateTime) : BoardEvent
+    data class RowToggled(val guid: String, val runDate: String) : BoardEvent
+    data class CallingPointsRetry(val guid: String, val runDate: String) : BoardEvent
 }
 
 sealed interface BoardEffect {
@@ -153,6 +216,9 @@ sealed interface BoardEffect {
         val fetchedAt: ZonedDateTime,
     ) : BoardEffect
     data class TouchCache(val crs: String, val openedAt: ZonedDateTime) : BoardEffect
+    data class WriteFavourites(val crs: String, val pin: Boolean) : BoardEffect
+    data class NavigateExplore(val serviceGuid: String) : BoardEffect
+    data object OpenCallingAtPicker : BoardEffect
 }
 
 data class BoardStep(

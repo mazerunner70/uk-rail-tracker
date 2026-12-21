@@ -8,10 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,6 +30,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,17 +51,25 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ukrailtracker.localtimetable.R
 import com.ukrailtracker.localtimetable.appContainer
 import com.ukrailtracker.localtimetable.domain.board.BoardMode
+import com.ukrailtracker.localtimetable.domain.model.Station
 import com.ukrailtracker.localtimetable.domain.session.BoardEvent
+import com.ukrailtracker.localtimetable.domain.session.BoardFilter
 import com.ukrailtracker.localtimetable.domain.session.BoardPane
+import com.ukrailtracker.localtimetable.domain.session.ExpandState
 import com.ukrailtracker.localtimetable.domain.session.FreshnessView
 import com.ukrailtracker.localtimetable.ui.theme.BoardPlaceholderRow
 import com.ukrailtracker.localtimetable.ui.theme.BoardRow
+import com.ukrailtracker.localtimetable.ui.theme.CallingPointsPane
+import com.ukrailtracker.localtimetable.ui.theme.ChipRow
 import com.ukrailtracker.localtimetable.ui.theme.DisruptionChip
+import com.ukrailtracker.localtimetable.ui.theme.EarlierStrip
 import com.ukrailtracker.localtimetable.ui.theme.FreshnessPill
+import com.ukrailtracker.localtimetable.ui.theme.ModeSwitch
 import com.ukrailtracker.localtimetable.ui.theme.NeonBackground
 import com.ukrailtracker.localtimetable.ui.theme.NeonCyan
 import com.ukrailtracker.localtimetable.ui.theme.NeonMuted
 import com.ukrailtracker.localtimetable.ui.theme.NeonOnBackground
+import com.ukrailtracker.localtimetable.ui.theme.PinStar
 
 @Composable
 fun StationDetailRoute(
@@ -70,6 +77,12 @@ fun StationDetailRoute(
     onBack: () -> Unit,
     onSearchStations: () -> Unit = {},
     onLiveTrack: (() -> Unit)? = null,
+    pendingCallingAtCrs: String? = null,
+    resetOnReturn: Boolean = false,
+    onCallingAtConsumed: () -> Unit = {},
+    onResetConsumed: () -> Unit = {},
+    onOpenCallingAtPicker: () -> Unit = {},
+    onTrackTrain: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -84,10 +97,15 @@ fun StationDetailRoute(
             now = { container.serviceDayClock.now() },
             boardCache = container.boardCache,
             chipDismissalStore = container.chipDismissalStore,
+            favouritesStore = container.favouritesStore,
         ),
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val stationInfo by viewModel.stationInfo.collectAsStateWithLifecycle()
+    val openPicker by viewModel.openCallingAtPicker.collectAsStateWithLifecycle()
+    val exploreGuid by viewModel.navigateExploreGuid.collectAsStateWithLifecycle()
+    val stationCatalogue by viewModel.stationCatalogue.collectAsStateWithLifecycle()
+    val callingAtCrs by viewModel.callingAtCrs.collectAsStateWithLifecycle()
     var sheetOpen by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -105,19 +123,42 @@ fun StationDetailRoute(
             viewModel.onScreenStopped()
         }
     }
+    LaunchedEffect(pendingCallingAtCrs) {
+        if (!pendingCallingAtCrs.isNullOrBlank()) {
+            viewModel.applyPendingCallingAt(pendingCallingAtCrs)
+            onCallingAtConsumed()
+        }
+    }
+    LaunchedEffect(resetOnReturn) {
+        if (resetOnReturn) {
+            viewModel.resetVisit()
+            onResetConsumed()
+        }
+    }
+    LaunchedEffect(openPicker) {
+        if (openPicker) {
+            onOpenCallingAtPicker()
+            viewModel.consumeCallingAtPicker()
+        }
+    }
+    LaunchedEffect(exploreGuid) {
+        val guid = exploreGuid
+        if (!guid.isNullOrBlank()) {
+            onTrackTrain(guid)
+            viewModel.consumeExplore()
+        }
+    }
 
     StationBoardScreen(
         state = state,
         stationInfo = if (sheetOpen) stationInfo else null,
+        stationsByCrs = stationCatalogue,
+        callingAtCrs = callingAtCrs,
         menuOpen = menuOpen,
         onEvent = { event ->
-            val stamped = when (event) {
-                is BoardEvent.RefreshRequested -> event.copy(now = container.serviceDayClock.now())
-                is BoardEvent.ModeChanged -> event.copy(now = container.serviceDayClock.now())
-                else -> event
-            }
-            viewModel.onEvent(stamped)
+            viewModel.onEvent(stamp(event, container.serviceDayClock.now()))
         },
+        onTrackTrain = { guid -> viewModel.trackTrain(guid) },
         actions = StationBoardActions(
             onBack = onBack,
             onOverflow = { menuOpen = true },
@@ -136,6 +177,19 @@ fun StationDetailRoute(
     )
 }
 
+private fun stamp(event: BoardEvent, now: java.time.ZonedDateTime): BoardEvent = when (event) {
+    is BoardEvent.RefreshRequested -> event.copy(now = now)
+    is BoardEvent.ModeChanged -> event.copy(now = now)
+    is BoardEvent.FilterChanged -> event.copy(now = now)
+    is BoardEvent.CallingAtTapped -> event.copy(now = now)
+    is BoardEvent.CallingAtPicked -> event.copy(now = now)
+    is BoardEvent.ShowMore -> event.copy(now = now)
+    is BoardEvent.StripToggled -> event.copy(now = now)
+    is BoardEvent.ShowEarlier -> event.copy(now = now)
+    is BoardEvent.PinToggled -> event.copy(now = now)
+    else -> event
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StationBoardScreen(
@@ -145,6 +199,9 @@ fun StationBoardScreen(
     stationInfo: StationInfoState? = null,
     menuOpen: Boolean = false,
     onMenuDismiss: () -> Unit = {},
+    onTrackTrain: (String) -> Unit = {},
+    stationsByCrs: Map<String, Station> = emptyMap(),
+    callingAtCrs: String? = null,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -197,6 +254,7 @@ fun StationBoardScreen(
                         null
                     },
                     freshnessView = state.freshness,
+                    pin = state.pin ?: state.header.pin,
                     showBoardActions = true,
                     menuOpen = menuOpen,
                     onBack = actions.onBack,
@@ -206,12 +264,43 @@ fun StationBoardScreen(
                     onOverflow = actions.onOverflow,
                     onMenuDismiss = onMenuDismiss,
                     onStationInfo = actions.onStationInfoOpen,
+                    onPin = { onEvent(BoardEvent.PinToggled(java.time.ZonedDateTime.now())) },
                 )
-                EmptySlots()
+                BoardChrome(
+                    mode = state.mode,
+                    chips = state.chips,
+                    strip = state.strip,
+                    favouriteNote = state.favouriteNote,
+                    onEvent = onEvent,
+                    onTrackTrain = onTrackTrain,
+                )
                 state.chip?.let { chip ->
                     DisruptionChip(
                         chip = chip,
                         onDismiss = { onEvent(BoardEvent.ChipDismissed) },
+                    )
+                }
+                (state.pin ?: state.header.pin)?.message?.let { message ->
+                    Text(
+                        text = message,
+                        color = NeonMuted,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    )
+                }
+                state.strip?.takeIf { it.expanded || state.pane != BoardPane.Loading }?.let { strip ->
+                    EarlierStrip(
+                        strip = strip,
+                        onToggle = { onEvent(BoardEvent.StripToggled(java.time.ZonedDateTime.now())) },
+                        onShowEarlier = { onEvent(BoardEvent.ShowEarlier(java.time.ZonedDateTime.now())) },
+                        onRowToggle = { guid, runDate -> onEvent(BoardEvent.RowToggled(guid, runDate)) },
+                        expansions = state.expansions,
+                        thisCrs = state.header.crs,
+                        callingAtCrs = callingAtCrs,
+                        stationsByCrs = stationsByCrs,
+                        onRetry = { guid, runDate ->
+                            onEvent(BoardEvent.CallingPointsRetry(guid, runDate))
+                        },
+                        onTrackTrain = onTrackTrain,
                     )
                 }
                 if (state.pane == BoardPane.Loading) {
@@ -222,7 +311,45 @@ fun StationBoardScreen(
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                     ) {
                         items(state.rows, key = { it.key }) { row ->
-                            BoardRow(row)
+                            BoardRow(
+                                row = row,
+                                onToggle = {
+                                    val guid = row.serviceGuid ?: return@BoardRow
+                                    onEvent(BoardEvent.RowToggled(guid, row.runDate))
+                                },
+                            )
+                            val guid = row.serviceGuid
+                            if (row.expanded && guid != null) {
+                                val expansion = state.expansions[ExpandState.key(guid, row.runDate)]
+                                if (expansion != null) {
+                                    CallingPointsPane(
+                                        expansion = expansion,
+                                        thisCrs = state.header.crs,
+                                        callingAtCrs = callingAtCrs,
+                                        stationsByCrs = stationsByCrs,
+                                        cancelled = row.isCancelled,
+                                        onRetry = {
+                                            onEvent(BoardEvent.CallingPointsRetry(guid, row.runDate))
+                                        },
+                                        onTrackTrain = { onTrackTrain(guid) },
+                                    )
+                                }
+                            }
+                        }
+                        if (state.showMore) {
+                            item {
+                                TextButton(
+                                    onClick = { onEvent(BoardEvent.ShowMore(java.time.ZonedDateTime.now())) },
+                                    modifier = Modifier
+                                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                                        .semantics { contentDescription = CallingPointsCopy.SHOW_MORE },
+                                ) {
+                                    Text(CallingPointsCopy.SHOW_MORE, color = NeonCyan)
+                                }
+                            }
+                        }
+                        state.ceilingNote?.let { note ->
+                            item { Text(text = note, color = NeonMuted, modifier = Modifier.padding(8.dp)) }
                         }
                     }
                 }
@@ -233,6 +360,7 @@ fun StationBoardScreen(
                     subtitle = subtitle(state.header),
                     freshness = if (state.hideModeChipsFreshness) null else state.header.freshnessSlot,
                     freshnessView = if (state.hideModeChipsFreshness) null else state.freshness,
+                    pin = state.pin ?: state.header.pin,
                     showBoardActions = true,
                     menuOpen = menuOpen,
                     onBack = actions.onBack,
@@ -242,15 +370,37 @@ fun StationBoardScreen(
                     onOverflow = actions.onOverflow,
                     onMenuDismiss = onMenuDismiss,
                     onStationInfo = actions.onStationInfoOpen,
+                    onPin = { onEvent(BoardEvent.PinToggled(java.time.ZonedDateTime.now())) },
                 )
                 if (!state.hideModeChipsFreshness) {
-                    EmptySlots()
+                    BoardChrome(
+                        mode = state.mode,
+                        chips = state.chips,
+                        strip = state.strip,
+                        favouriteNote = null,
+                        onEvent = onEvent,
+                        onTrackTrain = onTrackTrain,
+                    )
                 }
                 state.chip?.let { chip ->
                     DisruptionChip(
                         chip = chip,
                         onDismiss = { onEvent(BoardEvent.ChipDismissed) },
                     )
+                }
+                if (!state.hideModeChipsFreshness) {
+                    state.strip?.let { strip ->
+                        EarlierStrip(
+                            strip = strip,
+                            onToggle = { onEvent(BoardEvent.StripToggled(java.time.ZonedDateTime.now())) },
+                            onShowEarlier = { onEvent(BoardEvent.ShowEarlier(java.time.ZonedDateTime.now())) },
+                            onRowToggle = { guid, runDate -> onEvent(BoardEvent.RowToggled(guid, runDate)) },
+                            thisCrs = state.header.crs,
+                            callingAtCrs = callingAtCrs,
+                            stationsByCrs = stationsByCrs,
+                            onTrackTrain = onTrackTrain,
+                        )
+                    }
                 }
                 MessagePane(
                     message = state,
@@ -266,6 +416,10 @@ fun StationBoardScreen(
                         }
                         onEvent(BoardEvent.ModeChanged(other, java.time.ZonedDateTime.now()))
                     },
+                    onShowAll = {
+                        onEvent(BoardEvent.FilterChanged(BoardFilter.All, java.time.ZonedDateTime.now()))
+                    },
+                    onClearFilter = { onEvent(BoardEvent.CallingAtCleared) },
                 )
             }
         }
@@ -281,11 +435,46 @@ fun StationBoardScreen(
 }
 
 @Composable
+private fun BoardChrome(
+    mode: BoardMode,
+    chips: List<ChipState>,
+    strip: StripState?,
+    favouriteNote: String?,
+    onEvent: (BoardEvent) -> Unit,
+    onTrackTrain: (String) -> Unit,
+) {
+    ModeSwitch(
+        mode = mode,
+        onMode = { onEvent(BoardEvent.ModeChanged(it, java.time.ZonedDateTime.now())) },
+    )
+    ChipRow(
+        chips = chips,
+        onChip = { kind ->
+            when (kind) {
+                ChipKind.All -> onEvent(BoardEvent.FilterChanged(BoardFilter.All, java.time.ZonedDateTime.now()))
+                ChipKind.TowardStar -> onEvent(
+                    BoardEvent.FilterChanged(BoardFilter.TowardStar, java.time.ZonedDateTime.now()),
+                )
+                ChipKind.Next60 -> onEvent(
+                    BoardEvent.FilterChanged(BoardFilter.Next60, java.time.ZonedDateTime.now()),
+                )
+                ChipKind.CallingAt -> onEvent(BoardEvent.CallingAtTapped(java.time.ZonedDateTime.now()))
+            }
+        },
+        onClearCallingAt = { onEvent(BoardEvent.CallingAtCleared) },
+    )
+    favouriteNote?.let { note ->
+        Text(text = note, color = NeonMuted, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+    }
+}
+
+@Composable
 private fun BoardTopBar(
     title: String,
     subtitle: String?,
     freshness: String?,
     freshnessView: FreshnessView? = null,
+    pin: PinState? = null,
     showBoardActions: Boolean,
     menuOpen: Boolean,
     onBack: () -> Unit,
@@ -293,6 +482,7 @@ private fun BoardTopBar(
     onOverflow: () -> Unit,
     onMenuDismiss: () -> Unit,
     onStationInfo: () -> Unit,
+    onPin: () -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -338,6 +528,7 @@ private fun BoardTopBar(
                 )
             }
             if (showBoardActions) {
+                pin?.let { PinStar(pin = it, onToggle = onPin) }
                 IconButton(
                     onClick = onRefresh,
                     modifier = Modifier
@@ -372,13 +563,10 @@ private fun BoardTopBar(
                 }
             }
         }
+        pin?.message?.let { message ->
+            Text(text = message, color = NeonMuted, modifier = Modifier.padding(horizontal = 12.dp))
+        }
     }
-}
-
-@Composable
-private fun EmptySlots() {
-    // Mode, chips, disruption and strip stay empty in U5 (D18).
-    Spacer(modifier = Modifier.height(0.dp))
 }
 
 @Composable
@@ -394,6 +582,8 @@ private fun MessagePane(
     onTryAgain: () -> Unit,
     onSearchStations: () -> Unit,
     onShowOtherMode: () -> Unit,
+    onShowAll: () -> Unit,
+    onClearFilter: () -> Unit,
 ) {
     val copy = when (message.kind) {
         MessageKind.FirstLoadError -> stringResource(R.string.station_board_first_load_error)
@@ -404,6 +594,9 @@ private fun MessagePane(
         } else {
             stringResource(R.string.station_board_no_more_departures)
         }
+        MessageKind.FilterEmptyNext60 -> FilterEmptyCopy.NEXT_60
+        MessageKind.FilterEmptyToward -> FilterEmptyCopy.TOWARD
+        MessageKind.FilterEmptyCallingAt -> FilterEmptyCopy.callingAt(message.callingAtName ?: "that station")
     }
     Column(
         modifier = Modifier
@@ -446,6 +639,22 @@ private fun MessagePane(
                     ) {
                         Text(label, color = NeonCyan)
                     }
+                }
+            }
+            MessageKind.FilterEmptyNext60, MessageKind.FilterEmptyToward -> {
+                TextButton(
+                    onClick = onShowAll,
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
+                    Text(FilterEmptyCopy.SHOW_ALL, color = NeonCyan)
+                }
+            }
+            MessageKind.FilterEmptyCallingAt -> {
+                TextButton(
+                    onClick = onClearFilter,
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
+                    Text(FilterEmptyCopy.CLEAR_FILTER, color = NeonCyan)
                 }
             }
         }

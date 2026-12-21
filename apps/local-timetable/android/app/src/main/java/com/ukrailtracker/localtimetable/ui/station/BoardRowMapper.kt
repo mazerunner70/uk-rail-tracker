@@ -5,12 +5,15 @@ import com.ukrailtracker.localtimetable.domain.board.RowPhraseBuilder
 import com.ukrailtracker.localtimetable.domain.model.BoardRowModel
 import com.ukrailtracker.localtimetable.domain.model.RowStatus
 import com.ukrailtracker.localtimetable.domain.model.Station
+import com.ukrailtracker.localtimetable.domain.session.ExpandState
 
 object BoardRowMapper {
 
     fun map(
         row: BoardRowModel,
         stationsByCrs: Map<String, Station>,
+        expansions: Map<String, ExpandState> = emptyMap(),
+        pastStrip: Boolean = false,
     ): BoardRowUi {
         val placeCrs = if (row.mode == BoardMode.Arrivals) row.originCrs else row.destCrs
         val placeName = placeName(placeCrs, stationsByCrs)
@@ -18,6 +21,8 @@ object BoardRowMapper {
             row.status == RowStatus.Cancelled ||
             row.status == RowStatus.Deactivated
         val status = if (cancelled) RowStatus.Cancelled else row.status
+        val guid = row.serviceGuid?.trim()?.takeIf { it.isNotEmpty() }
+        val expanded = guid != null && expansions.containsKey(ExpandState.key(guid, row.runDate))
         return BoardRowUi(
             key = row.key,
             spokenPhrase = RowPhraseBuilder.phrase(row, placeName),
@@ -30,13 +35,28 @@ object BoardRowMapper {
             statusWord = statusWord(status),
             status = status,
             isCancelled = cancelled,
+            callingHint = callingHint(row.callingHint, stationsByCrs),
+            showChevron = guid != null && !cancelled,
+            expanded = expanded && !cancelled,
+            serviceGuid = guid,
+            runDate = row.runDate,
+            arrivalsFrom = row.mode == BoardMode.Arrivals,
+            pastStrip = pastStrip,
         )
     }
 
     fun mapAll(
         rows: List<BoardRowModel>,
         stationsByCrs: Map<String, Station>,
-    ): List<BoardRowUi> = rows.map { map(it, stationsByCrs) }
+        expansions: Map<String, ExpandState> = emptyMap(),
+        pastStrip: Boolean = false,
+    ): List<BoardRowUi> = rows.map { map(it, stationsByCrs, expansions, pastStrip) }
+
+    fun callingHint(codes: List<String>, stationsByCrs: Map<String, Station>): String? {
+        val names = codes.map { it.trim() }.filter { it.isNotEmpty() }.take(3).map { placeName(it, stationsByCrs) }
+        if (names.isEmpty()) return null
+        return "via ${names.joinToString(", ")}"
+    }
 
     fun placeName(crs: String, stationsByCrs: Map<String, Station>): String {
         val name = stationsByCrs[crs.trim().uppercase()]?.name?.trim().orEmpty()

@@ -63,9 +63,104 @@ class StationBoardUiStateTest {
                 MessageKind.NotReady,
                 MessageKind.NoData,
                 MessageKind.NoMoreToday,
+                MessageKind.FilterEmptyNext60,
+                MessageKind.FilterEmptyToward,
+                MessageKind.FilterEmptyCallingAt,
             ),
             MessageKind.entries,
         )
+    }
+
+    @Test
+    fun contentCanCarryChipsStripPinAndNotes() {
+        val chips = listOf(
+            ChipState(
+                kind = ChipKind.All,
+                label = "All",
+                accessibleName = "All, selected",
+                selected = true,
+                dimmed = false,
+                unavailable = false,
+            ),
+        )
+        val strip = StripState(
+            label = "Earlier · 2 trains",
+            accessibleName = "Earlier, collapsed",
+            expanded = false,
+            count = 2,
+        )
+        val pin = PinState(pinned = false, accessibleName = "Pin Birmingham New Street")
+        val state = StationBoardUiState.Content(
+            header = header().copy(pin = pin),
+            rows = emptyList(),
+            pane = BoardPane.Rows,
+            freshnessSlot = null,
+            stationInfo = null,
+            mode = BoardMode.Departures,
+            chips = chips,
+            strip = strip,
+            pin = pin,
+            showMore = true,
+            favouriteNote = "Showing trains toward your 5 latest pins",
+            ceilingNote = "Showing the first rows",
+        )
+        assertEquals("All, selected", state.chips.single().accessibleName)
+        assertEquals("Earlier · 2 trains", state.strip?.label)
+        assertEquals("Pin Birmingham New Street", state.pin?.accessibleName)
+        assertTrue(state.showMore)
+        assertEquals("Showing the first rows", state.ceilingNote)
+        assertEquals("Showing trains toward your 5 latest pins", state.favouriteNote)
+    }
+
+    @Test
+    fun cancelledBoardRowUiHasNoChevron() {
+        val row = BoardRowUi(
+            key = "g1:0",
+            spokenPhrase = "18:42 to Birmingham New Street, cancelled",
+            scheduledLabel = "18:42",
+            expectedLabel = null,
+            delayLabel = null,
+            placeName = "Birmingham New Street",
+            platformDisplay = "4",
+            operatorName = "West Midlands Trains",
+            statusWord = "Cancelled",
+            status = RowStatus.Cancelled,
+            isCancelled = true,
+            showChevron = false,
+            serviceGuid = null,
+        )
+        assertFalse(row.showChevron)
+        assertTrue(row.isCancelled)
+    }
+
+    @Test
+    fun filterEmptyCopyAndNoDataHideAreNamed() {
+        assertEquals("No trains in the next 60 minutes.", FilterEmptyCopy.NEXT_60)
+        assertEquals("No trains toward your pinned stations.", FilterEmptyCopy.TOWARD)
+        assertTrue(FilterEmptyCopy.callingAt("Wolverhampton").contains("Wolverhampton"))
+        val message = StationBoardUiState.Message(
+            header = header(),
+            kind = MessageKind.NoData,
+            otherModeHasUpcoming = false,
+            hideModeChipsFreshness = true,
+        )
+        assertTrue(message.hideModeChipsFreshness)
+        assertTrue(message.chips.isEmpty())
+    }
+
+    @Test
+    fun filterEmptyKindsExistBesideNoMoreToday() {
+        assertTrue(MessageKind.entries.contains(MessageKind.FilterEmptyNext60))
+        assertTrue(MessageKind.entries.contains(MessageKind.FilterEmptyToward))
+        assertTrue(MessageKind.entries.contains(MessageKind.FilterEmptyCallingAt))
+        assertTrue(MessageKind.entries.contains(MessageKind.NoMoreToday))
+        val message = StationBoardUiState.Message(
+            header = header(),
+            kind = MessageKind.FilterEmptyNext60,
+            otherModeHasUpcoming = false,
+            hideModeChipsFreshness = false,
+        )
+        assertEquals(MessageKind.FilterEmptyNext60, message.kind)
     }
 
     @Test
