@@ -122,13 +122,13 @@ object BoardPagePlanner {
         )
     }
 
-    fun hhmm(now: ZonedDateTime): String = "%02d%02d".format(now.hour, now.minute)
+    fun hhmm(now: ZonedDateTime): String = formatHhmm(now.hour, now.minute)
 
     fun plusMinutes(hhmm: String, minutes: Int): String {
         val base = LondonServiceDayClock.minutesOf(hhmm) ?: 0
         val next = ((base + minutes) % LondonServiceDayClock.MINUTES_PER_DAY +
             LondonServiceDayClock.MINUTES_PER_DAY) % LondonServiceDayClock.MINUTES_PER_DAY
-        return "%02d%02d".format(next / 60, next % 60)
+        return formatHhmm(next / 60, next % 60)
     }
 
     fun nextSixtyBefore(nowHhmm: String, cutover: String): String {
@@ -238,8 +238,10 @@ object BoardPagePlanner {
     private fun hhmmFromServiceDayKey(key: Int, cutover: String): String {
         val cutoverMinutes = LondonServiceDayClock.minutesOf(cutover) ?: 240
         val minutes = (key + cutoverMinutes) % LondonServiceDayClock.MINUTES_PER_DAY
-        return "%02d%02d".format(minutes / 60, minutes % 60)
+        return formatHhmm(minutes / 60, minutes % 60)
     }
+
+    private fun formatHhmm(hour: Int, minute: Int): String = "%02d%02d".format(hour, minute)
 
     private fun clockAt(now: ZonedDateTime): ServiceDayClock = LondonServiceDayClock { now }
 }

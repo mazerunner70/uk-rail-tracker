@@ -84,11 +84,13 @@ object BoardSession {
             state = state,
             answer = event.entry.answer,
             now = event.now,
-            fromCache = true,
-            receivedAt = event.entry.fetchedAt,
-            writeCache = false,
-            showMore = false,
-            ceilingNote = null,
+            options = ApplyAnswerOptions(
+                fromCache = true,
+                receivedAt = event.entry.fetchedAt,
+                writeCache = false,
+                showMore = false,
+                ceilingNote = null,
+            ),
         )
         val withLoad = painted.state.copy(
             load = SessionLoad.Refreshing,
@@ -201,11 +203,13 @@ object BoardSession {
             ),
             answer = merged.answer,
             now = now,
-            fromCache = false,
-            receivedAt = now,
-            writeCache = isDefaultView(cleared) && failures.isEmpty(),
-            showMore = merged.showMore,
-            ceilingNote = merged.ceilingNote,
+            options = ApplyAnswerOptions(
+                fromCache = false,
+                receivedAt = now,
+                writeCache = isDefaultView(cleared) && failures.isEmpty(),
+                showMore = merged.showMore,
+                ceilingNote = merged.ceilingNote,
+            ),
         )
         val withStrip = if (cleared.stripExpanded) {
             applied.state.copy(stripSlot = true)
@@ -337,18 +341,19 @@ object BoardSession {
                 state = next.copy(fromCache = false, lastRefreshFailed = false),
                 answer = held,
                 now = event.now,
-                fromCache = false,
-                receivedAt = next.receivedAt ?: event.now,
-                writeCache = false,
-                showMore = held.hasMoreAfter,
-                ceilingNote = if (held.ceilingCut) BoardPagePlanner.CEILING_NOTE else null,
+                options = ApplyAnswerOptions(
+                    fromCache = false,
+                    receivedAt = next.receivedAt ?: event.now,
+                    writeCache = false,
+                    showMore = held.hasMoreAfter,
+                    ceilingNote = if (held.ceilingCut) BoardPagePlanner.CEILING_NOTE else null,
+                ),
             )
             return applied
         }
-        val heldRows = next.lastGoodByMode[event.mode] ?: next.lastGoodAnswer
         val loading = next.copy(
             load = SessionLoad.Loading,
-            pane = if (heldRows != null && next.hasGoodBoard) BoardPane.Loading else BoardPane.Loading,
+            pane = BoardPane.Loading,
             loadStartedAt = event.now,
             freshnessSlot = if (next.hasGoodBoard) next.freshnessSlot else BoardSessionState.FRESHNESS_LOADING,
             lastGoodAnswer = held ?: next.lastGoodAnswer,
@@ -592,40 +597,48 @@ object BoardSession {
         return BoardStep(next, effects)
     }
 
+    private data class ApplyAnswerOptions(
+        val fromCache: Boolean,
+        val receivedAt: ZonedDateTime,
+        val writeCache: Boolean,
+        val showMore: Boolean,
+        val ceilingNote: String?,
+    )
+
     private fun applyAnswer(
         state: BoardSessionState,
         answer: BoardAnswer,
         now: ZonedDateTime,
-        fromCache: Boolean,
-        receivedAt: ZonedDateTime,
-        writeCache: Boolean,
-        showMore: Boolean,
-        ceilingNote: String?,
+        options: ApplyAnswerOptions,
     ): BoardStep {
         val projection = project(answer, state.mode, now)
         val expansions = collapseCancelled(state.expansions, projection)
-        val byMode = if (fromCache) state.lastGoodByMode else state.lastGoodByMode + (state.mode to answer)
+        val byMode = if (options.fromCache) {
+            state.lastGoodByMode
+        } else {
+            state.lastGoodByMode + (state.mode to answer)
+        }
         val base = state.copy(
             lastGoodAnswer = answer,
             lastGoodByMode = byMode,
-            receivedAt = receivedAt,
-            fromCache = fromCache,
-            lastRefreshFailed = state.lastRefreshFailed && !fromCache,
+            receivedAt = options.receivedAt,
+            fromCache = options.fromCache,
+            lastRefreshFailed = state.lastRefreshFailed && !options.fromCache,
             projection = projection,
             hasGoodBoard = true,
             error = null,
             stillLoading = false,
             freshnessSlot = null,
             expansions = expansions,
-            ceilingNote = ceilingNote,
-            showMore = showMore,
+            ceilingNote = options.ceilingNote,
+            showMore = options.showMore,
             stripSlot = projection.earlierCount > 0 || state.stripExpanded,
             pinSlot = true,
         )
         if (projection.upcomingRows.isNotEmpty()) {
             val ready = withFreshnessAndChip(
                 base.copy(
-                    load = if (fromCache) SessionLoad.Refreshing else SessionLoad.Ready,
+                    load = if (options.fromCache) SessionLoad.Refreshing else SessionLoad.Ready,
                     pane = BoardPane.Rows,
                     awaitingOtherMode = false,
                     otherModeRequestId = null,
@@ -633,7 +646,7 @@ object BoardSession {
                 ),
                 now,
             )
-            val effects = if (writeCache) listOf(write(state, answer, now)) else emptyList()
+            val effects = if (options.writeCache) listOf(write(state, answer, now)) else emptyList()
             return BoardStep(ready.copy(pinSlot = true), effects)
         }
         if (state.filterKind != BoardFilter.All) {
@@ -663,7 +676,7 @@ object BoardSession {
         )
         val otherRequest = BoardPagePlanner.firstOtherModePage(state.crs, otherMode, now)
         val effects = mutableListOf<BoardEffect>(BoardEffect.LoadBoard(otherId, otherRequest))
-        if (writeCache) effects += write(state, answer, now)
+        if (options.writeCache) effects += write(state, answer, now)
         return BoardStep(waiting.copy(requestId = otherId), effects)
     }
 
