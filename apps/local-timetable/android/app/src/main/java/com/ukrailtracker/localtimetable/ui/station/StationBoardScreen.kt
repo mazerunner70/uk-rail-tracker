@@ -758,14 +758,7 @@ private fun SheetLine(label: String, value: String) {
     }
 }
 
-private fun subtitle(header: HeaderState): String {
-    val distance = header.distanceMetres
-    return if (distance != null && distance > 0) {
-        "${header.crs} · $distance m"
-    } else {
-        header.crs
-    }
-}
+private fun subtitle(header: HeaderState): String = HeaderSubtitle.format(header)
 
 object StationBoardCopy {
     const val FIRST_LOAD_ERROR = "Couldn't load the board. Check your connection."

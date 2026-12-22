@@ -4,6 +4,7 @@ import com.ukrailtracker.localtimetable.data.cache.BoardCache
 import com.ukrailtracker.localtimetable.data.cache.ChipDismissalStore
 import com.ukrailtracker.localtimetable.data.local.datastore.BoardFavouritesAccess
 import com.ukrailtracker.localtimetable.domain.board.BoardMode
+import com.ukrailtracker.localtimetable.domain.geo.GeoUtils
 import com.ukrailtracker.localtimetable.domain.location.LocationProvider
 import com.ukrailtracker.localtimetable.domain.model.BoardAnswer
 import com.ukrailtracker.localtimetable.domain.model.BoardFailure
@@ -229,6 +230,53 @@ class StationBoardViewModelTest {
         assertEquals(1, content.rows.size)
         advanceUntilIdle()
         assertTrue(File(cache.storageDirectory(), "BHM.json").isFile)
+    }
+
+    @Test
+    fun closestStationHeaderShowsYouAreHereWhenTheFixIsGood() = runTest(dispatcher) {
+        val location = FixedFix(
+            UserLocation(
+                latitude = 52.4778,
+                longitude = -1.9002,
+                accuracyMetres = 20f,
+                epochMs = now.toInstant().toEpochMilli(),
+            ),
+        )
+        val vm = viewModel(crs = "BHM", location = location)
+        advanceUntilIdle()
+        val header = (vm.uiState.value as StationBoardUiState.Content).header
+        assertTrue(header.youAreHere)
+        assertTrue(HeaderSubtitle.format(header).contains("You're here"))
+        assertFalse(HeaderSubtitle.format(header).contains("0 m"))
+    }
+
+    @Test
+    fun secondClosestFromSearchShowsDistanceWithoutYouAreHere() = runTest(dispatcher) {
+        val location = FixedFix(
+            UserLocation(
+                latitude = 52.4778,
+                longitude = -1.9002,
+                accuracyMetres = 20f,
+                epochMs = now.toInstant().toEpochMilli(),
+            ),
+        )
+        val vm = viewModel(crs = "WVH", location = location)
+        advanceUntilIdle()
+        val header = (vm.uiState.value as StationBoardUiState.Content).header
+        assertFalse(header.youAreHere)
+        assertTrue((header.distanceMetres ?: 0) > 0)
+        assertFalse(HeaderSubtitle.format(header).contains("You're here"))
+        assertTrue(HeaderSubtitle.format(header).startsWith("WVH · "))
+    }
+
+    @Test
+    fun missingFixLeavesHeaderAsCrsOnly() = runTest(dispatcher) {
+        val vm = viewModel(location = NoFix())
+        advanceUntilIdle()
+        val header = (vm.uiState.value as StationBoardUiState.Content).header
+        assertNull(header.distanceMetres)
+        assertFalse(header.youAreHere)
+        assertEquals("BHM", HeaderSubtitle.format(header))
     }
 
     @Test
@@ -665,6 +713,10 @@ class StationBoardViewModelTest {
         override suspend fun currentLocation(forceRefresh: Boolean): UserLocation? = null
     }
 
+    private class FixedFix(private val fix: UserLocation) : LocationProvider {
+        override suspend fun currentLocation(forceRefresh: Boolean): UserLocation = fix
+    }
+
     private class DelayedFix : LocationProvider {
         private val hold = CompletableDeferred<UserLocation?>()
         override suspend fun currentLocation(forceRefresh: Boolean): UserLocation? = hold.await()
@@ -777,7 +829,20 @@ class StationBoardViewModelTest {
         override suspend fun search(query: String): List<Station> = stations
         override suspend fun getAll(): List<Station> = stations
         override suspend fun getNearby(lat: Double, lng: Double, limit: Int): List<StationWithDistance> =
-            emptyList()
+            stations
+                .map { station ->
+                    StationWithDistance(
+                        station = station,
+                        distanceMetres = GeoUtils.haversineMetres(
+                            lat, lng, station.latitude, station.longitude,
+                        ),
+                    )
+                }
+                .sortedWith(
+                    compareBy<StationWithDistance> { it.distanceMetres }
+                        .thenBy { it.station.crsCode.trim().uppercase() },
+                )
+                .take(limit)
     }
 
     companion object {

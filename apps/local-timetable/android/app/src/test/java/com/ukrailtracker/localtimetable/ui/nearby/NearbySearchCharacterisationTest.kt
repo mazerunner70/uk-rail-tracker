@@ -1,5 +1,6 @@
 package com.ukrailtracker.localtimetable.ui.nearby
 
+import com.ukrailtracker.localtimetable.domain.geo.GeoUtils
 import com.ukrailtracker.localtimetable.domain.location.LocationProvider
 import com.ukrailtracker.localtimetable.domain.model.Station
 import com.ukrailtracker.localtimetable.domain.model.StationWithDistance
@@ -27,6 +28,20 @@ class NearbySearchCharacterisationTest {
         assertEquals(listOf("ZZQ"), result.stations.map { it.station.crsCode })
         assertEquals("Quiet Halt", result.stations.single().station.name)
         assertFalse(repository.boardAsked)
+    }
+
+    @Test
+    fun distanceLabelsMatchGeoUtilsBands() {
+        assertEquals("120 m", GeoUtils.formatDistance(120.0))
+        assertEquals("1.2 km", GeoUtils.formatDistance(1_200.0))
+        assertEquals("12 km", GeoUtils.formatDistance(12_000.0))
+    }
+
+    @Test
+    fun permissionAndUnavailableStatesStayNamed() {
+        assertTrue(NearbyUiState.NeedsPermission is NearbyUiState)
+        assertTrue(NearbyUiState.PermissionDenied is NearbyUiState)
+        assertTrue(NearbyUiState.LocationUnavailable is NearbyUiState)
     }
 
     @Test

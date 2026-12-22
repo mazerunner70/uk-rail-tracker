@@ -201,6 +201,8 @@
     <string name="nearby_empty">No stations found near you.</string>
     <string name="nearby_error">Something went wrong loading stations.</string>
     <string name="nearby_open_settings">Open settings</string>
+    <string name="nearby_you_are_here">You\'re here</string>
+    <string name="nearby_peek_prefix">Next departure: %1$s</string>
 
     <string name="search_title">Search</string>
     <string name="search_hint">Station name or CRS</string>
