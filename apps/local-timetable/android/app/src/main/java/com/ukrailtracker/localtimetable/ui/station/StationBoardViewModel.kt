@@ -9,6 +9,7 @@ import com.ukrailtracker.localtimetable.data.local.datastore.BoardFavouritesAcce
 import com.ukrailtracker.localtimetable.domain.geo.GeoUtils
 import com.ukrailtracker.localtimetable.domain.location.LocationProvider
 import com.ukrailtracker.localtimetable.domain.model.Station
+import com.ukrailtracker.localtimetable.domain.nearby.YouAreHereRule
 import com.ukrailtracker.localtimetable.domain.repository.BoardRepository
 import com.ukrailtracker.localtimetable.domain.repository.StationRepository
 import com.ukrailtracker.localtimetable.domain.session.BoardEffect
@@ -68,6 +69,7 @@ class StationBoardViewModel(
     private var station: Station? = null
     private var stationsByCrs: Map<String, Station> = emptyMap()
     private var distanceMetres: Int? = null
+    private var youAreHere: Boolean = false
     private var tapStartedAtMs: Long? = null
     private var timingRecorded: Boolean = false
     private var tickJob: Job? = null
@@ -317,14 +319,32 @@ class StationBoardViewModel(
     private fun startDistanceLookup(found: Station) {
         viewModelScope.launch {
             val fix = locationProvider.currentLocation(forceRefresh = false) ?: return@launch
-            val metres = GeoUtils.haversineMetres(
+            val opened = found.crsCode.trim().uppercase()
+            val ranked = stationRepository.getNearby(
+                lat = fix.latitude,
+                lng = fix.longitude,
+                limit = NEARBY_RANK_LIMIT,
+            )
+            val match = ranked.firstOrNull {
+                it.station.crsCode.trim().uppercase() == opened
+            }
+            val distance = match?.distanceMetres ?: GeoUtils.haversineMetres(
                 fix.latitude,
                 fix.longitude,
                 found.latitude,
                 found.longitude,
-            ).roundToInt()
-            if (metres <= 0) return@launch
-            distanceMetres = metres
+            )
+            val metres = distance.roundToInt()
+            distanceMetres = if (metres <= 0) null else metres
+            val isClosest = ranked.firstOrNull()
+                ?.station?.crsCode?.trim()?.uppercase() == opened
+            youAreHere = YouAreHereRule.matches(
+                isClosest = isClosest,
+                distanceMetres = distance,
+                accuracyMetres = fix.accuracyMetres,
+                fixEpochMs = fix.epochMs,
+                nowEpochMs = now().toInstant().toEpochMilli(),
+            )
             publish()
         }
     }
@@ -394,7 +414,7 @@ class StationBoardViewModel(
             name = stationName,
             crs = found.crsCode.trim().uppercase(),
             distanceMetres = distanceMetres,
-            youAreHere = false,
+            youAreHere = youAreHere,
             pinSlot = current.pinSlot,
             freshnessSlot = current.freshnessSlot,
             pin = pin,
@@ -519,6 +539,7 @@ class StationBoardViewModel(
         const val AGE_TICK_MS = 1_000L
         const val STILL_LOADING_MS = 5_000L
         const val RETURN_REFRESH_MS = 15_000L
+        const val NEARBY_RANK_LIMIT = 500
 
         fun factory(
             crsCode: String,

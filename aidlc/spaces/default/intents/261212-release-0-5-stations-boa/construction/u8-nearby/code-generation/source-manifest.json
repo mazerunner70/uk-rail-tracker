@@ -1,0 +1,23 @@
+{
+  "stage": "code-generation",
+  "unit": "u8-nearby",
+  "version": 1,
+  "writes": [
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/repository/StationRepositoryImpl.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/nearby/NearbyPeekCopy.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/nearby/NearbyScreen.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/nearby/NearbyViewModel.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/HeaderSubtitle.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardScreen.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardViewModel.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/res/values/strings.xml" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/nearby/NearbyCardCopyTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/nearby/NearbySearchCharacterisationTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/nearby/NearbyViewModelTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardHeaderCharacterisationTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardPrivacyTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardViewModelTest.kt" },
+    { "path": "apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/nearby/YouAreHereRule.kt" },
+    { "path": "apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/nearby/YouAreHereRuleTest.kt" }
+  ]
+}

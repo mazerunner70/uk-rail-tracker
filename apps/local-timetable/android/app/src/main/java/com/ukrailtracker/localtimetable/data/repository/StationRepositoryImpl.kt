@@ -81,7 +81,10 @@ class StationRepositoryImpl(
                     ),
                 )
             }
-            .sortedBy { it.distanceMetres }
+            .sortedWith(
+                compareBy<StationWithDistance> { it.distanceMetres }
+                    .thenBy { it.station.crsCode.trim().uppercase() },
+            )
             .take(limit)
     }
 

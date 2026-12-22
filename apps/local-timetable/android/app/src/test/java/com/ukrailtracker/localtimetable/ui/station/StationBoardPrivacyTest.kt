@@ -66,6 +66,28 @@ class StationBoardPrivacyTest {
     }
 
     @Test
+    fun boardRequestsCarryNoLocationQueryOrBodyFields() = runTest {
+        enqueueBoardOk()
+        api.getBoard(
+            BoardRequest(
+                crs = "BHM",
+                mode = BoardMode.Departures,
+                after = "0900",
+                limit = 3,
+            ),
+        )
+        val recorded = server.takeRequest()
+        val path = recorded.path.orEmpty().lowercase()
+        val body = recorded.body.readUtf8().lowercase()
+        listOf("lat", "lng", "lon", "latitude", "longitude", "accuracy", "distance").forEach { field ->
+            assertFalse(path.contains("$field="))
+            assertFalse(body.contains(field))
+        }
+        assertTrue(path.startsWith("/board?"))
+        assertTrue(body.isBlank())
+    }
+
+    @Test
     fun aSingleBoardRequestNeverListsTwoFavourites() = runTest {
         enqueueBoardOk()
         api.getBoard(

@@ -1,0 +1,17 @@
+manifest	e141cbe195d566ff280d0963502c78805fd92376980d8e37eeb7c04a535f7e1f	-
+	apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/data/repository/StationRepositoryImpl.kt	100644	3bcaa09ce7c6100d4c0cb2cc7ba7a01a120d34847831d46ce1b3a06ef823ecd0
+	apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/nearby/NearbyPeekCopy.kt	100644	f7c357a57518070f3b290f749b5ae05cccc039774d8be6f7c5ac1c5446e7918d
+	apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/nearby/NearbyScreen.kt	100644	b13ce7fed8fb2909e8a9a38909e47c907bea408be45e22e13784388ccfeeb158
+	apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/nearby/NearbyViewModel.kt	100644	1f6dabc1925312c58a38214f14fbdbc4585c71cc8cc718abab04c3c8b13583c1
+	apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/HeaderSubtitle.kt	100644	a7f9a31e336ace5ae9a0d636b10afe73e8507206a95c90da959c341c910e4400
+	apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardScreen.kt	100644	d9bdbeccc49d9225846f1fba12205949aea39a5710b7b97f4ed24b7ae945d5a0
+	apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardViewModel.kt	100644	8c8ff857c502e9765e9d8fbc8ef98c5ffefd99c8253eec16287e96dd5b9423ce
+	apps/local-timetable/android/app/src/main/res/values/strings.xml	100644	52db9747a5cb1abb6001e659ddfcaa7be7ce51c4309ca725ed5c93b7a6903808
+	apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/nearby/NearbyCardCopyTest.kt	100644	a189cebb9f427e4c97a8d2b993db70331c671c29d0e3600e60f84b489f884a6b
+	apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/nearby/NearbySearchCharacterisationTest.kt	100644	76972c53963c352cd0c6946634e0c62a4f1505d0ddc0345dd862ff6f08a520bf
+	apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/nearby/NearbyViewModelTest.kt	100644	103473c6f4228d01cf700a4cd3ad6c7169b59c80a5edb9d13a54966e104b14cf
+	apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardHeaderCharacterisationTest.kt	100644	ae12128367ce84d2e4ae8b7391f75b8b44838eb67b248bec363f8a1dde702d1c
+	apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardPrivacyTest.kt	100644	7cf2c418819413e286139f062c7066a5779a862c01da686a7831426612b3871a
+	apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/StationBoardViewModelTest.kt	100644	a2feaffd9dedac050a1de4263ba185626112754e183ed9f31ce09d8e50044d8c
+	apps/local-timetable/android/domain/src/main/kotlin/com/ukrailtracker/localtimetable/domain/nearby/YouAreHereRule.kt	100644	f8b331c3932854aea7cbe610945f6ef5060662cad8f754713ae259d3365a5012
+	apps/local-timetable/android/domain/src/test/kotlin/com/ukrailtracker/localtimetable/domain/nearby/YouAreHereRuleTest.kt	100644	05a1c254beaec5133761c5f7efb93fc1cc3063f9dc64161de254adffa5272633
