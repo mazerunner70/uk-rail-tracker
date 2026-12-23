@@ -1,0 +1,13 @@
+---
+description: Never credit Grok, Cursor, or similar tools as authors
+alwaysApply: true
+---
+
+# No tool authorship credits
+
+Do not name Grok, Cursor, Grok Build, or similar tools as the author of commits, pull requests, Jira comments, or other published artifacts.
+
+- Never add lines such as `Made with [Grok Build](https://cursor.com)` or `Made with [Cursor](https://cursor.com)`.
+- Never add `Co-authored-by` trailers for those tools.
+- If a tool injects that credit after `gh pr create` or `gh pr edit`, strip it from the pull request body before finishing.
+- Keep legitimate technical mentions (for example `.cursor/` paths or Cursor as the IDE) when they are not authorship credits.
