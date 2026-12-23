@@ -79,6 +79,14 @@ output "schematic_lambda_name" {
   value = "${local.name}-schematic-process"
 }
 
+output "cloudfront_distribution_id" {
+  value = var.enable_front_door ? aws_cloudfront_distribution.fe[0].id : null
+}
+
+output "github_role_arns" {
+  value = { for name, role in aws_iam_role.github : name => role.arn }
+}
+
 output "next_steps" {
   value = <<-EOT
     1. SSM: aws ssm start-session --target ${aws_instance.server.id} --region ${data.aws_region.current.name}

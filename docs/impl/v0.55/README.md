@@ -25,7 +25,7 @@ Every check is a job in `.github/workflows/local-timetable-ci.yml`. `.github/scr
 ## Setup needed first
 
 - **Done:** `main` requires a pull request and a passing `ci-gate`. Nobody can bypass it. If the gate itself breaks, edit the `base-hygene` ruleset in the repository settings.
-- The repository has **no GitHub Environments**. Create one for Terraform apply (with approval), one for AWS deploys and one for AWS APK signing, each limited to `main`.
+- **Done:** three GitHub Environments, each limited to `main`: `aws-terraform` (needs approval), `aws-deploy` and `aws-apk-signing`. They must exist before a role trusts them, because GitHub creates a missing Environment on first use with no protection.
 - Create the AWS app signing key and back it up offline before first use. The localhost key exists.
 - `workflow_dispatch` appears only once the workflow file is on `main`, so branch builds work only after the workflow has merged.
 
@@ -149,18 +149,22 @@ The reception bucket already triggers the schematic Lambda when a new zip arrive
 
 ## Identity and permissions
 
-| Role use | May do | Trusted for |
+The roles are in `deploy/aws/terraform/github.tf`, named `urt-lt-github-<name>`. The Terraform output `github_role_arns` lists them.
+
+| Role | May do | Trusted for |
 |----------|--------|-------------|
-| Plan | Read state and the resources being planned | Pull requests in this repository |
-| Apply | Manage the stack and state lock | Terraform Environment |
-| App deploy | Read Terraform outputs, write FE bucket and `releases/`, invalidate CloudFront, SSM to the one instance, push the schematic image, update the Lambda | AWS deploy Environment |
-| APK build | Read Terraform outputs, write `android-pending/*` in the deploy bucket | AWS signing Environment |
-| APK publish | Read and delete `android-pending/*`, write `android/*` in the deploy bucket | AWS deploy Environment |
-| Operations | Read Terraform outputs, upload the ingest helper, SSM to the instance, invoke the Lambda | AWS deploy Environment |
+| `plan` | Read state and the settings of the resources being planned, not the files in the buckets | Pull requests in this repository |
+| `apply` | Manage the stack and state lock. It can change IAM roles, so approval is the real protection | `aws-terraform` |
+| `deploy` | Read Terraform outputs, write FE bucket and `releases/`, invalidate CloudFront, SSM to the one instance, push the schematic image, update the Lambda | `aws-deploy` |
+| `apk-build` | Read Terraform outputs, write `android-pending/*` in the deploy bucket | `aws-apk-signing` |
+| `apk-publish` | Read and delete `android-pending/*`, write `android/*` in the deploy bucket | `aws-deploy` |
+| `ops` | Read Terraform outputs, upload the ingest helper, SSM to the instance, invoke the Lambda. Sessions last up to 3 hours | `aws-deploy` |
 
 Terraform state can contain sensitive values, so any role that reads it is not harmless just because it cannot change resources. `id-token: write` is granted per job, not per workflow.
 
-Terraform also needs two expiry rules: a short one for `android-pending/` (suggested: 7 days) and a longer one for `android/`.
+`deploy` and `ops` run commands on the server as root, so they can read what is on it, including the Kafka keys. Only workflows on `main` can use them.
+
+Apps expire after 7 days in `android-pending/` and 90 days in `android/`. If the published app has expired, run the build again.
 
 ## Scripts after 0.55
 
