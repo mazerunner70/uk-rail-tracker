@@ -54,3 +54,30 @@ resource "aws_s3_bucket_ownership_controls" "deploy" {
     object_ownership = "BucketOwnerEnforced"
   }
 }
+
+# Android apps: pending ones are leftovers from failed deploys; published ones can be rebuilt.
+resource "aws_s3_bucket_lifecycle_configuration" "deploy" {
+  bucket = aws_s3_bucket.deploy.id
+
+  rule {
+    id     = "expire-pending-apps"
+    status = "Enabled"
+    filter {
+      prefix = "android-pending/"
+    }
+    expiration {
+      days = 7
+    }
+  }
+
+  rule {
+    id     = "expire-published-apps"
+    status = "Enabled"
+    filter {
+      prefix = "android/"
+    }
+    expiration {
+      days = 90
+    }
+  }
+}

@@ -87,3 +87,9 @@ variable "enable_reception_s3_notification" {
   description = "Attach ObjectCreated notification on the reception bucket → schematic Lambda. Replaces that bucket's notification config."
   default     = true
 }
+
+variable "github_repository" {
+  type        = string
+  description = "GitHub repository (owner/name) whose workflows may assume the github roles."
+  default     = "mazerunner70/uk-rail-tracker"
+}
