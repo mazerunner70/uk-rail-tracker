@@ -1,0 +1,209 @@
+# Release 0.55 — CI/CD build plan
+
+**Status:** planned, not built. Decisions and reasons are in [KDD-009](../../kdd/009-ci-cd.md). Release scope, outcomes and Epics are in Confluence: [Release 0.55 — CI/CD](https://mazer92.atlassian.net/wiki/spaces/URT/pages/8060930).
+
+This is the canonical home of the function contracts. Paths are relative to `apps/local-timetable/` unless they start with `.github/` or name `stations.xml`, which is at the repository root.
+
+## Glossary
+
+| Term | Meaning |
+|------|---------|
+| **Function** | A named GitHub Actions job with a trigger, contract and failure rule |
+| **Contract** | What must be true when the function succeeds |
+| **Stamp** | Shared record of the last schematic source hash pushed; must not live on one laptop |
+| **Dispatch** | A workflow started by hand (`workflow_dispatch`) |
+| **Smoke** | A short check after deploy that the screen and API answer |
+| **MCA** | The full timetable file loaded into SQLite |
+| **SSM** | AWS Systems Manager, used to run commands on the EC2 instance |
+| **Reception zip** | The timetable zip delivered to the external RailData S3 bucket |
+
+## CI today
+
+| Workflow | Does | Gap |
+|----------|------|-----|
+| `.github/workflows/local-timetable-ci.yml` | Server, web and contract: install, type-check, tests; catalogue check | No `test:metro-layout` (needs Python). Ignores Terraform and deploy helper changes, and has no schematic Python tests. |
+| `.github/workflows/local-timetable-android.yml` | `:domain:test` and `:app:testDebugUnitTest` | Builds no APK |
+| `.github/workflows/build.yml` | SonarQube on `main` and pull requests | Runs the server and web tests a second time |
+
+## Setup needed first
+
+- `main` requires a pull request but **no status checks**. Require `ci-gate` once it exists.
+- The repository has **no GitHub Environments**. Create one for Terraform apply (with approval), one for AWS deploys and one for AWS APK signing, each limited to `main`.
+- Create two Android signing keys. Back up the AWS key offline before first use.
+- `workflow_dispatch` appears only once the workflow file is on `main`, so branch builds work only after the workflow has merged.
+
+## CI functions
+
+All run on pull requests and on `main`, when their paths change, unless stated.
+
+| Function | Runs when | Contract |
+|----------|-----------|----------|
+| `ci-server` | `server/**`, `contract/**`, `stations.xml` | Node 22, pnpm 10.12.1, frozen lockfile, `pnpm typecheck`, `pnpm test`. Synthetic fixtures only. Exists. |
+| `ci-web` | `fe/**`, `contract/**`, `stations.xml` | Frozen lockfile, `pnpm typecheck`, `pnpm test`. Exists. |
+| `ci-contract` | `contract/**`, `server/**`, `fe/**`, `stations.xml` | Type-check, tests, `pnpm check:catalogue`. Exists. |
+| `ci-android` | `android/**`, `contract/**`, `stations.xml` | Java 17, `./gradlew :domain:test :app:testDebugUnitTest`. Exists; `stations.xml` is a new trigger because the app bundles it. Instrumented tests stay off. |
+| `ci-metro-layout` | `server/layout/**`, metro-layout tests and bridge code | Project-local Python 3.12 venv, then `pnpm test:metro-layout`. Missing Python fails the job. |
+| `ci-schematic` | `server/lambda/schematic_process/**`, layout inputs | Runs the package tests (today `test_layout_input.py`) in a venv. No MCA download, no Lambda call. |
+| `ci-terraform` | `deploy/aws/terraform/**` | `terraform fmt -check`, `init -backend=false`, `validate`. Needs no AWS credentials. |
+| `ci-image-server` | `server/**` | `docker build` succeeds. No push. |
+| `ci-sonar` | Every pull request and `main` | Scan with repository-relative lcov paths; quality gate visible on the pull request. Exists. |
+| `ci-gate` | **Every** pull request and `main`, no path filter | Works out which functions the change needs and passes only if they all pass. A function that was not needed counts as passed; a failed or cancelled one fails the gate. This is the required check. |
+
+For `ci-gate` to see the other results, the path-limited jobs move under one workflow, with path detection as its first job.
+
+## Build and deploy functions
+
+### `cd-app` — AWS web
+
+- **Trigger:** dispatch from `main` at first. After one successful run, also every merge to `main` that passes `ci-gate`. One run at a time.
+- **Contract:**
+  1. Read Terraform outputs: instance, FE bucket, deploy bucket, CloudFront domain, Cognito domain and client ID.
+  2. Run `cd-schematic-image` first when its sources changed.
+  3. Build web `dist`; set `/api` and the Cognito values in `index.html`.
+  4. Sync to the FE bucket with delete; invalidate CloudFront `/*`.
+  5. Upload a release tarball of server sources and host helpers, both stamped and as `latest`.
+  6. Through SSM: pull, extract, run `run-server.sh`, and wait for success.
+  7. Run `cd-smoke`.
+- **Failure:** missing outputs, missing Cognito values, no `dist`, an S3 error or an SSM result other than Success fails the job. The current script only warns when Cognito values are missing; the function must fail, because the site would be unusable. A failed deploy does not roll back Terraform.
+- **Recovery:** revert on `main`, or dispatch again from a fixed commit.
+- **Replaces:** the web and server half of `rebuild-and-deploy-all-aws.sh`.
+
+### `cd-smoke`
+
+- **Trigger:** after `cd-app`.
+- **Contract:** the CloudFront URL returns the screen; `/api` without a token is refused by the gateway; on the instance, `http://127.0.0.1:8080/network` answers.
+- **Failure:** marks the deploy failed even if SSM succeeded.
+
+### `cd-schematic-image`
+
+- **Trigger:** called by `cd-app` when sources changed, or dispatch with an optional force.
+- **Contract:** hash the same inputs as today (Dockerfile, both requirements files, package Python, `metro_layout.py`, `station-geo.json`). If the shared stamp matches, skip. Otherwise build arm64 with provenance and SBOM off, push to ECR, update the Lambda if it exists, wait until updated, then write the stamp.
+- **Stamp:** an ECR tag or S3 object, not `.last-pushed-hash`. Written last, so a failed update is retried.
+- **Failure:** login, build, push or Lambda update failure. Never invokes the Lambda.
+- **Replaces:** the build and push half of `schematic-process-aws.sh`.
+
+### `cd-apk-aws` — AWS Android
+
+- **Trigger:** merge to `main` after `ci-gate`, or dispatch from `main`. Never a branch.
+- **Contract:** build with `API_BASE_URL=https://<cloudfront>/api` and the Cognito values from Terraform outputs. Sign with the AWS key. Set `versionCode` from an increasing number and put the commit in `versionName`. Upload the APK and its SHA-256 file to `s3://<deploy bucket>/android/<commit>/`.
+- **Must not:** attach the APK to the workflow run or a GitHub Release, or print signing values.
+- **Failure:** missing outputs, missing key or a failed upload.
+- **Install on a phone:** a small operator command creates a short-lived download link with the operator's own AWS login. For an emulator, download with the AWS CLI, check the SHA-256, then `adb install`.
+
+### `build-local` — localhost web and emulator
+
+- **Trigger:** merge to `main` after `ci-gate`, or dispatch on any branch.
+- **Contract:** for the commit being built:
+  - build the web `dist`, then push the server and screen images to GHCR, tagged with the full commit
+  - build an APK with `API_BASE_URL=http://10.0.2.2:8080`, login off, its own application ID and login-return scheme, signed with the localhost key
+  - upload the APK as an artifact named with the commit
+- **Must not:** use an AWS role, the AWS signing key or any AWS Environment.
+- **Failure:** any failed part fails the run, so the pull command never sees half a build.
+
+### Pull command — `pnpm deploy:local`
+
+- **Runs on:** the operator's machine. Needs Docker, `gh` signed in, and `adb` for the APK.
+- **Usage:** `pnpm deploy:local --ref <branch>`; default `main`. Include an option to skip the emulator.
+- **Contract:** find the latest pushed commit of the ref and its successful `build-local` run. Pull both images by commit, start them with Compose using a small override file that replaces `build` with `image`, and install the matching APK on a running emulator. Print the commit deployed.
+- **Failure:** if there is no successful build for that commit, stop, change nothing and say how to start one. Never fall back to an older build silently.
+- **Data:** uses the existing `db/` and `mca/` folders by default. A branch that changes the SQLite schema must be given a separate `db` folder.
+- **Limits:** one version at a time, because ports 8080 and 8081 are shared.
+
+### `cd-terraform-plan`
+
+- **Trigger:** pull requests from this repository that change Terraform. Not forks.
+- **Contract:** plan against state key `urt/local-timetable/aws/terraform.tfstate` with a role that cannot change resources. The job summary shows only action counts and resource types. Full output is not logged or uploaded.
+- **Failure:** init, plan or credential failure. A plan with changes is not a failure.
+
+### `cd-terraform-apply`
+
+- **Trigger:** dispatch from `main`, with Environment approval.
+- **Contract:** make a new plan, show the redacted summary, wait for approval, then apply. If the state changed since the plan, stop. Uses the existing state key and lock.
+- **Failure:** fails visibly. A lock left by a killed run is cleared by hand after checking that nothing is still running.
+- **Replaces:** `pnpm terraform:aws` and `terraform:aws:auto`.
+
+## Operations functions
+
+All are dispatch only, from `main`.
+
+| Function | Contract | Replaces |
+|----------|----------|----------|
+| `ops-schematic-invoke` | Call the Lambda and wait, with a read timeout above its 900s limit. Optional MCA S3 address; default is the reception zip. Refuse if the function does not exist or a run is already active. | `schematic-process:aws -- --invoke` |
+| `ops-mca-sync` | Run `ingest-mca-from-s3.sh` through SSM against the reception zip and wait up to 7200s. Fail unless SSM reports Success. Fallback for when the Lambda path did not apply its files. | `mca-sync:aws` |
+| `ops-mca-upload` | Only if kept (see open questions). Ingest an MCA zip already in the MCA bucket. | Remote half of `mca-upload:aws` |
+
+`ops-mca-sync` must poll SSM itself. The AWS CLI waiter used by today's script stops well before 7200s, so a long ingest can be reported as failed while it is still running.
+
+The reception bucket already triggers the schematic Lambda when a new zip arrives. That path is unchanged.
+
+## Identity and permissions
+
+| Role use | May do | Trusted for |
+|----------|--------|-------------|
+| Plan | Read state and the resources being planned | Pull requests in this repository |
+| Apply | Manage the stack and state lock | Terraform Environment |
+| App deploy | Read Terraform outputs, write FE bucket and `releases/`, invalidate CloudFront, SSM to the one instance, push the schematic image, update the Lambda | AWS deploy Environment |
+| APK upload | Read Terraform outputs, write `android/*` in the deploy bucket | AWS signing Environment |
+| Operations | Read Terraform outputs, upload the ingest helper, SSM to the instance, invoke the Lambda | AWS deploy Environment |
+
+Terraform state can contain sensitive values, so any role that reads it is not harmless just because it cannot change resources. `id-token: write` is granted per job, not per workflow.
+
+Terraform also needs an expiry rule for `android/` so old APKs are removed.
+
+## Scripts after 0.55
+
+| Script | While building | After one successful replacement |
+|--------|----------------|----------------------------------|
+| `terraform-aws.sh` | Keep | Delete |
+| `rebuild-and-deploy-all-aws.sh` | Keep | Delete |
+| `schematic-process-aws.sh` | Keep | Delete |
+| `mca-sync-aws.sh` | Keep | Delete |
+| `mca-upload-aws.sh` | Keep | Delete if `ops-mca-upload` ships; otherwise keep |
+| Local Compose scripts | Keep | Keep, for uncommitted work |
+| `android/scripts/*` | Keep | Keep, for uncommitted work |
+| Host helpers in `deploy/aws/` | Keep | Keep; the functions call them |
+| `bootstrap-tf-backend.sh` | Keep | Keep; one-time setup, already run |
+
+`scripts/README.md` changes as each path ships, not before.
+
+## Build order
+
+1. **CI gate.** Path detection, `ci-gate`, then require it on `main`.
+2. **CI gaps.** Terraform, schematic, metro-layout and server image checks.
+3. **Localhost outputs.** `build-local` and the pull command. Needs no AWS access, so it can run alongside step 4.
+4. **OIDC roles**, `android/` permission and expiry. Applied with the existing laptop script, because the apply function does not exist yet.
+5. **Terraform plan and apply.**
+6. **AWS web.** `cd-schematic-image`, `cd-app`, `cd-smoke`; first run by hand, then on merge.
+7. **AWS Android.** `cd-apk-aws` and the download-link command.
+8. **Operations functions.**
+9. **Delete replaced scripts** and update `scripts/README.md`.
+
+## Acceptance checks
+
+- [ ] A pull request that breaks any needed check cannot merge; a documentation-only pull request can.
+- [ ] A merge that changes web or server code reaches AWS without a laptop script.
+- [ ] A manual run on a branch, then `pnpm deploy:local --ref <branch>`, runs that commit in Docker and on the emulator.
+- [ ] The pull command stops without changes when no build exists.
+- [ ] A branch workflow cannot assume an AWS deploy role or read the AWS signing key.
+- [ ] The AWS APK installs over the previous one, and is not downloadable without AWS access or a valid link.
+- [ ] Both APKs can be installed together, and login returns to the AWS one.
+- [ ] A Terraform pull request shows a redacted summary, and apply waits for approval.
+- [ ] The schematic image is skipped when unchanged, on any runner.
+- [ ] Existing local Compose commands still work.
+- [ ] No long-lived AWS key is stored in GitHub.
+
+## Open technical questions
+
+1. Is `ops-mca-upload` needed, or are the Lambda path and `ops-mca-sync` enough?
+2. Where do Terraform variable values live for CI? `terraform.tfvars` is untracked, and the budget email should not be public.
+3. Should Sonar reuse coverage from `ci-server` and `ci-web`, or keep running the tests again?
+
+## Not in this release
+
+- New AWS environments, or changes to the shape of the stack.
+- Closing EC2 port 8080 or adding Node login checks (KDD-007 follow-up).
+- Play Store release.
+- Android instrumented tests.
+- live-sched tests; that package is a proof of concept.
+- Rewriting host helpers.
+- Security scanning beyond GitHub secret scanning, Dependabot, Snyk and Sonar.
