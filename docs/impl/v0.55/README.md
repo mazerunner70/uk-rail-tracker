@@ -1,6 +1,6 @@
 # Release 0.55 — CI/CD build plan
 
-**Status:** planned, not built. Decisions and reasons are in [KDD-009](../../kdd/009-ci-cd.md). Release scope, outcomes and Epics are in Confluence: [Release 0.55 — CI/CD](https://mazer92.atlassian.net/wiki/spaces/URT/pages/8060930).
+**Status:** in progress. The CI functions are built; the build, deploy and operations functions are not. Decisions and reasons are in [KDD-009](../../kdd/009-ci-cd.md). Release scope, outcomes and Epics are in Confluence: [Release 0.55 — CI/CD](https://mazer92.atlassian.net/wiki/spaces/URT/pages/8060930).
 
 This is the canonical home of the function contracts. Paths are relative to `apps/local-timetable/` unless they start with `.github/` or name `stations.xml`, which is at the repository root.
 
@@ -20,11 +20,7 @@ This is the canonical home of the function contracts. Paths are relative to `app
 
 ## CI today
 
-| Workflow | Does | Gap |
-|----------|------|-----|
-| `.github/workflows/local-timetable-ci.yml` | Server, web and contract: install, type-check, tests; catalogue check | No `test:metro-layout` (needs Python). Ignores Terraform and deploy helper changes, and has no schematic Python tests. |
-| `.github/workflows/local-timetable-android.yml` | `:domain:test` and `:app:testDebugUnitTest` | Builds no APK |
-| `.github/workflows/build.yml` | SonarQube on `main` and pull requests | Runs the server and web tests a second time |
+Every check is a job in `.github/workflows/local-timetable-ci.yml`. `.github/scripts/ci-changes.sh` decides which jobs a change needs, and `.github/scripts/ci-gate.sh` decides whether the change may merge. `.github/scripts/test-ci-scripts.sh` tests both and runs first in every CI run.
 
 ## Setup needed first
 
@@ -35,22 +31,24 @@ This is the canonical home of the function contracts. Paths are relative to `app
 
 ## CI functions
 
-All run on pull requests and on `main`, when their paths change, unless stated.
+All run on pull requests and on `main`, when their paths change, unless stated. A change to `.github/workflows/` or `.github/scripts/` runs them all, and so does a manual run.
 
 | Function | Runs when | Contract |
 |----------|-----------|----------|
-| `ci-server` | `server/**`, `contract/**`, `stations.xml` | Node 22, pnpm 10.12.1, frozen lockfile, `pnpm typecheck`, `pnpm test`. Synthetic fixtures only. Exists. |
-| `ci-web` | `fe/**`, `contract/**`, `stations.xml` | Frozen lockfile, `pnpm typecheck`, `pnpm test`. Exists. |
-| `ci-contract` | `contract/**`, `server/**`, `fe/**`, `stations.xml` | Type-check, tests, `pnpm check:catalogue`. Exists. |
-| `ci-android` | `android/**`, `contract/**`, `stations.xml` | Java 17, `./gradlew :domain:test :app:testDebugUnitTest`. Exists; `stations.xml` is a new trigger because the app bundles it. Instrumented tests stay off. |
-| `ci-metro-layout` | `server/layout/**`, metro-layout tests and bridge code | Project-local Python 3.12 venv, then `pnpm test:metro-layout`. Missing Python fails the job. |
+| `ci-server` | `server/**`, `contract/**`, `stations.xml` | Node 22, pnpm 10.12.1, frozen lockfile, `pnpm typecheck`, `pnpm test:coverage` (the same tests as `pnpm test`). Synthetic fixtures only. Always runs on `main`. |
+| `ci-web` | `fe/**`, `contract/**`, `stations.xml` | Frozen lockfile, `pnpm typecheck`, `pnpm test:coverage`. Always runs on `main`. |
+| `ci-contract` | `contract/**`, `server/**`, `fe/**`, `stations.xml` | Type-check, tests, `pnpm check:catalogue`. |
+| `ci-android` | `android/**`, `contract/**`, `stations.xml` | Java 17, `./gradlew :domain:test :app:testDebugUnitTest`. `stations.xml` is a trigger because the app bundles it. Instrumented tests stay off. |
+| `ci-metro-layout` | `server/layout/**`, metro-layout tests and bridge code | Project-local Python 3.12 venv, then `pnpm test:metro-layout`. A missing Python or solver fails the job; the test alone would skip. |
 | `ci-schematic` | `server/lambda/schematic_process/**`, layout inputs | Runs the package tests (today `test_layout_input.py`) in a venv. No MCA download, no Lambda call. |
 | `ci-terraform` | `deploy/aws/terraform/**` | `terraform fmt -check`, `init -backend=false`, `validate`. Needs no AWS credentials. |
 | `ci-image-server` | `server/**` | `docker build` succeeds. No push. |
-| `ci-sonar` | Every pull request and `main` | Scan with repository-relative lcov paths; quality gate visible on the pull request. Exists. |
+| `ci-sonar` | Every pull request and `main` | Scan with the coverage from `ci-server` and `ci-web`; it runs no tests itself. Quality gate visible on the pull request, but not enforced by `ci-gate`. Skipped for forks and Dependabot, which cannot read the token. |
 | `ci-gate` | **Every** pull request and `main`, no path filter | Works out which functions the change needs and passes only if they all pass. A function that was not needed counts as passed; a failed or cancelled one fails the gate. This is the required check. |
 
-For `ci-gate` to see the other results, the path-limited jobs move under one workflow, with path detection as its first job.
+`ci-gate` can only see jobs in its own workflow, so all of them live in one, with path detection as the first job.
+
+**Coverage is reused, not measured twice.** Running the tests again for Sonar would double the time and could disagree with the check that gates the merge. On a pull request, a package that did not change has no report, and no new code to cover. On `main` both packages always run, so the overall figure stays complete.
 
 ## Build and deploy functions
 
@@ -211,7 +209,6 @@ Terraform also needs two expiry rules: a short one for `android-pending/` (sugge
 
 1. Is `ops-mca-upload` needed, or are the Lambda path and `ops-mca-sync` enough?
 2. Where do Terraform variable values live for CI? `terraform.tfvars` is untracked, and the budget email should not be public.
-3. Should Sonar reuse coverage from `ci-server` and `ci-web`, or keep running the tests again?
 
 ## Not in this release
 
