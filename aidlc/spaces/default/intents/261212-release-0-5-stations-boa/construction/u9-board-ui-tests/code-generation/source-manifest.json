@@ -1,0 +1,15 @@
+{
+  "stage": "code-generation",
+  "unit": "u9-board-ui-tests",
+  "version": 1,
+  "writes": [
+    { "path": "apps/local-timetable/android/app/build.gradle.kts" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/BoardUiTestTags.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardScreen.kt" },
+    { "path": "apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/theme/BoardDesignSystem.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardUiLayoutTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardUiRefreshTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardUiSemanticsTest.kt" },
+    { "path": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardUiTestHarness.kt" }
+  ]
+}

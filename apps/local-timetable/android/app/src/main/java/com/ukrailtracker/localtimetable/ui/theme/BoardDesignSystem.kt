@@ -3,6 +3,7 @@ package com.ukrailtracker.localtimetable.ui.theme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -51,6 +53,7 @@ import com.ukrailtracker.localtimetable.domain.session.FreshnessView
 import com.ukrailtracker.localtimetable.ui.station.BoardChromeMapper
 import com.ukrailtracker.localtimetable.ui.station.BoardRowMapper
 import com.ukrailtracker.localtimetable.ui.station.BoardRowUi
+import com.ukrailtracker.localtimetable.ui.station.BoardUiTestTags
 import com.ukrailtracker.localtimetable.ui.station.CallingPointsCopy
 import com.ukrailtracker.localtimetable.ui.station.ChipKind
 import com.ukrailtracker.localtimetable.ui.station.ChipRowCopy
@@ -102,12 +105,14 @@ fun FreshnessPill(
         text = FreshnessPillCopy.visible(view),
         style = MaterialTheme.typography.bodyMedium,
         color = FreshnessPillCopy.color(view.state),
-        modifier = modifier.semantics {
-            contentDescription = spoken
-            if (view.announce != null) {
-                liveRegion = LiveRegionMode.Polite
-            }
-        },
+        modifier = modifier
+            .testTag(BoardUiTestTags.FRESHNESS_PILL)
+            .semantics {
+                contentDescription = spoken
+                if (view.announce != null) {
+                    liveRegion = LiveRegionMode.Polite
+                }
+            },
     )
 }
 
@@ -174,8 +179,12 @@ fun BoardRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .sizeIn(minHeight = BoardChromeMetrics.MIN_TOUCH_DP.dp)
-            .semantics { contentDescription = spoken }
+            .testTag(BoardUiTestTags.boardRow(row.key))
+            .sizeIn(
+                minWidth = BoardChromeMetrics.MIN_TOUCH_DP.dp,
+                minHeight = BoardChromeMetrics.MIN_TOUCH_DP.dp,
+            )
+            .semantics(mergeDescendants = true) { contentDescription = spoken }
             .then(
                 if (row.showChevron && onToggle != null) {
                     Modifier.clickable(onClick = onToggle)
@@ -348,6 +357,13 @@ fun ModeSwitch(
                     textDecoration = if (selected) TextDecoration.Underline else TextDecoration.None,
                 ),
                 modifier = Modifier
+                    .testTag(
+                        if (option == BoardMode.Departures) {
+                            BoardUiTestTags.MODE_DEPARTURES
+                        } else {
+                            BoardUiTestTags.MODE_ARRIVALS
+                        },
+                    )
                     .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                     .background(if (selected) NeonSurface else Color.Transparent, RoundedCornerShape(8.dp))
                     .border(1.dp, if (selected) NeonCyan else NeonOutlineStrong, RoundedCornerShape(8.dp))
@@ -378,7 +394,8 @@ fun ChipRow(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .sizeIn(minHeight = 48.dp)
+                    .testTag(BoardUiTestTags.chip(chip.kind))
+                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                     .background(if (chip.selected) NeonSurface else Color.Transparent, RoundedCornerShape(8.dp))
                     .border(1.dp, outline, RoundedCornerShape(8.dp))
                     .clickable(enabled = !chip.dimmed && !chip.selected) { onChip(chip.kind) }
@@ -435,7 +452,9 @@ fun PinStar(
     IconButton(
         onClick = onToggle,
         modifier = modifier
+            .testTag(BoardUiTestTags.PIN_STAR)
             .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            .focusable()
             .semantics { contentDescription = pin.accessibleName },
     ) {
         Icon(
@@ -464,7 +483,8 @@ fun EarlierStrip(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .sizeIn(minHeight = 48.dp)
+                .testTag(BoardUiTestTags.EARLIER_STRIP)
+                .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                 .clickable(onClick = onToggle)
                 .semantics { contentDescription = strip.accessibleName },
             verticalAlignment = Alignment.CenterVertically,
