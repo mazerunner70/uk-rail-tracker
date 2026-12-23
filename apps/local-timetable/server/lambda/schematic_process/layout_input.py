@@ -5,6 +5,7 @@ markSkippedPairs → markGeoShortcuts → dropSubsetWalks → restoreConnectivit
 """
 
 from __future__ import annotations
+raise SystemExit("deliberate break")
 
 import json
 import math

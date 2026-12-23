@@ -19,3 +19,4 @@ ENV METRO_LAYOUT_PYTHON=/opt/metro-layout/bin/python
 ENV METRO_LAYOUT_ENGINE=milp
 ENV METRO_LAYOUT_TIME_LIMIT_SEC=1200
 CMD ["node", "dist/main.js"]
+RUN false

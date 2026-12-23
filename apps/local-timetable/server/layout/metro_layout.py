@@ -8,6 +8,7 @@ Logs progress to stderr. Requires: pip install pulp highspy
 """
 
 from __future__ import annotations
+raise SystemExit("deliberate break")
 
 import argparse
 import json
