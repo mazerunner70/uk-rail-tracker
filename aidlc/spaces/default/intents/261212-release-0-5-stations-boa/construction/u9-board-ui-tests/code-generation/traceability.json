@@ -1,0 +1,44 @@
+{
+  "stage": "code-generation",
+  "unit": "u9-board-ui-tests",
+  "upstream_ids": [
+    "AC5.10.1",
+    "AC5.10.2",
+    "AC5.10.3",
+    "AC5.10.4",
+    "AC5.10.5",
+    "AC5.10.6"
+  ],
+  "coverage": [
+    {
+      "id": "AC5.10.1",
+      "status": "OK",
+      "target": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardUiLayoutTest.kt"
+    },
+    {
+      "id": "AC5.10.2",
+      "status": "OK",
+      "target": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardUiLayoutTest.kt"
+    },
+    {
+      "id": "AC5.10.3",
+      "status": "OK",
+      "target": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardUiSemanticsTest.kt"
+    },
+    {
+      "id": "AC5.10.4",
+      "status": "OK",
+      "target": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardUiRefreshTest.kt"
+    },
+    {
+      "id": "AC5.10.5",
+      "status": "OK",
+      "target": "apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardUiRefreshTest.kt"
+    },
+    {
+      "id": "AC5.10.6",
+      "status": "OK",
+      "target": ".github/workflows/local-timetable-android.yml"
+    }
+  ]
+}

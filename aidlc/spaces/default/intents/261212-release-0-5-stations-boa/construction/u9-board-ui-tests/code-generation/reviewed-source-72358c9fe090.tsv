@@ -1,0 +1,9 @@
+manifest	72cb0de3a36bdc7d4c3ea6e3aa2e9ecaa995b39337d1800ad3424ad369d3e86b	-
+	apps/local-timetable/android/app/build.gradle.kts	100644	a012e64de9a3d1f51e389f72a9e167daafde255ac6117ae4776dd155dc8dbe49
+	apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/BoardUiTestTags.kt	100644	683fce912cca3d8706ca5d35e873b24efb7a9a9d59438ad2405170448ec1c20e
+	apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/station/StationBoardScreen.kt	100644	c139a1333f662cc403656f8918e4b34d2a97cbd1d5597f7160aacd174af77586
+	apps/local-timetable/android/app/src/main/java/com/ukrailtracker/localtimetable/ui/theme/BoardDesignSystem.kt	100644	d93f15eaa1a3f33194e57f0def4a6f6ef7f8f0eb60d4f26b53ae5b7bb05eba43
+	apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardUiLayoutTest.kt	100644	67623944730e9bad7157f9f1a97d141ec60be006f18ade44333859ae05caa39c
+	apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardUiRefreshTest.kt	100644	f1fe5a9623a0893ca50b8398e0cea16158993521c4b7f2ab5838a5661e8a1a46
+	apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardUiSemanticsTest.kt	100644	f6558bd26aafb535e71fd45008f3eb5002d957c13406438cba3bcbde700df7e7
+	apps/local-timetable/android/app/src/test/java/com/ukrailtracker/localtimetable/ui/station/BoardUiTestHarness.kt	100644	414e529cc4b868771f2214a087d6b4f8103bf7b881392d5ecce7d4c93c2b84dc
