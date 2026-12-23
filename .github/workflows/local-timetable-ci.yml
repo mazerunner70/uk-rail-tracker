@@ -289,3 +289,16 @@ jobs:
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
         run: bash .github/scripts/ci-gate.sh
+
+  # After the gate, so a commit that fails its checks on main gets no localhost build.
+  build_local:
+    name: build-local
+    needs: gate
+    if: ${{ !cancelled() && needs.gate.result == 'success' && github.event_name == 'push' }}
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/build-local.yml
+    secrets:
+      LOCALHOST_KEYSTORE_B64: ${{ secrets.LOCALHOST_KEYSTORE_B64 }}
+      LOCALHOST_KEYSTORE_PASSWORD: ${{ secrets.LOCALHOST_KEYSTORE_PASSWORD }}

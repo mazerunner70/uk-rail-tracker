@@ -9,6 +9,7 @@
     "rebuild-and-start-server": "bash scripts/rebuild-and-start-server.sh",
     "rebuild-and-deploy": "bash scripts/rebuild-and-deploy.sh",
     "rebuild-and-deploy-all": "bash scripts/rebuild-and-deploy-all.sh",
+    "deploy:local": "bash scripts/deploy-local.sh",
     "rebuild-and-deploy-all:aws": "bash scripts/rebuild-and-deploy-all-aws.sh",
     "terraform:aws": "bash scripts/terraform-aws.sh",
     "terraform:aws:auto": "bash scripts/terraform-aws.sh -auto-approve",

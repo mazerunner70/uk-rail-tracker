@@ -1,0 +1,109 @@
+name: build-local
+
+# Builds the localhost web images and emulator app for one commit. `pnpm deploy:local` runs them.
+# Called for main by local-timetable-ci once ci-gate passes; started by hand for any branch.
+# It has no AWS access. Contract: docs/impl/v0.55/README.md.
+on:
+  workflow_call:
+    secrets:
+      LOCALHOST_KEYSTORE_B64:
+        required: true
+      LOCALHOST_KEYSTORE_PASSWORD:
+        required: true
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-local-${{ github.sha }}
+
+jobs:
+  images:
+    name: build-local-images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}/local-timetable
+    outputs:
+      server: ${{ steps.push.outputs.server }}
+      screen: ${{ steps.push.outputs.screen }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: 10.12.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Build the web files
+        working-directory: apps/local-timetable/fe
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Build the images
+        run: |
+          for part in server:server screen:fe; do
+            docker build -t "$IMAGE-${part%%:*}:$GITHUB_SHA" \
+              --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+              "apps/local-timetable/${part##*:}"
+          done
+      - name: Push the images
+        id: push
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for name in server screen; do
+            docker push "$IMAGE-$name:$GITHUB_SHA"
+            echo "$name=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE-$name:$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
+          done
+
+  app:
+    name: build-local-app
+    needs: images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+          cache-dependency-path: apps/local-timetable/android/**/*.gradle*
+      # v3 defaults install the removed `tools` package and fail sdkmanager.
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+      - name: Build the app
+        working-directory: apps/local-timetable/android
+        env:
+          KEYSTORE_B64: ${{ secrets.LOCALHOST_KEYSTORE_B64 }}
+          LOCALHOST_KEYSTORE_PASSWORD: ${{ secrets.LOCALHOST_KEYSTORE_PASSWORD }}
+        run: |
+          if [[ -z "$KEYSTORE_B64" ]]; then echo "::error::LOCALHOST_KEYSTORE_B64 is not set"; exit 1; fi
+          export LOCALHOST_KEYSTORE="$RUNNER_TEMP/localhost.jks" BUILD_COMMIT="$GITHUB_SHA"
+          base64 -d <<<"$KEYSTORE_B64" > "$LOCALHOST_KEYSTORE"
+          ./gradlew :app:assembleLocalhost
+          rm -f "$LOCALHOST_KEYSTORE"
+      # Uploaded last, and only once every part has worked, so it also marks the build as complete.
+      - name: Collect the build
+        env:
+          SERVER: ${{ needs.images.outputs.server }}
+          SCREEN: ${{ needs.images.outputs.screen }}
+        run: |
+          mkdir -p out
+          cp apps/local-timetable/android/app/build/outputs/apk/localhost/app-localhost.apk out/app.apk
+          (cd out && sha256sum app.apk > app.apk.sha256)
+          jq -n --arg commit "$GITHUB_SHA" --arg server "$SERVER" --arg screen "$SCREEN" \
+            '{commit: $commit, server: $server, screen: $screen}' | tee out/build.json
+          jq -e '[.server, .screen] | all(test("^ghcr.io/.+@sha256:[0-9a-f]{64}$"))' out/build.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: localhost-${{ github.sha }}
+          path: out
+          if-no-files-found: error
+          retention-days: 30

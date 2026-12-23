@@ -41,6 +41,9 @@ android {
             "com.ukrailtracker.localtimetable://oauth/logout",
         )
 
+        // The link that returns from Cognito login. Each installable app needs its own.
+        manifestPlaceholders["authScheme"] = "com.ukrailtracker.localtimetable"
+
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
         buildConfigField("String", "COGNITO_DOMAIN", "\"$cognitoDomain\"")
         buildConfigField("String", "COGNITO_CLIENT_ID", "\"$cognitoClientId\"")
@@ -48,7 +51,35 @@ android {
         buildConfigField("String", "COGNITO_LOGOUT_URI", "\"$cognitoLogoutUri\"")
     }
 
+    // Set by the build-local workflow. Without it, a localhost build uses the debug key.
+    val localhostKeystore = System.getenv("LOCALHOST_KEYSTORE")?.takeIf { it.isNotBlank() }
+    signingConfigs {
+        if (localhostKeystore != null) {
+            create("localhost") {
+                storeFile = file(localhostKeystore)
+                storePassword = System.getenv("LOCALHOST_KEYSTORE_PASSWORD")
+                keyAlias = "localhost"
+                keyPassword = System.getenv("LOCALHOST_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
+        // The emulator app for the localhost server, built by GitHub (KDD-009). It has its own
+        // application ID and login scheme, so it installs beside the live app. Its settings are
+        // fixed here and ignore local.properties.
+        create("localhost") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".localhost"
+            versionNameSuffix = System.getenv("BUILD_COMMIT")?.let { "-${it.take(12)}" } ?: "-localhost"
+            signingConfig = signingConfigs.getByName(if (localhostKeystore != null) "localhost" else "debug")
+            manifestPlaceholders["authScheme"] = "com.ukrailtracker.localtimetable.localhost"
+            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8080\"")
+            buildConfigField("String", "COGNITO_DOMAIN", "\"\"")
+            buildConfigField("String", "COGNITO_CLIENT_ID", "\"\"")
+            buildConfigField("String", "COGNITO_REDIRECT_URI", "\"com.ukrailtracker.localtimetable.localhost://oauth/callback\"")
+            buildConfigField("String", "COGNITO_LOGOUT_URI", "\"com.ukrailtracker.localtimetable.localhost://oauth/logout\"")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
