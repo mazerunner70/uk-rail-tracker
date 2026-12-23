@@ -1,6 +1,6 @@
 # Release 0.55 — CI/CD build plan
 
-**Status:** in progress. The CI functions, `build-local` and the pull command are built; the AWS deploy and operations functions are not. Decisions and reasons are in [KDD-009](../../kdd/009-ci-cd.md). Release scope, outcomes and Epics are in Confluence: [Release 0.55 — CI/CD](https://mazer92.atlassian.net/wiki/spaces/URT/pages/8060930).
+**Status:** in progress. The CI functions, `build-local`, the pull command and the Terraform functions are built; the AWS deploy and operations functions are not. Decisions and reasons are in [KDD-009](../../kdd/009-ci-cd.md). Release scope, outcomes and Epics are in Confluence: [Release 0.55 — CI/CD](https://mazer92.atlassian.net/wiki/spaces/URT/pages/8060930).
 
 This is the canonical home of the function contracts. Paths are relative to `apps/local-timetable/` unless they start with `.github/` or name `stations.xml`, which is at the repository root.
 
@@ -123,14 +123,17 @@ All run on pull requests and on `main`, when their paths change, unless stated. 
 ### `cd-terraform-plan`
 
 - **Values:** none are passed in. Settings are defaults in `variables.tf`, the budget email is read from Parameter Store, and anything AWS creates is a Terraform output ([KDD-009](../../kdd/009-ci-cd.md), section 5).
-- **Trigger:** pull requests from this repository that change Terraform. Not forks.
+- **Trigger:** pull requests from this repository that change Terraform or these two workflows. Not forks or Dependabot. It is not part of `ci-gate`, so an AWS problem cannot block a merge.
+- **How it runs:** `.github/workflows/terraform-plan.yml` and `.github/scripts/terraform-plan.sh`. When a plan fails, the log shows only the error titles; run `terraform plan` on your own machine for the rest.
 - **Contract:** plan against state key `urt/local-timetable/aws/terraform.tfstate` with a role that cannot change resources. The job summary shows only action counts and resource types. Full output is not logged or uploaded.
 - **Failure:** init, plan or credential failure. A plan with changes is not a failure.
 
 ### `cd-terraform-apply`
 
 - **Trigger:** dispatch from `main`, with Environment approval.
-- **Contract:** make a new plan, show the redacted summary, wait for approval, then apply. If the state changed since the plan, stop. Uses the existing state key and lock.
+- **Contract:** make a new plan, show the redacted summary, wait for approval, then apply. If the state or the planned changes differ from what was approved, stop. Uses the existing state key and lock.
+- **How it runs:** `.github/workflows/terraform-apply.yml`. A plan file can hold private values and artifacts here are public, so it is not passed between jobs. The apply job plans again and compares a fingerprint of the state and the changes. Sensitive values are masked before the fingerprint is made, so a change to only the budget email between the two plans is not noticed.
+- **No changes:** the run ends after the plan and asks for no approval.
 - **Failure:** fails visibly. A lock left by a killed run is cleared by hand after checking that nothing is still running.
 - **Replaces:** `pnpm terraform:aws` and `terraform:aws:auto`.
 
@@ -154,7 +157,7 @@ The roles are in `deploy/aws/terraform/github.tf`, named `urt-lt-github-<name>`.
 
 | Role | May do | Trusted for |
 |----------|--------|-------------|
-| `plan` | Read state, the budget email and the settings of the resources being planned, not the files in the buckets | Pull requests in this repository |
+| `plan` | Read state, the budget email and the settings of the resources being planned, not the files in the buckets | Pull requests in this repository, and `main` |
 | `apply` | Manage the stack and state lock. It can change IAM roles, so approval is the real protection | `aws-terraform` |
 | `deploy` | Read Terraform outputs, write FE bucket and `releases/`, invalidate CloudFront, SSM to the one instance, push the schematic image, update the Lambda | `aws-deploy` |
 | `apk-build` | Read Terraform outputs, write `android-pending/*` in the deploy bucket | `aws-apk-signing` |
@@ -189,7 +192,7 @@ Apps expire after 7 days in `android-pending/` and 90 days in `android/`. If the
 2. **CI gaps.** Terraform, schematic, metro-layout and server image checks. Done.
 3. **Localhost outputs.** `build-local` and the pull command. Needs no AWS access, so it can run alongside step 4. Done.
 4. **OIDC roles**, and the permissions and expiry for `android-pending/` and `android/`. Applied with the existing laptop script, because the apply function does not exist yet. Done.
-5. **Terraform plan and apply.**
+5. **Terraform plan and apply.** Built. `terraform-aws.sh` goes after the first successful apply from GitHub.
 6. **AWS web.** `cd-schematic-image`, `cd-app`, `cd-smoke`; first run by hand, then on merge.
 7. **AWS Android.** `cd-apk-aws`, `cd-apk-publish` and the download-link command. Needs step 6, because an app is published only after a checked server deploy.
 8. **Operations functions.**

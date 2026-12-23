@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for ci-changes.sh and ci-gate.sh. Needs bash and jq only.
+# Tests for ci-changes.sh, ci-gate.sh and terraform-summary.sh. Needs bash and jq only.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -54,6 +54,25 @@ check "needed but skipped" fail "$(gate success true skipped)"
 check "not needed but failed" fail "$(gate success false failure)"
 check "job missing from changes" fail "$(gate success "" skipped)"
 check "changes failed" fail "$(gate failure true success)"
+
+plan_json() { # actions (JSON), password, size
+  jq -n --argjson a "$1" --arg p "$2" --arg s "$3" '{resource_changes: [
+    {address: "aws_db.x", type: "aws_db", change: {actions: $a,
+      before: {password: "old", size: "1"}, before_sensitive: {password: true},
+      after: {password: $p, size: $s}, after_sensitive: {password: true}, after_unknown: {}}},
+    {address: "aws_s3.y", type: "aws_s3", change: {actions: ["no-op"]}}]}'
+}
+summary() { bash ./terraform-summary.sh summary; }
+digest() { bash ./terraform-summary.sh digest; }
+
+check "plan: no changes" "No changes. AWS matches the code." "$(plan_json '["no-op"]' a 1 | summary)"
+check "plan: counts" "**0 to add, 1 to change, 0 to replace, 0 to destroy.**" "$(plan_json '["update"]' a 1 | summary | head -1)"
+check "plan: type row" "| change | \`aws_db\` | 1 |" "$(plan_json '["update"]' a 1 | summary | tail -1)"
+check "plan: replace warns" "1" "$(plan_json '["delete","create"]' a 1 | summary | grep -c WARNING)"
+check "plan: no names or values" "" "$(plan_json '["update"]' s3cret 77 | summary | grep -E 's3cret|77|aws_db\.x' || true)"
+check "digest: same plan" "$(plan_json '["update"]' a 1 | digest)" "$(plan_json '["update"]' a 1 | digest)"
+check "digest: ignores sensitive values" "$(plan_json '["update"]' a 1 | digest)" "$(plan_json '["update"]' b 1 | digest)"
+check "digest: sees other values" "differs" "$([[ "$(plan_json '["update"]' a 1 | digest)" == "$(plan_json '["update"]' a 2 | digest)" ]] && echo same || echo differs)"
 
 if ((failures > 0)); then
   echo "$failures failed"

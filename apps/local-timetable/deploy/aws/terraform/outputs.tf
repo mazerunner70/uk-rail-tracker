@@ -93,7 +93,6 @@ output "next_steps" {
     2. Confirm bootstrap: cat /opt/urt-lt/bootstrap.ok && docker --version
     3. Upload sources to s3://${aws_s3_bucket.deploy.bucket}/ and pull on box; run deploy/aws/run-server.sh
     4. Build/push schematic Lambda: pnpm schematic-process:aws (from apps/local-timetable)
-    5. After CloudFront exists, add https://<cloudfront_domain>/ to Cognito callback/logout URLs
-    6. Create one Cognito user (admin-create); wire FE Hosted UI + Bearer
+    5. Create one Cognito user (admin-create); wire FE Hosted UI + Bearer
   EOT
 }

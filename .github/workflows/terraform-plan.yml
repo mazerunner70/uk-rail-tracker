@@ -1,0 +1,42 @@
+name: cd-terraform-plan
+
+# Shows what a pull request would change in AWS. Contract: docs/impl/v0.55/README.md.
+# Not part of ci-gate, so an AWS problem cannot block a merge.
+on:
+  pull_request:
+    paths:
+      - apps/local-timetable/deploy/aws/terraform/**
+      - .github/scripts/terraform-*.sh
+      - .github/workflows/terraform-*.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: cd-terraform-plan
+    # Forks and Dependabot get no AWS access.
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.16.5"
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: eu-west-2
+          role-to-assume: arn:aws:iam::661792079381:role/urt-lt-github-plan
+      # This role cannot write the lock, so the plan does not take it.
+      - name: Plan
+        working-directory: apps/local-timetable/deploy/aws/terraform
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/terraform-plan.sh" "$RUNNER_TEMP/plan.tfplan" -lock=false
