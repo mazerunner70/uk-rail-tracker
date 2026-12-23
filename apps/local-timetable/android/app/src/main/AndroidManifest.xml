@@ -38,7 +38,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:scheme="com.ukrailtracker.localtimetable"
+                    android:scheme="${authScheme}"
                     android:host="oauth"
                     android:pathPrefix="/" />
             </intent-filter>

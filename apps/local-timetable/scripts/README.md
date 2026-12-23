@@ -12,6 +12,7 @@ Run from `apps/local-timetable` via the `pnpm` scripts in `package.json`, or cal
 | `pnpm start-server` | Start/restart the server container without rebuilding. |
 | `pnpm rebuild-and-start-server` | Rebuild server image and start it. |
 | `pnpm rebuild-and-deploy-all` (alias: `rebuild-and-deploy`) | Full local stack: FE build + rebuild/start db, server, screen. |
+| `pnpm deploy:local` | Run a build made by GitHub, without building anything here: `pnpm deploy:local --ref <branch>` (default `main`). Starts db, server and screen, checks the server, then installs the app on a running emulator. `--no-emulator` skips the app; `--db-dir <folder>` uses a separate database, for a branch that changes its structure. Needs `gh`, `jq` and Docker. |
 | `pnpm mca-load` | Load MCA into the local compose server (optional `MCA_CALENDAR_DATE`). |
 | `pnpm logs:server` | Tail server container logs. |
 | `show-service.sh` | Debug one `service_guid` against a local `timetable.sqlite` (not wired in package.json). |

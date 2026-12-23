@@ -1,0 +1,13 @@
+# Used by scripts/deploy-local.sh with compose.yaml: run images built by GitHub instead of building.
+services:
+  db:
+    volumes:
+      - ${LOCAL_DB_DIR:-./db}:/db
+  server:
+    build: !reset null
+    image: ${SERVER_IMAGE:?set by scripts/deploy-local.sh}
+    volumes:
+      - ${LOCAL_DB_DIR:-./db}:/db
+  screen:
+    build: !reset null
+    image: ${SCREEN_IMAGE:?set by scripts/deploy-local.sh}

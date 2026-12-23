@@ -1,6 +1,6 @@
 # Release 0.55 — CI/CD build plan
 
-**Status:** in progress. The CI functions are built; the build, deploy and operations functions are not. Decisions and reasons are in [KDD-009](../../kdd/009-ci-cd.md). Release scope, outcomes and Epics are in Confluence: [Release 0.55 — CI/CD](https://mazer92.atlassian.net/wiki/spaces/URT/pages/8060930).
+**Status:** in progress. The CI functions, `build-local` and the pull command are built; the AWS deploy and operations functions are not. Decisions and reasons are in [KDD-009](../../kdd/009-ci-cd.md). Release scope, outcomes and Epics are in Confluence: [Release 0.55 — CI/CD](https://mazer92.atlassian.net/wiki/spaces/URT/pages/8060930).
 
 This is the canonical home of the function contracts. Paths are relative to `apps/local-timetable/` unless they start with `.github/` or name `stations.xml`, which is at the repository root.
 
@@ -26,7 +26,7 @@ Every check is a job in `.github/workflows/local-timetable-ci.yml`. `.github/scr
 
 - **Done:** `main` requires a pull request and a passing `ci-gate`. Nobody can bypass it. If the gate itself breaks, edit the `base-hygene` ruleset in the repository settings.
 - The repository has **no GitHub Environments**. Create one for Terraform apply (with approval), one for AWS deploys and one for AWS APK signing, each limited to `main`.
-- Create two Android signing keys. Back up the AWS key offline before first use.
+- Create the AWS app signing key and back it up offline before first use. The localhost key exists.
 - `workflow_dispatch` appears only once the workflow file is on `main`, so branch builds work only after the workflow has merged.
 
 ## CI functions
@@ -104,15 +104,18 @@ All run on pull requests and on `main`, when their paths change, unless stated. 
 - **Contract:** for the commit being built:
   - build the web `dist`, then push the server and screen images to GHCR, tagged with the full commit
   - build an APK with `API_BASE_URL=http://10.0.2.2:8080`, login off, its own application ID and login-return scheme, signed with the localhost key
-  - upload the APK as an artifact named with the commit
+  - last, upload one artifact named `localhost-<commit>` with the APK, its SHA-256 file and a `build.json` naming both images by digest. It exists only when every part worked, so it also marks the build as complete. It is kept for 30 days.
+- **How it runs:** `.github/workflows/build-local.yml`. On `main`, `local-timetable-ci` calls it after `ci-gate`. On a branch, start it by hand; the branch must contain the workflow file.
+- **App:** the `localhost` build type in `android/app/build.gradle.kts`. Its server address, empty login settings and login scheme are fixed there and ignore `local.properties`.
+- **Key:** repository secrets `LOCALHOST_KEYSTORE_B64` and `LOCALHOST_KEYSTORE_PASSWORD`. There is no other copy. If they are lost, make a new key and uninstall the localhost app once.
 - **Must not:** use an AWS role, the AWS signing key or any AWS Environment.
 - **Failure:** any failed part fails the run, so the pull command never sees half a build.
 
 ### Pull command — `pnpm deploy:local`
 
 - **Runs on:** the operator's machine. Needs Docker, `gh` signed in, and `adb` for the APK.
-- **Usage:** `pnpm deploy:local --ref <branch>`; default `main`. Include an option to skip the emulator.
-- **Contract:** find the latest pushed commit of the ref and its successful `build-local` run. Pull both images by commit, start them with Compose using a small override file that replaces `build` with `image`, wait until the server passes the same `/board` request as `cd-smoke`, then install the matching APK on a running emulator. Print the commit deployed.
+- **Usage:** `pnpm deploy:local --ref <branch>`; default `main`. `--no-emulator` skips the app. `--db-dir <folder>` uses another database.
+- **Contract:** find the latest pushed commit of the branch and its `localhost-<commit>` artifact, accepting only one made from this repository at that commit. Check the download against its SHA-256 file. Pull both images by commit, start them with Compose using a small override file that replaces `build` with `image`, wait until the server passes the same `/board` request as `cd-smoke`, then install the matching APK on a running emulator. Print the commit deployed.
 - **Failure:** if there is no successful build for that commit, stop, change nothing and say how to start one. Never fall back to an older build silently. If the server check fails, do not install the APK and say why; a 503 means no timetable is loaded.
 - **Data:** uses the existing `db/` and `mca/` folders by default. A branch that changes the SQLite schema must be given a separate `db` folder.
 - **Limits:** one version at a time, because ports 8080 and 8081 are shared.
@@ -179,7 +182,7 @@ Terraform also needs two expiry rules: a short one for `android-pending/` (sugge
 
 1. **CI gate.** Path detection, `ci-gate`, then require it on `main`. Done.
 2. **CI gaps.** Terraform, schematic, metro-layout and server image checks. Done.
-3. **Localhost outputs.** `build-local` and the pull command. Needs no AWS access, so it can run alongside step 4.
+3. **Localhost outputs.** `build-local` and the pull command. Needs no AWS access, so it can run alongside step 4. Done.
 4. **OIDC roles**, and the permissions and expiry for `android-pending/` and `android/`. Applied with the existing laptop script, because the apply function does not exist yet.
 5. **Terraform plan and apply.**
 6. **AWS web.** `cd-schematic-image`, `cd-app`, `cd-smoke`; first run by hand, then on merge.
