@@ -7,6 +7,7 @@ date: 2026-12-23
 app: local-timetable
 related:
   - docs/kdd/007-aws-deployment.md
+  - docs/kdd/008-board-contract.md
   - docs/impl/v0.55/README.md
 source_of_truth:
   - .github/workflows/
@@ -56,22 +57,23 @@ How changes to `apps/local-timetable` are checked, built and delivered. This doc
 
 ```mermaid
 flowchart LR
-  Merge["Merge to main"] --> BuildAll["Build all four outputs"]
+  Merge["Merge to main"] --> BuildAll["Build AWS web and localhost outputs"]
   Branch["Manual run on a branch"] --> BuildLocal["Build localhost outputs"]
   BuildAll --> Aws["AWS stack"]
-  BuildAll --> Bucket["Private S3 bucket: AWS APK"]
+  Aws -->|"server checked"| BuildApk["Build AWS APK"]
+  BuildApk --> Bucket["Private S3 bucket: AWS APK"]
   BuildAll --> Store["GHCR images and local APK artifact"]
   BuildLocal --> Store
   Store -->|"pnpm deploy:local"| Machine["Docker and emulator"]
   Bucket -->|"short-lived link"| Phone["Phone"]
 ```
 
-In text: a merge to `main` builds all four outputs. A manual run on a branch builds only the two localhost outputs. GitHub deploys AWS web. The operator's machine pulls the localhost outputs, and the phone installs the AWS APK from a short-lived link.
+In text: a merge to `main` leads to all four outputs. A manual run on a branch builds only the two localhost outputs. GitHub deploys AWS web, checks the server, and only then builds the AWS APK. The operator's machine pulls the localhost outputs, and the phone installs the AWS APK from a short-lived link.
 
 ### 2. Triggers
 
-- **Merge to `main`** builds all four outputs once CI passes.
-- **AWS web starts as a manual deploy.** After one successful run it switches to deploying on every merge, within Release 0.55.
+- **Merge to `main`** builds AWS web and both localhost outputs once CI passes. The AWS APK follows a successful AWS deploy of the same commit (section 9).
+- **AWS web starts as a manual deploy.** After one successful run it switches to deploying on every merge, within Release 0.55. Until then, the AWS APK is built only after a manual deploy.
 - **A manual run on a branch** never deploys to AWS and never builds the AWS APK.
 - **Terraform apply** is always started by hand and needs Environment approval.
 
@@ -119,6 +121,15 @@ Laptop AWS scripts remain as a fallback until their replacement has succeeded on
 
 Path-limited workflows that are skipped leave a required check pending, which blocks the merge. A single gate job therefore always runs, decides which checks the change needs, and passes only when they pass. Branch rules require only that job.
 
+### 9. Server before app
+
+The server and the app share a contract that may only grow ([KDD-008](008-board-contract.md)). An older app therefore works with a newer server. A newer app with an older server is **unsupported**, because the server may not know the parameters the app sends.
+
+- The AWS APK is built only after the same commit's server has been deployed and has passed its checks. If the deploy or a check fails, no APK is built.
+- The checks include a board request in service-day mode, so a server that only knows the old answer fails.
+- On localhost, the pull command starts and checks the server before it installs the APK. Both come from one commit.
+- If the server is taken back to older behaviour, the phone needs the APK built from that same change. An app already installed is not rolled back by the server.
+
 ## Consequences
 
 **Positive**
@@ -133,6 +144,7 @@ Path-limited workflows that are skipped leave a required check pending, which bl
 - Only one local version runs at a time, because ports are shared.
 - Branches that change the database schema need their own `db` folder, or they can damage the main local database.
 - There is a signing key to back up.
+- A failed AWS deploy also holds back the AWS APK, even when the app itself is fine.
 - The AWS APK needs a small Terraform change: upload permission limited to `android/`, and expiry of old APKs.
 
 ## Alternatives considered
