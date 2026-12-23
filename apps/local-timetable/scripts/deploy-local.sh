@@ -120,4 +120,4 @@ echo
 echo "Deployed ${REF} at ${SHA}"
 echo "  screen: http://localhost:8081/"
 echo "  server: http://localhost:8080/"
-if ((EMULATOR)); then echo "  app:    Local Timetable (localhost) on ${SERIAL}"; fi
+if ((EMULATOR)); then echo "  app:    Localhost Timetable on ${SERIAL}"; fi
