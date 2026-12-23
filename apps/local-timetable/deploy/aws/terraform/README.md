@@ -34,7 +34,7 @@ terraform apply -var='enable_front_door=false'
 ## Notes
 
 - `github.tf` lets GitHub Actions assume short-lived roles. The GitHub Environments it names must exist, limited to `main`, before it is applied. See [KDD-009](../../../../../docs/kdd/009-ci-cd.md), section 5.
-- API Gateway reaches EC2 over the **public IP** on `:8080`. SG opens 8080 when `open_api_to_internet=true`; **Gateway JWT + Node Cognito JWT** are the origin lock (no shared secret).
+- API Gateway reaches the server through a private route (`private_link.tf`). Port 8080 is closed to the internet, so the gateway login check cannot be skipped. If nobody uses the site for 60 days, AWS pauses the route and the first requests fail for a few minutes while it restarts.
 - Cognito SPA client uses `lifecycle.ignore_changes` on callback/logout URLs so CloudFront domain can be added in the console without a recreate fight. Or remove that lifecycle and set `cognito_*_urls` from `cloudfront_url`.
 - Create the single user with `aws cognito-idp admin-create-user` after apply.
 - Host ops scripts stay beside this folder: `setup-host.sh`, `run-server.sh`.

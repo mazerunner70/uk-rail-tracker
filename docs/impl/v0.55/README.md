@@ -220,7 +220,7 @@ Apps expire after 7 days in `android-pending/` and 90 days in `android/`. If the
 ## Not in this release
 
 - New AWS environments, or changes to the shape of the stack.
-- Closing EC2 port 8080 or adding Node login checks (KDD-007 follow-up).
+- Login checks inside the server. Port 8080 is closed to the internet instead (KDD-007).
 - Play Store release.
 - Android instrumented tests.
 - live-sched tests; that package is a proof of concept.

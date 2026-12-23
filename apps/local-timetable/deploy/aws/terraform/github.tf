@@ -167,6 +167,8 @@ data "aws_iam_policy_document" "github_plan" {
       "ecr:ListTagsForResource",
       "logs:DescribeLogGroups",
       "logs:ListTagsForResource",
+      "servicediscovery:Get*",
+      "servicediscovery:List*",
     ]
     resources = ["*"]
   }
@@ -174,7 +176,7 @@ data "aws_iam_policy_document" "github_plan" {
   statement {
     sid       = "ReadGateway"
     actions   = ["apigateway:GET"]
-    resources = ["arn:aws:apigateway:${local.region}::/apis*", "arn:aws:apigateway:${local.region}::/tags/*"]
+    resources = ["arn:aws:apigateway:${local.region}::/apis*", "arn:aws:apigateway:${local.region}::/vpclinks*", "arn:aws:apigateway:${local.region}::/tags/*"]
   }
 
   statement {
@@ -252,7 +254,7 @@ data "aws_iam_policy_document" "github_apply" {
 
   statement {
     sid       = "ManageRegional"
-    actions   = ["apigateway:*", "cognito-idp:*", "ec2:*"]
+    actions   = ["apigateway:*", "cognito-idp:*", "ec2:*", "servicediscovery:*"]
     resources = ["*"]
     condition {
       test     = "StringEquals"

@@ -32,10 +32,13 @@ resource "aws_apigatewayv2_integration" "ec2" {
   api_id             = aws_apigatewayv2_api.http[0].id
   integration_type   = "HTTP_PROXY"
   integration_method = "ANY"
-  # Strip /api prefix: client calls /api/network → origin /network
-  integration_uri        = "http://${aws_eip.server.public_ip}:8080/{proxy}"
+  # Private route to the server (private_link.tf); its port is closed to the internet.
+  connection_type        = "VPC_LINK"
+  connection_id          = aws_apigatewayv2_vpc_link.server[0].id
+  integration_uri        = aws_service_discovery_service.server[0].arn
   payload_format_version = "1.0"
 
+  # Strip /api prefix: client calls /api/network → origin /network
   request_parameters = {
     "overwrite:path" = "/$request.path.proxy"
   }
