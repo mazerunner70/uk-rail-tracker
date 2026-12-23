@@ -12,6 +12,7 @@ This is the canonical home of the function contracts. Paths are relative to `app
 | **Contract** | What must be true when the function succeeds |
 | **Stamp** | Shared record of the last schematic source hash pushed; must not live on one laptop |
 | **Dispatch** | A workflow started by hand (`workflow_dispatch`) |
+| **Pending / published** | An AWS APK that is built but held back / one offered for install after its server passed |
 | **Smoke** | A short check after deploy that the screen and API answer |
 | **MCA** | The full timetable file loaded into SQLite |
 | **SSM** | AWS Systems Manager, used to run commands on the EC2 instance |
@@ -65,14 +66,15 @@ For `ci-gate` to see the other results, the path-limited jobs move under one wor
   6. Through SSM: pull, extract, run `run-server.sh`, and wait for success.
   7. Run `cd-smoke`.
 - **Failure:** missing outputs, missing Cognito values, no `dist`, an S3 error or an SSM result other than Success fails the job. The current script only warns when Cognito values are missing; the function must fail, because the site would be unusable. A failed deploy does not roll back Terraform.
-- **Recovery:** revert on `main`, or dispatch again from a fixed commit.
+- **Recovery:** revert on `main`, or dispatch again from a fixed commit. After a revert, install the APK built from the revert commit, because the app already on the phone may be newer than the server.
 - **Replaces:** the web and server half of `rebuild-and-deploy-all-aws.sh`.
 
 ### `cd-smoke`
 
 - **Trigger:** after `cd-app`.
-- **Contract:** the CloudFront URL returns the screen; `/api` without a token is refused by the gateway; on the instance, `http://127.0.0.1:8080/network` answers.
-- **Failure:** marks the deploy failed even if SSM succeeded.
+- **Contract:** the CloudFront URL returns the screen; `/api` without a token is refused by the gateway; on the instance, `http://127.0.0.1:8080/network` answers, and `http://127.0.0.1:8080/board?crs=BHM&mode=departures&limit=1` returns 200 with `serviceDate`, `cutover` and `appliedLimit`. Retry for a short, fixed time while the container starts.
+- **Why the board request:** an older server ignores `mode` and `limit` and returns no `appliedLimit`, so it fails here. When a release adds something the app depends on, add it to this check.
+- **Failure:** marks the deploy failed even if SSM succeeded, which also stops `cd-apk-publish`. A 503 from `/board` means no usable timetable is loaded: load one, then run the deploy again.
 
 ### `cd-schematic-image`
 
@@ -82,13 +84,21 @@ For `ci-gate` to see the other results, the path-limited jobs move under one wor
 - **Failure:** login, build, push or Lambda update failure. Never invokes the Lambda.
 - **Replaces:** the build and push half of `schematic-process-aws.sh`.
 
-### `cd-apk-aws` — AWS Android
+### `cd-apk-aws` — build the AWS app
 
-- **Trigger:** merge to `main` after `ci-gate`, or dispatch from `main`. Never a branch.
-- **Contract:** build with `API_BASE_URL=https://<cloudfront>/api` and the Cognito values from Terraform outputs. Sign with the AWS key. Set `versionCode` from an increasing number and put the commit in `versionName`. Upload the APK and its SHA-256 file to `s3://<deploy bucket>/android/<commit>/`.
-- **Must not:** attach the APK to the workflow run or a GitHub Release, or print signing values.
-- **Failure:** missing outputs, missing key or a failed upload.
-- **Install on a phone:** a small operator command creates a short-lived download link with the operator's own AWS login. For an emulator, download with the AWS CLI, check the SHA-256, then `adb install`.
+- **Trigger:** the same workflow run as `cd-app`, in parallel with it: a dispatch from `main` at first, then every merge. Never a branch.
+- **Contract:** build with `API_BASE_URL=https://<cloudfront>/api` and the Cognito values from Terraform outputs. Sign with the AWS key. Set `versionCode` from an increasing number and put the commit in `versionName`. Upload the APK and its SHA-256 file to `s3://<deploy bucket>/android-pending/<commit>/`.
+- **Must not:** write to `android/`, attach the APK to the workflow run or a GitHub Release, or print signing values.
+- **Failure:** missing outputs, missing key or a failed upload. The server deploy carries on, because older apps work with a newer server.
+
+### `cd-apk-publish` — release the AWS app
+
+- **Trigger:** in the same run, after `cd-app`, `cd-smoke` and `cd-apk-aws` have all succeeded. It cannot be started on its own.
+- **Order:** the server always ships first ([KDD-009](../../kdd/009-ci-cd.md), section 9).
+- **Contract:** check the pending APK against its SHA-256 file, copy both from `android-pending/<commit>/` to `android/<commit>/`, then delete the pending copy. It does not rebuild or re-sign.
+- **Failure:** a missing pending APK, a checksum mismatch or a failed copy. Nothing is offered for install.
+- **If the server failed:** the APK stays pending. Re-running the failed jobs publishes it once the server passes. If it has expired by then, start a new run.
+- **Install on a phone:** a small operator command, which reads only `android/`, creates a short-lived download link with the operator's own AWS login. For an emulator, download with the AWS CLI, check the SHA-256, then `adb install`.
 
 ### `build-local` — localhost web and emulator
 
@@ -104,8 +114,8 @@ For `ci-gate` to see the other results, the path-limited jobs move under one wor
 
 - **Runs on:** the operator's machine. Needs Docker, `gh` signed in, and `adb` for the APK.
 - **Usage:** `pnpm deploy:local --ref <branch>`; default `main`. Include an option to skip the emulator.
-- **Contract:** find the latest pushed commit of the ref and its successful `build-local` run. Pull both images by commit, start them with Compose using a small override file that replaces `build` with `image`, and install the matching APK on a running emulator. Print the commit deployed.
-- **Failure:** if there is no successful build for that commit, stop, change nothing and say how to start one. Never fall back to an older build silently.
+- **Contract:** find the latest pushed commit of the ref and its successful `build-local` run. Pull both images by commit, start them with Compose using a small override file that replaces `build` with `image`, wait until the server passes the same `/board` request as `cd-smoke`, then install the matching APK on a running emulator. Print the commit deployed.
+- **Failure:** if there is no successful build for that commit, stop, change nothing and say how to start one. Never fall back to an older build silently. If the server check fails, do not install the APK and say why; a 503 means no timetable is loaded.
 - **Data:** uses the existing `db/` and `mca/` folders by default. A branch that changes the SQLite schema must be given a separate `db` folder.
 - **Limits:** one version at a time, because ports 8080 and 8081 are shared.
 
@@ -143,12 +153,13 @@ The reception bucket already triggers the schematic Lambda when a new zip arrive
 | Plan | Read state and the resources being planned | Pull requests in this repository |
 | Apply | Manage the stack and state lock | Terraform Environment |
 | App deploy | Read Terraform outputs, write FE bucket and `releases/`, invalidate CloudFront, SSM to the one instance, push the schematic image, update the Lambda | AWS deploy Environment |
-| APK upload | Read Terraform outputs, write `android/*` in the deploy bucket | AWS signing Environment |
+| APK build | Read Terraform outputs, write `android-pending/*` in the deploy bucket | AWS signing Environment |
+| APK publish | Read and delete `android-pending/*`, write `android/*` in the deploy bucket | AWS deploy Environment |
 | Operations | Read Terraform outputs, upload the ingest helper, SSM to the instance, invoke the Lambda | AWS deploy Environment |
 
 Terraform state can contain sensitive values, so any role that reads it is not harmless just because it cannot change resources. `id-token: write` is granted per job, not per workflow.
 
-Terraform also needs an expiry rule for `android/` so old APKs are removed.
+Terraform also needs two expiry rules: a short one for `android-pending/` (suggested: 7 days) and a longer one for `android/`.
 
 ## Scripts after 0.55
 
@@ -171,10 +182,10 @@ Terraform also needs an expiry rule for `android/` so old APKs are removed.
 1. **CI gate.** Path detection, `ci-gate`, then require it on `main`.
 2. **CI gaps.** Terraform, schematic, metro-layout and server image checks.
 3. **Localhost outputs.** `build-local` and the pull command. Needs no AWS access, so it can run alongside step 4.
-4. **OIDC roles**, `android/` permission and expiry. Applied with the existing laptop script, because the apply function does not exist yet.
+4. **OIDC roles**, and the permissions and expiry for `android-pending/` and `android/`. Applied with the existing laptop script, because the apply function does not exist yet.
 5. **Terraform plan and apply.**
 6. **AWS web.** `cd-schematic-image`, `cd-app`, `cd-smoke`; first run by hand, then on merge.
-7. **AWS Android.** `cd-apk-aws` and the download-link command.
+7. **AWS Android.** `cd-apk-aws`, `cd-apk-publish` and the download-link command. Needs step 6, because an app is published only after a checked server deploy.
 8. **Operations functions.**
 9. **Delete replaced scripts** and update `scripts/README.md`.
 
@@ -185,6 +196,10 @@ Terraform also needs an expiry rule for `android/` so old APKs are removed.
 - [ ] A manual run on a branch, then `pnpm deploy:local --ref <branch>`, runs that commit in Docker and on the emulator.
 - [ ] The pull command stops without changes when no build exists.
 - [ ] A branch workflow cannot assume an AWS deploy role or read the AWS signing key.
+- [ ] When the AWS deploy or its check fails, the AWS APK stays pending and the download-link command does not offer it.
+- [ ] When only the AWS APK build fails, the server deploy still completes.
+- [ ] The APK build role cannot write to `android/`.
+- [ ] The server check fails against a server without service-day mode.
 - [ ] The AWS APK installs over the previous one, and is not downloadable without AWS access or a valid link.
 - [ ] Both APKs can be installed together, and login returns to the AWS one.
 - [ ] A Terraform pull request shows a redacted summary, and apply waits for approval.

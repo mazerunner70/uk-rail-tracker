@@ -7,6 +7,7 @@ date: 2026-12-23
 app: local-timetable
 related:
   - docs/kdd/007-aws-deployment.md
+  - docs/kdd/008-board-contract.md
   - docs/impl/v0.55/README.md
 source_of_truth:
   - .github/workflows/
@@ -25,6 +26,7 @@ How changes to `apps/local-timetable` are checked, built and delivered. This doc
 | **Function** | A named GitHub Actions job with a trigger, inputs and a pass/fail contract, e.g. `cd-app` |
 | **Output** | One of the four things a build delivers: AWS web, AWS Android, localhost web, localhost emulator |
 | **Pull command** | `pnpm deploy:local`, run on the operator's machine to fetch and start a build made by GitHub |
+| **Pending / published** | A pending AWS APK is built but not offered for install. Publishing moves it to the install folder once the server it needs is live |
 | **Gate job** | The one CI job that branch rules require; it passes only if every check that was needed passed |
 | **Environment** | A GitHub feature that holds secrets and approval rules for a job, and limits which branches may use it |
 | **OIDC role** | An AWS IAM role GitHub assumes with a short-lived token, so no AWS key is stored in GitHub |
@@ -50,28 +52,31 @@ How changes to `apps/local-timetable` are checked, built and delivered. This doc
 | Output | GitHub builds | Stored in | Deployed by |
 |--------|---------------|-----------|-------------|
 | **AWS web** | Web files and server release | FE and deploy S3 buckets | GitHub |
-| **AWS Android** | APK for CloudFront, Cognito login on | Private deploy S3 bucket, `android/<commit>/` | Operator installs it |
+| **AWS Android** | APK for CloudFront, Cognito login on | Private deploy S3 bucket: `android-pending/<commit>/`, then `android/<commit>/` once published | Operator installs it |
 | **Localhost web** | Server and screen images | GHCR, tagged by commit | Pull command |
 | **Localhost emulator** | APK for `http://10.0.2.2:8080`, login off | GitHub Actions artifact | Pull command |
 
 ```mermaid
 flowchart LR
-  Merge["Merge to main"] --> BuildAll["Build all four outputs"]
+  Merge["Merge to main"] --> BuildAll["Build all four outputs in parallel"]
   Branch["Manual run on a branch"] --> BuildLocal["Build localhost outputs"]
   BuildAll --> Aws["AWS stack"]
-  BuildAll --> Bucket["Private S3 bucket: AWS APK"]
+  BuildAll --> Pending["Private S3 bucket: pending AWS APK"]
+  Pending --> Publish["Publish AWS APK"]
+  Aws -->|"server checked"| Publish
+  Publish --> Bucket["Private S3 bucket: published AWS APK"]
   BuildAll --> Store["GHCR images and local APK artifact"]
   BuildLocal --> Store
   Store -->|"pnpm deploy:local"| Machine["Docker and emulator"]
   Bucket -->|"short-lived link"| Phone["Phone"]
 ```
 
-In text: a merge to `main` builds all four outputs. A manual run on a branch builds only the two localhost outputs. GitHub deploys AWS web. The operator's machine pulls the localhost outputs, and the phone installs the AWS APK from a short-lived link.
+In text: a merge to `main` builds all four outputs in parallel. A manual run on a branch builds only the two localhost outputs. GitHub deploys AWS web and checks the server while the AWS APK waits as pending, then publishes the APK. The operator's machine pulls the localhost outputs, and the phone installs the AWS APK from a short-lived link.
 
 ### 2. Triggers
 
-- **Merge to `main`** builds all four outputs once CI passes.
-- **AWS web starts as a manual deploy.** After one successful run it switches to deploying on every merge, within Release 0.55.
+- **Merge to `main`** builds all four outputs once CI passes. The AWS APK is built alongside the AWS deploy and published only if that deploy succeeds (section 9).
+- **AWS web starts as a manual deploy.** After one successful run it switches to deploying on every merge, within Release 0.55. Until then, the manual run starts both the AWS deploy and the AWS APK build, and a merge starts neither.
 - **A manual run on a branch** never deploys to AWS and never builds the AWS APK.
 - **Terraform apply** is always started by hand and needs Environment approval.
 
@@ -119,6 +124,19 @@ Laptop AWS scripts remain as a fallback until their replacement has succeeded on
 
 Path-limited workflows that are skipped leave a required check pending, which blocks the merge. A single gate job therefore always runs, decides which checks the change needs, and passes only when they pass. Branch rules require only that job.
 
+### 9. Server before app
+
+The server and the app share a contract that may only grow ([KDD-008](008-board-contract.md)). An older app therefore works with a newer server. A newer app with an older server is **unsupported**, because the server may not know the parameters the app sends.
+
+- The server deploy and the AWS APK build run in parallel. The finished APK is stored as **pending**, in a private folder the install command never reads.
+- The APK is **published** only after the same commit's server has been deployed and has passed its checks. If the deploy or a check fails, it stays pending and expires.
+- If only the APK build fails, the server stays live, because older apps work with it.
+- The job that holds the signing key can write only pending APKs. A separate job publishes, so building an app is never enough to release it.
+- A pending APK is never kept as an Actions artifact, because this repository is public.
+- The checks include a board request in service-day mode, so a server that only knows the old answer fails.
+- On localhost, the pull command starts and checks the server before it installs the APK. Both come from one commit.
+- If the server is taken back to older behaviour, the phone needs the APK built from that same change. An app already installed is not rolled back by the server.
+
 ## Consequences
 
 **Positive**
@@ -133,7 +151,9 @@ Path-limited workflows that are skipped leave a required check pending, which bl
 - Only one local version runs at a time, because ports are shared.
 - Branches that change the database schema need their own `db` folder, or they can damage the main local database.
 - There is a signing key to back up.
-- The AWS APK needs a small Terraform change: upload permission limited to `android/`, and expiry of old APKs.
+- A failed AWS deploy also holds back the AWS APK, even when the app itself is fine.
+- Some APKs are built and never published.
+- The AWS APK needs a small Terraform change: separate permissions for `android-pending/` and `android/`, and expiry for both.
 
 ## Alternatives considered
 
@@ -141,6 +161,7 @@ Path-limited workflows that are skipped leave a required check pending, which bl
 |--------|---------|
 | Self-hosted runner on the operator's machine | GitHub advises against this for public repositories: a pull request could run code on the machine. Reconsider if the repository becomes private. |
 | AWS APK as an Actions artifact or GitHub Release | Downloadable by others while the repository is public. |
+| Build the AWS APK only after the server checks pass | Same safety, but the app waits for the whole deploy and a broken build shows up late. |
 | AWS APK in the FE bucket behind CloudFront | The static site is served without login, so the APK would be public. |
 | Play Store internal testing | Needs a developer account and release process. Outside Release 0.55. |
 | Automatic Terraform apply on merge | Higher risk than an app deploy, on a stack with no second environment. |
