@@ -12,11 +12,13 @@ import java.time.temporal.ChronoUnit
 object JourneyTimeUtils {
 
     private val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("H:mm")
+    private val HHMM = Regex("\\d{4}")
 
     fun parseTimeLabel(label: String?): LocalTime? {
         val trimmed = label?.trim()?.removeSuffix("*")?.trim().orEmpty()
         if (trimmed.isEmpty()) return null
-        val candidate = trimmed.take(5)
+        // The server sends HHmm; status text and older labels use HH:mm.
+        val candidate = if (HHMM.matches(trimmed)) "${trimmed.take(2)}:${trimmed.drop(2)}" else trimmed.take(5)
         return runCatching { LocalTime.parse(candidate, TIME) }.getOrNull()
     }
 

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.ukrailtracker.localtimetable.data.remote.LocalTimetableApiClient
+import com.ukrailtracker.localtimetable.data.remote.getCurrentService
 import com.ukrailtracker.localtimetable.data.repository.NetworkExploreRepository
 import com.ukrailtracker.localtimetable.domain.AskResult
 import com.ukrailtracker.localtimetable.domain.board.BoardMode
@@ -250,7 +251,7 @@ class RouteExploreViewModel(
     }
 
     private suspend fun loadDetail(serviceGuid: String) {
-        when (val result = api.getService(serviceGuid)) {
+        when (val result = api.getCurrentService(serviceGuid)) {
             is AskResult.Ok -> {
                 detail.value = result.data
                 detailError.value = null

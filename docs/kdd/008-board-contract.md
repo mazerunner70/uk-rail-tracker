@@ -343,6 +343,7 @@ The query itself is unchanged code (`ServiceDetailQuery`). Consumers: the Androi
 
 - **With `runDate`** (the Android board sends the row's own `runDate` from C1, which is not the answer's `serviceDate`): live values, event tags, deactivation and updates show only when recorded for that run date.
 - **Without `runDate`** (every existing caller): there is no date filter, and the answer shows the stored live values whatever their run date, exactly as today. Those callers see no change from the date rule. They do see the second change: a pass-through no longer appears in `stops`.
+- **Since 0.5 (SCRUM-78):** Android journey options, journey detail and explore detail now send `runDate`, because without it a train that finished on an earlier day read as deactivated. The web detail pane still sends only `guid`.
 - **`/pair` is not changed in this release.**
 
 ```yaml
