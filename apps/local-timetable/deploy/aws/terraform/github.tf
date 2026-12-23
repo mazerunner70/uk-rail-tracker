@@ -174,6 +174,12 @@ data "aws_iam_policy_document" "github_plan" {
   }
 
   statement {
+    sid       = "ReadBudgetEmail"
+    actions   = ["ssm:GetParameter"]
+    resources = [data.aws_ssm_parameter.budget_email.arn]
+  }
+
+  statement {
     sid       = "ReadGateway"
     actions   = ["apigateway:GET"]
     resources = ["arn:aws:apigateway:${local.region}::/apis*", "arn:aws:apigateway:${local.region}::/vpclinks*", "arn:aws:apigateway:${local.region}::/tags/*"]

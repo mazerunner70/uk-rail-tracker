@@ -19,11 +19,18 @@ State key for this stack: `urt/local-timetable/aws/terraform.tfstate` (other sta
 
 ```bash
 cd apps/local-timetable/deploy/aws/terraform
-cp terraform.tfvars.example terraform.tfvars   # edit email / flags
 terraform init
 terraform plan
 terraform apply
 ```
+
+Every setting has a default in `variables.tf`, so no `terraform.tfvars` is needed. The one private value is the address for budget alerts. Store it once per account, before the first plan:
+
+```bash
+aws ssm put-parameter --region eu-west-2 --name /urt-lt/budget-email --type String --value "<address>"
+```
+
+To change it, run the same command with `--overwrite`, then apply.
 
 Compute-only first (no Cognito/CF spend beyond EC2/S3/budget):
 
@@ -35,6 +42,6 @@ terraform apply -var='enable_front_door=false'
 
 - `github.tf` lets GitHub Actions assume short-lived roles. The GitHub Environments it names must exist, limited to `main`, before it is applied. See [KDD-009](../../../../../docs/kdd/009-ci-cd.md), section 5.
 - API Gateway reaches the server through a private route (`private_link.tf`). Port 8080 is closed to the internet, so the gateway login check cannot be skipped. If nobody uses the site for 60 days, AWS pauses the route and the first requests fail for a few minutes while it restarts.
-- Cognito SPA client uses `lifecycle.ignore_changes` on callback/logout URLs so CloudFront domain can be added in the console without a recreate fight. Or remove that lifecycle and set `cognito_*_urls` from `cloudfront_url`.
+- The addresses login may return to are built in `cognito.tf` from the CloudFront address. Do not edit them in the console; the next apply would undo it.
 - Create the single user with `aws cognito-idp admin-create-user` after apply.
 - Host ops scripts stay beside this folder: `setup-host.sh`, `run-server.sh`.

@@ -122,6 +122,7 @@ All run on pull requests and on `main`, when their paths change, unless stated. 
 
 ### `cd-terraform-plan`
 
+- **Values:** none are passed in. Settings are defaults in `variables.tf`, the budget email is read from Parameter Store, and anything AWS creates is a Terraform output ([KDD-009](../../kdd/009-ci-cd.md), section 5).
 - **Trigger:** pull requests from this repository that change Terraform. Not forks.
 - **Contract:** plan against state key `urt/local-timetable/aws/terraform.tfstate` with a role that cannot change resources. The job summary shows only action counts and resource types. Full output is not logged or uploaded.
 - **Failure:** init, plan or credential failure. A plan with changes is not a failure.
@@ -153,7 +154,7 @@ The roles are in `deploy/aws/terraform/github.tf`, named `urt-lt-github-<name>`.
 
 | Role | May do | Trusted for |
 |----------|--------|-------------|
-| `plan` | Read state and the settings of the resources being planned, not the files in the buckets | Pull requests in this repository |
+| `plan` | Read state, the budget email and the settings of the resources being planned, not the files in the buckets | Pull requests in this repository |
 | `apply` | Manage the stack and state lock. It can change IAM roles, so approval is the real protection | `aws-terraform` |
 | `deploy` | Read Terraform outputs, write FE bucket and `releases/`, invalidate CloudFront, SSM to the one instance, push the schematic image, update the Lambda | `aws-deploy` |
 | `apk-build` | Read Terraform outputs, write `android-pending/*` in the deploy bucket | `aws-apk-signing` |
@@ -187,7 +188,7 @@ Apps expire after 7 days in `android-pending/` and 90 days in `android/`. If the
 1. **CI gate.** Path detection, `ci-gate`, then require it on `main`. Done.
 2. **CI gaps.** Terraform, schematic, metro-layout and server image checks. Done.
 3. **Localhost outputs.** `build-local` and the pull command. Needs no AWS access, so it can run alongside step 4. Done.
-4. **OIDC roles**, and the permissions and expiry for `android-pending/` and `android/`. Applied with the existing laptop script, because the apply function does not exist yet.
+4. **OIDC roles**, and the permissions and expiry for `android-pending/` and `android/`. Applied with the existing laptop script, because the apply function does not exist yet. Done.
 5. **Terraform plan and apply.**
 6. **AWS web.** `cd-schematic-image`, `cd-app`, `cd-smoke`; first run by hand, then on merge.
 7. **AWS Android.** `cd-apk-aws`, `cd-apk-publish` and the download-link command. Needs step 6, because an app is published only after a checked server deploy.
@@ -215,7 +216,6 @@ Apps expire after 7 days in `android-pending/` and 90 days in `android/`. If the
 ## Open technical questions
 
 1. Is `ops-mca-upload` needed, or are the Lambda path and `ops-mca-sync` enough?
-2. Where do Terraform variable values live for CI? `terraform.tfvars` is untracked, and the budget email should not be public.
 
 ## Not in this release
 
