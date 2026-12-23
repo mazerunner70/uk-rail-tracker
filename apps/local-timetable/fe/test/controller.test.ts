@@ -1114,7 +1114,8 @@ describe("service detail and cancelled board characterisation", () => {
   it("asks getService only for a train track", async () => {
     const asked: string[] = [];
     const api = stubApi({
-      getService: async (guid) => {
+      getService: async (guid, runDate) => {
+        assert.match(runDate ?? "", /^\d{6}$/, "asks for one day");
         asked.push(guid);
         return { ok: true, data: detail };
       },

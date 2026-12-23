@@ -26,6 +26,7 @@ import {
   windowKeyForPlace,
 } from "./routeStrip.js";
 import { placeTrain } from "./networkMap.js";
+import { getCurrentService } from "./serviceRunDate.js";
 import { mergedStationWindow } from "./journeySpine.js";
 import {
   buildRouteLiveModel,
@@ -784,7 +785,7 @@ async function loadServiceDetail(
     vm.serviceDetailHeld = null;
     return;
   }
-  const result = await api.getService(track.serviceGuid);
+  const result = await getCurrentService(api, track.serviceGuid);
   if (result.ok) {
     vm.serviceDetailHeld = result.data;
     vm.commsLost = false;
