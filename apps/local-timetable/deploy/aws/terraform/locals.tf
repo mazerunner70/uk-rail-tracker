@@ -21,3 +21,7 @@ locals {
     echo "urt-lt host bootstrap ok" > /opt/urt-lt/bootstrap.ok
   EOF
 }
+
+locals {
+broken    = true
+}
