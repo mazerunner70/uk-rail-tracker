@@ -16,12 +16,6 @@ variable "budget_limit_usd" {
   default     = 20
 }
 
-variable "budget_notification_email" {
-  type        = string
-  description = "Optional email for budget alerts (empty = budget only, no SNS subscriber)."
-  default     = ""
-}
-
 variable "instance_type" {
   type        = string
   description = "EC2 instance type (arm64 Graviton)."
@@ -38,18 +32,6 @@ variable "enable_front_door" {
   type        = bool
   description = "Create Cognito + HTTP API + CloudFront. Set false for compute-only first apply."
   default     = true
-}
-
-variable "cognito_callback_urls" {
-  type        = list(string)
-  description = "Hosted UI callback URLs. After first front-door apply, add https://<cloudfront_domain>/ and re-apply."
-  default     = ["http://localhost:5173/"]
-}
-
-variable "cognito_logout_urls" {
-  type        = list(string)
-  description = "Hosted UI logout URLs."
-  default     = ["http://localhost:5173/"]
 }
 
 variable "cognito_domain_prefix" {

@@ -1,3 +1,12 @@
+locals {
+  # Where login may return to: the live site, a local dev server and the Android app.
+  web_login_urls = concat(
+    [for site in aws_cloudfront_distribution.fe : "https://${site.domain_name}/"],
+    ["http://localhost:5173/"],
+  )
+  app_login_scheme = "com.ukrailtracker.localtimetable"
+}
+
 resource "aws_cognito_user_pool" "main" {
   count = var.enable_front_door ? 1 : 0
 
@@ -45,8 +54,8 @@ resource "aws_cognito_user_pool_client" "spa" {
   allowed_oauth_scopes                 = ["openid", "email", "profile"]
   supported_identity_providers         = ["COGNITO"]
 
-  callback_urls = var.cognito_callback_urls
-  logout_urls   = var.cognito_logout_urls
+  callback_urls = concat(local.web_login_urls, ["${local.app_login_scheme}://oauth/callback"])
+  logout_urls   = concat(local.web_login_urls, ["${local.app_login_scheme}://oauth/logout"])
 
   explicit_auth_flows = [
     "ALLOW_REFRESH_TOKEN_AUTH",
@@ -54,9 +63,4 @@ resource "aws_cognito_user_pool_client" "spa" {
   ]
 
   prevent_user_existence_errors = "ENABLED"
-
-  # Avoid recreate churn while iterating callback URLs after CloudFront exists.
-  lifecycle {
-    ignore_changes = [callback_urls, logout_urls]
-  }
 }

@@ -102,6 +102,7 @@ Laptop AWS scripts remain as a fallback until their replacement has succeeded on
 - Trust is limited to this repository, and to the specific Environment or branch each role needs. Trusting the whole repository would let any branch workflow assume a deploy role.
 - Plan, apply, app deploy, schematic push and operations use separate least-privilege permissions.
 - Kafka and Darwin keys stay on the EC2 instance and never enter GitHub.
+- Terraform needs no values from GitHub. Choices are defaults in code, and anything AWS creates is an output. The only private value, the budget email, is in Parameter Store, so a laptop and GitHub read the same one.
 
 ### 6. APK storage and signing
 

@@ -19,10 +19,6 @@ export AWS_DEFAULT_REGION="${REGION}"
 [[ -d "${TF_DIR}" ]] || { echo "missing ${TF_DIR}" >&2; exit 1; }
 cd "${TF_DIR}"
 
-if [[ ! -f terraform.tfvars && -f terraform.tfvars.example ]]; then
-  log "note: no terraform.tfvars (optional) — copy from terraform.tfvars.example to set email/flags"
-fi
-
 # pnpm/npm forward a literal "--" before script args; terraform rejects it.
 if [[ "${1:-}" == "--" ]]; then
   shift
