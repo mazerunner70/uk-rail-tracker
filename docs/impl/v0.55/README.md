@@ -24,7 +24,7 @@ Every check is a job in `.github/workflows/local-timetable-ci.yml`. `.github/scr
 
 ## Setup needed first
 
-- `main` requires a pull request but **no status checks**. Require `ci-gate` once it exists.
+- **Done:** `main` requires a pull request and a passing `ci-gate`. Nobody can bypass it. If the gate itself breaks, edit the `base-hygene` ruleset in the repository settings.
 - The repository has **no GitHub Environments**. Create one for Terraform apply (with approval), one for AWS deploys and one for AWS APK signing, each limited to `main`.
 - Create two Android signing keys. Back up the AWS key offline before first use.
 - `workflow_dispatch` appears only once the workflow file is on `main`, so branch builds work only after the workflow has merged.
@@ -177,8 +177,8 @@ Terraform also needs two expiry rules: a short one for `android-pending/` (sugge
 
 ## Build order
 
-1. **CI gate.** Path detection, `ci-gate`, then require it on `main`.
-2. **CI gaps.** Terraform, schematic, metro-layout and server image checks.
+1. **CI gate.** Path detection, `ci-gate`, then require it on `main`. Done.
+2. **CI gaps.** Terraform, schematic, metro-layout and server image checks. Done.
 3. **Localhost outputs.** `build-local` and the pull command. Needs no AWS access, so it can run alongside step 4.
 4. **OIDC roles**, and the permissions and expiry for `android-pending/` and `android/`. Applied with the existing laptop script, because the apply function does not exist yet.
 5. **Terraform plan and apply.**
