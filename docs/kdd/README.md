@@ -20,6 +20,7 @@ Put architecture, product/design decisions, and related KDD material here — no
 | [KDD-006](006-octilinear-network-layout.md) | Octilinear network layout via PuLP + HiGHS (moved from Confluence ADR-001) |
 | [KDD-007](007-aws-deployment.md) | Least-cost AWS deployment for always-on server and Darwin Kafka client (moved from Confluence ADR-002) |
 | [KDD-008](008-board-contract.md) | Board contract (Release 0.5): `GET /board` service-day and legacy modes, `GET /service`, shared fixture folder, catalogue check, saved board copy |
+| [KDD-009](009-ci-cd.md) | CI/CD (Release 0.55): four outputs from GitHub Actions, localhost pull command, APK storage and signing |
 
 ### Moved to Confluence
 

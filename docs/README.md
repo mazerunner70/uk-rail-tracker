@@ -53,6 +53,7 @@ Station board mockups (draft design, from the AI-DLC Refined Mockups stage). Sou
 Phased build plans live under **[impl/](impl/)**:
 
 - [Local timetable — native Android](impl/local-timetable-android.md) — new app under `apps/local-timetable/android/` (not an update to root `android/`)
+- [Release 0.55 — CI/CD build plan](impl/v0.55/README.md) — function contracts and build order; decisions in [KDD-009](kdd/009-ci-cd.md), scope in [Confluence](https://mazer92.atlassian.net/wiki/spaces/URT/pages/8060930)
 
 ## Project layout
 
