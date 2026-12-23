@@ -2,10 +2,13 @@ package com.ukrailtracker.localtimetable.data.repository
 
 import com.ukrailtracker.localtimetable.data.mapper.McaBoardMappers
 import com.ukrailtracker.localtimetable.data.remote.LocalTimetableApiClient
+import com.ukrailtracker.localtimetable.data.remote.getCurrentService
 import com.ukrailtracker.localtimetable.domain.AskResult
 import com.ukrailtracker.localtimetable.domain.model.JourneyOption
 import com.ukrailtracker.localtimetable.domain.repository.JourneyRepository
 import com.ukrailtracker.localtimetable.domain.repository.StationRepository
+import com.ukrailtracker.localtimetable.domain.time.LondonServiceDayClock
+import com.ukrailtracker.localtimetable.domain.time.ServiceDayClock
 import com.ukrailtracker.localtimetable.domain.usecase.JourneyTimeUtils
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -24,6 +27,7 @@ class JourneyRepositoryImpl(
     /** Cap parallel `/service` enrichments before sorting / truncating. */
     private val maxEnrich: Int = 40,
     private val clock: () -> LocalDateTime = { LocalDateTime.now() },
+    private val serviceDayClock: ServiceDayClock = LondonServiceDayClock(),
 ) : JourneyRepository {
 
     override suspend fun getOptions(
@@ -120,7 +124,7 @@ class JourneyRepositoryImpl(
         loadGate.ensureReady()
         val guid = serviceId.trim()
         require(guid.isNotBlank()) { "serviceGuid required" }
-        val result = api.getService(guid)
+        val result = api.getCurrentService(guid, serviceDayClock)
         val detail = when (result) {
             is AskResult.Ok -> result.data
             is AskResult.Err -> throw TimetableApiException(result)
