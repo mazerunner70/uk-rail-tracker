@@ -20,7 +20,7 @@ export type ApiClient = {
   getNetwork: (cursor?: NetworkCursor) => Promise<AskResult<NetworkAnswer>>;
   getNetworkMap: () => Promise<AskResult<NetworkDiagram>>;
   getBoard: (crs: string, toCrs?: string) => Promise<AskResult<BoardAnswer>>;
-  getService: (serviceGuid: string) => Promise<AskResult<ServiceDetail>>;
+  getService: (serviceGuid: string, runDate?: string) => Promise<AskResult<ServiceDetail>>;
   postPair: (earlierCrs: string, laterCrs: string) => Promise<AskResult<StationPairAnswer>>;
 };
 
@@ -128,8 +128,11 @@ export function createApiClient(
       }
       return ask<BoardAnswer>(`/board?${params}`, { method: "GET" }, true);
     },
-    getService: (serviceGuid: string) => {
+    getService: (serviceGuid, runDate) => {
       const params = new URLSearchParams({ guid: serviceGuid });
+      if (runDate !== undefined) {
+        params.set("runDate", runDate);
+      }
       return ask<ServiceDetail>(`/service?${params}`, { method: "GET" }, true);
     },
     postPair: (earlierCrs, laterCrs) =>

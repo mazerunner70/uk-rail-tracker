@@ -72,6 +72,17 @@ describe("apiClient", () => {
     }
   });
 
+  it("requests service with guid and run date", async () => {
+    let seenUrl = "";
+    const fetchFn = async (input: RequestInfo | URL) => {
+      seenUrl = String(input);
+      return new Response("{}", { status: 200 });
+    };
+    const api = createApiClient("http://example", fetchFn as typeof fetch);
+    await api.getService("g1", "261223");
+    assert.equal(seenUrl, "http://example/service?guid=g1&runDate=261223");
+  });
+
   it("requests board with crs and optional toCrs", async () => {
     let seenUrl = "";
     const fetchFn = async (input: RequestInfo | URL) => {
