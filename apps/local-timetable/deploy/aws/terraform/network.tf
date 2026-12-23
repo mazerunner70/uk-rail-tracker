@@ -1,18 +1,19 @@
 resource "aws_security_group" "ec2" {
-  name        = "${local.name}-ec2"
+  name = "${local.name}-ec2"
+  # AWS cannot edit a description, only replace the group, so this wording is out of date.
   description = "urt-lt EC2: SSM admin; API :8080 only if open_api_to_internet (JWT is origin lock)"
   vpc_id      = data.aws_vpc.default.id
 
   # No SSH — prefer SSM Session Manager.
 
   dynamic "ingress" {
-    for_each = var.open_api_to_internet ? [1] : []
+    for_each = aws_security_group.vpc_link
     content {
-      description = "HTTP API origin (API Gateway to EC2). Protect with Cognito JWT on Node."
-      from_port   = 8080
-      to_port     = 8080
-      protocol    = "tcp"
-      cidr_blocks = ["0.0.0.0/0"]
+      description     = "Server API, from the API Gateway private route only"
+      from_port       = 8080
+      to_port         = 8080
+      protocol        = "tcp"
+      security_groups = [ingress.value.id]
     }
   }
 

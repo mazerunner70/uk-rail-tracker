@@ -40,12 +40,6 @@ variable "enable_front_door" {
   default     = true
 }
 
-variable "open_api_to_internet" {
-  type        = bool
-  description = "SG ingress TCP 8080 from 0.0.0.0/0 so API Gateway HTTP integration can reach EC2. Origin lock is Cognito JWT (Gateway + Node)."
-  default     = true
-}
-
 variable "cognito_callback_urls" {
   type        = list(string)
   description = "Hosted UI callback URLs. After first front-door apply, add https://<cloudfront_domain>/ and re-apply."

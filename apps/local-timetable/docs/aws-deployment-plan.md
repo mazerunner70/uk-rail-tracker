@@ -1,5 +1,7 @@
 # Local timetable — AWS deployment plan
 
+> **Changed 2026-12-23:** Node does not check logins. EC2 `:8080` is closed to the internet instead, and API Gateway reaches it through a private VPC link. Where this plan differs, follow [KDD-007](../../../docs/kdd/007-aws-deployment.md).
+
 **Status:** **Approved** (2026-11-15) — buildout via **Terraform**  
 
 **Date:** 2026-11-15  

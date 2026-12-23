@@ -28,8 +28,9 @@ Where and how the local-timetable Compose stack runs on AWS at minimum cost, wit
 | **Kafka worker** | Optional Darwin overlay worker inside the `server` process; resumes from SQLite `kafka_offsets` (no consumer-group commit) |
 | **Compose services** | `db` (volume holder), `server` (Node API + Kafka + layout spawn), `screen` (nginx static FE) |
 | **Front door** | Managed identity edge (Cognito + API Gateway HTTP API [+ CloudFront]) in front of the Node API |
-| **Origin lock** | Keeping EC2 `:8080` unusable without a valid Cognito JWT (SG tightening + Node JWKS verification) |
-| **JWKS** | Cognito's published signing keys, used by Node to verify Bearer tokens |
+| **Origin lock** | Making sure EC2 `:8080` can only be reached through the gateway, which checks the login |
+| **VPC link** | A private connection from API Gateway into our AWS network |
+| **JWKS** | Cognito's published signing keys, used to verify Bearer tokens |
 | **Bill trap** | Fixed-cost AWS services (NAT Gateway, ALB/NLB, public IPv4) that dominate a hobby bill |
 
 ## Status
@@ -57,7 +58,8 @@ The Kafka worker needs a long-lived TCP session to RDM, resume offsets in SQLite
    - **Amazon Cognito** User Pool (Lite or Essentials) with a **single allowed user** (the owner). Hosted / managed login for the browser.
    - **API Gateway HTTP API** with a **JWT authorizer** bound to that Cognito pool; forward `Authorization` to EC2. Timetable routes require a valid access token.
    - **CloudFront Free** (optional but recommended) for HTTPS hostname and static `screen` delivery; the API can sit behind the same distribution or a separate HTTP API URL.
-3. **Origin lock (mandatory):** EC2 `:8080` must not rely on obscurity. Prefer tightening the security group, and require a valid **Cognito JWT on Node** as well as at API Gateway: Gateway JWT authorizer first, then forward `Authorization`; Node verifies via Cognito JWKS. **No shared-secret header.** Direct calls to `:8080` without a valid user token are rejected. Public IPv4 remains for Kafka egress and HTTP origin reachability from API Gateway.
+3. **Origin lock (mandatory):** EC2 `:8080` is closed to the internet. API Gateway reaches it through a **VPC link**, using Cloud Map to find the private address, so there is no load balancer. The gateway checks the login first. **No shared-secret header.** The public IPv4 address remains for Kafka and other outgoing traffic.
+   - *Changed 2026-12-23.* This first required a Cognito JWT check in Node as well. That check was never built, and `:8080` was open to the internet, so direct calls skipped the login. Closing the port removes that route without new server code. A Node check can still be added as a second layer.
 4. **Screen:** after Cognito login, the FE stores tokens and sends `Authorization: Bearer …` on API polls (refresh tokens for low inconvenience). Do not put long-lived secrets in the static bundle as the only control.
 5. **Not primary controls:** home/office IP allowlists (unstable), open public ports + hope, or ALB "for security."
 6. Treat process / container restart as normal: Kafka resumes from SQLite `kafka_offsets`.
@@ -75,13 +77,13 @@ The Kafka worker needs a long-lived TCP session to RDM, resume offsets in SQLite
 
 ## Access control
 
-Origin SG + Node Cognito JWT (JWKS).
+Gateway login check + a server port only the gateway can reach.
 
 | Control | Role |
 |---------|------|
 | Cognito User Pool (1 user) | Identity — sign-in, tokens, revoke by disabling the user |
 | HTTP API JWT authorizer | Edge gate — reject missing/invalid Bearer before origin |
-| Node JWT verification (JWKS) | Stop bypass of Gateway: the same Bearer must be valid at Node even if someone hits the instance IP |
+| Closed port + VPC link | Stop bypass of Gateway: the security group accepts `:8080` only from the gateway's private route |
 | CloudFront Free (optional) | TLS hostname + static FE; not a substitute for Cognito on API routes |
 
 Tailscale / WireGuard remains a valid alternate front door with even less app plumbing (VPN client required). Prefer Cognito + HTTP API when the product should stay a normal browser app without a mesh client. Prefer Tailscale when only the owner will ever use it and zero Gateway config is valued more than Hosted UI.
@@ -94,7 +96,7 @@ Assumptions: region eu-west-2 (London), always-on, one owner, hobby traffic, 730
 |----------|------|--------------|-------------|
 | EC2 compute | `t4g.micro` On-Demand initially — 2 vCPU (burstable), 1 GiB RAM, arm64; optional later `t4g.nano` (0.5 GiB) | $0.0094/hr × 730 (micro); nano $0.0047/hr if scaled down | 6.86 (micro) / 3.43 (nano) |
 | EBS storage | 1× 8 GB gp3 root (OS, Docker, `timetable.sqlite`, schematic); baseline 3k IOPS / 125 MB/s included | ~$0.0928/GB-mo × 8 | 0.74 |
-| Public IPv4 | 1 address on the ENI (Kafka egress + HTTP origin reachable by API Gateway) | $0.005/hr × 730 | 3.65 |
+| Public IPv4 | 1 address on the ENI (outgoing traffic, including Kafka) | $0.005/hr × 730 | 3.65 |
 | Cognito User Pool | Lite or Essentials; 1 MAU; hosted login | First 10k MAU free | 0.00 |
 | API Gateway HTTP API | JWT authorizer → EC2 HTTP origin; ~100k req/mo personal polling | ~$1.16/million (London) × 0.1 | 0.12 |
 | CloudFront | Free flat-rate plan — up to 1M req + 100 GB; static screen + TLS | $0/mo plan | 0.00 |
@@ -143,7 +145,7 @@ Assumptions: region eu-west-2 (London), always-on, one owner, hobby traffic, 730
 - More moving parts than "SG + public nano": Cognito app client, HTTP API routes, JWT wiring in `screen`, origin lock.
 - We still own OS patching, disk, and process supervision on the instance.
 - Start on `t4g.micro`; scale down to `t4g.nano` only after proving MCA load + layout + Kafka fit in memory.
-- Open `:8080` without Node JWT checks would weaken defence in depth — Node Cognito verification is part of the decision, not optional polish.
+- The server trusts anything that reaches it. That is safe only while `:8080` stays closed to the internet; opening it again needs login checks in Node first.
 - Single instance remains a single failure domain.
 - Public IPv4 roughly doubles the "compute-looking" part of the bill versus nano alone.
 
