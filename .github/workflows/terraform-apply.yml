@@ -1,0 +1,88 @@
+name: cd-terraform-apply
+
+# Changes the AWS setup, after approval. Contract: docs/impl/v0.55/README.md.
+# Start it by hand from `main`, read the summary of the plan job, then approve the apply job.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-terraform-apply
+  cancel-in-progress: false
+
+env:
+  TF_DIR: apps/local-timetable/deploy/aws/terraform
+
+jobs:
+  plan:
+    name: plan
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      changes: ${{ steps.plan.outputs.changes }}
+      fingerprint: ${{ steps.plan.outputs.fingerprint }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.16.5"
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: eu-west-2
+          role-to-assume: arn:aws:iam::661792079381:role/urt-lt-github-plan
+      - name: Plan
+        id: plan
+        working-directory: ${{ env.TF_DIR }}
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/terraform-plan.sh" "$RUNNER_TEMP/plan.tfplan" -lock=false
+
+  # The plan file can hold private values and artifacts here are public, so it is not passed on.
+  # This job plans again and stops unless the result matches what was approved.
+  apply:
+    name: apply
+    needs: plan
+    if: needs.plan.outputs.changes == 'true'
+    environment: aws-terraform # waits for approval
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.16.5"
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: eu-west-2
+          role-to-assume: arn:aws:iam::661792079381:role/urt-lt-github-apply
+      - name: Plan again
+        id: plan
+        working-directory: ${{ env.TF_DIR }}
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/terraform-plan.sh" "$RUNNER_TEMP/plan.tfplan"
+      - name: Stop if this is not what was approved
+        env:
+          APPROVED: ${{ needs.plan.outputs.fingerprint }}
+          NOW: ${{ steps.plan.outputs.fingerprint }}
+        run: |
+          if [[ -z "$APPROVED" || "$APPROVED" != "$NOW" ]]; then
+            echo "::error::The AWS setup or the plan changed after the summary was made. Nothing was applied. Start a new run."
+            exit 1
+          fi
+      - name: Apply
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          if ! terraform apply -input=false -no-color "$RUNNER_TEMP/plan.tfplan" > "$RUNNER_TEMP/apply.log" 2>&1; then
+            echo "::error::The apply failed and may be partly done. Run 'terraform plan' on your own machine to see what is left."
+            grep -aoE "Error: [A-Za-z ,'-]+" "$RUNNER_TEMP/apply.log" | sort -u || true
+            exit 1
+          fi
+          grep -a '^Apply complete' "$RUNNER_TEMP/apply.log" | tee -a "$GITHUB_STEP_SUMMARY"

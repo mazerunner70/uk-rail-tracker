@@ -23,44 +23,44 @@ locals {
   schematic_lambda_arn = aws_lambda_function.schematic.arn
   run_shell_document   = "arn:aws:ssm:${local.region}::document/AWS-RunShellScript"
 
-  # `subject` is who GitHub says the job is. A pull request from a fork cannot get a token at all.
+  # `subjects` are who GitHub says the job is. A pull request from a fork cannot get a token at all.
   github_roles = {
     plan = {
-      subject = "pull_request"
-      policy  = data.aws_iam_policy_document.github_plan.json
-      hours   = 1
+      subjects = ["pull_request", "ref:refs/heads/main"]
+      policy   = data.aws_iam_policy_document.github_plan.json
+      hours    = 1
     }
     apply = {
-      subject = "environment:aws-terraform"
-      policy  = data.aws_iam_policy_document.github_apply.json
-      hours   = 1
+      subjects = ["environment:aws-terraform"]
+      policy   = data.aws_iam_policy_document.github_apply.json
+      hours    = 1
     }
     deploy = {
-      subject = "environment:aws-deploy"
-      policy  = data.aws_iam_policy_document.github_deploy.json
-      hours   = 1
+      subjects = ["environment:aws-deploy"]
+      policy   = data.aws_iam_policy_document.github_deploy.json
+      hours    = 1
     }
     apk-build = {
-      subject = "environment:aws-apk-signing"
-      policy  = data.aws_iam_policy_document.github_apk_build.json
-      hours   = 1
+      subjects = ["environment:aws-apk-signing"]
+      policy   = data.aws_iam_policy_document.github_apk_build.json
+      hours    = 1
     }
     apk-publish = {
-      subject = "environment:aws-deploy"
-      policy  = data.aws_iam_policy_document.github_apk_publish.json
-      hours   = 1
+      subjects = ["environment:aws-deploy"]
+      policy   = data.aws_iam_policy_document.github_apk_publish.json
+      hours    = 1
     }
     # A timetable reload may take two hours.
     ops = {
-      subject = "environment:aws-deploy"
-      policy  = data.aws_iam_policy_document.github_ops.json
-      hours   = 3
+      subjects = ["environment:aws-deploy"]
+      policy   = data.aws_iam_policy_document.github_ops.json
+      hours    = 3
     }
   }
 }
 
 data "aws_iam_policy_document" "github_assume" {
-  for_each = { for name, role in local.github_roles : name => role.subject }
+  for_each = { for name, role in local.github_roles : name => role.subjects }
 
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
@@ -76,7 +76,7 @@ data "aws_iam_policy_document" "github_assume" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:${each.value}"]
+      values   = [for subject in each.value : "repo:${var.github_repository}:${subject}"]
     }
   }
 }
@@ -85,7 +85,7 @@ resource "aws_iam_role" "github" {
   for_each = local.github_roles
 
   name                 = "${local.name}-github-${each.key}"
-  description          = "GitHub Actions ${each.key} (${each.value.subject})"
+  description          = "GitHub Actions ${each.key} (${join(", ", each.value.subjects)})"
   assume_role_policy   = data.aws_iam_policy_document.github_assume[each.key].json
   max_session_duration = each.value.hours * 3600
 }

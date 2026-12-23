@@ -17,6 +17,8 @@ State key for this stack: `urt/local-timetable/aws/terraform.tfstate` (other sta
 
 ## Apply
 
+The usual way is GitHub: run the `cd-terraform-apply` workflow from `main`, read the summary, then approve it. The commands below are for the first setup, and for seeing a full plan.
+
 ```bash
 cd apps/local-timetable/deploy/aws/terraform
 terraform init
