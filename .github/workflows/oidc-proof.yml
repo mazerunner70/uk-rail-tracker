@@ -1,0 +1,45 @@
+name: oidc-proof
+on:
+  push:
+    branches: [tmp/oidc-proof]
+  pull_request:
+permissions:
+  contents: read
+  id-token: write
+env:
+  AWS_REGION: eu-west-2
+  AWS_WEB_IDENTITY_TOKEN_FILE: /tmp/oidc-token
+jobs:
+  roles:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Try every role
+        run: |
+          curl -sf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value > "$AWS_WEB_IDENTITY_TOKEN_FILE"
+          for r in plan apply deploy apk-build apk-publish ops; do
+            export AWS_ROLE_ARN="arn:aws:iam::661792079381:role/urt-lt-github-$r"
+            if out=$(aws sts get-caller-identity 2>&1); then echo "RESULT $GITHUB_EVENT_NAME $r allowed"; else echo "RESULT $GITHUB_EVENT_NAME $r refused $(grep -oE 'AccessDenied|InvalidIdentityToken|[A-Za-z]+Exception' <<<"$out" | head -1)"; fi
+          done
+  environment:
+    runs-on: ubuntu-latest
+    environment: aws-deploy
+    steps:
+      - run: echo "RESULT $GITHUB_EVENT_NAME reached aws-deploy"
+  plan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: hashicorp/setup-terraform@v3
+        with: {terraform_version: 1.16.5, terraform_wrapper: false}
+      - name: Plan with the read-only role
+        working-directory: apps/local-timetable/deploy/aws/terraform
+        run: |
+          curl -sf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value > "$AWS_WEB_IDENTITY_TOKEN_FILE"
+          export AWS_ROLE_ARN=arn:aws:iam::661792079381:role/urt-lt-github-plan
+          terraform init -input=false -no-color >/tmp/init.log 2>&1 || { echo "RESULT init failed"; grep -oE 'not authorized to perform: [A-Za-z0-9:-]+' /tmp/init.log | sort -u; exit 1; }
+          rc=0; terraform plan -lock=false -input=false -no-color -detailed-exitcode >/tmp/plan.log 2>&1 || rc=$?
+          echo "RESULT terraform plan exit $rc"; grep -oE 'not authorized to perform: [A-Za-z0-9:-]+|^No changes|^Plan:.*' /tmp/plan.log | sort -u
+          if aws s3 ls s3://urt-lt-deploy-661792079381/releases/ >/dev/null 2>&1; then echo "RESULT list allowed"; fi
+          aws s3 cp s3://urt-lt-deploy-661792079381/releases/urt-lt-server-latest.tar.gz /tmp/x >/dev/null 2>&1 && echo "RESULT file read ALLOWED" || echo "RESULT file read refused"
+          exit $rc
