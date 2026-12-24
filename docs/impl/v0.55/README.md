@@ -178,7 +178,7 @@ Apps expire after 7 days in `android-pending/` and 90 days in `android/`. If the
 
 | Script | While building | After one successful replacement |
 |--------|----------------|----------------------------------|
-| `terraform-aws.sh` | Keep | Keep until GitHub has applied a real Terraform change |
+| `terraform-aws.sh` | Deleted | Deleted after GitHub applied a real Terraform change |
 | `rebuild-and-deploy-all-aws.sh` | Deleted | Deleted after the GitHub deploy succeeded |
 | `schematic-process-aws.sh` | Deleted | Deleted after the GitHub schematic jobs succeeded |
 | `mca-sync-aws.sh` | Deleted | Deleted after `ops-mca-sync` succeeded |
@@ -196,11 +196,11 @@ Apps expire after 7 days in `android-pending/` and 90 days in `android/`. If the
 2. **CI gaps.** Terraform, schematic, metro-layout and server image checks. Done.
 3. **Localhost outputs.** `build-local` and the pull command. Needs no AWS access, so it can run alongside step 4. Done.
 4. **OIDC roles**, and the permissions and expiry for `android-pending/` and `android/`. Applied with the existing laptop script, because the apply function does not exist yet. Done.
-5. **Terraform plan and apply.** Built. `terraform-aws.sh` goes after the first successful apply from GitHub.
+5. **Terraform plan and apply.** Built. GitHub has applied a real change after approval. `terraform-aws.sh` is deleted.
 6. **AWS web.** Built. A merge to `main` that passes `ci-gate` ships it. A hand start from `main` remains for recovery.
 7. **AWS Android.** Built. `cd-apk-aws`, `cd-apk-publish` and the download-link command. The live key is backed up and stored. A signed live app has been published.
 8. **Operations functions.** A hand start from `main` reloads the timetable or redraws the schematic. Both have succeeded once from GitHub. The one-redraw lock lives in the Lambda. `ops-mca-upload` is not built.
-9. **Delete replaced scripts** and update `scripts/README.md`. The web, schematic and timetable scripts are gone. `terraform-aws.sh` stays until GitHub has applied a real Terraform change.
+9. **Delete replaced scripts** and update `scripts/README.md`. The web, schematic, timetable and Terraform scripts are gone.
 
 ## Acceptance checks
 
