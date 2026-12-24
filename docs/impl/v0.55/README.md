@@ -178,10 +178,10 @@ Apps expire after 7 days in `android-pending/` and 90 days in `android/`. If the
 
 | Script | While building | After one successful replacement |
 |--------|----------------|----------------------------------|
-| `terraform-aws.sh` | Keep | Delete |
-| `rebuild-and-deploy-all-aws.sh` | Keep | Delete |
-| `schematic-process-aws.sh` | Keep | Delete |
-| `mca-sync-aws.sh` | Keep | Delete |
+| `terraform-aws.sh` | Keep | Keep until GitHub has applied a real Terraform change |
+| `rebuild-and-deploy-all-aws.sh` | Deleted | Deleted after the GitHub deploy succeeded |
+| `schematic-process-aws.sh` | Deleted | Deleted after the GitHub schematic jobs succeeded |
+| `mca-sync-aws.sh` | Deleted | Deleted after `ops-mca-sync` succeeded |
 | `mca-upload-aws.sh` | Keep | Keep. There is no GitHub replacement |
 | Local Compose scripts | Keep | Keep, for uncommitted work |
 | `android/scripts/*` | Keep | Keep, for uncommitted work |
@@ -200,7 +200,7 @@ Apps expire after 7 days in `android-pending/` and 90 days in `android/`. If the
 6. **AWS web.** Built. A merge to `main` that passes `ci-gate` ships it. A hand start from `main` remains for recovery.
 7. **AWS Android.** Built. `cd-apk-aws`, `cd-apk-publish` and the download-link command. The live key is backed up and stored. A signed live app has been published.
 8. **Operations functions.** A hand start from `main` reloads the timetable or redraws the schematic. Both have succeeded once from GitHub. The one-redraw lock lives in the Lambda. `ops-mca-upload` is not built.
-9. **Delete replaced scripts** and update `scripts/README.md`.
+9. **Delete replaced scripts** and update `scripts/README.md`. The web, schematic and timetable scripts are gone. `terraform-aws.sh` stays until GitHub has applied a real Terraform change.
 
 ## Acceptance checks
 

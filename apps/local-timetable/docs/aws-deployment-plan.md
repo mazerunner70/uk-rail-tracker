@@ -1,6 +1,8 @@
 # Local timetable — AWS deployment plan
 
 > **Changed 2026-12-23:** Node does not check logins. EC2 `:8080` is closed to the internet instead, and API Gateway reaches it through a private VPC link. Where this plan differs, follow [KDD-007](../../../docs/kdd/007-aws-deployment.md).
+>
+> **Changed 2026-12-24:** Live shipping is from GitHub. Current operator steps are in [`scripts/README.md`](../scripts/README.md). Where this plan still names a deleted laptop script, follow that README.
 
 **Status:** **Approved** (2026-11-15) — buildout via **Terraform**  
 
@@ -58,7 +60,7 @@ s3://raildata-ingest-0701//timetable/timetable_full.zip
        3. on success: cp schematic → /db/network-schematic.json
 
 Manual: invoke with { "mcaS3Uri": "s3://…" } then same apply path.
-Ops: `pnpm schematic-process:aws` (hash-skip; `--force` / `--invoke`); also run from `rebuild-and-deploy-all:aws`. See `scripts/README.md`.
+Ops: GitHub **cd-app** ships the schematic image; **ops-schematic-invoke** redraws. See `scripts/README.md`.
 ```
 
 ---
@@ -102,7 +104,7 @@ These are known mismatches; the plan schedules them before cutover.
    1. **Trigger** — S3 ObjectCreated on owned `raildata-ingest-0701` (`/timetable/*.zip`) → schematic Lambda. ETag dedupe via `artifacts/latest/manifest.json`.
    2. **Python Lambda** (`server/lambda/schematic_process/`): GetObject zip → stamp MCA → MILP + corridor/line post-process → upload `artifacts/{YYYYMMDD}/{MCA,network-schematic.json,manifest.json}`. **Only Lambda** reads the reception zip. Solver ≤14 min; function 15 min / 3008 MB / 10 GB `/tmp`.
    3. **EC2 ordered apply** (`deploy/aws/apply-mca-artifacts.sh` via SSM): pull MCA → `/mca` → `POST /load` (sqlite; `METRO_LAYOUT_ENGINE=external`) → on success pull schematic → `/db`.
-   4. **Manual:** invoke with `{ "mcaS3Uri": "s3://…" }`; ops `pnpm schematic-process:aws` (folded into `rebuild-and-deploy-all:aws` with source-hash skip).
+   4. **Manual:** invoke with `{ "mcaS3Uri": "s3://…" }` from GitHub **ops-schematic-invoke**. Image ship is **cd-app**.
    5. **Local Compose:** `milp`/`geo` unchanged.
    6. **Later:** CFA; Fargate if Lambda times out.
 
@@ -180,7 +182,7 @@ These are known mismatches; the plan schedules them before cutover.
 - [x] Python package: `server/lambda/schematic_process/` (extract, layout, corridors/lines post-process).
 - [x] Terraform: ECR + schematic Lambda + IAM + optional S3 notification on reception bucket.
 - [x] EC2: `apply-mca-artifacts.sh` (MCA→`/mca` → `/load` → schematic→`/db`); `METRO_LAYOUT_ENGINE=external`.
-- [x] Ops: `pnpm schematic-process:aws` (build/push/invoke; hash skip; called from `rebuild-and-deploy-all:aws`). Scripts guide: `scripts/README.md`.
+- [x] Ops: GitHub **cd-app** and **ops-schematic-invoke**. Scripts guide: `scripts/README.md`.
 - [ ] `terraform apply` + first image push; confirm S3 trigger / manual invoke.
 - [ ] Enable Kafka env; confirm overlays advance after artifact apply.
 - [ ] **Deferred:** CFA; Fargate if Lambda times out; retire zip-centric `ingest-mca-from-s3.sh` as primary.
@@ -200,7 +202,7 @@ These are known mismatches; the plan schedules them before cutover.
 |---|---|
 | FE: Cognito Hosted UI + token storage + `Authorization` header | **Done** (PKCE; ID token Bearer; metas injected on AWS deploy) |
 | FE: default `baseUrl` `/api` for Cloud builds | **Done** (`meta api-base=/api`; local nginx proxies `/api/`) |
-| FE build → S3 publish script | **Done** (`rebuild-and-deploy-all:aws`) |
+| FE build → S3 publish | **Done** (GitHub **cd-app**) |
 | Server: verify Cognito JWT (JWKS) on requests | Origin lock without shared secret; Gateway forwards `Authorization` |
 | Server: health path e.g. `/healthz` (optional) | Simpler probes without SQLite |
 | Deploy docs: env var list + SSM paths | Match `KAFKA_*`, `METRO_LAYOUT_*` |
