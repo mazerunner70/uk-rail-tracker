@@ -104,7 +104,18 @@ export async function startLiveConsumer(options: {
 
   const { GROUP_JOIN } = consumer.events;
   consumer.on(GROUP_JOIN, async () => {
-    const saved = kafkaOffsetsForTopic(db, topic);
+    if (isPaused() || !db.open) {
+      return;
+    }
+    let saved: Map<number, number>;
+    try {
+      saved = kafkaOffsetsForTopic(db, topic);
+    } catch (err) {
+      if (isPaused() || !db.open) {
+        return;
+      }
+      throw err;
+    }
     const admin = kafka.admin();
     await admin.connect();
     try {
@@ -126,7 +137,7 @@ export async function startLiveConsumer(options: {
   const running = consumer.run({
     autoCommit: false,
     eachMessage: async ({ topic: msgTopic, partition, message }) => {
-      if (isPaused()) {
+      if (isPaused() || !db.open) {
         return;
       }
       try {
@@ -137,6 +148,9 @@ export async function startLiveConsumer(options: {
           value: message.value ? Buffer.from(message.value) : null,
         });
       } catch (err) {
+        if (isPaused() || !db.open) {
+          return;
+        }
         const text = err instanceof Error ? err.message : String(err);
         console.error("kafka overlay apply failed", text);
         throw err;

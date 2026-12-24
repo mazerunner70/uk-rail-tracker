@@ -27,6 +27,7 @@ let paused = true;
 let db: BetterSqlite3.Database | null = null;
 let live: LiveConsumer | null = null;
 let starting: Promise<void> | null = null;
+let commands: Promise<void> = Promise.resolve();
 
 function post(message: WorkerOutbound): void {
   port.postMessage(message);
@@ -109,11 +110,10 @@ async function resumeConsumer(): Promise<void> {
 }
 
 port.on("message", (message: WorkerInbound) => {
-  if (message.type === "pause") {
-    void pauseConsumer();
-    return;
-  }
-  if (message.type === "resume") {
-    void resumeConsumer();
-  }
+  commands = commands
+    .then(() => (message.type === "pause" ? pauseConsumer() : resumeConsumer()))
+    .catch((err: unknown) => {
+      const text = err instanceof Error ? err.message : String(err);
+      console.error("kafka overlay command failed", text);
+    });
 });

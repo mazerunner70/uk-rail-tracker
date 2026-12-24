@@ -24,7 +24,7 @@ During a replace, SQLite uses WAL mode and a single transaction from the first L
 
 ## Kafka overlay
 
-After a successful MCA load, a worker thread consumes the Darwin JSON topic when `KAFKA_*` env vars are set (same names as the workspace-root `.env.example`). Compose passes those through from the host environment.
+After a successful MCA load, a worker thread consumes the Darwin JSON topic when `KAFKA_*` env vars are set (same names as the workspace-root `.env.example`). Compose passes those through from the host environment. A restart that keeps the current SQLite file resumes that worker without loading again.
 
 Resume position is stored in `kafka_offsets` inside the SQLite file, not in the Kafka consumer group. A fresh load clears that table, so the consumer starts at the live end of the log. Forecasts, cancellations, and deactivated status land in the same file the HTTP queries read. Stop `live-sched consume` while this server is running — RDM allows only one consumer of the subscribed group id.
 

@@ -314,6 +314,10 @@ export function createLoadController(
           sentence: "The timetable is loaded.",
           timetableDate: located.timetableDate,
         });
+        void options.overlay?.resume().catch((err: unknown) => {
+          const text = err instanceof Error ? err.message : String(err);
+          console.error("kafka overlay resume failed", text);
+        });
         return store.get();
       }
       return start();

@@ -28,6 +28,7 @@ export function createKafkaOverlay(
 
   let worker: Worker | null = null;
   let pending: Pending | null = null;
+  let tail: Promise<void> = Promise.resolve();
 
   function ensureWorker(): Worker {
     if (worker) {
@@ -77,17 +78,26 @@ export function createKafkaOverlay(
     ensureWorker().postMessage(message);
   }
 
+  function invoke(kind: "pause" | "resume"): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      pending = { resolve, reject, kind };
+      send({ type: kind });
+    });
+  }
+
+  /** One pause or resume at a time, so a later call cannot steal the reply. */
+  function enqueue(kind: "pause" | "resume"): Promise<void> {
+    const run = tail.then(() => invoke(kind));
+    tail = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
+  }
+
   return {
-    pause: () =>
-      new Promise<void>((resolve, reject) => {
-        pending = { resolve, reject, kind: "pause" };
-        send({ type: "pause" });
-      }),
-    resume: () =>
-      new Promise<void>((resolve, reject) => {
-        pending = { resolve, reject, kind: "resume" };
-        send({ type: "resume" });
-      }),
+    pause: () => enqueue("pause"),
+    resume: () => enqueue("resume"),
     stop: async () => {
       if (!worker) {
         return;
