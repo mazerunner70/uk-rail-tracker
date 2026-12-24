@@ -315,3 +315,6 @@ jobs:
       contents: read
       id-token: write
     uses: ./.github/workflows/aws-deploy.yml
+    secrets:
+      AWS_KEYSTORE_B64: ${{ secrets.AWS_KEYSTORE_B64 }}
+      AWS_KEYSTORE_PASSWORD: ${{ secrets.AWS_KEYSTORE_PASSWORD }}
