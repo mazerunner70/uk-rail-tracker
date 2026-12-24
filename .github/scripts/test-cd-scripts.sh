@@ -61,6 +61,32 @@ check "server delete uses an absolute path" "1" "$(grep -c 'rm -rf /opt/urt-lt/a
 check "server script does not delete a variable" "0" "$(grep -c 'rm -rf .*\$' ./cd-app-remote.sh || true)"
 check "run-server refreshes the reception MCA" "1" "$(grep -c 'ingest-mca-from-s3.sh' "$root/apps/local-timetable/deploy/aws/run-server.sh")"
 check "smoke waits for the timetable load" "1" "$(grep -c '8080/load' ./cd-smoke.sh)"
+check "live app build writes the pending folder" "2" "$(grep -c 'android-pending/\$BUILD_COMMIT' ./cd-apk-aws.sh)"
+check "live app build does not write the install folder" "0" "$(grep -c 's3://\$DEPLOY_BUCKET/android/' ./cd-apk-aws.sh || true)"
+check "live app build does not upload a workflow artifact" "0" "$(grep -c 'upload-artifact' ../workflows/aws-deploy.yml || true)"
+check "live app build does not delete a variable tree" "0" "$(grep -c 'rm -rf' ./cd-apk-aws.sh || true)"
+check "publish checks the pending checksum" "1" "$(grep -c 'sha256sum -c' ./cd-apk-publish.sh)"
+check "publish writes the install folder" "2" "$(grep -c 's3://\$DEPLOY_BUCKET/android/\$BUILD_COMMIT' ./cd-apk-publish.sh)"
+check "publish does not delete a variable tree" "0" "$(grep -c 'rm -rf' ./cd-apk-publish.sh || true)"
+check "download link reads only published apps" "1" "$(grep -c 'key="android/\$COMMIT/app.apk"' "$root/apps/local-timetable/scripts/apk-link-aws.sh")"
+check "download link does not read pending apps" "0" "$(grep -c 'android-pending' "$root/apps/local-timetable/scripts/apk-link-aws.sh" || true)"
+check "apk job uses the signing environment" "1" "$(grep -c 'environment: aws-apk-signing' ../workflows/aws-deploy.yml)"
+check "publish job uses the publish role" "1" "$(grep -c 'urt-lt-github-apk-publish' ../workflows/aws-deploy.yml)"
+check "publish waits for the live check and the pending app" "1" "$(grep -c 'needs: \[app, smoke, apk\]' ../workflows/aws-deploy.yml)"
+
+if env -u AWS_KEYSTORE -u AWS_KEYSTORE_PASSWORD bash ./cd-apk-aws.sh >/dev/null 2>&1; then
+  missing_key=allowed
+else
+  missing_key=refused
+fi
+check "live app build refuses a missing signing key" refused "$missing_key"
+
+if BUILD_COMMIT=not-a-commit DEPLOY_BUCKET=urt-lt-deploy-example bash ./cd-apk-publish.sh >/dev/null 2>&1; then
+  bad_commit=allowed
+else
+  bad_commit=refused
+fi
+check "publish refuses a bad commit" refused "$bad_commit"
 
 rm -rf /tmp/urt-lt-cd-script-test
 if ((failures > 0)); then
