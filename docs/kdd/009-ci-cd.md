@@ -33,6 +33,7 @@ How changes to `apps/local-timetable` are checked, built and delivered. This doc
 | **Laptop AWS script** | A script under `apps/local-timetable/scripts/` that deploys to AWS from the operator's machine |
 | **Host helper** | A script under `apps/local-timetable/deploy/aws/` that runs on the EC2 instance |
 | **GHCR** | GitHub Container Registry, where the localhost images are stored |
+| **Redraw lock** | `artifacts/locks/schematic-redraw.json` in the MCA bucket. The schematic Lambda holds it so only one redraw runs at a time |
 
 ## Status
 
@@ -97,6 +98,8 @@ The existing local scripts stay. They build from the working tree, which is stil
 | Named functions with the same observable result | **Yes.** Each owns its trigger, credentials, inputs and failure behaviour. |
 
 Laptop AWS scripts remain as a fallback until their replacement has succeeded once, then they are deleted.
+
+The one-redraw lock lives in the schematic Lambda, as `artifacts/locks/schematic-redraw.json` in the MCA bucket. Reserved concurrency is not used: this account's Lambda ceiling cannot reserve a slot.
 
 ### 5. Identity
 

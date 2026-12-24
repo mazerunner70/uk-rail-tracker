@@ -17,6 +17,7 @@ This is the canonical home of the function contracts. Paths are relative to `app
 | **MCA** | The full timetable file loaded into SQLite |
 | **SSM** | AWS Systems Manager, used to run commands on the EC2 instance |
 | **Reception zip** | The timetable zip delivered to the external RailData S3 bucket |
+| **Redraw lock** | `artifacts/locks/schematic-redraw.json` in the MCA bucket. The schematic Lambda holds it so only one redraw runs at a time |
 
 ## CI today
 
@@ -145,13 +146,13 @@ All are dispatch only, from `main`. They run in `.github/workflows/ops-mca-sync.
 
 | Function | Contract | Replaces |
 |----------|----------|----------|
-| `ops-schematic-invoke` | Call the Lambda and wait, with a read timeout above its 900s limit. Optional MCA S3 address; default is the reception zip. Refuse if the function does not exist or a run is already active. | `schematic-process:aws -- --invoke` |
+| `ops-schematic-invoke` | Call the Lambda and wait, with a read timeout above its 900s limit. Optional MCA S3 address; default is the reception zip. Refuse if the function does not exist or a run is already active. The Lambda holds that lock in `artifacts/locks/schematic-redraw.json`. | `schematic-process:aws -- --invoke` |
 | `ops-mca-sync` | Run `ingest-mca-from-s3.sh` through SSM against the reception zip and wait up to 7200s. Fail unless SSM reports Success. Fallback for when the Lambda path did not apply its files. | `mca-sync:aws` |
 | `ops-mca-upload` | Only if kept (see open questions). Ingest an MCA zip already in the MCA bucket. | Remote half of `mca-upload:aws` |
 
 `ops-mca-sync` must poll SSM itself. The AWS CLI waiter used by today's script stops well before 7200s, so a long ingest can be reported as failed while it is still running.
 
-The reception bucket already triggers the schematic Lambda when a new zip arrives. That path is unchanged.
+The reception bucket already triggers the schematic Lambda when a new zip arrives. That path uses the same Lambda lock. A hand start is refused while the lock is held. An automatic start waits for the lock, then redraws.
 
 ## Identity and permissions
 
