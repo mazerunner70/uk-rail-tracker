@@ -24,7 +24,7 @@ android {
         applicationId = "com.ukrailtracker.localtimetable"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
         versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -53,6 +53,9 @@ android {
 
     // Set by the build-local workflow. Without it, a localhost build uses the debug key.
     val localhostKeystore = System.getenv("LOCALHOST_KEYSTORE")?.takeIf { it.isNotBlank() }
+    // Set by the AWS app workflow. The live app is not built without this key.
+    val awsKeystore = System.getenv("AWS_KEYSTORE")?.takeIf { it.isNotBlank() }
+    fun envOrEmpty(name: String): String = System.getenv(name)?.trim().orEmpty()
     signingConfigs {
         if (localhostKeystore != null) {
             create("localhost") {
@@ -60,6 +63,14 @@ android {
                 storePassword = System.getenv("LOCALHOST_KEYSTORE_PASSWORD")
                 keyAlias = "localhost"
                 keyPassword = System.getenv("LOCALHOST_KEYSTORE_PASSWORD")
+            }
+        }
+        if (awsKeystore != null) {
+            create("aws") {
+                storeFile = file(awsKeystore)
+                storePassword = System.getenv("AWS_KEYSTORE_PASSWORD")
+                keyAlias = "aws"
+                keyPassword = System.getenv("AWS_KEYSTORE_PASSWORD")
             }
         }
     }
@@ -79,6 +90,23 @@ android {
             buildConfigField("String", "COGNITO_CLIENT_ID", "\"\"")
             buildConfigField("String", "COGNITO_REDIRECT_URI", "\"com.ukrailtracker.localtimetable.localhost://oauth/callback\"")
             buildConfigField("String", "COGNITO_LOGOUT_URI", "\"com.ukrailtracker.localtimetable.localhost://oauth/logout\"")
+        }
+        // The live phone app. Settings come from the AWS workflow, not local.properties.
+        create("aws") {
+            initWith(getByName("release"))
+            isDebuggable = false
+            versionNameSuffix = System.getenv("BUILD_COMMIT")?.let { "-${it.take(12)}" } ?: "-aws"
+            if (awsKeystore != null) {
+                signingConfig = signingConfigs.getByName("aws")
+            }
+            val apiBase = envOrEmpty("AWS_API_BASE_URL")
+            val cognitoDomain = envOrEmpty("COGNITO_DOMAIN")
+            val cognitoClient = envOrEmpty("COGNITO_CLIENT_ID")
+            buildConfigField("String", "API_BASE_URL", "\"$apiBase\"")
+            buildConfigField("String", "COGNITO_DOMAIN", "\"$cognitoDomain\"")
+            buildConfigField("String", "COGNITO_CLIENT_ID", "\"$cognitoClient\"")
+            buildConfigField("String", "COGNITO_REDIRECT_URI", "\"com.ukrailtracker.localtimetable://oauth/callback\"")
+            buildConfigField("String", "COGNITO_LOGOUT_URI", "\"com.ukrailtracker.localtimetable://oauth/logout\"")
         }
         release {
             isMinifyEnabled = false
@@ -185,4 +213,16 @@ val copyStationsAsset by tasks.registering(Copy::class) {
 
 tasks.named("preBuild").configure {
     dependsOn(copyStationsAsset)
+}
+
+tasks.configureEach {
+    if (name == "packageAws" || name == "assembleAws") {
+        doFirst {
+            check(!System.getenv("AWS_KEYSTORE").isNullOrBlank()) { "The live app needs the AWS signing key." }
+            check(!System.getenv("AWS_KEYSTORE_PASSWORD").isNullOrBlank()) { "The live app needs the AWS signing key password." }
+            check(!System.getenv("AWS_API_BASE_URL").isNullOrBlank()) { "The live app needs the AWS API address." }
+            check(!System.getenv("COGNITO_DOMAIN").isNullOrBlank()) { "The live app needs the Cognito domain." }
+            check(!System.getenv("COGNITO_CLIENT_ID").isNullOrBlank()) { "The live app needs the Cognito client." }
+        }
+    }
 }

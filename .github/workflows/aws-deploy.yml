@@ -1,6 +1,7 @@
 name: cd-app
 
 # Ships the web screen and server to AWS, then checks the live system.
+# The live app is built in parallel, kept pending, and published only after that check.
 # Called for main by local-timetable-ci once ci-gate passes; started by hand from main for recovery.
 # Contract: docs/impl/v0.55/README.md.
 on:
@@ -88,6 +89,7 @@ jobs:
     outputs:
       site: ${{ steps.ship.outputs.site }}
       instance: ${{ steps.ship.outputs.instance }}
+      deploy_bucket: ${{ steps.ship.outputs.deploy_bucket }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
@@ -173,6 +175,60 @@ jobs:
           fi
           echo "site=https://$domain/" >> "$GITHUB_OUTPUT"
           echo "instance=$instance" >> "$GITHUB_OUTPUT"
+          echo "deploy_bucket=$deploy_bucket" >> "$GITHUB_OUTPUT"
+
+  apk:
+    name: cd-apk-aws
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: aws-apk-signing
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+          cache-dependency-path: apps/local-timetable/android/**/*.gradle*
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.16.5"
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: eu-west-2
+          role-to-assume: arn:aws:iam::661792079381:role/urt-lt-github-apk-build
+      - name: Build and keep the live app pending
+        env:
+          KEYSTORE_B64: ${{ secrets.AWS_KEYSTORE_B64 }}
+          AWS_KEYSTORE_PASSWORD: ${{ secrets.AWS_KEYSTORE_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+          BUILD_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$KEYSTORE_B64" || -z "$AWS_KEYSTORE_PASSWORD" ]]; then
+            echo "The live signing key is not set."
+            exit 1
+          fi
+          export AWS_KEYSTORE="$RUNNER_TEMP/aws.jks"
+          base64 -d <<<"$KEYSTORE_B64" > "$AWS_KEYSTORE"
+          cd "$TF_DIR"
+          terraform init -input=false -lockfile=readonly
+          domain="$(terraform output -raw cloudfront_domain)"
+          export DEPLOY_BUCKET="$(terraform output -raw s3_deploy_bucket)"
+          export COGNITO_DOMAIN="$(terraform output -raw cognito_hosted_ui_domain)"
+          export COGNITO_CLIENT_ID="$(terraform output -raw cognito_client_id)"
+          export AWS_API_BASE_URL="https://$domain/api"
+          cd "$GITHUB_WORKSPACE"
+          bash .github/scripts/cd-apk-aws.sh
+          rm -f "$AWS_KEYSTORE"
 
   smoke:
     name: cd-smoke
@@ -194,3 +250,24 @@ jobs:
           SITE: ${{ needs.app.outputs.site }}
           INSTANCE: ${{ needs.app.outputs.instance }}
         run: bash .github/scripts/cd-smoke.sh
+
+  publish:
+    name: cd-apk-publish
+    needs: [app, smoke, apk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: aws-deploy
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: eu-west-2
+          role-to-assume: arn:aws:iam::661792079381:role/urt-lt-github-apk-publish
+      - name: Publish the live app
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+          DEPLOY_BUCKET: ${{ needs.app.outputs.deploy_bucket }}
+        run: bash .github/scripts/cd-apk-publish.sh

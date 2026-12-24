@@ -34,6 +34,7 @@ One-time / rare: `deploy/aws/bootstrap-tf-backend.sh` (remote state bucket) live
 | --- | --- |
 | `pnpm rebuild-and-deploy-all:aws` | Ship FE + server to the live stack **and** refresh the schematic Lambda image if its sources changed. Prefer this for a normal “push everything” deploy. |
 | `pnpm schematic-process:aws` | Build/push the schematic image to ECR. Updates Lambda code when the function exists; safe for the first push when only ECR is applied. Use `--invoke` after the Lambda exists. |
+| `pnpm apk-link:aws` | Print a short-lived download link for a published live app. Uses your own AWS login. Pass a commit to choose one; otherwise the newest published app. |
 
 **Schematic image caching:** `schematic-process-aws.sh` hashes Dockerfile, requirements, Python package, `metro_layout.py`, and `station-geo.json`. If the hash matches `.last-pushed-hash`, it skips docker build/push. Force a rebuild with `--force` or `SCHEMATIC_FORCE=1` when calling the all-aws deploy. Cross-builds arm64 via QEMU + `docker buildx` (builder `urt-lt-arm64`) so amd64 laptops can push Lambda images:
 

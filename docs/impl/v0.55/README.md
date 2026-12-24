@@ -1,6 +1,6 @@
 # Release 0.55 — CI/CD build plan
 
-**Status:** in progress. The CI functions, `build-local`, the pull command and the Terraform functions and the AWS web deploy are built; the Android and operations functions are not. Decisions and reasons are in [KDD-009](../../kdd/009-ci-cd.md). Release scope, outcomes and Epics are in Confluence: [Release 0.55 — CI/CD](https://mazer92.atlassian.net/wiki/spaces/URT/pages/8060930).
+**Status:** in progress. The CI functions, `build-local`, the pull command, the Terraform functions, the AWS web deploy and the AWS Android functions are written. The live signing key still needs an offline backup before first use. The operations functions are not built. Decisions and reasons are in [KDD-009](../../kdd/009-ci-cd.md). Release scope, outcomes and Epics are in Confluence: [Release 0.55 — CI/CD](https://mazer92.atlassian.net/wiki/spaces/URT/pages/8060930).
 
 This is the canonical home of the function contracts. Paths are relative to `apps/local-timetable/` unless they start with `.github/` or name `stations.xml`, which is at the repository root.
 
@@ -26,7 +26,7 @@ Every check is a job in `.github/workflows/local-timetable-ci.yml`. `.github/scr
 
 - **Done:** `main` requires a pull request and a passing `ci-gate`. Nobody can bypass it. If the gate itself breaks, edit the `base-hygene` ruleset in the repository settings.
 - **Done:** three GitHub Environments, each limited to `main`: `aws-terraform` (needs approval), `aws-deploy` and `aws-apk-signing`. They must exist before a role trusts them, because GitHub creates a missing Environment on first use with no protection.
-- Create the AWS app signing key and back it up offline before first use. The localhost key exists.
+- The AWS app signing key has been created. Back it up offline before first use. The localhost key exists.
 - `workflow_dispatch` appears only once the workflow file is on `main`, so branch builds work only after the workflow has merged.
 
 ## CI functions
@@ -195,7 +195,7 @@ Apps expire after 7 days in `android-pending/` and 90 days in `android/`. If the
 4. **OIDC roles**, and the permissions and expiry for `android-pending/` and `android/`. Applied with the existing laptop script, because the apply function does not exist yet. Done.
 5. **Terraform plan and apply.** Built. `terraform-aws.sh` goes after the first successful apply from GitHub.
 6. **AWS web.** Built. A merge to `main` that passes `ci-gate` ships it. A hand start from `main` remains for recovery.
-7. **AWS Android.** `cd-apk-aws`, `cd-apk-publish` and the download-link command. Needs step 6, because an app is published only after a checked server deploy.
+7. **AWS Android.** Built. `cd-apk-aws`, `cd-apk-publish` and the download-link command. The first signed build waits until the live key is backed up offline and stored for `main`.
 8. **Operations functions.**
 9. **Delete replaced scripts** and update `scripts/README.md`.
 
