@@ -37,7 +37,7 @@ How changes to `apps/local-timetable` are checked, built and delivered. This doc
 
 ## Status
 
-**Proposed** · 2026-12-23. The checks in section 8, the localhost outputs, Terraform plan and apply, and the AWS web deploy are built. The AWS Android output is built, and a signed live app has been published. The operations functions are written. [KDD-007](007-aws-deployment.md) still decides what the AWS stack is; this document decides how changes reach it.
+**Proposed** · 2026-12-23. The checks in section 8, the localhost outputs, Terraform plan and apply, and the AWS web deploy are built. The AWS Android output is built, and a signed live app has been published. The operations functions have succeeded once from GitHub. [KDD-007](007-aws-deployment.md) still decides what the AWS stack is; this document decides how changes reach it.
 
 ## Context
 
@@ -100,6 +100,8 @@ The existing local scripts stay. They build from the working tree, which is stil
 Laptop AWS scripts remain as a fallback until their replacement has succeeded once, then they are deleted.
 
 The one-redraw lock lives in the schematic Lambda, as `artifacts/locks/schematic-redraw.json` in the MCA bucket. Reserved concurrency is not used: this account's Lambda ceiling cannot reserve a slot.
+
+GitHub recovery for the live timetable uses the reception zip. A new zip starts the schematic Lambda. A hand start from `main` can redraw from that zip, or reload it with `ops-mca-sync` when the Lambda path did not apply its files. There is no GitHub job to upload a local MCA file. `mca-upload-aws.sh` stays for a file that is already on the laptop.
 
 ### 5. Identity
 

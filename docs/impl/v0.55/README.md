@@ -1,6 +1,6 @@
 # Release 0.55 — CI/CD build plan
 
-**Status:** in progress. The CI functions, `build-local`, the pull command, the Terraform functions, the AWS web deploy and the AWS Android functions are built. The live signing key is backed up and stored for `main`. A signed live app has been published. The operations functions are written. Decisions and reasons are in [KDD-009](../../kdd/009-ci-cd.md). Release scope, outcomes and Epics are in Confluence: [Release 0.55 — CI/CD](https://mazer92.atlassian.net/wiki/spaces/URT/pages/8060930).
+**Status:** in progress. The CI functions, `build-local`, the pull command, the Terraform functions, the AWS web deploy and the AWS Android functions are built. The live signing key is backed up and stored for `main`. A signed live app has been published. The operations functions have succeeded once from GitHub. Decisions and reasons are in [KDD-009](../../kdd/009-ci-cd.md). Release scope, outcomes and Epics are in Confluence: [Release 0.55 — CI/CD](https://mazer92.atlassian.net/wiki/spaces/URT/pages/8060930).
 
 This is the canonical home of the function contracts. Paths are relative to `apps/local-timetable/` unless they start with `.github/` or name `stations.xml`, which is at the repository root.
 
@@ -148,11 +148,12 @@ All are dispatch only, from `main`. They run in `.github/workflows/ops-mca-sync.
 |----------|----------|----------|
 | `ops-schematic-invoke` | Call the Lambda and wait, with a read timeout above its 900s limit. Optional MCA S3 address; default is the reception zip. Refuse if the function does not exist or a run is already active. The Lambda holds that lock in `artifacts/locks/schematic-redraw.json`. | `schematic-process:aws -- --invoke` |
 | `ops-mca-sync` | Run `ingest-mca-from-s3.sh` through SSM against the reception zip and wait up to 7200s. Fail unless SSM reports Success. Fallback for when the Lambda path did not apply its files. | `mca-sync:aws` |
-| `ops-mca-upload` | Only if kept (see open questions). Ingest an MCA zip already in the MCA bucket. | Remote half of `mca-upload:aws` |
 
 `ops-mca-sync` must poll SSM itself. The AWS CLI waiter used by today's script stops well before 7200s, so a long ingest can be reported as failed while it is still running.
 
 The reception bucket already triggers the schematic Lambda when a new zip arrives. That path uses the same Lambda lock. A hand start is refused while the lock is held. An automatic start waits for the lock, then redraws.
+
+A GitHub job that uploads a local MCA file is not needed. The live stack takes the reception zip through the Lambda, and `ops-mca-sync` reloads that same zip when the Lambda path did not apply its files. `mca-upload-aws.sh` stays on the laptop for a file that is already local.
 
 ## Identity and permissions
 
@@ -181,7 +182,7 @@ Apps expire after 7 days in `android-pending/` and 90 days in `android/`. If the
 | `rebuild-and-deploy-all-aws.sh` | Keep | Delete |
 | `schematic-process-aws.sh` | Keep | Delete |
 | `mca-sync-aws.sh` | Keep | Delete |
-| `mca-upload-aws.sh` | Keep | Delete if `ops-mca-upload` ships; otherwise keep |
+| `mca-upload-aws.sh` | Keep | Keep. There is no GitHub replacement |
 | Local Compose scripts | Keep | Keep, for uncommitted work |
 | `android/scripts/*` | Keep | Keep, for uncommitted work |
 | Host helpers in `deploy/aws/` | Keep | Keep; the functions call them |
@@ -198,7 +199,7 @@ Apps expire after 7 days in `android-pending/` and 90 days in `android/`. If the
 5. **Terraform plan and apply.** Built. `terraform-aws.sh` goes after the first successful apply from GitHub.
 6. **AWS web.** Built. A merge to `main` that passes `ci-gate` ships it. A hand start from `main` remains for recovery.
 7. **AWS Android.** Built. `cd-apk-aws`, `cd-apk-publish` and the download-link command. The live key is backed up and stored. A signed live app has been published.
-8. **Operations functions.** Written. A hand start from `main` reloads the timetable or redraws the schematic. The one-at-a-time redraw limit needs a Terraform apply.
+8. **Operations functions.** A hand start from `main` reloads the timetable or redraws the schematic. Both have succeeded once from GitHub. The one-redraw lock lives in the Lambda. `ops-mca-upload` is not built.
 9. **Delete replaced scripts** and update `scripts/README.md`.
 
 ## Acceptance checks
@@ -221,7 +222,7 @@ Apps expire after 7 days in `android-pending/` and 90 days in `android/`. If the
 
 ## Open technical questions
 
-1. Is `ops-mca-upload` needed, or are the Lambda path and `ops-mca-sync` enough?
+None. The Lambda path and `ops-mca-sync` are enough. A hand upload of a local MCA file stays a laptop script.
 
 ## Not in this release
 
