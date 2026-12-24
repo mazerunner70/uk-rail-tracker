@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Tests for ci-changes.sh, ci-gate.sh and terraform-summary.sh. Needs bash and jq only.
+# Deploy-script tests live in test-cd-scripts.sh and are run from CI beside this file.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
