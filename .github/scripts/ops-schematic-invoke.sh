@@ -7,7 +7,7 @@ set -euo pipefail
 region="${AWS_REGION:-eu-west-2}"
 reception="${MCA_S3_URI:-s3://raildata-ingest-0701//timetable/timetable_full.zip}"
 
-[[ "$FN_NAME" =~ ^[A-Za-z0-9-_]+$ ]] || { echo "The schematic function name is not usable."; exit 1; }
+[[ "$FN_NAME" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "The schematic function name is not usable."; exit 1; }
 [[ "$reception" =~ ^s3://[A-Za-z0-9._/-]+$ ]] || { echo "The timetable address is not usable."; exit 1; }
 
 if ! aws lambda get-function --region "$region" --function-name "$FN_NAME" >/dev/null; then

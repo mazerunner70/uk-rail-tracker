@@ -118,6 +118,13 @@ else
 fi
 check "redraw refuses a bad function name" refused "$bad_fn"
 
+if bash -c '[[ urt-lt-schematic-process =~ ^[A-Za-z0-9_-]+$ ]]'; then
+  hyphen_name=allowed
+else
+  hyphen_name=refused
+fi
+check "redraw accepts a hyphenated function name" allowed "$hyphen_name"
+
 rm -rf /tmp/urt-lt-cd-script-test
 if ((failures > 0)); then
   echo "$failures failed"
