@@ -1,0 +1,173 @@
+name: cd-app
+
+# Ships the web screen and server to AWS, then checks the live system.
+# Started by hand from main for now. Contract: docs/impl/v0.55/README.md.
+on:
+  workflow_dispatch:
+    inputs:
+      force_schematic:
+        description: Rebuild the schematic image even if its inputs are unchanged
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-app
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: eu-west-2
+
+jobs:
+  schematic:
+    name: cd-schematic-image
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.16.5"
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: eu-west-2
+          role-to-assume: arn:aws:iam::661792079381:role/urt-lt-github-deploy
+      - name: Ship the schematic image if it changed
+        env:
+          FORCE: ${{ inputs.force_schematic && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          cd apps/local-timetable/deploy/aws/terraform
+          terraform init -input=false -lockfile=readonly
+          ECR_URL="$(terraform output -raw ecr_schematic_repository_url)"
+          cd "$GITHUB_WORKSPACE"
+          export ECR_URL
+          bash .github/scripts/cd-schematic-image.sh
+
+  app:
+    name: cd-app
+    needs: schematic
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      site: ${{ steps.ship.outputs.site }}
+      instance: ${{ steps.ship.outputs.instance }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: 10.12.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: apps/local-timetable/fe/pnpm-lock.yaml
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.16.5"
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: eu-west-2
+          role-to-assume: arn:aws:iam::661792079381:role/urt-lt-github-deploy
+      - name: Ship the web screen and server
+        id: ship
+        run: |
+          set -euo pipefail
+          cd apps/local-timetable/deploy/aws/terraform
+          terraform init -input=false -lockfile=readonly
+          instance="$(terraform output -raw instance_id)"
+          fe_bucket="$(terraform output -raw s3_fe_bucket)"
+          deploy_bucket="$(terraform output -raw s3_deploy_bucket)"
+          domain="$(terraform output -raw cloudfront_domain)"
+          distribution="$(terraform output -raw cloudfront_distribution_id)"
+          cognito_domain="$(terraform output -raw cognito_hosted_ui_domain)"
+          cognito_client="$(terraform output -raw cognito_client_id)"
+          cd "$GITHUB_WORKSPACE"
+          for value in "$instance" "$fe_bucket" "$deploy_bucket" "$domain" "$distribution" "$cognito_domain" "$cognito_client"; do
+            [[ -n "$value" && "$value" != null ]] || { echo "A required Terraform output is missing."; exit 1; }
+          done
+
+          pnpm -C apps/local-timetable/fe install --frozen-lockfile
+          pnpm -C apps/local-timetable/fe build
+          index=apps/local-timetable/fe/dist/index.html
+          [[ -f "$index" ]] || { echo "The web build produced no index.html."; exit 1; }
+          python3 - "$index" "$domain" "$cognito_domain" "$cognito_client" <<'PY'
+          from pathlib import Path
+          import sys
+          path, domain, cognito_domain, client = sys.argv[1:]
+          html = Path(path).read_text()
+          site = f"https://{domain}/"
+          for old, new in {
+              'name="api-base" content=""': 'name="api-base" content="/api"',
+              'name="cognito-domain" content=""': f'name="cognito-domain" content="{cognito_domain}"',
+              'name="cognito-client-id" content=""': f'name="cognito-client-id" content="{client}"',
+              'name="cognito-redirect-uri" content=""': f'name="cognito-redirect-uri" content="{site}"',
+              'name="cognito-logout-uri" content=""': f'name="cognito-logout-uri" content="{site}"',
+          }.items():
+              if old not in html:
+                  raise SystemExit(f"missing setting: {old}")
+              html = html.replace(old, new)
+          Path(path).write_text(html)
+          PY
+
+          aws s3 sync apps/local-timetable/fe/dist/ "s3://$fe_bucket/" --delete
+          aws cloudfront create-invalidation --distribution-id "$distribution" --paths "/*" >/dev/null
+
+          key="releases/urt-lt-server-${GITHUB_SHA}.tar.gz"
+          tar -C apps/local-timetable -czf "$RUNNER_TEMP/server.tar.gz" \
+            --exclude=server/node_modules --exclude=server/dist \
+            server deploy/aws/run-server.sh deploy/aws/setup-host.sh \
+            deploy/aws/apply-mca-artifacts.sh deploy/aws/ingest-mca-from-s3.sh
+          aws s3 cp "$RUNNER_TEMP/server.tar.gz" "s3://$deploy_bucket/$key"
+          aws s3 cp "$RUNNER_TEMP/server.tar.gz" "s3://$deploy_bucket/releases/urt-lt-server-latest.tar.gz"
+
+          # The remote script is sent as the command body. Values are commit and bucket names, not secrets.
+          remote="$(sed "s|^bucket=.*|bucket=$deploy_bucket|; s|^key=.*|key=$key|; s|^region=.*|region=$AWS_REGION|" .github/scripts/cd-app-remote.sh)"
+          params="$RUNNER_TEMP/ssm.json"
+          python3 -c 'import json,sys; print(json.dumps({"commands": sys.stdin.read().splitlines()}))' <<<"$remote" >"$params"
+          command_id="$(aws ssm send-command --instance-ids "$instance" --document-name AWS-RunShellScript \
+            --comment "cd-app $GITHUB_SHA" --parameters "file://$params" --query Command.CommandId --output text)"
+          for _ in $(seq 1 60); do
+            status="$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instance" --query Status --output text 2>/dev/null || true)"
+            case "$status" in Success|Failed|Cancelled|TimedOut) break ;; esac
+            sleep 10
+          done
+          [[ "${status:-}" == Success ]] || { echo "The server update ended as ${status:-unknown}."; exit 1; }
+          echo "site=https://$domain/" >> "$GITHUB_OUTPUT"
+          echo "instance=$instance" >> "$GITHUB_OUTPUT"
+
+  smoke:
+    name: cd-smoke
+    needs: app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: eu-west-2
+          role-to-assume: arn:aws:iam::661792079381:role/urt-lt-github-deploy
+      - name: Check the live system
+        env:
+          SITE: ${{ needs.app.outputs.site }}
+          INSTANCE: ${{ needs.app.outputs.instance }}
+        run: bash .github/scripts/cd-smoke.sh
