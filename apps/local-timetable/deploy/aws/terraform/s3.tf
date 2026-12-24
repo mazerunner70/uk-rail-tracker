@@ -4,6 +4,10 @@ resource "aws_s3_bucket" "fe" {
 
 resource "aws_s3_bucket" "mca" {
   bucket = local.bucket_mca
+
+  tags = {
+    Release = "0.55"
+  }
 }
 
 resource "aws_s3_bucket" "deploy" {
