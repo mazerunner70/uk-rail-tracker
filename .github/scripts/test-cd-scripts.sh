@@ -41,7 +41,7 @@ check "schematic hash matches the recorded inputs" "$laptop_hash" "$(bash ./sche
 check "replaced web deploy script is gone" "0" "$(test -f "$root/apps/local-timetable/scripts/rebuild-and-deploy-all-aws.sh" && echo 1 || echo 0)"
 check "replaced schematic script is gone" "0" "$(test -f "$root/apps/local-timetable/scripts/schematic-process-aws.sh" && echo 1 || echo 0)"
 check "replaced timetable sync script is gone" "0" "$(test -f "$root/apps/local-timetable/scripts/mca-sync-aws.sh" && echo 1 || echo 0)"
-check "terraform laptop script stays until GitHub apply works" "1" "$(test -f "$root/apps/local-timetable/scripts/terraform-aws.sh" && echo 1 || echo 0)"
+check "replaced terraform laptop script is gone" "0" "$(test -f "$root/apps/local-timetable/scripts/terraform-aws.sh" && echo 1 || echo 0)"
 check "local MCA upload script stays" "1" "$(test -f "$root/apps/local-timetable/scripts/mca-upload-aws.sh" && echo 1 || echo 0)"
 
 rm -rf /tmp/urt-lt-cd-script-test

@@ -2,7 +2,7 @@
 
 Run from `apps/local-timetable` via the `pnpm` scripts in `package.json`, or call the shell files directly.
 
-GitHub ships the live AWS stack. Laptop AWS scripts remain only where a GitHub replacement has not yet succeeded, or where no GitHub replacement exists.
+GitHub ships the live AWS stack. The remaining laptop AWS scripts are for a local MCA file and for the live app download link.
 
 ## When to use what
 
@@ -39,8 +39,6 @@ The reception bucket already starts the schematic Lambda when a new zip arrives.
 
 | Script / pnpm | Use when |
 | --- | --- |
-| `pnpm terraform:aws` | Change the AWS stack from this machine until GitHub has applied a real Terraform change once |
-| `pnpm terraform:aws:auto` | Same with `-auto-approve` |
 | `pnpm mca-upload:aws` | Push a **local** MCA file to the MCA bucket and SSM-ingest on EC2. For a file you already have |
 | `pnpm apk-link:aws` | Print a short-lived download link for a published live app. Pass a commit to choose one; otherwise the newest published app |
 
@@ -58,7 +56,7 @@ One-time / rare: `deploy/aws/bootstrap-tf-backend.sh` (remote state bucket) live
 
 **AWS setup change**
 
-- Prefer **cd-terraform-apply** from `main`. Until that job has applied a real change once, `pnpm terraform:aws` remains.
+- Start **cd-terraform-apply** from `main`, read the plan summary, then approve.
 
 **Only local compose**
 

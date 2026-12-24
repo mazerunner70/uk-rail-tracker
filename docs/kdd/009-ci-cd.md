@@ -97,7 +97,7 @@ The existing local scripts stay. They build from the working tree, which is stil
 | Copy each script unchanged into a workflow | Only as a short step while a contract is being written. |
 | Named functions with the same observable result | **Yes.** Each owns its trigger, credentials, inputs and failure behaviour. |
 
-Laptop AWS scripts remain as a fallback until their replacement has succeeded once, then they are deleted. The live web, schematic and timetable laptop scripts are gone. `terraform-aws.sh` stays until GitHub has applied a real Terraform change. `mca-upload-aws.sh` stays because there is no GitHub replacement.
+Laptop AWS scripts remain as a fallback until their replacement has succeeded once, then they are deleted. The live web, schematic, timetable and Terraform laptop scripts are gone. `mca-upload-aws.sh` stays because there is no GitHub replacement.
 
 The one-redraw lock lives in the schematic Lambda, as `artifacts/locks/schematic-redraw.json` in the MCA bucket. Reserved concurrency is not used: this account's Lambda ceiling cannot reserve a slot.
 
