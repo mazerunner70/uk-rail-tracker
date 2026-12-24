@@ -10,12 +10,12 @@ From the repository root:
 docker compose -f apps/local-timetable/compose.yaml up --build
 ```
 
-Put today's MCA in `apps/local-timetable/mca`. The filename must contain today's date as `YYYYMMDD` (Europe/London), and there must be exactly one such file.
+Put the MCA files in `apps/local-timetable/mca`. When the server starts it loads the newest MCA in that folder. The filename does not have to contain today's date. `GET /load` reports the date of the file being loaded.
 
-If you only have yesterday's file while developing, either rename or copy it so the name contains today's date, or run the load with a date override (the filename must still contain that `YYYYMMDD`):
+A hand reload is still available:
 
 ```bash
-MCA_CALENDAR_DATE=20261101 apps/local-timetable/scripts/mca-load.sh
+apps/local-timetable/scripts/mca-load.sh
 ```
 
 The server process uses `TZ=Europe/London`. In the container it reads `/mca` (host `./mca`, read-only) and writes `/db/timetable.sqlite` (host `./db`).

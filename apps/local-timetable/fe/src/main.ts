@@ -115,12 +115,6 @@ function startApp(auth: CognitoAuth | null): void {
 
   /** Buttons that change page or mode and then re-render. */
   function runToolbarClicks(target: HTMLElement): void {
-    if (target.closest('[data-testid="load-button"]')) {
-      void controller.startLoad().then(() => {
-        refresh();
-        scheduleTick();
-      });
-    }
     if (target.closest('[data-testid="swap-stations"]')) {
       readStations();
       controller.swapStations();

@@ -197,6 +197,39 @@ describe("httpServer", () => {
     assert.equal(absent.status, 404);
   });
 
+  it("returns the timetable date on load progress", async () => {
+    const server = createTimetableHttpServer({
+      sqlitePath: "/tmp/no-such-timetable-for-http.sqlite",
+      load: {
+        startLoad: () => ({
+          state: "running",
+          sentence: "Reading the MCA.",
+          timetableDate: "20261222",
+        }),
+        getLoadProgress: () => ({
+          state: "succeeded",
+          sentence: "The timetable is loaded.",
+          howFar: "100",
+          timetableDate: "20261222",
+        }),
+      },
+    });
+    await new Promise<void>((resolve) => server.listen(0, resolve));
+    const address = server.address();
+    if (!address || typeof address === "string") {
+      throw new Error("no port");
+    }
+    const response = await request(address.port, "GET", "/load");
+    server.close();
+    assert.equal(response.status, 200);
+    assert.deepEqual(response.json, {
+      state: "succeeded",
+      sentence: "The timetable is loaded.",
+      howFar: "100",
+      timetableDate: "20261222",
+    });
+  });
+
   it("returns 503 for network-map when the schematic file is missing", async () => {
     const { sqlitePath, db } = await createFixtureDb();
     insertLmJourney(db);

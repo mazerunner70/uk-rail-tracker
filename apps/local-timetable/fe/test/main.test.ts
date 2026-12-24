@@ -38,7 +38,6 @@ describe("main entry point", () => {
       await settle();
     };
 
-    await click('<button data-testid="load-button"></button>');
     await click('<button data-testid="open-station-pair"></button>');
     await click('<button data-testid="swap-stations"></button>');
     await fire('<input data-testid="earlier-crs" value="CRE" />', "input");

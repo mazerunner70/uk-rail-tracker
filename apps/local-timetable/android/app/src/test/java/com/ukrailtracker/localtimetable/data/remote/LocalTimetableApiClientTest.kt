@@ -76,6 +76,20 @@ class LocalTimetableApiClientTest {
     }
 
     @Test
+    fun parsesTimetableDateOnLoadProgress() = runTest {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody(
+                    """{"state":"succeeded","sentence":"The timetable is loaded.","howFar":"100","timetableDate":"20261222"}""",
+                ),
+        )
+        val result = api.getLoadProgress()
+        assertTrue(result.ok)
+        assertEquals("20261222", (result as AskResult.Ok).data.timetableDate)
+    }
+
+    @Test
     fun requestsBoardWithCrsAndOptionalToCrs() = runTest {
         server.enqueue(
             MockResponse()

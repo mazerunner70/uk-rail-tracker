@@ -1,9 +1,9 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 export type LocateResult =
-  | { ok: true; path: string }
-  | { ok: false; reason: "missing-dir" | "no-match" | "duplicate" };
+  | { ok: true; path: string; timetableDate: string }
+  | { ok: false; reason: "missing-dir" | "no-match" };
 
 export function londonYyyymmdd(now = new Date()): string {
   const fmt = new Intl.DateTimeFormat("en-GB", {
@@ -22,23 +22,51 @@ export function londonYyyymmdd(now = new Date()): string {
   return `${year}${month}${day}`;
 }
 
-export function locateDayMca(mcaDir: string, calendarDate: string): LocateResult {
+function isMcaName(name: string): boolean {
+  return /\.mca$/i.test(name) || /MCA/i.test(name);
+}
+
+/** Filename `YYYYMMDD` when present; otherwise the London date of the file. */
+export function timetableDateFor(filename: string, mtime: Date): string {
+  const fromName = /(20\d{6})/.exec(filename)?.[1];
+  return fromName ?? londonYyyymmdd(mtime);
+}
+
+/** Newest MCA in the folder. Date in the name is not required. */
+export function locateLatestMca(mcaDir: string): LocateResult {
   let names: string[];
   try {
     names = readdirSync(mcaDir);
   } catch {
     return { ok: false, reason: "missing-dir" };
   }
-  const matches = names.filter((name) => name.includes(calendarDate));
-  if (matches.length === 0) {
+  const files: Array<{ name: string; mtimeMs: number }> = [];
+  for (const name of names) {
+    if (!isMcaName(name)) continue;
+    const path = join(mcaDir, name);
+    try {
+      const stat = statSync(path);
+      if (!stat.isFile()) continue;
+      files.push({ name, mtimeMs: stat.mtimeMs });
+    } catch {
+      continue;
+    }
+  }
+  if (files.length === 0) {
     return { ok: false, reason: "no-match" };
   }
-  if (matches.length > 1) {
-    return { ok: false, reason: "duplicate" };
-  }
-  const filename = matches[0];
-  if (!filename) {
+  files.sort((left, right) => {
+    if (left.mtimeMs !== right.mtimeMs) return right.mtimeMs - left.mtimeMs;
+    return right.name.localeCompare(left.name);
+  });
+  const chosen = files[0];
+  if (!chosen) {
     return { ok: false, reason: "no-match" };
   }
-  return { ok: true, path: join(mcaDir, filename) };
+  const path = join(mcaDir, chosen.name);
+  return {
+    ok: true,
+    path,
+    timetableDate: timetableDateFor(chosen.name, new Date(chosen.mtimeMs)),
+  };
 }

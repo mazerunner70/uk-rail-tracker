@@ -4,6 +4,8 @@ export type LoadProgress = {
   state: LoadState;
   howFar?: string;
   sentence: string;
+  /** Date of the MCA being loaded, as `YYYYMMDD`. */
+  timetableDate?: string;
   /** MCA bytes read so far while streaming (running / succeeded). */
   bytesRead?: number;
   /** Total MCA file size in bytes when streaming (running / succeeded). */

@@ -59,6 +59,8 @@ check "inject refuses a missing login domain" refused "$missing"
 check "website upload does not read bucket files" "0" "$(grep -c '^aws s3 sync' ./cd-sync-web.sh || true)"
 check "server delete uses an absolute path" "1" "$(grep -c 'rm -rf /opt/urt-lt/app/apps$' ./cd-app-remote.sh)"
 check "server script does not delete a variable" "0" "$(grep -c 'rm -rf .*\$' ./cd-app-remote.sh || true)"
+check "run-server refreshes the reception MCA" "1" "$(grep -c 'ingest-mca-from-s3.sh' "$root/apps/local-timetable/deploy/aws/run-server.sh")"
+check "smoke waits for the timetable load" "1" "$(grep -c '8080/load' ./cd-smoke.sh)"
 
 rm -rf /tmp/urt-lt-cd-script-test
 if ((failures > 0)); then

@@ -61,6 +61,28 @@ describe("parseIntervalInput", () => {
 });
 
 describe("screen controller", () => {
+  it("polls load progress and does not start the load", async () => {
+    let starts = 0;
+    const progress: LoadProgress = {
+      state: "running",
+      sentence: "Reading the MCA.",
+      howFar: "4",
+      timetableDate: "20261222",
+    };
+    const api = stubApi({
+      startLoad: async () => {
+        starts += 1;
+        return { ok: true, data: progress };
+      },
+      getLoadProgress: async () => ({ ok: true, data: progress }),
+    });
+    const c = createScreenController(api);
+    await c.tick();
+    assert.equal(starts, 0);
+    assert.equal(c.getView().loadProgress?.timetableDate, "20261222");
+    assert.equal(c.getView().phase, "empty");
+  });
+
   it("stays empty until load succeeds", async () => {
     const progress: LoadProgress = { state: "running", sentence: "Going", howFar: "1" };
     const api = stubApi({

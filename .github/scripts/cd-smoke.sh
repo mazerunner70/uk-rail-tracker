@@ -15,6 +15,34 @@ done
 api="$(curl -s -o /dev/null -w '%{http_code}' "${SITE}api/network" || true)"
 [[ "$api" == 401 ]] || { echo "A request without a login returned $api, not 401."; exit 1; }
 
+# A restart starts the timetable load. Wait until that load has finished.
+load_state=""
+for _ in $(seq 1 90); do
+  command_id="$(aws ssm send-command --region "$region" --instance-ids "$INSTANCE" \
+    --document-name AWS-RunShellScript \
+    --parameters 'commands=["curl -sf http://127.0.0.1:8080/load"]' \
+    --query Command.CommandId --output text)"
+  status=""
+  for _ in $(seq 1 8); do
+    status="$(aws ssm get-command-invocation --region "$region" --command-id "$command_id" --instance-id "$INSTANCE" --query Status --output text 2>/dev/null || true)"
+    [[ "$status" == Success || "$status" == Failed || "$status" == Cancelled || "$status" == TimedOut ]] && break
+    sleep 5
+  done
+  if [[ "$status" == Success ]]; then
+    load_body="$(aws ssm get-command-invocation --region "$region" --command-id "$command_id" --instance-id "$INSTANCE" --query StandardOutputContent --output text)"
+    load_state="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get("state",""))' "$load_body" 2>/dev/null || true)"
+    if [[ "$load_state" == succeeded ]]; then
+      break
+    fi
+    if [[ "$load_state" == failed ]]; then
+      echo "The timetable load failed: $load_body"
+      exit 1
+    fi
+  fi
+  sleep 10
+done
+[[ "$load_state" == succeeded ]] || { echo "The timetable load did not finish. Last state: ${load_state:-unknown}."; exit 1; }
+
 # The container can take a short time to answer after the server restarts.
 status=""
 body=""

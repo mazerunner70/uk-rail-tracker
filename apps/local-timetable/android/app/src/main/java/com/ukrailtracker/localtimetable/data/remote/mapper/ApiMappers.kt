@@ -49,6 +49,7 @@ fun LoadProgressDto.toDomain(): LoadProgress = LoadProgress(
     state = LoadState.fromWire(state),
     howFar = howFar,
     sentence = sentence,
+    timetableDate = timetableDate,
 )
 
 fun NetworkAnswerDto.toDomain(): NetworkAnswer = NetworkAnswer(

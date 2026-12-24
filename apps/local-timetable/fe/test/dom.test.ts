@@ -957,6 +957,23 @@ describe("route detail page", () => {
   });
 });
 
+describe("load progress", () => {
+  it("shows progress and the timetable date without a Start load button", () => {
+    const vm = createInitialViewModel();
+    vm.loadProgress = {
+      state: "running",
+      sentence: "Reading the MCA.",
+      howFar: "12",
+      timetableDate: "20261222",
+    };
+    const root = render(vm);
+    assert.equal(root.querySelector('[data-testid="load-button"]'), null);
+    assert.match(text(root, "load-progress"), /Reading the MCA/);
+    assert.match(text(root, "load-progress"), /12%/);
+    assert.match(text(root, "timetable-date"), /22 Dec 2026/);
+  });
+});
+
 describe("station pair page", () => {
   it("opens in the same shell without a network list", () => {
     const vm = createInitialViewModel();

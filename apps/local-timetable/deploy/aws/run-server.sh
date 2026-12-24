@@ -21,6 +21,15 @@ if [[ ! -f "${ENV_FILE}" ]]; then
   exit 1
 fi
 
+# The container cannot read S3. Refresh the latest reception zip onto /mca first.
+INGEST="${SERVER_DIR}/../deploy/aws/ingest-mca-from-s3.sh"
+if [[ -f "${INGEST}" ]]; then
+  chmod +x "${INGEST}"
+  if ! TRIGGER_LOAD=0 MCA_DIR="${MCA_DIR}" bash "${INGEST}"; then
+    echo "WARN: reception MCA refresh failed; the server will load the newest file already in ${MCA_DIR}" >&2
+  fi
+fi
+
 docker build -t "${IMAGE}" "${SERVER_DIR}"
 
 if docker container inspect "${NAME}" >/dev/null 2>&1; then
