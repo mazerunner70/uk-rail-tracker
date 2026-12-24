@@ -1,8 +1,15 @@
 name: cd-app
 
 # Ships the web screen and server to AWS, then checks the live system.
-# Started by hand from main for now. Contract: docs/impl/v0.55/README.md.
+# Called for main by local-timetable-ci once ci-gate passes; started by hand from main for recovery.
+# Contract: docs/impl/v0.55/README.md.
 on:
+  workflow_call:
+    inputs:
+      force_schematic:
+        description: Rebuild the schematic image even if its inputs are unchanged
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       force_schematic:
