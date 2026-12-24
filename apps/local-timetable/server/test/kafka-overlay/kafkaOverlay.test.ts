@@ -26,8 +26,20 @@ describe("kafka overlay commands", () => {
     const overlay = createKafkaOverlay({
       workerUrl: new URL("./serialOverlayWorker.mjs", import.meta.url),
     });
+    const done: string[] = [];
     try {
-      await Promise.all([overlay.pause(), overlay.resume(), overlay.pause()]);
+      await Promise.all([
+        overlay.pause().then(() => {
+          done.push("pause");
+        }),
+        overlay.resume().then(() => {
+          done.push("resume");
+        }),
+        overlay.pause().then(() => {
+          done.push("pause");
+        }),
+      ]);
+      assert.deepEqual(done, ["pause", "resume", "pause"]);
     } finally {
       await overlay.stop();
     }
