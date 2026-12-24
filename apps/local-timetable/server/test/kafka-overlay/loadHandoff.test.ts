@@ -88,6 +88,41 @@ describe("load hand-off overlay hooks", () => {
     assert.equal(overlay.resumes, 1);
   });
 
+  it("boot skip resumes the overlay without pausing", async () => {
+    const dir = await tempDir();
+    await writeMca(dir, "full-20261027.mca", makeMca({ schedules: LM_SCHEDULE }));
+    const sqlitePath = join(dir, "timetable.sqlite");
+    const first = createLoadController({ mcaDir: dir, sqlitePath });
+    first.start();
+    await waitUntil(first, (state) => state === "succeeded");
+
+    const overlay = fakeOverlay();
+    overlay.releasePause();
+    const boot = createLoadController({ mcaDir: dir, sqlitePath, overlay });
+    const started = boot.startOnBoot();
+    assert.equal(started.state, "succeeded");
+    const deadline = Date.now() + 1000;
+    while (overlay.resumes === 0 && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 15));
+    }
+    assert.equal(overlay.pauses, 0);
+    assert.equal(overlay.resumes, 1);
+  });
+
+  it("boot reload pauses the overlay and resumes after the load", async () => {
+    const dir = await tempDir();
+    await writeMca(dir, "full-20261027.mca", makeMca({ schedules: LM_SCHEDULE }));
+    const sqlitePath = join(dir, "timetable.sqlite");
+    const overlay = fakeOverlay();
+    overlay.releasePause();
+    const boot = createLoadController({ mcaDir: dir, sqlitePath, overlay });
+    const started = boot.startOnBoot();
+    assert.equal(started.state, "running");
+    await waitUntil(boot, (state) => state === "succeeded");
+    assert.equal(overlay.pauses, 1);
+    assert.equal(overlay.resumes, 1);
+  });
+
   it("stays paused after write failure that deletes the file", async () => {
     const dir = await tempDir();
     await writeMca(dir, "full-20261027.mca", makeMca({ schedules: LM_SCHEDULE }));

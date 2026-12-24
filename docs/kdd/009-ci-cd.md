@@ -47,7 +47,7 @@ How changes to `apps/local-timetable` are checked, built and delivered. This doc
 
 ## Decision
 
-After a deploy or a restart, the server loads the timetable by itself. On AWS, `run-server.sh` first copies the latest reception zip onto `/mca`. The load uses the newest MCA in that folder and is not locked to today's date. `GET /load` includes `timetableDate`. The website and the phone show progress and that date, and they do not start the load. `POST /load` remains for a recovery reload.
+After a deploy or a restart, the server loads the timetable by itself. On AWS, `run-server.sh` first copies the latest reception zip onto `/mca`. The load uses the newest MCA in that folder and is not locked to today's date. `GET /load` includes `timetableDate`. The website and the phone show progress and that date, and they do not start the load. `POST /load` remains for a recovery reload. After that boot load, or when the existing SQLite file is already current, the Kafka overlay resumes on the open timetable file.
 
 ### 1. Four outputs
 

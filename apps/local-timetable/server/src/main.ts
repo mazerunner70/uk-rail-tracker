@@ -21,6 +21,7 @@ const server = createTimetableHttpServer({
 
 server.listen(port, () => {
   console.log(`timetable-query listening on ${port}`);
-  void overlay.resume();
+  // startOnBoot resumes the overlay when SQLite is already current, or after
+  // the reload finishes. Resuming here as well races the reload's pause.
   load.startOnBoot();
 });

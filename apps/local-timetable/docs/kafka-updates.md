@@ -143,6 +143,10 @@ After the load:
 
 `createLoadController` takes an optional `{ pause, resume }` and `main.ts` wires the real overlay. Tests pass a fake and never open a broker.
 
+On start, `startOnBoot` keeps a current SQLite file and then `resume()`s the overlay. When the newest MCA is newer, the load pauses the overlay first and resumes it after. `main.ts` does not resume the overlay beside that boot load: a pause during resume closed SQLite under the consumer.
+
+Pause and resume run one at a time, on the main thread and in the worker. A join or apply that finds the database already closed after pause returns without crashing the consumer.
+
 `finalize` writes `feed_meta.loaded_at` as UTC ISO as well as `load_day` and `hd_sequence`. The client generation is those three values joined. A second load of the same MCA gets a new `loaded_at`, so the generation changes when `hd_sequence` does not. Reloading deletes `applied_updates`, and the ids start again at 1.
 
 ## Client cursor
@@ -221,7 +225,7 @@ Client merge, with a fake API:
 
 ## Files to edit
 
-- `server/src/main.ts` — construct the overlay and pass pause/resume into the load controller. Start the worker after `listen`.
+- `server/src/main.ts` — construct the overlay and pass pause/resume into the load controller. After `listen`, `startOnBoot` either keeps the current file and resumes the overlay, or loads and then resumes.
 - `server/src/start.ts` — await pause before work; resume on the branches above.
 - `server/src/sqliteReplacer.ts` — write `feed_meta.loaded_at` in `finalize`.
 - `server/src/httpServer.ts` — read `since` and `generation` and pass them to `buildNetworkAnswer`.
