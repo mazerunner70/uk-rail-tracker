@@ -112,6 +112,8 @@ resource "aws_lambda_function" "schematic" {
   architectures = ["arm64"]
   timeout       = 900
   memory_size   = 3008
+  # One redraw at a time, so a second invoke is refused instead of stacked.
+  reserved_concurrent_executions = 1
 
   ephemeral_storage {
     size = 10240
