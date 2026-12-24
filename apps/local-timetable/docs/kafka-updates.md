@@ -133,7 +133,7 @@ Empty `kafka_offsets` means "live tail". That is the state MCA load leaves behin
 
 `openReplacement` deletes `timetable.sqlite`, including offsets, aliases, and forecasts. The worker must not hold the file across that delete.
 
-`kafkaOverlay.pause()` tells the worker to finish the current transaction, close the writer, and reply `paused`. `runLoad` awaits that pause before `locateDayMca`. The consumer is down for the whole load. Messages published during the load are not replayed.
+`kafkaOverlay.pause()` tells the worker to finish the current transaction, close the writer, and reply `paused`. `runLoad` awaits that pause before `locateLatestMca`. The consumer is down for the whole load. Messages published during the load are not replayed.
 
 After the load:
 

@@ -47,6 +47,7 @@ function wireLoadProgress(progress: LoadProgress): LoadProgress {
     state: progress.state,
     howFar: progress.howFar,
     sentence: progress.sentence,
+    ...(progress.timetableDate ? { timetableDate: progress.timetableDate } : {}),
   };
 }
 

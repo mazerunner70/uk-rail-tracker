@@ -30,7 +30,6 @@ describe("mca-load integration", () => {
     const controller = createLoadController({
       mcaDir: dir,
       sqlitePath,
-      calendarDate: "20261027",
     });
     const started = controller.start();
     assert.ok(started.state === "running" || started.state === "succeeded");

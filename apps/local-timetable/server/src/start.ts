@@ -1,4 +1,5 @@
-import { locateDayMca, londonYyyymmdd } from "./dayMcaLocator.js";
+import { statSync } from "node:fs";
+import { locateLatestMca } from "./dayMcaLocator.js";
 import { LOAD_FAIL_SENTENCE, locateFailureSentence } from "./loadSentences.js";
 import type { LoadProgress } from "./loadProgress.js";
 import {
@@ -14,6 +15,7 @@ import {
 import { iterateMcaLines } from "./mcaStream.js";
 import { writeNetworkDiagram } from "./networkSchematicFile.js";
 import { CONTAINER_MCA_DIR, CONTAINER_SQLITE_PATH } from "./paths.js";
+import { openTimetableReader } from "./sqliteReader.js";
 import {
   openReplacement,
   type OpenDatabase,
@@ -27,6 +29,7 @@ export type OverlayHooks = {
 
 export type LoadController = {
   start: () => LoadProgress;
+  startOnBoot: () => LoadProgress;
   progress: () => LoadProgress;
 };
 
@@ -34,7 +37,6 @@ export type LoadControllerOptions = {
   mcaDir?: string;
   sqlitePath?: string;
   store?: LoadProgressStore;
-  calendarDate?: string;
   beforeWork?: () => Promise<void>;
   openDatabase?: OpenDatabase;
   overlay?: OverlayHooks;
@@ -43,7 +45,12 @@ export type LoadControllerOptions = {
 type LoadFailReason = keyof typeof LOAD_FAIL_SENTENCE;
 
 function failLoad(store: LoadProgressStore, sentence: string): void {
-  store.set({ state: "failed", sentence });
+  const timetableDate = store.get().timetableDate;
+  store.set({
+    state: "failed",
+    sentence,
+    ...(timetableDate ? { timetableDate } : {}),
+  });
 }
 
 function failLoadReason(store: LoadProgressStore, reason: LoadFailReason): void {
@@ -61,12 +68,14 @@ function setRunningProgress(
     return;
   }
   const sentence = headerAccepted
-    ? "Reading today's MCA."
-    : "Looking for today's MCA.";
+    ? "Reading the MCA."
+    : "Looking for the latest MCA.";
+  const timetableDate = store.get().timetableDate;
   store.set({
     state: "running",
     howFar,
     sentence,
+    ...(timetableDate ? { timetableDate } : {}),
     ...(bytesRead === undefined
       ? {}
       : { bytesRead, fileBytes: fileBytes ?? store.get().fileBytes }),
@@ -86,7 +95,6 @@ type LoadOptions = {
   mcaDir: string;
   sqlitePath: string;
   store: LoadProgressStore;
-  calendarDate: string;
   beforeWork?: () => Promise<void>;
   openDatabase?: OpenDatabase;
   overlay?: OverlayHooks;
@@ -109,6 +117,7 @@ function acceptHeader(options: LoadOptions, run: LoadRun, sequence: string): voi
     state: "running",
     howFar: afterHeader.howFar ?? "0",
     sentence: "Writing the timetable file.",
+    ...(afterHeader.timetableDate ? { timetableDate: afterHeader.timetableDate } : {}),
     bytesRead: afterHeader.bytesRead,
     fileBytes: afterHeader.fileBytes,
   });
@@ -157,6 +166,7 @@ async function layoutNetworkMap(options: LoadOptions): Promise<boolean> {
     state: "running",
     howFar: afterWrite.howFar ?? "100",
     sentence: "Laying out the network map.",
+    ...(afterWrite.timetableDate ? { timetableDate: afterWrite.timetableDate } : {}),
     bytesRead: afterWrite.bytesRead,
     fileBytes: afterWrite.fileBytes,
   });
@@ -171,20 +181,53 @@ async function layoutNetworkMap(options: LoadOptions): Promise<boolean> {
   }
 }
 
+function sqliteLoadDay(sqlitePath: string): string | null {
+  const opened = openTimetableReader(sqlitePath);
+  if (!opened.ok) return null;
+  try {
+    const row = opened.db
+      .prepare("SELECT value FROM feed_meta WHERE key = ?")
+      .get("load_day") as { value: string } | undefined;
+    return row?.value ?? null;
+  } catch {
+    return null;
+  } finally {
+    opened.db.close();
+  }
+}
+
+/** True when the current SQLite file already holds this MCA. */
+function alreadyHolds(
+  sqlitePath: string,
+  mcaPath: string,
+  timetableDate: string,
+): boolean {
+  if (sqliteLoadDay(sqlitePath) !== timetableDate) return false;
+  try {
+    return statSync(mcaPath).mtimeMs <= statSync(sqlitePath).mtimeMs;
+  } catch {
+    return false;
+  }
+}
+
 async function runLoad(options: LoadOptions): Promise<void> {
   const { store, overlay } = options;
   await overlay?.pause();
   await options.beforeWork?.();
 
-  const located = locateDayMca(options.mcaDir, options.calendarDate);
+  const located = locateLatestMca(options.mcaDir);
   if (!located.ok) {
-    failLoad(
-      store,
-      locateFailureSentence(located.reason, options.calendarDate),
-    );
+    failLoad(store, locateFailureSentence(located.reason));
     await overlay?.resume();
     return;
   }
+
+  store.set({
+    state: "running",
+    howFar: store.get().howFar ?? "0",
+    sentence: "Looking for the latest MCA.",
+    timetableDate: located.timetableDate,
+  });
 
   const run: LoadRun = { headerAccepted: false, sequence: "", session: null };
   try {
@@ -200,7 +243,7 @@ async function runLoad(options: LoadOptions): Promise<void> {
       return;
     }
     run.session.finalize({
-      loadDay: options.calendarDate,
+      loadDay: located.timetableDate,
       hdSequence: run.sequence,
     });
     if (!(await layoutNetworkMap(options))) {
@@ -211,7 +254,8 @@ async function runLoad(options: LoadOptions): Promise<void> {
     store.set({
       state: "succeeded",
       howFar: "100",
-      sentence: "Today's timetable is loaded.",
+      sentence: "The timetable is loaded.",
+      timetableDate: located.timetableDate,
       bytesRead: store.get().bytesRead ?? store.get().fileBytes,
       fileBytes: store.get().fileBytes,
     });
@@ -236,27 +280,43 @@ export function createLoadController(
   const sqlitePath = options.sqlitePath ?? CONTAINER_SQLITE_PATH;
   const store = options.store ?? createLoadProgressStore();
 
+  const start = (): LoadProgress => {
+    if (store.get().state === "running") {
+      return store.get();
+    }
+    store.set({
+      state: "running",
+      howFar: "0",
+      sentence: "Looking for the latest MCA.",
+    });
+    void runLoad({
+      mcaDir,
+      sqlitePath,
+      store,
+      beforeWork: options.beforeWork,
+      openDatabase: options.openDatabase,
+      overlay: options.overlay,
+    });
+    return store.get();
+  };
+
   return {
-    start: () => {
+    start,
+    startOnBoot: () => {
       if (store.get().state === "running") {
         return store.get();
       }
-      const calendarDate = options.calendarDate ?? londonYyyymmdd();
-      store.set({
-        state: "running",
-        howFar: "0",
-        sentence: "Looking for today's MCA.",
-      });
-      void runLoad({
-        mcaDir,
-        sqlitePath,
-        store,
-        calendarDate,
-        beforeWork: options.beforeWork,
-        openDatabase: options.openDatabase,
-        overlay: options.overlay,
-      });
-      return store.get();
+      const located = locateLatestMca(mcaDir);
+      if (located.ok && alreadyHolds(sqlitePath, located.path, located.timetableDate)) {
+        store.set({
+          state: "succeeded",
+          howFar: "100",
+          sentence: "The timetable is loaded.",
+          timetableDate: located.timetableDate,
+        });
+        return store.get();
+      }
+      return start();
     },
     progress: () => store.get(),
   };

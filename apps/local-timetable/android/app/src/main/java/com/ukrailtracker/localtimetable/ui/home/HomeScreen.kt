@@ -65,9 +65,11 @@ fun HomeRoute(
             commuteWindowStore = container.commuteWindowStore,
             favouritesStore = container.favouritesStore,
             commuteSession = container.commuteSessionController,
+            loadGate = container.loadGate,
         ),
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val loadStatus by viewModel.loadStatus.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) {
         viewModel.openJourney.collect { event ->
             onJourneyServiceClick(event.originCrs, event.destinationCrs, event.serviceId)
@@ -228,6 +230,7 @@ fun HomeRoute(
             )
         },
         belowTopBar = {
+            Text(text = loadStatus)
             PresenceStatusBar(
                 chrome = chrome,
                 onAllowLocation = requestLocationPermission,

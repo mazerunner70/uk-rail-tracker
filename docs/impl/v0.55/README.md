@@ -62,7 +62,7 @@ All run on pull requests and on `main`, when their paths change, unless stated. 
   3. Build web `dist`; set `/api` and the Cognito values in `index.html`.
   4. Make the FE bucket match the build, deleting files that are no longer part of it; invalidate CloudFront `/*`. The deploy role can list, write and delete those files. It cannot read them.
   5. Upload a release tarball of server sources and host helpers, both stamped and as `latest`.
-  6. Through SSM: pull, extract, run `run-server.sh`, and wait for success.
+  6. Through SSM: pull, extract, refresh the latest reception MCA onto `/mca`, run `run-server.sh`, and wait for success. The server then loads that file by itself.
   7. Run `cd-smoke`.
 - **Failure:** missing outputs, missing Cognito values, no `dist`, an S3 error or an SSM result other than Success fails the job. The current script only warns when Cognito values are missing; the function must fail, because the site would be unusable. A failed deploy does not roll back Terraform.
 - **Recovery:** revert on `main`, or dispatch again from a fixed commit. After a revert, install the APK built from the revert commit, because the app already on the phone may be newer than the server.
@@ -71,7 +71,7 @@ All run on pull requests and on `main`, when their paths change, unless stated. 
 ### `cd-smoke`
 
 - **Trigger:** after `cd-app`.
-- **Contract:** the CloudFront URL returns the screen; `/api` without a token is refused by the gateway; on the instance, `http://127.0.0.1:8080/network` answers, and `http://127.0.0.1:8080/board?crs=BHM&mode=departures&limit=1` returns 200 with `serviceDate`, `cutover` and `appliedLimit`. Retry for a short, fixed time while the container starts.
+- **Contract:** the CloudFront URL returns the screen; `/api` without a token is refused by the gateway; on the instance, `GET /load` reaches `succeeded`, `http://127.0.0.1:8080/network` answers, and `http://127.0.0.1:8080/board?crs=BHM&mode=departures&limit=1` returns 200 with `serviceDate`, `cutover` and `appliedLimit`. Retry while the container starts and the timetable loads.
 - **Why the board request:** an older server ignores `mode` and `limit` and returns no `appliedLimit`, so it fails here. When a release adds something the app depends on, add it to this check.
 - **Failure:** marks the deploy failed even if SSM succeeded, which also stops `cd-apk-publish`. A 503 from `/board` means no usable timetable is loaded: load one, then run the deploy again.
 

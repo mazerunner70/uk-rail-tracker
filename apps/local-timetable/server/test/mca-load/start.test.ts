@@ -33,7 +33,6 @@ describe("start and progress", () => {
     const controller = createLoadController({
       mcaDir: dir,
       sqlitePath,
-      calendarDate: "20261027",
       beforeWork: () => gate,
     });
     const first = controller.start();
@@ -48,7 +47,6 @@ describe("start and progress", () => {
     const controller = createLoadController({
       mcaDir: dir,
       sqlitePath: join(dir, "timetable.sqlite"),
-      calendarDate: "20261027",
     });
     const before = controller.progress();
     assert.equal(before.state, "idle");
@@ -67,7 +65,6 @@ describe("start and progress", () => {
     const controller = createLoadController({
       mcaDir: dir,
       sqlitePath,
-      calendarDate: "20261027",
       beforeWork: () => gate,
     });
     const first = controller.start();
@@ -86,7 +83,6 @@ describe("start and progress", () => {
     const controller = createLoadController({
       mcaDir: dir,
       sqlitePath,
-      calendarDate: "20261027",
     });
     controller.start();
     await waitUntil(controller, (state) => state === "succeeded");
@@ -104,37 +100,60 @@ describe("start and progress", () => {
     const controller = createLoadController({
       mcaDir: dir,
       sqlitePath,
-      calendarDate: "20261027",
     });
     controller.start();
     await waitUntil(controller, (state) => state === "failed");
     assert.equal(
       controller.progress().sentence,
-      locateFailureSentence("no-match", "20261027"),
+      locateFailureSentence("no-match"),
     );
     assert.equal(await read(sqlitePath, "utf8"), marker);
     assert.notEqual(sqlitePath, HOST_SQLITE);
   });
 
-  it("duplicate day's file fails and leaves sqlite unchanged", async () => {
+  it("loads the newest MCA and reports its date", async () => {
     const dir = await tempDir();
     const sqlitePath = join(dir, "timetable.sqlite");
-    const { writeFile, readFile: read } = await import("node:fs/promises");
-    await writeFile(sqlitePath, "old");
-    await writeMca(dir, "a-20261027.mca", makeMca({ schedules: LM_SCHEDULE }));
-    await writeMca(dir, "b-20261027.mca", makeMca({ schedules: LM_SCHEDULE }));
+    await writeMca(dir, "old-20261026.mca", makeMca({ schedules: LM_SCHEDULE }));
+    await writeMca(dir, "new-20261027.mca", makeMca({ schedules: LM_SCHEDULE }));
+    const { utimes } = await import("node:fs/promises");
+    await utimes(join(dir, "old-20261026.mca"), new Date("2026-10-26T00:00:00Z"), new Date("2026-10-26T00:00:00Z"));
+    await utimes(join(dir, "new-20261027.mca"), new Date("2026-10-27T00:00:00Z"), new Date("2026-10-27T00:00:00Z"));
     const controller = createLoadController({
       mcaDir: dir,
       sqlitePath,
-      calendarDate: "20261027",
     });
     controller.start();
-    await waitUntil(controller, (state) => state === "failed");
-    assert.equal(
-      controller.progress().sentence,
-      locateFailureSentence("duplicate", "20261027"),
-    );
-    assert.equal(await read(sqlitePath, "utf8"), "old");
+    await waitUntil(controller, (state) => state === "succeeded");
+    assert.equal(controller.progress().timetableDate, "20261027");
+    const db = openDb(sqlitePath);
+    try {
+      const row = db
+        .prepare("SELECT value FROM feed_meta WHERE key = 'load_day'")
+        .get() as { value: string };
+      assert.equal(row.value, "20261027");
+    } finally {
+      db.close();
+    }
+  });
+
+  it("boot keeps an already loaded timetable", async () => {
+    const dir = await tempDir();
+    await writeMca(dir, "full-20261027.mca", makeMca({ schedules: LM_SCHEDULE }));
+    const sqlitePath = join(dir, "timetable.sqlite");
+    const controller = createLoadController({
+      mcaDir: dir,
+      sqlitePath,
+    });
+    controller.start();
+    await waitUntil(controller, (state) => state === "succeeded");
+    const boot = createLoadController({
+      mcaDir: dir,
+      sqlitePath,
+    });
+    const started = boot.startOnBoot();
+    assert.equal(started.state, "succeeded");
+    assert.equal(started.timetableDate, "20261027");
   });
 
   it("full-extract HD loads and keeps the RJTTF sequence", async () => {
@@ -152,7 +171,6 @@ describe("start and progress", () => {
     const controller = createLoadController({
       mcaDir: dir,
       sqlitePath,
-      calendarDate: "20261027",
     });
     controller.start();
     await waitUntil(controller, (state) => state === "succeeded");
@@ -184,7 +202,6 @@ describe("start and progress", () => {
     const controller = createLoadController({
       mcaDir: dir,
       sqlitePath,
-      calendarDate: "20261027",
     });
     controller.start();
     await waitUntil(controller, (state) => state === "failed");

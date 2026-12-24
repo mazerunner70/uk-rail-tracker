@@ -21,4 +21,5 @@ data class LoadProgress(
     val state: LoadState,
     val howFar: String? = null,
     val sentence: String,
+    val timetableDate: String? = null,
 )

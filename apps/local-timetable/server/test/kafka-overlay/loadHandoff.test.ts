@@ -46,7 +46,6 @@ describe("load hand-off overlay hooks", () => {
     const controller = createLoadController({
       mcaDir: dir,
       sqlitePath,
-      calendarDate: "20261027",
       overlay,
     });
     controller.start();
@@ -67,7 +66,6 @@ describe("load hand-off overlay hooks", () => {
     const controller = createLoadController({
       mcaDir: dir,
       sqlitePath,
-      calendarDate: "20261027",
       overlay,
     });
     controller.start();
@@ -83,7 +81,6 @@ describe("load hand-off overlay hooks", () => {
     const controller = createLoadController({
       mcaDir: dir,
       sqlitePath: join(dir, "timetable.sqlite"),
-      calendarDate: "20261027",
       overlay,
     });
     controller.start();
@@ -100,7 +97,6 @@ describe("load hand-off overlay hooks", () => {
     const controller = createLoadController({
       mcaDir: dir,
       sqlitePath,
-      calendarDate: "20261027",
       overlay,
       openDatabase: () => {
         throw new Error("forced write failure");

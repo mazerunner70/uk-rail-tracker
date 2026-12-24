@@ -1,61 +1,78 @@
 import assert from "node:assert/strict";
-import { chmod, mkdir, writeFile } from "node:fs/promises";
+import { chmod, mkdir, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { locateDayMca, londonYyyymmdd } from "../../src/dayMcaLocator.js";
+import { locateLatestMca, londonYyyymmdd, timetableDateFor } from "../../src/dayMcaLocator.js";
 import { tempDir } from "./helpers.js";
 
-describe("DayMcaLocator", () => {
-  it("returns the unique filename containing the injected date", async () => {
+describe("latest MCA locator", () => {
+  it("returns the only MCA file and its filename date", async () => {
     const dir = await tempDir();
     await writeFile(join(dir, "RJTTF20261027.MCA"), "x");
-    const found = locateDayMca(dir, "20261027");
+    const found = locateLatestMca(dir);
     assert.equal(found.ok, true);
     if (found.ok) {
       assert.equal(found.path, join(dir, "RJTTF20261027.MCA"));
+      assert.equal(found.timetableDate, "20261027");
     }
   });
 
-  it("fails when no filename contains the date", async () => {
+  it("fails when the folder has no MCA file", async () => {
     const dir = await tempDir();
-    await writeFile(join(dir, "RJTTF261026.MCA"), "x");
-    const found = locateDayMca(dir, "20261027");
+    await writeFile(join(dir, "notes.txt"), "no mca");
+    const found = locateLatestMca(dir);
     assert.deepEqual(found, { ok: false, reason: "no-match" });
   });
 
-  it("fails when more than one filename contains the date", async () => {
+  it("picks the newest MCA when several files are present", async () => {
     const dir = await tempDir();
-    await writeFile(join(dir, "a-20261027.mca"), "x");
-    await writeFile(join(dir, "b-20261027.mca"), "y");
-    const found = locateDayMca(dir, "20261027");
-    assert.deepEqual(found, { ok: false, reason: "duplicate" });
+    const older = join(dir, "a-20261026.mca");
+    const newer = join(dir, "b-20261027.mca");
+    await writeFile(older, "old");
+    await writeFile(newer, "new");
+    const past = new Date("2026-10-26T12:00:00Z");
+    const later = new Date("2026-10-27T12:00:00Z");
+    await utimes(older, past, past);
+    await utimes(newer, later, later);
+    const found = locateLatestMca(dir);
+    assert.equal(found.ok, true);
+    if (found.ok) {
+      assert.equal(found.path, newer);
+      assert.equal(found.timetableDate, "20261027");
+    }
   });
 
   it("fails when the directory is missing", () => {
-    const found = locateDayMca("/tmp/mca-load-missing-dir-does-not-exist", "20261027");
+    const found = locateLatestMca("/tmp/mca-load-missing-dir-does-not-exist");
     assert.deepEqual(found, { ok: false, reason: "missing-dir" });
   });
 
-  it("ignores files that do not contain the injected date", async () => {
+  it("ignores files that are not MCA files", async () => {
     const dir = await tempDir();
     await writeFile(join(dir, "notes.txt"), "no date");
     await writeFile(join(dir, "full-20261027-mca.txt"), "ok");
-    const found = locateDayMca(dir, "20261027");
+    const found = locateLatestMca(dir);
     assert.equal(found.ok, true);
     if (found.ok) {
       assert.ok(found.path.endsWith("full-20261027-mca.txt"));
     }
   });
 
-  it("does not depend on the wall clock when a calendar date is injected", async () => {
+  it("does not depend on today's calendar date", async () => {
     const dir = await tempDir();
     const today = londonYyyymmdd();
     const other = today === "20260101" ? "20260102" : "20260101";
     await writeFile(join(dir, `file-${other}.mca`), "x");
-    const found = locateDayMca(dir, other);
+    const found = locateLatestMca(dir);
     assert.equal(found.ok, true);
-    const wrong = locateDayMca(dir, today === other ? "19990101" : today);
-    assert.equal(wrong.ok, false);
+    if (found.ok) {
+      assert.equal(found.timetableDate, other);
+    }
+  });
+
+  it("uses the file date when the name has no YYYYMMDD", () => {
+    const date = timetableDateFor("RJTTF058MCA.txt", new Date("2026-12-21T21:16:18Z"));
+    assert.equal(date, "20261221");
   });
 
   it("fails when the directory cannot be read", async (t) => {
@@ -65,7 +82,7 @@ describe("DayMcaLocator", () => {
     await writeFile(join(dir, "20261027.mca"), "x");
     await chmod(dir, 0);
     try {
-      const found = locateDayMca(dir, "20261027");
+      const found = locateLatestMca(dir);
       if (found.ok) {
         t.skip("process can still read a chmod 000 directory");
         return;

@@ -7,6 +7,7 @@ data class LoadProgressDto(
     val state: String,
     val howFar: String? = null,
     val sentence: String = "",
+    val timetableDate: String? = null,
 )
 
 @Serializable

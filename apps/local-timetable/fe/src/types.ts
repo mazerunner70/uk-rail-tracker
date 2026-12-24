@@ -4,6 +4,7 @@ export type LoadProgress = {
   state: LoadState;
   howFar?: string;
   sentence: string;
+  timetableDate?: string;
 };
 
 export type StatusLabel = "cancelled" | "deactivated" | "delayed" | "on time";

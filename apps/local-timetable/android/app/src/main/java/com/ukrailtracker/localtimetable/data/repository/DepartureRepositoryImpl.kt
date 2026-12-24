@@ -4,6 +4,7 @@ import com.ukrailtracker.localtimetable.data.mapper.McaBoardMappers
 import com.ukrailtracker.localtimetable.data.remote.LocalTimetableApiClient
 import com.ukrailtracker.localtimetable.domain.AskResult
 import com.ukrailtracker.localtimetable.domain.model.DepartureBoard
+import com.ukrailtracker.localtimetable.domain.model.LoadProgress
 import com.ukrailtracker.localtimetable.domain.model.LoadState
 import com.ukrailtracker.localtimetable.domain.repository.DepartureRepository
 import com.ukrailtracker.localtimetable.domain.repository.StationRepository
@@ -65,17 +66,31 @@ class DepartureRepositoryImpl(
  */
 class TimetableLoadGate(
     private val api: LocalTimetableApiClient,
-    private val maxPolls: Int = 60,
+    private val maxPolls: Int = 900,
     private val delayMs: Long = 1_000L,
     private val sleeper: suspend (Long) -> Unit = { ms -> kotlinx.coroutines.delay(ms) },
 ) {
     @Volatile
     private var ready = false
 
+    @Volatile
+    var lastProgress: LoadProgress? = null
+        private set
+
     /** Progress carried between polls. */
     private class LoadPoll {
         var lastSentence = "Waiting for timetable load"
-        var started = false
+        var sawAnswer = false
+    }
+
+    suspend fun refreshProgress(): LoadProgress? {
+        when (val progress = api.getLoadProgress()) {
+            is AskResult.Ok -> {
+                lastProgress = progress.data
+                return progress.data
+            }
+            is AskResult.Err -> return lastProgress
+        }
     }
 
     suspend fun ensureReady() {
@@ -91,46 +106,26 @@ class TimetableLoadGate(
         throw IOException("Timetable load timed out: ${poll.lastSentence}")
     }
 
-    /** One load poll; true once the timetable load has succeeded. */
+    /** One load poll; true once the timetable load has succeeded. Does not start a load. */
     private suspend fun pollOnce(attempt: Int, poll: LoadPoll): Boolean {
-        // Prefer GET first so a process restart does not re-POST and restart MCA
-        // when the server already has today's timetable loaded.
         when (val progress = api.getLoadProgress()) {
             is AskResult.Ok -> {
+                poll.sawAnswer = true
+                lastProgress = progress.data
                 poll.lastSentence = progress.data.sentence
                 return when (progress.data.state) {
                     LoadState.Succeeded -> true
                     LoadState.Failed -> throw IOException(
                         "Timetable load failed: ${progress.data.sentence}",
                     )
-                    LoadState.Running -> false
-                    LoadState.Idle -> !poll.started && startLoadOnce(poll)
+                    LoadState.Running, LoadState.Idle -> false
                 }
             }
             is AskResult.Err -> {
-                if (attempt != 0 || poll.started) throw TimetableApiException(progress)
-                // Auth/network blip on first GET — try start once, then re-poll.
-                poll.started = true
-                when (val start = api.startLoad()) {
-                    is AskResult.Ok -> poll.lastSentence = start.data.sentence
-                    is AskResult.Err -> throw TimetableApiException(start)
-                }
+                if (attempt != 0 || poll.sawAnswer) throw TimetableApiException(progress)
                 return false
             }
         }
-    }
-
-    /** Kicks off the load when the server is idle; true if it already finished. */
-    private suspend fun startLoadOnce(poll: LoadPoll): Boolean {
-        poll.started = true
-        when (val start = api.startLoad()) {
-            is AskResult.Ok -> {
-                if (start.data.state == LoadState.Succeeded) return true
-                poll.lastSentence = start.data.sentence
-            }
-            is AskResult.Err -> poll.lastSentence = start.reason ?: "Load start failed"
-        }
-        return false
     }
 
     fun reset() {

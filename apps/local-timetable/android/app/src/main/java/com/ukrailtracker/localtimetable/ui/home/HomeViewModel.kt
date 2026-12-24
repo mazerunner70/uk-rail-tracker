@@ -6,7 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.ukrailtracker.localtimetable.data.local.datastore.CommuteWindowStore
 import com.ukrailtracker.localtimetable.data.local.datastore.FavouritesStore
 import com.ukrailtracker.localtimetable.data.repository.TimetableApiException
+import com.ukrailtracker.localtimetable.data.repository.TimetableLoadGate
 import com.ukrailtracker.localtimetable.domain.commute.CommuteSessionController
+import com.ukrailtracker.localtimetable.domain.model.LoadProgress
+import com.ukrailtracker.localtimetable.domain.model.LoadState
 import com.ukrailtracker.localtimetable.domain.commute.isOnTrain
 import com.ukrailtracker.localtimetable.domain.model.Departure
 import com.ukrailtracker.localtimetable.domain.model.DisruptionSeverity
@@ -41,6 +44,7 @@ class HomeViewModel(
     private val commuteWindowStore: CommuteWindowStore,
     private val favouritesStore: FavouritesStore,
     private val commuteSession: CommuteSessionController,
+    private val loadGate: TimetableLoadGate,
     private val getContextualStations: GetContextualStationsUseCase = GetContextualStationsUseCase(),
 ) : ViewModel() {
 
@@ -48,6 +52,8 @@ class HomeViewModel(
 
     private val stationBoards = MutableStateFlow(StationBoardsState())
     private val disruptionModal = MutableStateFlow<DisruptionModalState?>(null)
+    private val loadStatusState = MutableStateFlow("Waiting for the timetable load")
+    val loadStatus: StateFlow<String> = loadStatusState
 
     val uiState: StateFlow<HomeUiState> = combine(
         commuteRuntime.sessionFlow,
@@ -66,6 +72,18 @@ class HomeViewModel(
     val arrivalBuzz: SharedFlow<Int> = commuteRuntime.arrivalBuzz
 
     init {
+        viewModelScope.launch {
+            while (true) {
+                val progress = loadGate.refreshProgress()
+                if (progress != null) {
+                    loadStatusState.value = formatLoadStatus(progress)
+                    if (progress.state == LoadState.Succeeded || progress.state == LoadState.Failed) {
+                        break
+                    }
+                }
+                kotlinx.coroutines.delay(1_000L)
+            }
+        }
         viewModelScope.launch {
             stationRepository.ensureImported()
             combine(
@@ -331,6 +349,7 @@ class HomeViewModel(
             commuteWindowStore: CommuteWindowStore,
             favouritesStore: FavouritesStore,
             commuteSession: CommuteSessionController,
+            loadGate: TimetableLoadGate,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -340,8 +359,20 @@ class HomeViewModel(
                     commuteWindowStore = commuteWindowStore,
                     favouritesStore = favouritesStore,
                     commuteSession = commuteSession,
+                    loadGate = loadGate,
                 ) as T
             }
+        }
+
+        fun formatLoadStatus(progress: LoadProgress): String {
+            val howFar = progress.howFar?.let { " ($it%)" }.orEmpty()
+            val date = progress.timetableDate?.let { " · Timetable date ${formatTimetableDate(it)}" }.orEmpty()
+            return "${progress.state.wire}: ${progress.sentence}$howFar$date"
+        }
+
+        fun formatTimetableDate(raw: String): String {
+            if (raw.length != 8 || raw.any { !it.isDigit() }) return raw
+            return "${raw.substring(6, 8)}/${raw.substring(4, 6)}/${raw.substring(0, 4)}"
         }
     }
 }

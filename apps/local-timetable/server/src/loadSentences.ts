@@ -5,15 +5,12 @@ export const LOAD_FAIL_SENTENCE = {
 } as const;
 
 export function locateFailureSentence(
-  reason: "missing-dir" | "no-match" | "duplicate",
-  calendarDate: string,
+  reason: "missing-dir" | "no-match",
 ): string {
   switch (reason) {
     case "missing-dir":
       return "The MCA directory cannot be read.";
     case "no-match":
-      return `No MCA filename contains ${calendarDate}.`;
-    case "duplicate":
-      return `More than one MCA filename contains ${calendarDate}.`;
+      return "No MCA file was found.";
   }
 }

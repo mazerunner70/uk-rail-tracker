@@ -57,6 +57,23 @@ describe("apiClient", () => {
     if (result.ok) assert.equal(result.data.state, "running");
   });
 
+  it("parses the timetable date on load progress", async () => {
+    const fetchFn = async () =>
+      new Response(
+        JSON.stringify({
+          state: "succeeded",
+          sentence: "The timetable is loaded.",
+          howFar: "100",
+          timetableDate: "20261222",
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    const api = createApiClient("http://example", fetchFn as typeof fetch);
+    const result = await api.getLoadProgress();
+    assert.equal(result.ok, true);
+    if (result.ok) assert.equal(result.data.timetableDate, "20261222");
+  });
+
   it("maps 503 train failure on board", async () => {
     const fetchFn = async () =>
       new Response(JSON.stringify({ reason: "missing" }), {

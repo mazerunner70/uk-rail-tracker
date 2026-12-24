@@ -129,6 +129,18 @@ STEM="$(echo "${STEM}" | sed -E 's/-[0-9]{8}$//')"
 DEST_NAME="${STEM}-${MCA_DAY}.${EXT}"
 DEST="${MCA_DIR}/${DEST_NAME}"
 
+if [[ "${COPIED}" -eq 0 && -f "${DEST}" ]]; then
+  log "step2: ${DEST_NAME} already present for the current zip — skip extract"
+  rm -rf /opt/urt-lt/mca-extract
+  log "done (copied=${COPIED} mca_day=${MCA_DAY})"
+  if [[ "${TRIGGER_LOAD}" == "1" ]]; then
+    log "triggering POST http://127.0.0.1:8080/load"
+    curl -sS -X POST -o /tmp/urt-lt-load.json -w "load_http=%{http_code}\n" http://127.0.0.1:8080/load || true
+    head -c 400 /tmp/urt-lt-load.json 2>/dev/null; echo
+  fi
+  exit 0
+fi
+
 # Extract only the MCA member onto EBS (not tmpfs /tmp), non-interactive.
 log "step2: unzip -j ${MCA_MEMBER} → ${TMP_DIR} then install as ${DEST_NAME}"
 set +e
@@ -163,7 +175,7 @@ log "step2: /mca listing:"
 ls -lh "${MCA_DIR}"
 
 if [[ "${TRIGGER_LOAD}" == "1" ]]; then
-  log "triggering POST http://127.0.0.1:8080/load (MCA_CALENDAR_DATE=${MCA_DAY} if server env set)"
+  log "triggering POST http://127.0.0.1:8080/load"
   curl -sS -X POST -o /tmp/urt-lt-load.json -w "load_http=%{http_code}\n" http://127.0.0.1:8080/load || true
   head -c 400 /tmp/urt-lt-load.json 2>/dev/null; echo
 fi

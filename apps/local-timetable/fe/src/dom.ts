@@ -8,6 +8,7 @@ import type {
 import { stationName } from "./stationNames.js";
 import {
   calendarLabelFor,
+  formatCalendarLabel,
   disruptionMessage,
   disruptionSummary,
   eventTagLabel,
@@ -199,6 +200,9 @@ function header(vm: ScreenViewModel, title: string): HTMLElement {
     el("div", { class: "clock-block" }, [
       el("p", { class: "mono clock", "data-testid": "clock" }, [formatLondonClock()]),
       el("p", { "data-testid": "service-date" }, [calendarLabelFor(vm)]),
+      el("p", { "data-testid": "timetable-date" }, [
+        timetableDateText(vm) ? `Timetable ${timetableDateText(vm)}` : "",
+      ]),
       el("p", { class: "zone" }, ["Europe/London"]),
     ]),
   ]);
@@ -210,19 +214,27 @@ function statusBar(vm: ScreenViewModel): HTMLElement {
   ]);
 }
 
+function timetableDateText(vm: ScreenViewModel): string {
+  const raw = vm.loadProgress?.timetableDate;
+  if (!raw || !/^\d{8}$/.test(raw)) return "";
+  return formatCalendarLabel(`${raw.slice(2)}`, new Date());
+}
+
 function loadProgressText(vm: ScreenViewModel): string {
   if (vm.loadProgress) {
     const howFar = vm.loadProgress.howFar ? ` (${vm.loadProgress.howFar}%)` : "";
-    return `${vm.loadProgress.state}: ${vm.loadProgress.sentence}${howFar}`;
+    const date = timetableDateText(vm);
+    const dateBit = date ? ` · Timetable date ${date}` : "";
+    return `${vm.loadProgress.state}: ${vm.loadProgress.sentence}${howFar}${dateBit}`;
   }
-  return vm.emptyMessage || "Press Start load";
+  return vm.emptyMessage || "Waiting for the timetable load";
 }
 
 function renderEmpty(vm: ScreenViewModel): HTMLElement {
   return el("section", { class: "empty-board" }, [
     intervalField(vm),
-    el("button", { "data-testid": "load-button", type: "button" }, ["Start load"]),
     el("p", { "data-testid": "load-progress" }, [loadProgressText(vm)]),
+    el("p", { "data-testid": "timetable-date" }, [timetableDateText(vm)]),
   ]);
 }
 

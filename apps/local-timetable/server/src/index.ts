@@ -13,23 +13,7 @@ export {
   CONTAINER_SQLITE_PATH,
 } from "./paths.js";
 
-/** Optional dev override: filename must still contain this YYYYMMDD (Europe/London). */
-function calendarDateFromEnv(): string | undefined {
-  const value = process.env.MCA_CALENDAR_DATE?.trim();
-  if (!value) {
-    return undefined;
-  }
-  if (!/^\d{8}$/.test(value)) {
-    return undefined;
-  }
-  return value;
-}
-
-const envCalendarDate = calendarDateFromEnv();
-
-const production = createLoadController(
-  envCalendarDate ? { calendarDate: envCalendarDate } : {},
-);
+const production = createLoadController();
 
 /** In-process start. Returns at once. The later query unit imports this. */
 export const start = production.start;
