@@ -36,7 +36,7 @@ How changes to `apps/local-timetable` are checked, built and delivered. This doc
 
 ## Status
 
-**Proposed** · 2026-12-23. The checks in section 8 and the localhost outputs are built; the AWS outputs are not. [KDD-007](007-aws-deployment.md) still decides what the AWS stack is; this document decides how changes reach it.
+**Proposed** · 2026-12-23. The checks in section 8, the localhost outputs, Terraform plan and apply, and the hand-started AWS web deploy are built. The AWS Android output is not. [KDD-007](007-aws-deployment.md) still decides what the AWS stack is; this document decides how changes reach it.
 
 ## Context
 

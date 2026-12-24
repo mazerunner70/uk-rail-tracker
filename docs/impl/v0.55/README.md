@@ -54,13 +54,13 @@ All run on pull requests and on `main`, when their paths change, unless stated. 
 
 ### `cd-app` — AWS web
 
-- **How it runs:** `.github/workflows/aws-deploy.yml`. The schematic job runs first. The check job runs last.
+- **How it runs:** `.github/workflows/aws-deploy.yml`. Each job uses the `aws-deploy` Environment. The schematic job runs first. The check job runs last. A run that is not from `main` fails.
 - **Trigger:** dispatch from `main` at first. After one successful run, also every merge to `main` that passes `ci-gate`. One run at a time.
 - **Contract:**
   1. Read Terraform outputs: instance, FE bucket, deploy bucket, CloudFront domain, Cognito domain and client ID.
   2. Run `cd-schematic-image` first when its sources changed.
   3. Build web `dist`; set `/api` and the Cognito values in `index.html`.
-  4. Sync to the FE bucket with delete; invalidate CloudFront `/*`.
+  4. Make the FE bucket match the build, deleting files that are no longer part of it; invalidate CloudFront `/*`. The deploy role can list, write and delete those files. It cannot read them.
   5. Upload a release tarball of server sources and host helpers, both stamped and as `latest`.
   6. Through SSM: pull, extract, run `run-server.sh`, and wait for success.
   7. Run `cd-smoke`.

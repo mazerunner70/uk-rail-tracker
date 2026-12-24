@@ -19,13 +19,26 @@ concurrency:
 
 env:
   AWS_REGION: eu-west-2
+  TF_DIR: apps/local-timetable/deploy/aws/terraform
 
 jobs:
+  guard:
+    name: main-only
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse a run that is not from main
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "Start this from main."
+            exit 1
+          fi
+
   schematic:
     name: cd-schematic-image
-    if: github.ref == 'refs/heads/main'
+    needs: guard
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    environment: aws-deploy
     permissions:
       contents: read
       id-token: write
@@ -48,19 +61,20 @@ jobs:
           FORCE: ${{ inputs.force_schematic && '1' || '0' }}
         run: |
           set -euo pipefail
-          cd apps/local-timetable/deploy/aws/terraform
+          cd "$TF_DIR"
           terraform init -input=false -lockfile=readonly
           ECR_URL="$(terraform output -raw ecr_schematic_repository_url)"
+          FN_NAME="$(terraform output -raw schematic_lambda_name)"
           cd "$GITHUB_WORKSPACE"
-          export ECR_URL
+          export ECR_URL FN_NAME
           bash .github/scripts/cd-schematic-image.sh
 
   app:
     name: cd-app
     needs: schematic
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment: aws-deploy
     permissions:
       contents: read
       id-token: write
@@ -89,7 +103,7 @@ jobs:
         id: ship
         run: |
           set -euo pipefail
-          cd apps/local-timetable/deploy/aws/terraform
+          cd "$TF_DIR"
           terraform init -input=false -lockfile=readonly
           instance="$(terraform output -raw instance_id)"
           fe_bucket="$(terraform output -raw s3_fe_bucket)"
@@ -107,26 +121,9 @@ jobs:
           pnpm -C apps/local-timetable/fe build
           index=apps/local-timetable/fe/dist/index.html
           [[ -f "$index" ]] || { echo "The web build produced no index.html."; exit 1; }
-          python3 - "$index" "$domain" "$cognito_domain" "$cognito_client" <<'PY'
-          from pathlib import Path
-          import sys
-          path, domain, cognito_domain, client = sys.argv[1:]
-          html = Path(path).read_text()
-          site = f"https://{domain}/"
-          for old, new in {
-              'name="api-base" content=""': 'name="api-base" content="/api"',
-              'name="cognito-domain" content=""': f'name="cognito-domain" content="{cognito_domain}"',
-              'name="cognito-client-id" content=""': f'name="cognito-client-id" content="{client}"',
-              'name="cognito-redirect-uri" content=""': f'name="cognito-redirect-uri" content="{site}"',
-              'name="cognito-logout-uri" content=""': f'name="cognito-logout-uri" content="{site}"',
-          }.items():
-              if old not in html:
-                  raise SystemExit(f"missing setting: {old}")
-              html = html.replace(old, new)
-          Path(path).write_text(html)
-          PY
+          bash .github/scripts/cd-inject-web.sh "$index" "$domain" "$cognito_domain" "$cognito_client"
 
-          aws s3 sync apps/local-timetable/fe/dist/ "s3://$fe_bucket/" --delete
+          FE_BUCKET="$fe_bucket" DIST=apps/local-timetable/fe/dist bash .github/scripts/cd-sync-web.sh
           aws cloudfront create-invalidation --distribution-id "$distribution" --paths "/*" >/dev/null
 
           key="releases/urt-lt-server-${GITHUB_SHA}.tar.gz"
@@ -137,18 +134,36 @@ jobs:
           aws s3 cp "$RUNNER_TEMP/server.tar.gz" "s3://$deploy_bucket/$key"
           aws s3 cp "$RUNNER_TEMP/server.tar.gz" "s3://$deploy_bucket/releases/urt-lt-server-latest.tar.gz"
 
-          # The remote script is sent as the command body. Values are commit and bucket names, not secrets.
-          remote="$(sed "s|^bucket=.*|bucket=$deploy_bucket|; s|^key=.*|key=$key|; s|^region=.*|region=$AWS_REGION|" .github/scripts/cd-app-remote.sh)"
+          [[ "$deploy_bucket" =~ ^[a-z0-9.-]+$ ]] || { echo "The deploy bucket name is not usable."; exit 1; }
+          [[ "$key" =~ ^releases/urt-lt-server-[0-9a-f]+\.tar\.gz$ ]] || { echo "The release name is not usable."; exit 1; }
           params="$RUNNER_TEMP/ssm.json"
-          python3 -c 'import json,sys; print(json.dumps({"commands": sys.stdin.read().splitlines()}))' <<<"$remote" >"$params"
+          python3 - "$params" "$deploy_bucket" "$key" "$AWS_REGION" .github/scripts/cd-app-remote.sh <<'PY'
+          import json, sys
+          from pathlib import Path
+          out, bucket, key, region, script = sys.argv[1:]
+          lines = [
+              f"export DEPLOY_BUCKET={bucket}",
+              f"export RELEASE_KEY={key}",
+              f"export AWS_REGION={region}",
+          ]
+          lines.extend(Path(script).read_text().splitlines())
+          Path(out).write_text(json.dumps({"commands": lines}))
+          PY
           command_id="$(aws ssm send-command --instance-ids "$instance" --document-name AWS-RunShellScript \
-            --comment "cd-app $GITHUB_SHA" --parameters "file://$params" --query Command.CommandId --output text)"
-          for _ in $(seq 1 60); do
+            --comment "cd-app $GITHUB_SHA" --timeout-seconds 1200 --parameters "file://$params" \
+            --query Command.CommandId --output text)"
+          status=""
+          for _ in $(seq 1 90); do
             status="$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instance" --query Status --output text 2>/dev/null || true)"
             case "$status" in Success|Failed|Cancelled|TimedOut) break ;; esac
             sleep 10
           done
-          [[ "${status:-}" == Success ]] || { echo "The server update ended as ${status:-unknown}."; exit 1; }
+          if [[ "${status:-}" != Success ]]; then
+            echo "The server update ended as ${status:-unknown}."
+            aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instance" \
+              --query StandardErrorContent --output text || true
+            exit 1
+          fi
           echo "site=https://$domain/" >> "$GITHUB_OUTPUT"
           echo "instance=$instance" >> "$GITHUB_OUTPUT"
 
@@ -156,7 +171,8 @@ jobs:
     name: cd-smoke
     needs: app
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    environment: aws-deploy
     permissions:
       contents: read
       id-token: write

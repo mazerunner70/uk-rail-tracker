@@ -34,7 +34,9 @@ jobs:
         with:
           fetch-depth: 2 # a pull request is checked out as a merge commit; its first parent is the base
       - name: Test the CI scripts
-        run: bash .github/scripts/test-ci-scripts.sh
+        run: |
+          bash .github/scripts/test-ci-scripts.sh
+          bash .github/scripts/test-cd-scripts.sh
       - name: Work out which checks are needed
         id: detect
         env:
