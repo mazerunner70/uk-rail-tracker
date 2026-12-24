@@ -304,3 +304,14 @@ jobs:
     secrets:
       LOCALHOST_KEYSTORE_B64: ${{ secrets.LOCALHOST_KEYSTORE_B64 }}
       LOCALHOST_KEYSTORE_PASSWORD: ${{ secrets.LOCALHOST_KEYSTORE_PASSWORD }}
+
+  # After the gate, so a commit that fails its checks on main is not shipped to AWS.
+  # A hand start of cd-app remains available for recovery.
+  deploy_aws:
+    name: cd-app
+    needs: gate
+    if: ${{ !cancelled() && needs.gate.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/aws-deploy.yml

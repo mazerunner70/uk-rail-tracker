@@ -36,7 +36,7 @@ How changes to `apps/local-timetable` are checked, built and delivered. This doc
 
 ## Status
 
-**Proposed** · 2026-12-23. The checks in section 8, the localhost outputs, Terraform plan and apply, and the hand-started AWS web deploy are built. The AWS Android output is not. [KDD-007](007-aws-deployment.md) still decides what the AWS stack is; this document decides how changes reach it.
+**Proposed** · 2026-12-23. The checks in section 8, the localhost outputs, Terraform plan and apply, and the AWS web deploy are built. The AWS Android output is not. [KDD-007](007-aws-deployment.md) still decides what the AWS stack is; this document decides how changes reach it.
 
 ## Context
 
@@ -76,7 +76,7 @@ In text: a merge to `main` builds all four outputs in parallel. A manual run on 
 ### 2. Triggers
 
 - **Merge to `main`** builds all four outputs once CI passes. The AWS APK is built alongside the AWS deploy and published only if that deploy succeeds (section 9).
-- **AWS web starts as a manual deploy.** After one successful run it switches to deploying on every merge, within Release 0.55. Until then, the manual run starts both the AWS deploy and the AWS APK build, and a merge starts neither.
+- **AWS web started as a manual deploy.** After one successful run it deploys on every merge to `main` that passes `ci-gate`. A hand start from `main` remains for recovery. The AWS APK build is not switched on yet. Until it is, a merge deploys the web screen and server only.
 - **A manual run on a branch** never deploys to AWS and never builds the AWS APK.
 - **Terraform apply** is always started by hand and needs Environment approval.
 
