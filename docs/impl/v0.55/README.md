@@ -1,6 +1,6 @@
 # Release 0.55 — CI/CD build plan
 
-**Status:** in progress. The CI functions, `build-local`, the pull command, the Terraform functions, the AWS web deploy and the AWS Android functions are written. The live signing key is backed up and stored for `main`. The first signed build still needs the caller to pass those Environment secrets. The operations functions are not built. Decisions and reasons are in [KDD-009](../../kdd/009-ci-cd.md). Release scope, outcomes and Epics are in Confluence: [Release 0.55 — CI/CD](https://mazer92.atlassian.net/wiki/spaces/URT/pages/8060930).
+**Status:** in progress. The CI functions, `build-local`, the pull command, the Terraform functions, the AWS web deploy and the AWS Android functions are built. The live signing key is backed up and stored for `main`. A signed live app has been published. The operations functions are written. Decisions and reasons are in [KDD-009](../../kdd/009-ci-cd.md). Release scope, outcomes and Epics are in Confluence: [Release 0.55 — CI/CD](https://mazer92.atlassian.net/wiki/spaces/URT/pages/8060930).
 
 This is the canonical home of the function contracts. Paths are relative to `apps/local-timetable/` unless they start with `.github/` or name `stations.xml`, which is at the repository root.
 
@@ -141,7 +141,7 @@ All run on pull requests and on `main`, when their paths change, unless stated. 
 
 ## Operations functions
 
-All are dispatch only, from `main`.
+All are dispatch only, from `main`. They run in `.github/workflows/ops-mca-sync.yml` and `.github/workflows/ops-schematic-invoke.yml`.
 
 | Function | Contract | Replaces |
 |----------|----------|----------|
@@ -196,8 +196,8 @@ Apps expire after 7 days in `android-pending/` and 90 days in `android/`. If the
 4. **OIDC roles**, and the permissions and expiry for `android-pending/` and `android/`. Applied with the existing laptop script, because the apply function does not exist yet. Done.
 5. **Terraform plan and apply.** Built. `terraform-aws.sh` goes after the first successful apply from GitHub.
 6. **AWS web.** Built. A merge to `main` that passes `ci-gate` ships it. A hand start from `main` remains for recovery.
-7. **AWS Android.** Built. `cd-apk-aws`, `cd-apk-publish` and the download-link command. The live key is backed up and stored. The first signed build waits until the merge-triggered deploy receives those secrets.
-8. **Operations functions.**
+7. **AWS Android.** Built. `cd-apk-aws`, `cd-apk-publish` and the download-link command. The live key is backed up and stored. A signed live app has been published.
+8. **Operations functions.** Written. A hand start from `main` reloads the timetable or redraws the schematic. The one-at-a-time redraw limit needs a Terraform apply.
 9. **Delete replaced scripts** and update `scripts/README.md`.
 
 ## Acceptance checks

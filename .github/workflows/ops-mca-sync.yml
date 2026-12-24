@@ -1,0 +1,68 @@
+name: ops-mca-sync
+
+# Reloads the timetable from the reception zip. Start by hand from main.
+# Contract: docs/impl/v0.55/README.md.
+on:
+  workflow_dispatch:
+    inputs:
+      reception_s3_uri:
+        description: Reception zip address. Leave empty for the usual reception zip.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-mca-sync
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: eu-west-2
+  TF_DIR: apps/local-timetable/deploy/aws/terraform
+
+jobs:
+  guard:
+    name: main-only
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse a run that is not from main
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "Start this from main."
+            exit 1
+          fi
+
+  reload:
+    name: ops-mca-sync
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    environment: aws-deploy
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.16.5"
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: eu-west-2
+          role-to-assume: arn:aws:iam::661792079381:role/urt-lt-github-ops
+      - name: Reload the timetable
+        env:
+          RECEPTION_S3_URI: ${{ inputs.reception_s3_uri }}
+        run: |
+          set -euo pipefail
+          cd "$TF_DIR"
+          terraform init -input=false -lockfile=readonly
+          export INSTANCE_ID="$(terraform output -raw instance_id)"
+          export DEPLOY_BUCKET="$(terraform output -raw s3_deploy_bucket)"
+          cd "$GITHUB_WORKSPACE"
+          if [[ -z "${RECEPTION_S3_URI}" ]]; then
+            unset RECEPTION_S3_URI
+          fi
+          bash .github/scripts/ops-mca-sync.sh

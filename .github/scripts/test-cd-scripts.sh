@@ -92,6 +92,32 @@ else
 fi
 check "publish refuses a bad commit" refused "$bad_commit"
 
+check "reload polls SSM itself" "3" "$(grep -c 'get-command-invocation' ./ops-mca-sync.sh)"
+check "reload does not use the short AWS waiter" "0" "$(grep -c 'ssm wait command-executed' ./ops-mca-sync.sh || true)"
+check "reload waits up to 7200 seconds" "1" "$(grep -c 'timeout-seconds 7200' ./ops-mca-sync.sh)"
+check "reload does not delete a variable tree" "0" "$(grep -c 'rm -rf' ./ops-mca-sync.sh || true)"
+check "redraw waits beyond the Lambda limit" "1" "$(grep -c 'cli-read-timeout 1000' ./ops-schematic-invoke.sh)"
+check "redraw refuses a missing function" "1" "$(grep -c 'The schematic function does not exist' ./ops-schematic-invoke.sh)"
+check "redraw refuses a run already in progress" "1" "$(grep -c 'TooManyRequestsException' ./ops-schematic-invoke.sh)"
+check "redraw does not delete a variable tree" "0" "$(grep -c 'rm -rf' ./ops-schematic-invoke.sh || true)"
+check "reload workflow is main only" "1" "$(grep -c 'Start this from main' ../workflows/ops-mca-sync.yml)"
+check "redraw workflow is main only" "1" "$(grep -c 'Start this from main' ../workflows/ops-schematic-invoke.yml)"
+check "operations use the ops role" "2" "$(( $(grep -c 'urt-lt-github-ops' ../workflows/ops-mca-sync.yml) + $(grep -c 'urt-lt-github-ops' ../workflows/ops-schematic-invoke.yml) ))"
+
+if INSTANCE_ID=bad DEPLOY_BUCKET=urt-lt-deploy-example bash ./ops-mca-sync.sh >/dev/null 2>&1; then
+  bad_instance=allowed
+else
+  bad_instance=refused
+fi
+check "reload refuses a bad server id" refused "$bad_instance"
+
+if FN_NAME='bad name' bash ./ops-schematic-invoke.sh >/dev/null 2>&1; then
+  bad_fn=allowed
+else
+  bad_fn=refused
+fi
+check "redraw refuses a bad function name" refused "$bad_fn"
+
 rm -rf /tmp/urt-lt-cd-script-test
 if ((failures > 0)); then
   echo "$failures failed"
