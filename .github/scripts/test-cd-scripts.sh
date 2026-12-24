@@ -98,7 +98,7 @@ check "reload waits up to 7200 seconds" "1" "$(grep -c 'timeout-seconds 7200' ./
 check "reload does not delete a variable tree" "0" "$(grep -c 'rm -rf' ./ops-mca-sync.sh || true)"
 check "redraw waits beyond the Lambda limit" "1" "$(grep -c 'cli-read-timeout 1000' ./ops-schematic-invoke.sh)"
 check "redraw refuses a missing function" "1" "$(grep -c 'The schematic function does not exist' ./ops-schematic-invoke.sh)"
-check "redraw refuses a run already in progress" "1" "$(grep -c 'TooManyRequestsException' ./ops-schematic-invoke.sh)"
+check "redraw refuses a run already in progress" "1" "$(grep -c 'already-running' ./ops-schematic-invoke.sh)"
 check "redraw does not delete a variable tree" "0" "$(grep -c 'rm -rf' ./ops-schematic-invoke.sh || true)"
 check "reload workflow is main only" "1" "$(grep -c 'Start this from main' ../workflows/ops-mca-sync.yml)"
 check "redraw workflow is main only" "1" "$(grep -c 'Start this from main' ../workflows/ops-schematic-invoke.yml)"

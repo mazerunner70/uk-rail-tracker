@@ -49,6 +49,8 @@ fi
 python3 - "$out" <<'PY'
 import json, sys
 data = json.load(open(sys.argv[1]))
+if isinstance(data, dict) and data.get("reason") == "already-running":
+    raise SystemExit("A schematic redraw is already running.")
 if not isinstance(data, dict) or not data.get("mcaKey"):
     raise SystemExit("The schematic redraw returned no timetable artifact.")
 print("The schematic redraw succeeded.")

@@ -14,6 +14,7 @@ import boto3
 
 from .pipeline import process_mca_file, process_zip_file, write_manifest
 from .mca_extract import mca_day_from_last_modified
+from .redraw_lock import RedrawLock
 
 s3 = boto3.client("s3")
 ssm = boto3.client("ssm")
@@ -167,33 +168,36 @@ def _process_and_publish(
         }
 
 
-def handler(event: dict[str, Any], _context: Any) -> dict[str, Any]:
-    artifact_bucket = _env("ARTIFACT_BUCKET")
-    print(f"schematic handler start artifact_bucket={artifact_bucket}", flush=True)
+def _remaining_sec(context: Any) -> float:
+    getter = getattr(context, "get_remaining_time_in_millis", None)
+    if callable(getter):
+        return max(0.0, float(getter()) / 1000.0)
+    return 900.0
 
-    # Manual invoke
-    if isinstance(event, dict) and event.get("mcaS3Uri"):
-        bucket, key = _parse_s3_uri(str(event["mcaS3Uri"]))
-        print(f"manual invoke s3://{bucket}/{key}", flush=True)
-        etag, last_modified = _get_object_meta(bucket, key)
-        with tempfile.TemporaryDirectory(prefix="urt-dl-") as tmp:
-            local = Path(tmp) / Path(key).name
-            print("downloading…", flush=True)
-            _download(bucket, key, local)
-            print(f"downloaded bytes={local.stat().st_size}", flush=True)
-            is_zip = key.lower().endswith(".zip") or local.suffix.lower() == ".zip"
-            print("process_and_publish (extract + MILP; may take many minutes)…", flush=True)
-            out = _process_and_publish(
-                local_path=local,
-                is_zip=is_zip,
-                last_modified=last_modified,
-                etag=etag,
-                source=f"s3://{bucket}/{key}",
-            )
-            print(f"done {json.dumps(out)}", flush=True)
-            return out
 
-    # S3 event
+def _run_manual(event: dict[str, Any]) -> dict[str, Any]:
+    bucket, key = _parse_s3_uri(str(event["mcaS3Uri"]))
+    print(f"manual invoke s3://{bucket}/{key}", flush=True)
+    etag, last_modified = _get_object_meta(bucket, key)
+    with tempfile.TemporaryDirectory(prefix="urt-dl-") as tmp:
+        local = Path(tmp) / Path(key).name
+        print("downloading…", flush=True)
+        _download(bucket, key, local)
+        print(f"downloaded bytes={local.stat().st_size}", flush=True)
+        is_zip = key.lower().endswith(".zip") or local.suffix.lower() == ".zip"
+        print("process_and_publish (extract + MILP; may take many minutes)…", flush=True)
+        out = _process_and_publish(
+            local_path=local,
+            is_zip=is_zip,
+            last_modified=last_modified,
+            etag=etag,
+            source=f"s3://{bucket}/{key}",
+        )
+        print(f"done {json.dumps(out)}", flush=True)
+        return out
+
+
+def _run_s3(event: dict[str, Any], artifact_bucket: str) -> dict[str, Any]:
     records = event.get("Records") if isinstance(event, dict) else None
     if not records:
         raise ValueError("expected S3 Records or mcaS3Uri")
@@ -220,3 +224,26 @@ def handler(event: dict[str, Any], _context: Any) -> dict[str, Any]:
                 )
             )
     return {"results": results}
+
+
+def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
+    artifact_bucket = _env("ARTIFACT_BUCKET")
+    print(f"schematic handler start artifact_bucket={artifact_bucket}", flush=True)
+    lock = RedrawLock(s3, artifact_bucket)
+
+    if isinstance(event, dict) and event.get("mcaS3Uri"):
+        if not lock.try_acquire():
+            print("schematic redraw already running", flush=True)
+            return {"ok": False, "reason": "already-running"}
+        try:
+            return _run_manual(event)
+        finally:
+            lock.release()
+
+    wait_sec = max(0.0, _remaining_sec(context) - 30.0)
+    if not lock.wait_acquire(wait_sec):
+        raise RuntimeError("schematic redraw lock busy")
+    try:
+        return _run_s3(event, artifact_bucket)
+    finally:
+        lock.release()
