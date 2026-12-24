@@ -1,6 +1,6 @@
 # Release 0.55 — CI/CD build plan
 
-**Status:** in progress. The CI functions, `build-local`, the pull command, the Terraform functions, the AWS web deploy and the AWS Android functions are written. The live signing key still needs an offline backup before first use. The operations functions are not built. Decisions and reasons are in [KDD-009](../../kdd/009-ci-cd.md). Release scope, outcomes and Epics are in Confluence: [Release 0.55 — CI/CD](https://mazer92.atlassian.net/wiki/spaces/URT/pages/8060930).
+**Status:** in progress. The CI functions, `build-local`, the pull command, the Terraform functions, the AWS web deploy and the AWS Android functions are written. The live signing key is backed up and stored for `main`. The first signed build still needs the caller to pass those Environment secrets. The operations functions are not built. Decisions and reasons are in [KDD-009](../../kdd/009-ci-cd.md). Release scope, outcomes and Epics are in Confluence: [Release 0.55 — CI/CD](https://mazer92.atlassian.net/wiki/spaces/URT/pages/8060930).
 
 This is the canonical home of the function contracts. Paths are relative to `apps/local-timetable/` unless they start with `.github/` or name `stations.xml`, which is at the repository root.
 
@@ -26,7 +26,7 @@ Every check is a job in `.github/workflows/local-timetable-ci.yml`. `.github/scr
 
 - **Done:** `main` requires a pull request and a passing `ci-gate`. Nobody can bypass it. If the gate itself breaks, edit the `base-hygene` ruleset in the repository settings.
 - **Done:** three GitHub Environments, each limited to `main`: `aws-terraform` (needs approval), `aws-deploy` and `aws-apk-signing`. They must exist before a role trusts them, because GitHub creates a missing Environment on first use with no protection.
-- The AWS app signing key has been created. Back it up offline before first use. The localhost key exists.
+- The AWS app signing key exists, is backed up offline, and is stored as Environment secrets on `aws-apk-signing`. The localhost key exists.
 - `workflow_dispatch` appears only once the workflow file is on `main`, so branch builds work only after the workflow has merged.
 
 ## CI functions
@@ -54,7 +54,7 @@ All run on pull requests and on `main`, when their paths change, unless stated. 
 
 ### `cd-app` — AWS web
 
-- **How it runs:** `.github/workflows/aws-deploy.yml`. On `main`, `local-timetable-ci` calls it after `ci-gate`. It can also be started by hand from `main`. Each job uses the `aws-deploy` Environment. The schematic job runs first. The check job runs last. A run that is not from `main` fails.
+- **How it runs:** `.github/workflows/aws-deploy.yml`. On `main`, `local-timetable-ci` calls it after `ci-gate`. It can also be started by hand from `main`. Each job uses the `aws-deploy` Environment, except the live app build, which uses `aws-apk-signing`. The caller must pass the live signing secrets, because a called workflow does not see environment secrets on its own. The schematic job runs first. The check job runs last. A run that is not from `main` fails.
 - **Trigger:** every merge to `main` that passes `ci-gate`, or a hand start from `main`. One run at a time.
 - **Contract:**
   1. Read Terraform outputs: instance, FE bucket, deploy bucket, CloudFront domain, Cognito domain and client ID.
@@ -88,6 +88,7 @@ All run on pull requests and on `main`, when their paths change, unless stated. 
 - **Trigger:** the same workflow run as `cd-app`, in parallel with it: a dispatch from `main` at first, then every merge. Never a branch.
 - **Contract:** build with `API_BASE_URL=https://<cloudfront>/api` and the Cognito values from Terraform outputs. Sign with the AWS key. Set `versionCode` from an increasing number and put the commit in `versionName`. Upload the APK and its SHA-256 file to `s3://<deploy bucket>/android-pending/<commit>/`.
 - **Must not:** write to `android/`, attach the APK to the workflow run or a GitHub Release, or print signing values.
+- **Key:** Environment secrets `AWS_KEYSTORE_B64` and `AWS_KEYSTORE_PASSWORD` on `aws-apk-signing`. A merge reaches this job through `local-timetable-ci`, which must pass those secrets; a called workflow does not see them on its own. A hand start of `cd-app` reads them from the Environment.
 - **Failure:** missing outputs, missing key or a failed upload. The server deploy carries on, because older apps work with a newer server.
 
 ### `cd-apk-publish` — release the AWS app
@@ -195,7 +196,7 @@ Apps expire after 7 days in `android-pending/` and 90 days in `android/`. If the
 4. **OIDC roles**, and the permissions and expiry for `android-pending/` and `android/`. Applied with the existing laptop script, because the apply function does not exist yet. Done.
 5. **Terraform plan and apply.** Built. `terraform-aws.sh` goes after the first successful apply from GitHub.
 6. **AWS web.** Built. A merge to `main` that passes `ci-gate` ships it. A hand start from `main` remains for recovery.
-7. **AWS Android.** Built. `cd-apk-aws`, `cd-apk-publish` and the download-link command. The first signed build waits until the live key is backed up offline and stored for `main`.
+7. **AWS Android.** Built. `cd-apk-aws`, `cd-apk-publish` and the download-link command. The live key is backed up and stored. The first signed build waits until the merge-triggered deploy receives those secrets.
 8. **Operations functions.**
 9. **Delete replaced scripts** and update `scripts/README.md`.
 
