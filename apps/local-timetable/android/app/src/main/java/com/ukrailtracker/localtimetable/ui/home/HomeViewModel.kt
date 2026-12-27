@@ -88,11 +88,11 @@ class HomeViewModel(
             stationRepository.ensureImported()
             combine(
                 commuteWindowStore.windowsFlow,
-                favouritesStore.favouritesFlow,
+                favouritesStore.orderedFavouritesFlow,
             ) { windows, favourites -> windows to favourites }
                 .collect { (windows, favourites) ->
                     loadBoards(
-                        windowsCrs = getContextualStations.select(windows, favourites),
+                        windowsCrs = getContextualStations.select(windows, favourites).take(3),
                         forceRefresh = false,
                     )
                     commuteRuntime.reloadDestinationsIfAtStation(forceRefresh = false)
@@ -189,8 +189,9 @@ class HomeViewModel(
                 boards.copy(awaitingFirstLoad = true, refreshing = false)
             }
             val windows = commuteWindowStore.getWindows()
-            val favourites = favouritesStore.getFavourites()
+            val favourites = favouritesStore.getOrderedFavourites()
             val selected = getContextualStations.select(windows, favourites)
+                .take(3)
                 .ifEmpty { crsList }
             loadBoards(selected, forceRefresh = true)
             commuteRuntime.reloadDestinationsIfAtStation(forceRefresh = true)
@@ -241,7 +242,7 @@ class HomeViewModel(
 
     private suspend fun reasonLabels(crsList: List<String>): Map<String, String> {
         val windows = commuteWindowStore.getWindows()
-        val favourites = favouritesStore.getFavourites().toSet()
+        val favourites = favouritesStore.getOrderedFavourites().toSet()
         val nowActive = windows.filter {
             it.isActiveAt(java.time.LocalDateTime.now())
         }.map { it.stationCrs.uppercase() }.toSet()
@@ -263,12 +264,16 @@ class HomeViewModel(
         val station = stationRepository.getByCrs(crs)
         val name = station?.name ?: crs
         return try {
-            val board = departureRepository.getBoard(crs, forceRefresh = forceRefresh)
+            val board = departureRepository.getBoard(
+                crs,
+                forceRefresh = forceRefresh,
+                numRows = 4,
+            )
             val disruption = DeriveBoardDisruption.from(board)
             val trains = board.departures
                 .filterNot { it.isArrival }
                 .ifEmpty { board.departures }
-                .take(5)
+                .take(4)
                 .map { it.toChip() }
             val ageMs = System.currentTimeMillis() - board.fetchedAtEpochMs
             HomeStationCardUi(
