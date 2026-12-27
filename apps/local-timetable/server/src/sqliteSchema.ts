@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS calling_points (
     forecast_arr TEXT,
     forecast_dep TEXT,
     platform TEXT,
+    planned_platform TEXT,
     platform_suppressed INTEGER NOT NULL DEFAULT 0,
     train_length INTEGER,
     live_run_date TEXT,

@@ -13,6 +13,8 @@ export type SchemaFlags = {
   hasRunDateColumns: boolean;
   /** `calling_points.platform`, `platform_suppressed` and `train_length` exist. */
   hasLiveFields: boolean;
+  /** `calling_points.planned_platform` exists (SCRUM-37). */
+  hasPlannedPlatform: boolean;
   /** `applied_updates.event_tags` exists. */
   hasEventTags: boolean;
 };
@@ -38,6 +40,7 @@ export type CandidateStopRow = {
   forecastArr: string | null;
   forecastDep: string | null;
   platform: string | null;
+  plannedPlatform?: string | null;
   liveRunDate: string | null;
 };
 
@@ -51,6 +54,7 @@ export type LiveStopRow = {
   forecastArr: string | null;
   forecastDep: string | null;
   platform: string | null;
+  plannedPlatform?: string | null;
   platformSuppressed: boolean;
   trainLength: number | null;
   liveRunDate: string | null;
@@ -97,6 +101,7 @@ export function readSchemaFlags(db: BetterSqlite3.Database, hasRunDateColumns: b
     hasRunDateColumns,
     hasLiveFields:
       calling.has("platform") && calling.has("platform_suppressed") && calling.has("train_length"),
+    hasPlannedPlatform: calling.has("planned_platform"),
     hasEventTags: updates.has("event_tags"),
   };
 }
@@ -127,6 +132,7 @@ function s2Stops(flags: SchemaFlags): string {
          CASE WHEN cp.crs = @crs THEN cp.forecast_arr END AS forecast_arr,
          CASE WHEN cp.crs = @crs THEN cp.forecast_dep END AS forecast_dep,
          ${live("platform", flags.hasLiveFields)} AS platform,
+         ${live("planned_platform", flags.hasPlannedPlatform)} AS planned_platform,
          ${live("live_run_date", flags.hasRunDateColumns)} AS live_run_date
   FROM calling_points cp
   WHERE cp.service_guid IN (SELECT service_guid FROM (${CANDIDATE_RUNS}))
@@ -141,6 +147,7 @@ function s3Live(flags: SchemaFlags): string {
          cp.public_arr AS public_arr, cp.public_dep AS public_dep,
          cp.forecast_arr AS forecast_arr, cp.forecast_dep AS forecast_dep,
          ${col("platform", flags.hasLiveFields, "NULL")} AS platform,
+         ${col("planned_platform", flags.hasPlannedPlatform, "NULL")} AS planned_platform,
          ${col("platform_suppressed", flags.hasLiveFields, "0")} AS platform_suppressed,
          ${col("train_length", flags.hasLiveFields, "NULL")} AS train_length,
          ${col("live_run_date", flags.hasRunDateColumns, "NULL")} AS live_run_date
@@ -191,6 +198,7 @@ function toCandidateStop(raw: Raw): CandidateStopRow {
     forecastArr: text(raw.forecast_arr),
     forecastDep: text(raw.forecast_dep),
     platform: text(raw.platform),
+    plannedPlatform: text(raw.planned_platform),
     liveRunDate: text(raw.live_run_date),
   };
 }
@@ -205,6 +213,7 @@ function toLiveStop(raw: Raw): LiveStopRow {
     forecastArr: text(raw.forecast_arr),
     forecastDep: text(raw.forecast_dep),
     platform: text(raw.platform),
+    plannedPlatform: text(raw.planned_platform),
     platformSuppressed: raw.platform_suppressed === 1,
     trainLength: typeof raw.train_length === "number" ? raw.train_length : null,
     liveRunDate: text(raw.live_run_date),

@@ -178,7 +178,9 @@ function dateCheckedPlatform(
   hasRunDateColumns: boolean,
 ): string | null {
   if (!row) return null;
-  return platformShows(row.liveRunDate, runDate, hasRunDateColumns) ? row.platform : null;
+  return platformShows(row.liveRunDate, runDate, hasRunDateColumns)
+    ? row.platform
+    : (row.plannedPlatform ?? null);
 }
 
 /** The identity used to order and to key a row: the schedule, else the train identity for a cancelled row. */
