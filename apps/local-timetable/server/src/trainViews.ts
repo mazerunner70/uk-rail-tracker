@@ -92,6 +92,8 @@ export type ServiceDetailAnswer = {
   stops: ServiceDetailStop[];
   updates: ServiceUpdateRow[];
   eventTags: EventTag[];
+  /** Timestamp of the most recent live update for this service/runDate, or null if none. */
+  lastUpdatedAt: string | null;
 };
 
 export type NetworkTrainRow = {
@@ -852,20 +854,36 @@ export function buildServiceDetailAnswer(
       const updates = readUpdates(db, flags, [journey.service_guid], null).filter(
         (update) => runDate === null || update.updateRunDate === runDate,
       );
-      return { journey, stored, updates };
+      const dayRow =
+        runDate === null
+          ? undefined
+          : (db
+              .prepare(
+                `SELECT cancelled FROM service_day WHERE service_guid = ? AND calendar_date = ? LIMIT 1`,
+              )
+              .get(journey.service_guid, runDate) as { cancelled: number } | undefined);
+      const cancelled = dayRow?.cancelled === 1;
+      return { journey, stored, updates, cancelled };
     });
     const found = read();
     if (found === null) {
       return { missing: true };
     }
-    const { journey, stored, updates } = found;
+    const { journey, stored, updates, cancelled } = found;
     const nowHhmm = clock.nowHhmm();
     const stops = checkedPublicStops(stored, runDate, flags.hasRunDateColumns);
     const { reachedCrs, nextCrs } = reachedAndNextCrs(stops, nowHhmm);
     const deactivated =
       runDate === null ? journey.status === "deactivated" : deactivatedOn(updates, runDate);
     const delayMinutes = serviceDelayMinutes(stops);
-    const { statusLabel, problem } = serviceStatus(false, deactivated, delayMinutes);
+    const { statusLabel, problem } = serviceStatus(cancelled, deactivated, delayMinutes);
+    const lastUpdatedAt =
+      updates.length === 0
+        ? null
+        : updates.reduce<string>(
+            (latest, update) => (update.appliedAt > latest ? update.appliedAt : latest),
+            updates[0].appliedAt,
+          );
     return {
       serviceGuid: journey.service_guid,
       originCrs: journey.origin_crs,
@@ -885,6 +903,7 @@ export function buildServiceDetailAnswer(
         appliedAt: update.appliedAt,
       })),
       eventTags: eventTagsFor(updates, runDate),
+      lastUpdatedAt,
     };
   } finally {
     db.close();
