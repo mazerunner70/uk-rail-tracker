@@ -16,6 +16,7 @@ export type StoredLive = {
   forecastArr: string | null;
   forecastDep: string | null;
   platform: string | null;
+  plannedPlatform?: string | null;
   platformSuppressed: boolean;
   trainLength: number | null;
   liveRunDate: string | null;
@@ -26,6 +27,7 @@ export type CheckedLive = {
   forecastArr: string | null;
   forecastDep: string | null;
   platform: string | null;
+  plannedPlatform?: string | null;
   platformSuppressed: boolean;
   trainLength: number | null;
 };
@@ -70,7 +72,7 @@ export function checkLive(
   const applies = liveApplies(stored.liveRunDate, runDate);
   const platform = platformShows(stored.liveRunDate, runDate, hasRunDateColumns)
     ? stored.platform
-    : null;
+    : (stored.plannedPlatform ?? null);
   if (!applies) return { ...NO_LIVE, platform };
   return {
     forecastArr: stored.forecastArr,
