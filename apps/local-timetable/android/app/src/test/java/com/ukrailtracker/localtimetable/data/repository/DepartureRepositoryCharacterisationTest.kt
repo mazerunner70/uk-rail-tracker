@@ -99,11 +99,11 @@ class DepartureRepositoryCharacterisationTest {
     }
 
     @Test
-    fun homeStillUsesLegacyGetBoardSignature() {
+    fun homeRequestsFourRowsPerBoardCard() {
         val source = File("src/main/java/com/ukrailtracker/localtimetable/ui/home/HomeViewModel.kt")
             .takeIf { it.isFile }
             ?: File("app/src/main/java/com/ukrailtracker/localtimetable/ui/home/HomeViewModel.kt")
-        assertTrue(source.readText().contains("departureRepository.getBoard(crs, forceRefresh = forceRefresh)"))
+        assertTrue(source.readText().contains("numRows = 4"))
     }
 
     @Test

@@ -44,8 +44,8 @@ class FavouritesStoreTest {
         assertTrue(source.contains("val orderedFavouritesFlow"))
         assertTrue(source.contains("suspend fun getOrderedFavourites()"))
         val home = read("ui/home/HomeViewModel.kt")
-        assertTrue(home.contains("favouritesStore.favouritesFlow"))
-        assertTrue(home.contains("favouritesStore.getFavourites()"))
+        assertTrue(home.contains("favouritesStore.orderedFavouritesFlow"))
+        assertTrue(home.contains("favouritesStore.getOrderedFavourites()"))
     }
 
     @Test

@@ -32,12 +32,12 @@ class FavouritesStoreCharacterisationTest {
     }
 
     @Test
-    fun homeStillReadsTheAlphabeticalSet() {
+    fun homeReadsOrderedFavourites() {
         val home = read("ui/home/HomeViewModel.kt")
-        assertTrue(home.contains("favouritesStore.favouritesFlow"))
-        assertTrue(home.contains("favouritesStore.getFavourites()"))
-        assertFalse(home.contains("orderedFavouritesFlow"))
-        assertFalse(home.contains("getOrderedFavourites"))
+        assertTrue(home.contains("favouritesStore.orderedFavouritesFlow"))
+        assertTrue(home.contains("favouritesStore.getOrderedFavourites()"))
+        assertFalse(home.contains("favouritesStore.favouritesFlow"))
+        assertFalse(home.contains("favouritesStore.getFavourites()"))
     }
 
     @Test
