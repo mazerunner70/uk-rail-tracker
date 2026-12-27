@@ -19,6 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.ukrailtracker.localtimetable.R
 import com.ukrailtracker.localtimetable.domain.model.DisruptionSeverity
@@ -119,6 +121,13 @@ private fun StationCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .semantics(mergeDescendants = true) {
+                    contentDescription = HomeAccessibility.cardDescription(
+                        originName = card.stationName,
+                        destinationName = null,
+                        reasonLabel = card.reasonLabel,
+                    )
+                }
                 .clickable(onClick = onStationClick),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -134,6 +143,15 @@ private fun StationCard(
                     color = NeonMuted,
                 )
             }
+            Text(
+                text = TodayOverrideChips.destinationPillLabel(null),
+                style = MaterialTheme.typography.labelSmall,
+                color = NeonCyan,
+                modifier = Modifier
+                    .padding(end = 8.dp)
+                    .background(NeonCyan.copy(alpha = 0.14f), RoundedCornerShape(6.dp))
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+            )
             card.fetchedLabel?.let {
                 Text(text = it, style = MaterialTheme.typography.bodyMedium, color = NeonMuted)
             }
@@ -219,6 +237,19 @@ private fun TrainRow(train: HomeDepartureChipUi) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) {
+                contentDescription = HomeAccessibility.trainRowDescription(
+                    scheduledHhmm = train.timeLabel,
+                    destinationName = train.destinationLabel,
+                    platform = null,
+                    statusLabel = when (train.statusKind) {
+                        StatusKind.Cancelled -> "cancelled"
+                        StatusKind.Delayed -> "delayed"
+                        else -> "on time"
+                    },
+                    delayMinutes = null,
+                )
+            }
             .background(NeonBackground, RoundedCornerShape(8.dp))
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
