@@ -62,7 +62,7 @@ class DepartureRepositoryCharacterisationTest {
         assertEquals("On time", departure.expectedLabel)
         assertEquals("2", departure.platform)
         assertEquals("/load", server.takeRequest().path)
-        assertEquals("/board?crs=CRE&toCrs=BHM", server.takeRequest().path)
+        assertEquals("/board?crs=CRE&mode=departures&toCrs=BHM&after=2213&limit=10", server.takeRequest().path)
     }
 
     @Test
