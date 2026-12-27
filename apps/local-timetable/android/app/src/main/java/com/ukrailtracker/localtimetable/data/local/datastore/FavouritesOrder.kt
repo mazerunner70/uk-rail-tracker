@@ -60,4 +60,14 @@ internal object FavouritesOrder {
         val next = crsList.map(::normalise).filter { it.isNotBlank() }.distinct()
         return next.toSet() to next
     }
+
+    fun afterMove(legacy: Collection<String>, orderedRaw: String?, fromIndex: Int, toIndex: Int): List<String> {
+        val current = newestFirst(legacy, orderedRaw).toMutableList()
+        if (fromIndex !in current.indices || toIndex !in current.indices || fromIndex == toIndex) {
+            return current
+        }
+        val item = current.removeAt(fromIndex)
+        current.add(toIndex, item)
+        return current
+    }
 }
