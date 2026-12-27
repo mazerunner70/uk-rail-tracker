@@ -57,6 +57,10 @@
             android:name=".location.geofence.GeofenceTransitionsReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".boarding.BoardingActionReceiver"
+            android:exported="false" />
+
         <!-- BROADCAST_BOOT_COMPLETED is signature|privileged (system-only), so third-party apps cannot forge these intents. -->
         <receiver
             android:name=".location.geofence.GeofenceBootReceiver"

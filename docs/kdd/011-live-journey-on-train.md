@@ -61,7 +61,12 @@ Scope is **full-stack** (Android + backend + web). Every epic includes a **User 
 
 ### Scope
 - One-tap **Board this train** action from `Home` (`Idle` and `AtStation`) cards and train detail sheets.
-- Optional, privacy-preserving on-device GPS/speed-assisted *"Are you on this train?"* check delivered as a **non-interrupting notification** (with **Yes** / **Not this train** actions) rather than interrupting active app use.
+- Switching active journeys: tapping **Board** on a new train while another journey is active replaces it immediately with a quick **Undo** snackbar/toast (supports frictionless interchange).
+- Optional, privacy-preserving on-device *"Are you on this train?"* check delivered as a **non-interrupting notification** (with **Yes** / **Not this train** actions) rather than interrupting active app use:
+  - Runs in a **foreground + short-lived window** only (while the app is open or within ~15 min of viewing a station/departure; **no `ACCESS_BACKGROUND_LOCATION`**).
+  - Uses Android's **Activity Recognition Transition API** (`IN_VEHICLE`) to cheaply detect motion before sampling GPS, avoiding unnecessary continuous GPS polling.
+  - Only notifies on a **single best match** (speed > ~15 mph away from station + direction match); skips the prompt if 2+ close candidates are ambiguous.
+  - **Next-stop re-match after "Not this train":** If the user taps **Not this train** while still moving fast enough, wait for the next stop, match the new station by GPS, find a train calling at **both the old and new station** at those times, and prompt again once.
 - Tapping **Yes** (or manually boarding) transitions cleanly into the active journey state without forcing the user out of what they are doing; safe exit/reset when the journey ends or is cancelled.
 
 ### User impact (Before → After)
