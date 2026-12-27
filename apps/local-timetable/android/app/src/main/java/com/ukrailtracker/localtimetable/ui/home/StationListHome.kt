@@ -19,6 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.ukrailtracker.localtimetable.R
 import com.ukrailtracker.localtimetable.domain.model.DisruptionSeverity
@@ -119,6 +121,13 @@ private fun StationCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .semantics(mergeDescendants = true) {
+                    contentDescription = HomeAccessibility.cardDescription(
+                        originName = card.stationName,
+                        destinationName = null,
+                        reasonLabel = card.reasonLabel,
+                    )
+                }
                 .clickable(onClick = onStationClick),
             verticalAlignment = Alignment.CenterVertically,
         ) {
