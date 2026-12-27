@@ -3,12 +3,18 @@ package com.ukrailtracker.localtimetable.data.repository
 import com.ukrailtracker.localtimetable.data.mapper.McaBoardMappers
 import com.ukrailtracker.localtimetable.data.remote.LocalTimetableApiClient
 import com.ukrailtracker.localtimetable.domain.AskResult
+import com.ukrailtracker.localtimetable.domain.board.BoardMode
+import com.ukrailtracker.localtimetable.domain.model.BoardRequest
+import com.ukrailtracker.localtimetable.domain.model.BoardResult
 import com.ukrailtracker.localtimetable.domain.model.DepartureBoard
 import com.ukrailtracker.localtimetable.domain.model.LoadProgress
 import com.ukrailtracker.localtimetable.domain.model.LoadState
 import com.ukrailtracker.localtimetable.domain.repository.DepartureRepository
 import com.ukrailtracker.localtimetable.domain.repository.StationRepository
 import java.io.IOException
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 /**
  * MCA/Kafka station boards via `GET /board`. No Darwin LDB.
@@ -32,11 +38,24 @@ class DepartureRepositoryImpl(
         val normalised = crs.trim().uppercase()
         require(normalised.isNotBlank()) { "CRS required" }
         val toCrs = filterCrs?.trim()?.uppercase()?.takeIf { it.isNotBlank() }
-        // filterType is LDB legacy; /board only supports destination filter via toCrs.
-        val result = api.getBoard(crs = normalised, toCrs = toCrs)
+        val nowHhmm = LONDON_HHMM.format(Instant.ofEpochMilli(clock()).atZone(LONDON_ZONE))
+        val result = api.getBoard(
+            BoardRequest(
+                crs = normalised,
+                mode = BoardMode.Departures,
+                toCrs = toCrs,
+                after = nowHhmm,
+                limit = numRows.coerceIn(1, 50),
+            ),
+        )
         val answer = when (result) {
-            is AskResult.Ok -> result.data
-            is AskResult.Err -> throw TimetableApiException(result)
+            is BoardResult.Success -> result.answer
+            is BoardResult.Failure -> throw TimetableApiException(
+                AskResult.Err(
+                    kind = AskResult.Kind.TrainFailure,
+                    reason = result.kind.name,
+                ),
+            )
         }
         val station = stationRepository.getByCrs(normalised)
         return McaBoardMappers.toDepartureBoard(
@@ -57,6 +76,11 @@ class DepartureRepositoryImpl(
             }
             board.copy(departures = named)
         }
+    }
+
+    private companion object {
+        val LONDON_ZONE: ZoneId = ZoneId.of("Europe/London")
+        val LONDON_HHMM: DateTimeFormatter = DateTimeFormatter.ofPattern("HHmm")
     }
 }
 
