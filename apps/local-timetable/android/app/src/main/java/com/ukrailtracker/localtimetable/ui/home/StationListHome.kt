@@ -143,6 +143,15 @@ private fun StationCard(
                     color = NeonMuted,
                 )
             }
+            Text(
+                text = TodayOverrideChips.destinationPillLabel(null),
+                style = MaterialTheme.typography.labelSmall,
+                color = NeonCyan,
+                modifier = Modifier
+                    .padding(end = 8.dp)
+                    .background(NeonCyan.copy(alpha = 0.14f), RoundedCornerShape(6.dp))
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+            )
             card.fetchedLabel?.let {
                 Text(text = it, style = MaterialTheme.typography.bodyMedium, color = NeonMuted)
             }
@@ -228,6 +237,19 @@ private fun TrainRow(train: HomeDepartureChipUi) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) {
+                contentDescription = HomeAccessibility.trainRowDescription(
+                    scheduledHhmm = train.timeLabel,
+                    destinationName = train.destinationLabel,
+                    platform = null,
+                    statusLabel = when (train.statusKind) {
+                        StatusKind.Cancelled -> "cancelled"
+                        StatusKind.Delayed -> "delayed"
+                        else -> "on time"
+                    },
+                    delayMinutes = null,
+                )
+            }
             .background(NeonBackground, RoundedCornerShape(8.dp))
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
