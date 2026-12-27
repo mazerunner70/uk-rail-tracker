@@ -79,7 +79,7 @@ describe("trainViews network", () => {
       {
         crs: "BHM",
         arr: "1025",
-        dep: "1025",
+        dep: null,
         platform: null,
         platformSuppressed: false,
         trainLength: null,
@@ -93,6 +93,9 @@ describe("trainViews network", () => {
   it("tracks forecast times and omits a crs when the stop has none", async () => {
     const { sqlitePath, db } = await createFixtureDb();
     insertLmJourney(db, { forecastMismatch: true });
+    db.prepare(
+      `UPDATE calling_points SET live_run_date = ? WHERE service_guid = 'lm-guid-1' AND forecast_arr IS NOT NULL`,
+    ).run(CALENDAR_YYMMDD);
     db.prepare(
       `INSERT INTO calling_points (
         service_guid, seq, tiploc, crs, public_arr, public_dep, forecast_arr, forecast_dep, activity
@@ -113,31 +116,51 @@ describe("trainViews network", () => {
     assert.equal(stops[1]?.arr, "1030");
     assert.equal(stops[1]?.dep, "1030");
     assert.equal(stops[2]?.arr, "1040");
-    assert.equal(stops[2]?.dep, "1042");
+    assert.equal(stops[2]?.dep, null);
     assert.equal(Object.hasOwn(stops[2] ?? {}, "crs"), false);
     assert.equal(answer.trains[0]?.problem, true);
     assert.equal(answer.trains[0]?.statusLabel, "delayed");
     assert.equal(answer.trains[0]?.delayMinutes, 5);
   });
 
-  it("marks deactivated journeys as problems", async () => {
-    const { sqlitePath, db } = await createFixtureDb();
-    insertLmJourney(db, { status: "deactivated" });
-    db.close();
+  it("marks deactivated journeys as problems only for the run date deactivated", async () => {
     const { buildNetworkAnswer } = await import("../../src/trainViews.js");
-    const answer = buildNetworkAnswer({
-      sqlitePath,
-      clock: {
-        calendarYyymmdd: () => CALENDAR_YYMMDD,
-        nowHhmm: () => "1000",
-      },
-    });
-    assert.ok(!("reason" in answer));
-    if ("reason" in answer) {
-      return;
+    const clock = {
+      calendarYyymmdd: () => CALENDAR_YYMMDD,
+      nowHhmm: () => "1000",
+    };
+
+    const earlierFixture = await createFixtureDb();
+    insertLmJourney(earlierFixture.db, { status: "deactivated" });
+    earlierFixture.db
+      .prepare(
+        `INSERT INTO applied_updates (service_guid, rid, update_type, payload_json, update_run_date, event_tags, applied_at)
+         VALUES ('lm-guid-1', '202612230000001', 'deactivated', '{}', '261223', '["deactivated"]', '2026-12-23T08:00:00Z')`,
+      )
+      .run();
+    earlierFixture.db.close();
+    const earlierAnswer = buildNetworkAnswer({ sqlitePath: earlierFixture.sqlitePath, clock });
+    assert.ok(!("reason" in earlierAnswer));
+    if (!("reason" in earlierAnswer)) {
+      assert.equal(earlierAnswer.trains[0]?.problem, false);
+      assert.equal(earlierAnswer.trains[0]?.statusLabel, "on time");
     }
-    assert.equal(answer.trains[0]?.problem, true);
-    assert.equal(answer.trains[0]?.statusLabel, "deactivated");
+
+    const todayFixture = await createFixtureDb();
+    insertLmJourney(todayFixture.db, { status: "deactivated" });
+    todayFixture.db
+      .prepare(
+        `INSERT INTO applied_updates (service_guid, rid, update_type, payload_json, update_run_date, event_tags, applied_at)
+         VALUES ('lm-guid-1', '202612240000001', 'deactivated', '{}', ?, '["deactivated"]', '2026-12-24T08:00:00Z')`,
+      )
+      .run(CALENDAR_YYMMDD);
+    todayFixture.db.close();
+    const todayAnswer = buildNetworkAnswer({ sqlitePath: todayFixture.sqlitePath, clock });
+    assert.ok(!("reason" in todayAnswer));
+    if (!("reason" in todayAnswer)) {
+      assert.equal(todayAnswer.trains[0]?.problem, true);
+      assert.equal(todayAnswer.trains[0]?.statusLabel, "deactivated");
+    }
   });
 });
 

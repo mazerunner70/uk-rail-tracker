@@ -425,6 +425,20 @@ function loadEventTagsByGuid(db: BetterSqlite3.Database): Map<string, EventTag[]
   return out;
 }
 
+function toTrackedStopFromChecked(stop: CheckedStop): NetworkStop {
+  const out: NetworkStop = {
+    arr: trackedHhmm(stop.forecastArr, stop.publicArr),
+    dep: trackedHhmm(stop.forecastDep, stop.publicDep),
+    platform: stop.platform,
+    platformSuppressed: stop.platformSuppressed,
+    trainLength: stop.trainLength,
+  };
+  if (stop.crs) {
+    return { ...out, crs: stop.crs };
+  }
+  return out;
+}
+
 function toNetworkTrain(
   db: BetterSqlite3.Database,
   row: {
@@ -434,8 +448,34 @@ function toNetworkTrain(
     dest_crs: string;
   },
   nowHhmm: string,
+  calendarDate: string,
+  flags: ReturnType<typeof readSchemaFlags>,
   eventTagsByGuid: Map<string, EventTag[]>,
 ): NetworkTrainRow {
+  if (flags.hasRunDateColumns) {
+    const stored = readLiveColumns(db, flags, [row.service_guid]);
+    const updates = readUpdates(db, flags, [row.service_guid], null).filter(
+      (update) => update.updateRunDate === calendarDate,
+    );
+    const stops = checkedPublicStops(stored, calendarDate, true);
+    const { reachedCrs, nextCrs } = reachedAndNextCrs(stops, nowHhmm);
+    const deactivated = deactivatedOn(updates, calendarDate);
+    const delayMinutes = serviceDelayMinutes(stops);
+    const { statusLabel, problem } = serviceStatus(false, deactivated, delayMinutes);
+    return {
+      serviceGuid: row.service_guid,
+      originCrs: row.origin_crs,
+      destCrs: row.dest_crs,
+      reachedCrs,
+      nextCrs,
+      scheduledTime: scheduledHhmm(stops, nowHhmm),
+      problem,
+      statusLabel,
+      delayMinutes,
+      stops: stops.map(toTrackedStopFromChecked),
+      eventTags: eventTagsFor(updates, calendarDate),
+    };
+  }
   const points = loadCallingPoints(db, row.service_guid);
   const stops = points.map(mapStopRow);
   const { reachedCrs, nextCrs } = reachedAndNextCrs(stops, nowHhmm);
@@ -478,6 +518,7 @@ export function buildNetworkAnswer(deps: TrainViewDeps): NetworkAnswer | Failure
   }
   const db = opened.db;
   try {
+    const flags = readSchemaFlags(db, opened.hasRunDateColumns);
     const generation = readGeneration(db);
     const revision = readRevision(db);
     const nowHhmm = clock.nowHhmm();
@@ -503,7 +544,9 @@ export function buildNetworkAnswer(deps: TrainViewDeps): NetworkAnswer | Failure
         }>;
       return {
         calendarDate,
-        trains: rows.map((row) => toNetworkTrain(db, row, nowHhmm, eventTagsByGuid)),
+        trains: rows.map((row) =>
+          toNetworkTrain(db, row, nowHhmm, calendarDate, flags, eventTagsByGuid),
+        ),
         generation,
         revision,
         full: true,
@@ -556,7 +599,9 @@ export function buildNetworkAnswer(deps: TrainViewDeps): NetworkAnswer | Failure
         });
         continue;
       }
-      trains.push(toNetworkTrain(db, journey, nowHhmm, eventTagsByGuid));
+      trains.push(
+        toNetworkTrain(db, journey, nowHhmm, calendarDate, flags, eventTagsByGuid),
+      );
     }
 
     return {
