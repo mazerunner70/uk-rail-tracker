@@ -70,9 +70,7 @@ object HabitualTrainMatcher {
     ): List<HabitualRowCandidate> {
         val display = config.homeDisplayRows
         if (rows.size <= display) return rows
-        val usualIdx = rows.take(6).indexOfFirst { it.isPreferredUsual }
-        val start = if (usualIdx >= display) 0 else 0
-        return rows.subList(start, minOf(rows.size, start + display))
+        return rows.take(display)
     }
 
     fun detectOvertaken(
