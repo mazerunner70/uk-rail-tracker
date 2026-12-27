@@ -48,6 +48,23 @@ class FavouriteJourneysStore(private val context: Context) {
         return added
     }
 
+    suspend fun move(fromIndex: Int, toIndex: Int) {
+        val current = getJourneys().toMutableList()
+        if (fromIndex !in current.indices || toIndex !in current.indices || fromIndex == toIndex) {
+            return
+        }
+        val item = current.removeAt(fromIndex)
+        current.add(toIndex, item)
+        persist(current)
+    }
+
+    suspend fun replaceAll(pairs: List<JourneyPair>) {
+        val normalised = pairs.map {
+            JourneyPair(it.originCrs.trim().uppercase(), it.destinationCrs.trim().uppercase())
+        }.filter { it.originCrs.isNotBlank() && it.destinationCrs.isNotBlank() }.distinct()
+        persist(normalised)
+    }
+
     suspend fun remove(originCrs: String, destinationCrs: String) {
         val origin = originCrs.trim().uppercase()
         val dest = destinationCrs.trim().uppercase()

@@ -53,6 +53,18 @@ class FavouritesStore(private val context: Context) : CommuteFavouritesAccess, B
         }
     }
 
+    suspend fun move(fromIndex: Int, toIndex: Int) {
+        context.favouritesDataStore.edit { prefs ->
+            val reordered = FavouritesOrder.afterMove(
+                prefs[key].orEmpty(),
+                prefs[orderedKey],
+                fromIndex,
+                toIndex,
+            )
+            prefs[orderedKey] = FavouritesOrder.encode(reordered)
+        }
+    }
+
     suspend fun remove(crs: String) {
         val normalised = FavouritesOrder.normalise(crs)
         context.favouritesDataStore.edit { prefs ->
