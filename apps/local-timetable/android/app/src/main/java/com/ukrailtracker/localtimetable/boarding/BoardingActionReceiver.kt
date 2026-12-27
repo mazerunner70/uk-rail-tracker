@@ -25,11 +25,18 @@ class BoardingActionReceiver : BroadcastReceiver() {
                     notifier.dismissBoardingPrompt()
                 }
             }
+            ACTION_END_JOURNEY -> {
+                val result = store.endJourney()
+                if (result.dismissOngoingNotification) {
+                    notifier.dismissOngoingJourney()
+                }
+            }
         }
     }
 
     companion object {
         const val ACTION_ACCEPT_BOARDING = "com.ukrailtracker.localtimetable.action.ACCEPT_BOARDING"
         const val ACTION_REJECT_BOARDING = "com.ukrailtracker.localtimetable.action.REJECT_BOARDING"
+        const val ACTION_END_JOURNEY = "com.ukrailtracker.localtimetable.action.END_JOURNEY"
     }
 }

@@ -83,8 +83,15 @@ Scope is **full-stack** (Android + backend + web). Every epic includes a **User 
 ## Epic 2 — On-Train Live Progress View (Android)
 
 ### Scope
-- **Ongoing journey notification** that stays alive for the duration of the active journey, showing basic live info (next stop, live ETA, delay status). Tapping the notification opens the **Home** page with its detailed tracking view.
+- **Ongoing journey notification** updated via a foreground service polling `/service` every ~30s (using the existing `specialUse` FGS declaration in `AndroidManifest.xml`), stopping automatically on arrival or manual end:
+  - Line 1: Next stop + live ETA + delay delta (e.g. `Next: Coventry · 18:24 (+3m)`).
+  - Line 2: **Favourite destination ETA + delay delta** (e.g. `Euston · 19:12 (+3m)`).
+  - Tap opens the **Home** page with its detailed tracking view; action button **End journey**.
+- **Arrival & missed-stop detection:**
+  - Auto-complete shortly after passing the destination if the phone is no longer in-vehicle (`IN_VEHICLE` stopped).
+  - If the phone is **still in-vehicle** after the train resumes past the destination stop, set journey status to **`MISSED_STOP`** (recovery actions tracked in **Release 0.7.7 — Handle missed stop**).
 - Live stop-by-stop progress strip showing passed stops, current segment/next stop, and destination stop.
+- Passed stops are **greyed out with a tick (✓)** showing the app detected the stop at the station and the subsequent resume of train speed.
 - Prominent next-stop name, live arrival ETA (with delay delta), and platform/exit info when available.
 - Calling-point list with expected vs scheduled times and cancelled/skipped stop indicators.
 - Persisted active journey across app backgrounding and process death until arrival or manual exit.
