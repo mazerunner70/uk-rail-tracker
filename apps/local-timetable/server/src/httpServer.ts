@@ -205,38 +205,34 @@ export function createTimetableHttpServer(
     if ("missing" in answer) {
       return { status: 404, body: toErrorBody("service not found") };
     }
-    const calls = answer.callingPoints ?? [];
-    const effectiveDest = destCrs ?? calls[calls.length - 1]?.crs ?? "";
-    const effectiveOrigin = originCrs ?? calls[0]?.crs ?? "";
+    const effectiveDest = destCrs ?? answer.destCrs;
+    const effectiveOrigin = originCrs ?? answer.originCrs;
+    const runDate = validation.params.runDate ?? "";
     const affectedRef = {
       guid: validation.params.guid,
-      runDate: validation.params.runDate,
+      runDate,
     };
-    const isCancelled = answer.status === "cancelled";
-    const delayMinutes = calls.reduce(
-      (max, cp) => Math.max(max, cp.delayMinutes ?? 0),
-      0,
-    );
+    const isCancelled = answer.statusLabel === "cancelled";
+    const delayMinutes = answer.delayMinutes ?? 0;
     const board = effectiveOrigin
       ? buildBoardAnswer({
           ...viewDeps,
           crs: effectiveOrigin,
           toCrs: effectiveDest || undefined,
-          mode: "departures",
         })
       : null;
     const candidates: CandidateService[] =
       board && !isFailureBody(board) && "rows" in board
         ? (board.rows as Array<Record<string, unknown>>).map((row) => ({
-            guid: String(row.guid ?? ""),
-            runDate: String(row.runDate ?? validation.params.runDate),
+            guid: String(row.guid ?? row.serviceGuid ?? ""),
+            runDate: String(row.runDate ?? runDate),
             originCrs: effectiveOrigin,
             destinationCrs: effectiveDest,
-            scheduledDeparture: String(row.scheduledDeparture ?? row.scheduled ?? ""),
+            scheduledDeparture: String(row.scheduledDeparture ?? row.scheduledTime ?? ""),
             expectedDeparture: row.expectedDeparture ? String(row.expectedDeparture) : null,
             platform: row.platform ? String(row.platform) : null,
             delayMinutes: typeof row.delayMinutes === "number" ? row.delayMinutes : 0,
-            cancelled: row.status === "cancelled",
+            cancelled: row.statusLabel === "cancelled",
           }))
         : [];
     const disruption = buildDisruptionAlternatives({
