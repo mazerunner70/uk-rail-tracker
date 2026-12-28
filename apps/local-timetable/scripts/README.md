@@ -41,6 +41,7 @@ The reception bucket already starts the schematic Lambda when a new zip arrives.
 | --- | --- |
 | `pnpm mca-upload:aws` | Push a **local** MCA file to the MCA bucket and SSM-ingest on EC2. For a file you already have |
 | `pnpm apk-link:aws` | Print a short-lived download link for a published live app. Pass a commit to choose one; otherwise the newest published app |
+| `pnpm deploy:phone` | Download a published live app from S3, verify its SHA-256, and install + launch it on a USB-connected phone via `adb` |
 
 One-time / rare: `deploy/aws/bootstrap-tf-backend.sh` (remote state bucket) lives under `deploy/aws/`, not here.
 

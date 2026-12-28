@@ -59,3 +59,8 @@ Commit the `aidlc/` workspace tree — the record (state, the per-clone audit sh
 - `aidlc/spaces/*/intents/*/.aidlc-*` (the record's `.aidlc-engine/` framework state)
 - harness-local files your harness's shipped `.gitignore` block adds
 <!-- END AI-DLC:agents -->
+
+## Local Development Conventions
+
+Follow [docs/ways-of-working.md](docs/ways-of-working.md) for the release/epic loop, KDD/Confluence/Jira source-of-truth hygiene, and repo coding, testing, and PR guardrails.
+
