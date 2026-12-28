@@ -112,9 +112,11 @@ Scope is **full-stack** (Android + backend + web). Every epic includes a **User 
 ## Epic 3 — Web Read-Only Live Journey Parity (Web)
 
 ### Scope
-- Live train detail / journey view on web matching the backend contract from Epic 0.
+- Live train detail / journey view on web matching the backend contract from Epic 0 (**strictly single-service read-only** — no favourite presets, no `MISSED_STOP`, no boarding notifications).
 - Same live ETA, stop-by-stop calling points, delay/cancellation badges, and freshness/staleness indicator as Android.
-- Shareable URL for a specific live service (origin, destination, run date / service ID) so a user can open the same train in a browser.
+- **Shareable REST URL** `/service/:guid/:runDate` (with SPA rewrite/fallback) so a user can open the same train directly in a browser.
+- **Always poll** `GET /service` every **30s**, even when the tab is hidden.
+- **Stale / offline badge:** Display a clear stale indicator when **> 60s since the last successful fetch** (2× poll interval) **or** when `lastUpdatedAt` is older than **5 min**.
 
 ### User impact (Before → After)
 - **Before:** Detailed live journey progress is Android-first; opening a train on the web doesn't give full live parity.
