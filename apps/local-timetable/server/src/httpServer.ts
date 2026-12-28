@@ -1,6 +1,10 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createGzip } from "node:zlib";
 import type { LoadProgress } from "./loadProgress.js";
+import {
+  buildDisruptionAlternatives,
+  type CandidateService,
+} from "./board/disruptionAlternatives.js";
 import { createKnownStationRegistry } from "./board/knownStations.js";
 import { DEFAULT_CUTOVER } from "./board/serviceDay.js";
 import {
@@ -187,6 +191,68 @@ export function createTimetableHttpServer(
     return serve(answer);
   };
 
+  const serviceAlternativesReply = (query: URLSearchParams): Reply => {
+    const validation = validateServiceParams(query);
+    if (!validation.ok) return { status: 400, body: toErrorBody(validation.error) };
+    const destCrs = query.get("destCrs")?.trim().toUpperCase() || null;
+    const originCrs = query.get("originCrs")?.trim().toUpperCase() || null;
+    const answer = buildServiceDetailAnswer({
+      ...viewDeps,
+      serviceGuid: validation.params.guid,
+      runDate: validation.params.runDate,
+    });
+    if (isFailureBody(answer)) return serve(answer);
+    if ("missing" in answer) {
+      return { status: 404, body: toErrorBody("service not found") };
+    }
+    const effectiveDest = destCrs ?? answer.destCrs;
+    const effectiveOrigin = originCrs ?? answer.originCrs;
+    const runDate = validation.params.runDate ?? "";
+    const affectedRef = {
+      guid: validation.params.guid,
+      runDate,
+    };
+    const isCancelled = answer.statusLabel === "cancelled";
+    const delayMinutes = answer.delayMinutes ?? 0;
+    const board = effectiveOrigin
+      ? buildBoardAnswer({
+          ...viewDeps,
+          crs: effectiveOrigin,
+          toCrs: effectiveDest || undefined,
+        })
+      : null;
+    const candidates: CandidateService[] =
+      board && !isFailureBody(board) && "rows" in board
+        ? (board.rows as Array<Record<string, unknown>>).map((row) => ({
+            guid: String(row.guid ?? row.serviceGuid ?? ""),
+            runDate: String(row.runDate ?? runDate),
+            originCrs: effectiveOrigin,
+            destinationCrs: effectiveDest,
+            scheduledDeparture: String(row.scheduledDeparture ?? row.scheduledTime ?? ""),
+            expectedDeparture: row.expectedDeparture ? String(row.expectedDeparture) : null,
+            platform: row.platform ? String(row.platform) : null,
+            delayMinutes: typeof row.delayMinutes === "number" ? row.delayMinutes : 0,
+            cancelled: row.statusLabel === "cancelled",
+          }))
+        : [];
+    const disruption = buildDisruptionAlternatives({
+      affectedService: affectedRef,
+      cancelled: isCancelled,
+      terminatedShort: false,
+      delayMinutes,
+      destinationCrs: effectiveDest,
+      candidates,
+    });
+    return {
+      status: 200,
+      body: disruption ?? {
+        issue: null,
+        affectedService: affectedRef,
+        alternatives: [],
+      },
+    };
+  };
+
   const route = async (req: IncomingMessage, requestUrl: URL): Promise<Reply> => {
     const { pathname } = requestUrl;
     const query = requestUrl.searchParams;
@@ -196,6 +262,7 @@ export function createTimetableHttpServer(
       if (pathname === "/network") return networkReply(query);
       if (pathname === "/board") return boardReply(query);
       if (pathname === "/service") return serviceReply(query);
+      if (pathname === "/service/alternatives") return serviceAlternativesReply(query);
     }
     if (pathname === "/pair" && req.method === "POST") return pairReply(req);
     return { status: 404, body: { error: "not found" } };

@@ -21,12 +21,13 @@ Put architecture, product/design decisions, and related KDD material here — no
 | [KDD-007](007-aws-deployment.md) | Least-cost AWS deployment for always-on server and Darwin Kafka client (moved from Confluence ADR-002) |
 | [KDD-008](008-board-contract.md) | Board contract (Release 0.5): `GET /board` service-day and legacy modes, `GET /service`, shared fixture folder, catalogue check, saved board copy |
 | [KDD-009](009-ci-cd.md) | CI/CD (Release 0.55): four outputs from GitHub Actions, localhost pull command, APK storage and signing |
+| [KDD-010](010-commute-context-ranking.md) | Commute context-ranking rules engine (Release 0.6): declarative rule pipeline, learned walking speed & leeway hints, local travelled-train affinity, overtaken preferred-train indicator, `04:00` Today overrides |
 
 ### Moved to Confluence
 
 Product planning material (competitor analysis, feature analysis, release scope and epics) is canonical in Confluence (space URT), not here. KDD-005 (competitor analysis) is now the Confluence page tree:
 
 - [Competitor analysis (KDD-005)](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5767169) with 11 dossiers as children
-- [Release 1.0 scope](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5537816) with [Feature analysis (F1-F18)](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5472277) and [Release 0.5 — Stations & boards](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5701634) (feature breakdown, UX deep dive, Jira epics)
+- [Release 1.0 scope](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5537816) with [Feature analysis (F1-F18)](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5472277), [Release 0.5 — Stations & boards](https://mazer92.atlassian.net/wiki/spaces/URT/pages/5701634), [Release 0.55 — CI/CD](https://mazer92.atlassian.net/wiki/spaces/URT/pages/8060930), and [Release 0.6 — My commute](https://mazer92.atlassian.net/wiki/spaces/URT/pages/9732097)
 
 KDD number 005 is retired in the repo; do not reuse it. The station-boards mock PNG lives at [`../assets/station-boards-mock.png`](../assets/station-boards-mock.png).

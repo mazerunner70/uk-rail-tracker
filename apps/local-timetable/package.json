@@ -10,6 +10,7 @@
     "rebuild-and-deploy": "bash scripts/rebuild-and-deploy.sh",
     "rebuild-and-deploy-all": "bash scripts/rebuild-and-deploy-all.sh",
     "deploy:local": "bash scripts/deploy-local.sh",
+    "deploy:phone": "bash scripts/deploy-phone.sh",
     "mca-load": "bash scripts/mca-load.sh",
     "mca-upload:aws": "bash scripts/mca-upload-aws.sh",
     "apk-link:aws": "bash scripts/apk-link-aws.sh",
