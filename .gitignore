@@ -82,3 +82,6 @@ __pycache__/
 # Legacy root Android app. Kept on disk for now, out of git and Sonar.
 # The maintained app is apps/local-timetable/android/.
 /android/
+
+# Simulator harvested journey bundles (may contain real timetable/update snapshots)
+apps/local-timetable/bundles/

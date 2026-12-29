@@ -24,6 +24,8 @@ import {
   isFailureBody,
 } from "./trainViews.js";
 import type { LondonClock } from "./londonClock.js";
+import type { SimulatorCoordinator } from "./simulator/coordinator.js";
+import { handleSimRoute } from "./simulator/simRoutes.js";
 
 export type LoadHandlers = {
   startLoad: () => LoadProgress;
@@ -42,6 +44,8 @@ export type HttpServerOptions = {
   /** Test seams for the timetable reader (the 503 reasons). */
   openDatabase?: OpenDatabase;
   accessFile?: AccessFile;
+  /** Optional simulator coordinator (only mounted when `SIMULATOR_MODE=1`). */
+  simulator?: SimulatorCoordinator;
 };
 
 const GZIP_MIN_BYTES = 1024;
@@ -99,14 +103,17 @@ export function createTimetableHttpServer(
   options: HttpServerOptions = {},
 ): ReturnType<typeof createServer> {
   const sqlitePath = options.sqlitePath ?? CONTAINER_SQLITE_PATH;
-  const clock = options.clock;
+  const simulator = options.simulator;
+  const clock = simulator ? simulator.clock : options.clock;
   const load = options.load;
   const cutover = options.cutover ?? DEFAULT_CUTOVER;
   const knownStations = createKnownStationRegistry(
     options.geoCodes ?? new Set(loadStationGeo().keys()),
   );
   const viewDeps = {
-    sqlitePath,
+    get sqlitePath() {
+      return simulator?.getSqlitePath() ?? sqlitePath;
+    },
     clock,
     cutover,
     openDatabase: options.openDatabase,
@@ -271,6 +278,24 @@ export function createTimetableHttpServer(
   return createServer(async (req, res) => {
     try {
       const requestUrl = new URL(req.url ?? "/", "http://localhost");
+      if (simulator) {
+        const header = simulator.clockHeaderValue();
+        if (header) {
+          res.setHeader("X-Simulated-Clock", header);
+        }
+        if (
+          requestUrl.pathname === "/sim" ||
+          requestUrl.pathname.startsWith("/sim/")
+        ) {
+          const body =
+            req.method === "POST"
+              ? ((await readJsonBody(req)) as Record<string, unknown>)
+              : null;
+          if (handleSimRoute(simulator, req, res, requestUrl.pathname, body)) {
+            return;
+          }
+        }
+      }
       const reply = await route(req, requestUrl);
       sendJson(res, reply.status, reply.body, req);
     } catch {

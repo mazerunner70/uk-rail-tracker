@@ -15,6 +15,7 @@ import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import com.ukrailtracker.localtimetable.domain.location.LocationProvider
 import com.ukrailtracker.localtimetable.domain.model.UserLocation
+import com.ukrailtracker.localtimetable.domain.time.AppClock
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
@@ -136,6 +137,12 @@ class FusedLocationProvider(
             longitude = longitude,
             accuracyMetres = if (hasAccuracy()) accuracy else null,
             speedMetresPerSecond = if (hasSpeed()) speed else null,
-            epochMs = if (time > 0L) time else System.currentTimeMillis(),
+            epochMs = if (AppClock.isSimulated()) {
+                AppClock.now()
+            } else if (time > 0L) {
+                time
+            } else {
+                AppClock.now()
+            },
         )
 }
