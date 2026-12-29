@@ -136,7 +136,7 @@ export function harvestBundle(options: HarvestOptions): SimulatorBundle {
       }
     }
 
-    const allGuids = [options.serviceGuid, ...Array.from(competingSet).sort()];
+    const allGuids = [options.serviceGuid, ...Array.from(competingSet).sort((a, b) => a.localeCompare(b))];
     const placeholders = allGuids.map(() => "?").join(", ");
 
     // Reconstruct clean pre-Kafka base schedule.
@@ -265,7 +265,7 @@ export function harvestBundle(options: HarvestOptions): SimulatorBundle {
         replayStartEpochMs,
       },
       competingWindowMinutes,
-      competingServiceGuids: Array.from(competingSet).sort(),
+      competingServiceGuids: Array.from(competingSet).sort((a, b) => a.localeCompare(b)),
       journeys,
       callingPoints,
       serviceDays,

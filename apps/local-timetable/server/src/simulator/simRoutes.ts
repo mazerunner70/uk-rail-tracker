@@ -179,7 +179,7 @@ export function handleSimRoute(
       return true;
     }
     if (pathname === "/sim/rate") {
-      const rateRaw = typeof body?.rate === "number" ? body.rate : NaN;
+      const rateRaw = typeof body?.rate === "number" ? body.rate : Number.NaN;
       if (!VALID_RATES.has(rateRaw)) {
         sendJson(400, { error: "rate must be 0, 1, 5, or 20" });
         return true;
