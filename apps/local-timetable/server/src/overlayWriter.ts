@@ -215,7 +215,7 @@ function applyDeactivated(
   recordAppliedUpdate(db, write, sourceOffset, appliedAt);
 }
 
-function applyWrite(
+export function applyOverlayWrite(
   db: BetterSqlite3.Database,
   write: OverlayWrite,
   sourceOffset: number,
@@ -234,6 +234,15 @@ function applyWrite(
   }
   applyDeactivated(db, write, sourceOffset, appliedAt);
   return true;
+}
+
+function applyWrite(
+  db: BetterSqlite3.Database,
+  write: OverlayWrite,
+  sourceOffset: number,
+  appliedAt: string,
+): boolean {
+  return applyOverlayWrite(db, write, sourceOffset, appliedAt);
 }
 
 function saveNextOffset(

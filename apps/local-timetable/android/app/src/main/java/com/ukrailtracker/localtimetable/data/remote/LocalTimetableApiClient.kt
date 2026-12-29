@@ -1,5 +1,6 @@
 package com.ukrailtracker.localtimetable.data.remote
 
+import com.ukrailtracker.localtimetable.BuildConfig
 import com.ukrailtracker.localtimetable.data.remote.dto.BoardAnswerDto
 import com.ukrailtracker.localtimetable.data.remote.dto.FailureBodyDto
 import com.ukrailtracker.localtimetable.data.remote.dto.LoadProgressDto
@@ -23,6 +24,7 @@ import com.ukrailtracker.localtimetable.domain.model.NetworkDiagram
 import com.ukrailtracker.localtimetable.domain.model.ServiceDetail
 import com.ukrailtracker.localtimetable.domain.model.StationPairAnswer
 import com.ukrailtracker.localtimetable.domain.network.NetworkCursor
+import com.ukrailtracker.localtimetable.domain.time.AppClock
 import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
 import kotlinx.coroutines.Dispatchers
@@ -295,6 +297,15 @@ class LocalTimetableApiClient(
         fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
+            .apply {
+                if (BuildConfig.DEBUG) {
+                    addInterceptor { chain ->
+                        val response = chain.proceed(chain.request())
+                        AppClock.syncFromHeader(response.header("X-Simulated-Clock"))
+                        response
+                    }
+                }
+            }
             .build()
 
         fun defaultJson(): Json = Json {
