@@ -113,10 +113,12 @@ export function handleSimRoute(
   pathname: string,
   body: Record<string, unknown> | null,
 ): boolean {
-  const clockHeader = sim.clockHeaderValue();
   const applyHeader = () => {
+    const clockHeader = sim.clockHeaderValue();
     if (clockHeader) {
       res.setHeader("X-Simulated-Clock", clockHeader);
+    } else {
+      res.removeHeader("X-Simulated-Clock");
     }
   };
   const sendJson = (status: number, payload: unknown) => {
