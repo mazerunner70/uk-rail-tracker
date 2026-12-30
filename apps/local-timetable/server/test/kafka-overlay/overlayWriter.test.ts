@@ -282,7 +282,7 @@ describe("overlayWriter", () => {
     const journey = fixture.db
       .prepare(`SELECT status FROM journeys WHERE service_guid = 'guid-1'`)
       .get() as { status: string };
-    assert.equal(journey.status, "deactivated");
+    assert.equal(journey.status, "published");
     fixture.db.close();
 
     const network = buildNetworkAnswer({
@@ -539,7 +539,7 @@ describe("overlayWriter", () => {
       fixture.db.close();
     });
 
-    it("records a deactivation per run date and still marks the schedule", async () => {
+    it("records a deactivation per run date without mutating the shared schedule", async () => {
       const fixture = await createFixtureDb();
       dirs.push(fixture.dir);
       openOverlayWriter(fixture.db);
@@ -558,7 +558,7 @@ describe("overlayWriter", () => {
       const journey = fixture.db
         .prepare(`SELECT status FROM journeys WHERE service_guid = 'guid-1'`)
         .get() as { status: string };
-      assert.equal(journey.status, "deactivated");
+      assert.equal(journey.status, "published");
       fixture.db.close();
     });
 
