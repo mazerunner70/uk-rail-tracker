@@ -1,8 +1,16 @@
 name: cd-terraform-apply
 
 # Changes the AWS setup, after approval. Contract: docs/impl/v0.55/README.md.
-# Start it by hand from `main`, read the summary of the plan job, then approve the apply job.
+# Changes the AWS setup on merge to `main` (when Terraform files change) or when started by hand.
+# Read the summary of the plan job, then approve the apply job (unless `aws-terraform` has no required reviewers).
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - apps/local-timetable/deploy/aws/terraform/**
+      - .github/scripts/terraform-*.sh
+      - .github/workflows/terraform-*.yml
   workflow_dispatch:
 
 permissions:

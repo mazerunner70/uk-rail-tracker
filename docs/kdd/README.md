@@ -8,6 +8,7 @@ Put architecture, product/design decisions, and related KDD material here — no
 
 - Each KDD starts with a **Glossary** of local terms used in that doc (constants, shorthand, project names). Include only terms that help quick readability.
 - Project-wide place/path names are defined in **[KDD-002](002-terminology-map.md)** (diagrams are normative). Prefer those definitions in new prose and code; migrate older identifiers over time.
+- Release 0.7.8 closed data-accuracy specs, field catalogues, and tooling designs live in the peer folder **[`../data-accuracy/`](../data-accuracy/README.md)**.
 
 ## Catalogue
 

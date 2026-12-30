@@ -24,8 +24,8 @@ variable "instance_type" {
 
 variable "root_volume_gb" {
   type        = number
-  description = "gp3 root volume size."
-  default     = 8
+  description = "gp3 root volume size (sized for all-TOC SQLite, WAL, and MCA/CFA staging)."
+  default     = 30
 }
 
 variable "enable_front_door" {
