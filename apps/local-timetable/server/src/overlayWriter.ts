@@ -209,9 +209,8 @@ function applyDeactivated(
   appliedAt: string,
 ): void {
   upsertRidAlias(db, write.rid, write.serviceGuid);
-  db.prepare(
-    `UPDATE journeys SET status = 'deactivated' WHERE service_guid = ?`,
-  ).run(write.serviceGuid);
+  // Do not mutate journeys.status: a schedule row can be shared across multiple run dates.
+  // Deactivation is recorded per run date in applied_updates (update_run_date).
   recordAppliedUpdate(db, write, sourceOffset, appliedAt);
 }
 
