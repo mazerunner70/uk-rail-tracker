@@ -209,21 +209,39 @@ pub fn apply_darwin<S: Store>(prev: &S, msg: &DarwinMessage) -> KernelOutcome<S>
                         if apply_time_patch(&mut entry.arr, patch, msg.ts) {
                             any_applied = true;
                         } else {
-                            audit_events.push(stale_event("T-DAR-03", &service_guid, rd, rid, "arr"));
+                            audit_events.push(stale_event(
+                                "T-DAR-03",
+                                &service_guid,
+                                rd,
+                                rid,
+                                "arr",
+                            ));
                         }
                     }
                     if let Some(patch) = &loc.dep {
                         if apply_time_patch(&mut entry.dep, patch, msg.ts) {
                             any_applied = true;
                         } else {
-                            audit_events.push(stale_event("T-DAR-03", &service_guid, rd, rid, "dep"));
+                            audit_events.push(stale_event(
+                                "T-DAR-03",
+                                &service_guid,
+                                rd,
+                                rid,
+                                "dep",
+                            ));
                         }
                     }
                     if let Some(patch) = &loc.pass {
                         if apply_time_patch(&mut entry.pass, patch, msg.ts) {
                             any_applied = true;
                         } else {
-                            audit_events.push(stale_event("T-DAR-03", &service_guid, rd, rid, "pass"));
+                            audit_events.push(stale_event(
+                                "T-DAR-03",
+                                &service_guid,
+                                rd,
+                                rid,
+                                "pass",
+                            ));
                         }
                     }
 
@@ -248,7 +266,13 @@ pub fn apply_darwin<S: Store>(prev: &S, msg: &DarwinMessage) -> KernelOutcome<S>
                             entry.plat_last_ts = Some(msg.ts);
                             any_applied = true;
                         } else {
-                            audit_events.push(stale_event("T-DAR-03", &service_guid, rd, rid, "plat"));
+                            audit_events.push(stale_event(
+                                "T-DAR-03",
+                                &service_guid,
+                                rd,
+                                rid,
+                                "plat",
+                            ));
                         }
                     }
 
@@ -301,7 +325,8 @@ pub fn apply_darwin<S: Store>(prev: &S, msg: &DarwinMessage) -> KernelOutcome<S>
                 late_reason_code,
                 stops,
             } => {
-                let (service_guid, is_darwin_only) = match bind_service(&next, rid, *uid, *run_date) {
+                let (service_guid, is_darwin_only) = match bind_service(&next, rid, *uid, *run_date)
+                {
                     Some(g) => {
                         let darwin_only = g.is_darwin_only();
                         (g, darwin_only)
@@ -367,7 +392,11 @@ pub fn apply_darwin<S: Store>(prev: &S, msg: &DarwinMessage) -> KernelOutcome<S>
                     any_applied = true;
                 } else {
                     audit_events.push(stale_event(
-                        if is_darwin_only { "T-DAR-06" } else { "T-DAR-07" },
+                        if is_darwin_only {
+                            "T-DAR-06"
+                        } else {
+                            "T-DAR-07"
+                        },
                         &service_guid,
                         *run_date,
                         rid,

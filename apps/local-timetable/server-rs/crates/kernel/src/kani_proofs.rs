@@ -11,9 +11,9 @@ use alloc::vec;
 
 use crate::cif::{apply_cif, next_cfa_seq, CifExtractType, CifFile, CifHeader, CifRecord, CifTx};
 use crate::darwin::{apply_darwin, DarwinChild, DarwinMessage, TimePatch, TsLocationUpdate};
-use crate::store::{MemoryStore, Store};
+use crate::store::MemoryStore;
 use crate::types::{
-    AssocCategory, AssocDateInd, AssocRecord, AssocType, AuditReason, CallKind, DateYyMmDd,
+    AssocCategory, AssocDateInd, AssocRecord, AssocType, AuditReason, CallKind, Crs, DateYyMmDd,
     Disposition, EpochMs, LiveStopKey, LiveStopState, PartitionKey, Platform, PublicHhmm, Rid,
     RidAlias, RunOverrideKey, RunOverrideState, ScheduleRecord, ScheduleStop, ServiceDayKey,
     ServiceDayRecord, ServiceGuid, StopKey, StpIndicator, Tiploc, TrainStatus, TrainUid, WttTime,
@@ -57,7 +57,7 @@ fn stop_mkc() -> ScheduleStop {
         stop_key,
         tiploc: tiploc_mkc(),
         loc_suffix: ' ',
-        crs: Some(*b"MKC"),
+        crs: Some(Crs(*b"MKC")),
         public_arr: None,
         public_dep: Some(PublicHhmm(1000)),
         wtt_arr: None,
@@ -72,7 +72,12 @@ fn stop_mkc() -> ScheduleStop {
     }
 }
 
-fn make_sched(uid: TrainUid, from: DateYyMmDd, to: DateYyMmDd, stp: StpIndicator) -> ScheduleRecord {
+fn make_sched(
+    uid: TrainUid,
+    from: DateYyMmDd,
+    to: DateYyMmDd,
+    stp: StpIndicator,
+) -> ScheduleRecord {
     ScheduleRecord {
         service_guid: ServiceGuid::from_cif(uid, from, stp),
         train_uid: uid,
@@ -86,8 +91,8 @@ fn make_sched(uid: TrainUid, from: DateYyMmDd, to: DateYyMmDd, stp: StpIndicator
         rsid: None,
         toc: *b"LM",
         stp_indicator: stp,
-        origin_crs: Some(*b"MKC"),
-        dest_crs: Some(*b"EUS"),
+        origin_crs: Some(Crs(*b"MKC")),
+        dest_crs: Some(Crs(*b"EUS")),
         origin_std: Some(PublicHhmm(1000)),
         is_passenger: true,
         stops: vec![stop_mkc()],
@@ -180,7 +185,10 @@ fn proof_t_cif_01_mca_replace() {
     assert_eq!(out.disposition, Disposition::Apply);
     assert_eq!(out.store.kafka_offsets.get(&part()), Some(&77));
     assert_eq!(
-        out.store.rid_aliases.get(&rid_keep).map(|a| a.service_guid.clone()),
+        out.store
+            .rid_aliases
+            .get(&rid_keep)
+            .map(|a| a.service_guid.clone()),
         Some(new_guid)
     );
     assert!(!out.store.rid_aliases.contains_key(&rid_drop));
@@ -257,7 +265,10 @@ fn proof_t_cif_04_ti_upsert() {
     };
     let out = apply_cif(&store, &file);
     assert_eq!(out.disposition, Disposition::Apply);
-    assert_eq!(out.store.tiploc_crs.get(&tiploc_eus()), Some(&Some(*b"EUS")));
+    assert_eq!(
+        out.store.tiploc_crs.get(&tiploc_eus()),
+        Some(&Some(*b"EUS"))
+    );
     assert_eq!(out.store.schedules, store.schedules);
     assert_eq!(out.store.live_stops, store.live_stops);
 }
@@ -278,14 +289,17 @@ fn proof_t_cif_05_ta_map_only() {
         records: vec![CifRecord::Ta {
             old_tiploc: tiploc_mkc(),
             new_tiploc: Some(tiploc_eus()),
-            crs: Some(*b"MKC"),
+            crs: Some(Crs(*b"MKC")),
         }],
         service_day_horizon: None,
     };
     let out = apply_cif(&store, &file);
     assert_eq!(out.disposition, Disposition::Apply);
     assert!(!out.store.tiploc_crs.contains_key(&tiploc_mkc()));
-    assert_eq!(out.store.tiploc_crs.get(&tiploc_eus()), Some(&Some(*b"MKC")));
+    assert_eq!(
+        out.store.tiploc_crs.get(&tiploc_eus()),
+        Some(&Some(*b"MKC"))
+    );
     assert_eq!(out.store.schedules, store.schedules);
     assert!(out
         .audit_events
@@ -433,7 +447,10 @@ fn proof_t_cif_09_bs_new_rebind() {
     let out = apply_cif(&store, &file);
     assert_eq!(out.disposition, Disposition::Apply);
     assert_eq!(
-        out.store.rid_aliases.get(&rid).map(|a| a.service_guid.clone()),
+        out.store
+            .rid_aliases
+            .get(&rid)
+            .map(|a| a.service_guid.clone()),
         Some(expected_guid)
     );
 }

@@ -49,5 +49,5 @@ jobs:
       - name: Install and run Kani
         uses: model-checking/kani-github-action@v1
         with:
-          command: kani --tests -p kernel
-          args: --manifest-path apps/local-timetable/server-rs/Cargo.toml
+          command: cargo kani
+          args: -p kernel --manifest-path apps/local-timetable/server-rs/Cargo.toml

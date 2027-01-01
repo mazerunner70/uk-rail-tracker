@@ -3,7 +3,7 @@
 
 use kernel::{
     apply_cif, apply_darwin, next_cfa_seq, CallKind, CifExtractType, CifFile, CifHeader, CifRecord,
-    CifTx, DarwinChild, DarwinMessage, DateYyMmDd, Disposition, EpochMs, LiveStopKey, MemoryStore,
+    Crs, DarwinChild, DarwinMessage, DateYyMmDd, Disposition, EpochMs, LiveStopKey, MemoryStore,
     PartitionKey, Platform, PublicHhmm, Rid, ScheduleRecord, ScheduleStop, ServiceDayKey,
     ServiceDayRecord, ServiceGuid, StopKey, StpIndicator, TimePatch, Tiploc, TrainStatus, TrainUid,
     TsLocationUpdate, WttTime,
@@ -25,7 +25,7 @@ fn stop_mkc() -> ScheduleStop {
         stop_key,
         tiploc: tiploc_mkc(),
         loc_suffix: ' ',
-        crs: Some(*b"MKC"),
+        crs: Some(Crs(*b"MKC")),
         public_arr: None,
         public_dep: Some(PublicHhmm(1000)),
         wtt_arr: None,
@@ -55,8 +55,8 @@ fn seeded_store(d: DateYyMmDd) -> MemoryStore {
         rsid: None,
         toc: *b"LM",
         stp_indicator: StpIndicator::P,
-        origin_crs: Some(*b"MKC"),
-        dest_crs: Some(*b"EUS"),
+        origin_crs: Some(Crs(*b"MKC")),
+        dest_crs: Some(Crs(*b"EUS")),
         origin_std: Some(PublicHhmm(1000)),
         is_passenger: true,
         stops: vec![stop_mkc()],
@@ -213,7 +213,7 @@ proptest! {
             },
             records: vec![CifRecord::Ti {
                 tiploc: tiploc_mkc(),
-                crs: Some(*b"MKC"),
+                crs: Some(Crs(*b"MKC")),
             }],
             service_day_horizon: None,
         };

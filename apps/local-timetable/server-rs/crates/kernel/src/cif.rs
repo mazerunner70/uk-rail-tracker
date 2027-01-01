@@ -18,9 +18,9 @@ use crate::types::{
 /// CIF transaction indicator on `AA` / `BS` records.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CifTx {
-    New,     // 'N'
-    Revise,  // 'R'
-    Delete,  // 'D'
+    New,    // 'N'
+    Revise, // 'R'
+    Delete, // 'D'
 }
 
 /// CIF extract type on `HD` header.
@@ -135,14 +135,22 @@ pub fn apply_cif<S: Store>(prev: &S, file: &CifFile) -> KernelOutcome<S> {
                     CifRecord::Aa { tx, record } => {
                         apply_aa(&mut next, *tx, record);
                     }
-                    CifRecord::Bs { tx: CifTx::New, record }
+                    CifRecord::Bs {
+                        tx: CifTx::New,
+                        record,
+                    }
                     | CifRecord::Bs {
                         tx: CifTx::Revise,
                         record,
                     } => {
-                        next.schedules_mut().insert(record.identity_key(), record.clone());
+                        next.schedules_mut()
+                            .insert(record.identity_key(), record.clone());
                     }
-                    CifRecord::Bs { tx: CifTx::Delete, .. } | CifRecord::Tn | CifRecord::Ln => {}
+                    CifRecord::Bs {
+                        tx: CifTx::Delete, ..
+                    }
+                    | CifRecord::Tn
+                    | CifRecord::Ln => {}
                     CifRecord::Unknown(_) => {}
                 }
             }
@@ -188,7 +196,9 @@ pub fn apply_cif<S: Store>(prev: &S, file: &CifFile) -> KernelOutcome<S> {
                     };
                 }
             }
-            if let (Some(prev_seq), Some(cur_seq)) = (prev.feed_receipt().last_cfa_seq, file.header.file_seq) {
+            if let (Some(prev_seq), Some(cur_seq)) =
+                (prev.feed_receipt().last_cfa_seq, file.header.file_seq)
+            {
                 let expected_seq = next_cfa_seq(prev_seq);
                 if cur_seq != expected_seq {
                     audit_events.push(AuditEvent::new(
@@ -233,9 +243,10 @@ pub fn apply_cif<S: Store>(prev: &S, file: &CifFile) -> KernelOutcome<S> {
                         new_tiploc,
                         crs,
                     } => {
-                        let active_ref = next.schedules().values().any(|s| {
-                            s.stops.iter().any(|st| st.tiploc == *old_tiploc)
-                        });
+                        let active_ref = next
+                            .schedules()
+                            .values()
+                            .any(|s| s.stops.iter().any(|st| st.tiploc == *old_tiploc));
                         if let Some(new_t) = new_tiploc {
                             next.tiploc_crs_mut().remove(old_tiploc);
                             next.tiploc_crs_mut().insert(*new_t, *crs);
@@ -291,7 +302,10 @@ pub fn apply_cif<S: Store>(prev: &S, file: &CifFile) -> KernelOutcome<S> {
                                 audit_events.push(AuditEvent::new(
                                     AuditReason::MissingReviseTarget,
                                     "T-CIF-11",
-                                    format!("missing BS(R) target {}", record.service_guid.as_str()),
+                                    format!(
+                                        "missing BS(R) target {}",
+                                        record.service_guid.as_str()
+                                    ),
                                 ));
                             }
                         }
@@ -308,7 +322,10 @@ pub fn apply_cif<S: Store>(prev: &S, file: &CifFile) -> KernelOutcome<S> {
                                 audit_events.push(AuditEvent::new(
                                     AuditReason::MissingDeleteTarget,
                                     "T-CIF-13",
-                                    format!("missing BS(D) target {}", record.service_guid.as_str()),
+                                    format!(
+                                        "missing BS(D) target {}",
+                                        record.service_guid.as_str()
+                                    ),
                                 ));
                             }
                         }
@@ -383,9 +400,7 @@ pub fn recompute_service_days_for_uid<S: Store>(
     uid: TrainUid,
     horizon: Option<(DateYyMmDd, DateYyMmDd)>,
 ) {
-    store
-        .service_days_mut()
-        .retain(|k, _| k.train_uid != uid);
+    store.service_days_mut().retain(|k, _| k.train_uid != uid);
 
     let candidates: Vec<ScheduleRecord> = store
         .schedules()
