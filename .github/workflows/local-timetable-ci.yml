@@ -344,12 +344,32 @@ jobs:
       LOCALHOST_KEYSTORE_B64: ${{ secrets.LOCALHOST_KEYSTORE_B64 }}
       LOCALHOST_KEYSTORE_PASSWORD: ${{ secrets.LOCALHOST_KEYSTORE_PASSWORD }}
 
-  # After the gate, so a commit that fails its checks on main is not shipped to AWS.
+  # Apply Terraform before cd-app whenever infra changed on main, so app deploys
+  # always see up-to-date buckets, IAM policies, and outputs (lights-out ordering).
+  terraform_apply:
+    name: cd-terraform-apply
+    needs: [gate, changes]
+    if: >-
+      !cancelled() && needs.gate.result == 'success'
+      && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && needs.changes.outputs.terraform == 'true'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/terraform-apply.yml
+    secrets:
+      ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+
+  # After the gate (and terraform_apply when infra changed), so a commit that fails
+  # its checks or infra apply on main is not shipped to AWS.
   # A hand start of cd-app remains available for recovery.
   deploy_aws:
     name: cd-app
-    needs: gate
-    if: ${{ !cancelled() && needs.gate.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs: [gate, terraform_apply]
+    if: >-
+      !cancelled() && needs.gate.result == 'success'
+      && (needs.terraform_apply.result == 'success' || needs.terraform_apply.result == 'skipped')
+      && github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
       id-token: write

@@ -136,13 +136,13 @@ jobs:
           instance="$(terraform output -raw instance_id)"
           fe_bucket="$(terraform output -raw s3_fe_bucket)"
           deploy_bucket="$(terraform output -raw s3_deploy_bucket)"
-          archive_bucket="$(terraform output -raw s3_feed_archive_bucket 2>/dev/null || true)"
+          archive_bucket="$(terraform output -raw s3_feed_archive_bucket)"
           domain="$(terraform output -raw cloudfront_domain)"
           distribution="$(terraform output -raw cloudfront_distribution_id)"
           cognito_domain="$(terraform output -raw cognito_hosted_ui_domain)"
           cognito_client="$(terraform output -raw cognito_client_id)"
           cd "$GITHUB_WORKSPACE"
-          for value in "$instance" "$fe_bucket" "$deploy_bucket" "$domain" "$distribution" "$cognito_domain" "$cognito_client"; do
+          for value in "$instance" "$fe_bucket" "$deploy_bucket" "$archive_bucket" "$domain" "$distribution" "$cognito_domain" "$cognito_client"; do
             [[ -n "$value" && "$value" != null ]] || { echo "A required Terraform output is missing."; exit 1; }
           done
 
