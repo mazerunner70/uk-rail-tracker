@@ -83,6 +83,8 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    outputs:
+      deploy_bucket: ${{ steps.ship.outputs.deploy_bucket }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
@@ -98,6 +100,7 @@ jobs:
           aws-region: eu-west-2
           role-to-assume: arn:aws:iam::661792079381:role/urt-lt-github-deploy
       - name: Ship the schematic image if it changed
+        id: ship
         env:
           FORCE: ${{ inputs.force_schematic && '1' || '0' }}
         run: |
@@ -106,13 +109,15 @@ jobs:
           terraform init -input=false -lockfile=readonly
           ECR_URL="$(terraform output -raw ecr_schematic_repository_url)"
           FN_NAME="$(terraform output -raw schematic_lambda_name)"
+          DEPLOY_BUCKET="$(terraform output -raw s3_deploy_bucket)"
+          echo "deploy_bucket=$DEPLOY_BUCKET" >> "$GITHUB_OUTPUT"
           cd "$GITHUB_WORKSPACE"
           export ECR_URL FN_NAME
           bash .github/scripts/cd-schematic-image.sh
 
   build_feed_recorder:
     name: cd-feed-recorder-image
-    needs: guard
+    needs: schematic
     if: (inputs.backend || 'feed-recorder') == 'feed-recorder' && inputs.build_feed_recorder != false
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
@@ -122,27 +127,21 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
-        with:
-          terraform_version: "1.16.5"
-          terraform_wrapper: false
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           aws-region: eu-west-2
           role-to-assume: arn:aws:iam::661792079381:role/urt-lt-github-deploy
       - name: Build native arm64 feed-recorder image and upload to S3
+        env:
+          DEPLOY_BUCKET: ${{ needs.schematic.outputs.deploy_bucket }}
         run: |
           set -euo pipefail
-          cd "$TF_DIR"
-          terraform init -input=false -lockfile=readonly
-          deploy_bucket="$(terraform output -raw s3_deploy_bucket)"
-          cd "$GITHUB_WORKSPACE"
-          [[ -n "$deploy_bucket" && "$deploy_bucket" != null ]] || { echo "s3_deploy_bucket output is missing."; exit 1; }
+          [[ -n "$DEPLOY_BUCKET" && "$DEPLOY_BUCKET" != null ]] || { echo "deploy_bucket output is missing."; exit 1; }
           docker build -t urt-lt-feed-recorder:local apps/local-timetable/server-rs
           docker save urt-lt-feed-recorder:local | gzip > "$RUNNER_TEMP/feed-recorder-image.tar.gz"
           ls -lh "$RUNNER_TEMP/feed-recorder-image.tar.gz"
-          aws s3 cp "$RUNNER_TEMP/feed-recorder-image.tar.gz" "s3://$deploy_bucket/releases/feed-recorder-image-${GITHUB_SHA}.tar.gz"
-          aws s3 cp "$RUNNER_TEMP/feed-recorder-image.tar.gz" "s3://$deploy_bucket/releases/feed-recorder-image-latest.tar.gz"
+          aws s3 cp "$RUNNER_TEMP/feed-recorder-image.tar.gz" "s3://$DEPLOY_BUCKET/releases/feed-recorder-image-${GITHUB_SHA}.tar.gz"
+          aws s3 cp "$RUNNER_TEMP/feed-recorder-image.tar.gz" "s3://$DEPLOY_BUCKET/releases/feed-recorder-image-latest.tar.gz"
 
   app:
     name: cd-app
