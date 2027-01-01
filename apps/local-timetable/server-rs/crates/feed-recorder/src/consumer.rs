@@ -70,21 +70,24 @@ async fn consume_session(
         .create()
         .context("failed creating rdkafka BaseConsumer")?;
 
-    let metadata = consumer
-        .fetch_metadata(Some(&cfg.topic_json), Duration::from_secs(15))
-        .with_context(|| format!("failed fetching metadata for topic {}", cfg.topic_json))?;
+    let partition_ids: Vec<i32> = {
+        let metadata = consumer
+            .fetch_metadata(Some(&cfg.topic_json), Duration::from_secs(15))
+            .with_context(|| format!("failed fetching metadata for topic {}", cfg.topic_json))?;
 
-    let topic_meta = metadata
-        .topics()
-        .iter()
-        .find(|t| t.name() == cfg.topic_json)
-        .with_context(|| format!("topic {} not found in broker metadata", cfg.topic_json))?;
+        let topic_meta = metadata
+            .topics()
+            .iter()
+            .find(|t| t.name() == cfg.topic_json)
+            .with_context(|| format!("topic {} not found in broker metadata", cfg.topic_json))?;
+
+        topic_meta.partitions().iter().map(|p| p.id()).collect()
+    };
 
     let mut tpl = TopicPartitionList::new();
     {
         let store = offsets.lock().await;
-        for part in topic_meta.partitions() {
-            let pid = part.id();
+        for pid in partition_ids {
             let offset = match store.next_offset(&cfg.topic_json, pid) {
                 Some(next) => {
                     info!(topic = %cfg.topic_json, partition = pid, next_offset = next, "resuming from local offset");
