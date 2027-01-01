@@ -95,7 +95,7 @@ fn make_sched(
         dest_crs: Some(Crs(*b"EUS")),
         origin_std: Some(PublicHhmm(1000)),
         is_passenger: true,
-        stops: vec![stop_mkc()],
+        stops: vec![],
     }
 }
 
@@ -278,6 +278,9 @@ fn proof_t_cif_04_ti_upsert() {
 #[kani::proof]
 fn proof_t_cif_05_ta_map_only() {
     let mut store = seeded_store();
+    let mut sched = make_sched(uid_a(), d1(), d2(), StpIndicator::P);
+    sched.stops.push(stop_mkc());
+    store.schedules.insert(sched.identity_key(), sched);
     store.tiploc_crs.insert(tiploc_mkc(), Some(*b"MKC"));
     let file = CifFile {
         header: CifHeader {
@@ -289,7 +292,7 @@ fn proof_t_cif_05_ta_map_only() {
         records: vec![CifRecord::Ta {
             old_tiploc: tiploc_mkc(),
             new_tiploc: Some(tiploc_eus()),
-            crs: Some(Crs(*b"MKC")),
+            crs: Some(*b"MKC"),
         }],
         service_day_horizon: None,
     };

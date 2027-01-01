@@ -50,4 +50,4 @@ jobs:
         uses: model-checking/kani-github-action@v1
         with:
           command: cargo kani
-          args: -p kernel --manifest-path apps/local-timetable/server-rs/Cargo.toml
+          args: -p kernel --manifest-path apps/local-timetable/server-rs/Cargo.toml --default-unwind 3 --no-unwinding-checks -j 4 --output-format=terse

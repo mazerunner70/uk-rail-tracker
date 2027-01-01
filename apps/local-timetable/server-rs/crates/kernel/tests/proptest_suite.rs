@@ -213,7 +213,7 @@ proptest! {
             },
             records: vec![CifRecord::Ti {
                 tiploc: tiploc_mkc(),
-                crs: Some(Crs(*b"MKC")),
+                crs: Some(*b"MKC"),
             }],
             service_day_horizon: None,
         };

@@ -8,11 +8,19 @@ extern crate alloc;
 
 pub mod cif;
 pub mod darwin;
+#[cfg(kani)]
+mod small_map;
 pub mod store;
 pub mod types;
 
 #[cfg(kani)]
 mod kani_proofs;
+
+#[cfg(not(kani))]
+pub type StoreMap<K, V> = alloc::collections::BTreeMap<K, V>;
+
+#[cfg(kani)]
+pub type StoreMap<K, V> = small_map::SmallMap<K, V>;
 
 pub use cif::{apply_cif, next_cfa_seq, CifExtractType, CifFile, CifHeader, CifRecord, CifTx};
 pub use darwin::{apply_darwin, DarwinChild, DarwinMessage, TimePatch, TsLocationUpdate};

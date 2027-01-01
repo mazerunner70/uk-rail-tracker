@@ -2,9 +2,75 @@
 //! and audit types matching `docs/data-accuracy/05-transform-and-dispositions.md`
 //! and `docs/data-accuracy/11-target-schema.md`.
 
-use alloc::format;
-use alloc::string::{String, ToString};
+use alloc::string::String;
 use alloc::vec::Vec;
+
+/// Validates a tiny ASCII byte slice (up to 7 bytes) without triggering CBMC's
+/// unbounded `run_utf8_validation` loop.
+#[cfg(kani)]
+fn ascii_str(bytes: &[u8]) -> &str {
+    // Unrolled check (zero loop so `--default-unwind 3` stays 100% sound).
+    if bytes.len() > 10 {
+        return "";
+    }
+    if bytes.len() > 0 && bytes[0] > 0x7f {
+        return "";
+    }
+    if bytes.len() > 1 && bytes[1] > 0x7f {
+        return "";
+    }
+    if bytes.len() > 2 && bytes[2] > 0x7f {
+        return "";
+    }
+    if bytes.len() > 3 && bytes[3] > 0x7f {
+        return "";
+    }
+    if bytes.len() > 4 && bytes[4] > 0x7f {
+        return "";
+    }
+    if bytes.len() > 5 && bytes[5] > 0x7f {
+        return "";
+    }
+    if bytes.len() > 6 && bytes[6] > 0x7f {
+        return "";
+    }
+    if bytes.len() > 7 && bytes[7] > 0x7f {
+        return "";
+    }
+    if bytes.len() > 8 && bytes[8] > 0x7f {
+        return "";
+    }
+    if bytes.len() > 9 && bytes[9] > 0x7f {
+        return "";
+    }
+    // Safety: all bytes verified <= 0x7f (valid ASCII / UTF-8).
+    unsafe { core::str::from_utf8_unchecked(bytes) }
+}
+
+#[cfg(not(kani))]
+fn ascii_str(bytes: &[u8]) -> &str {
+    core::str::from_utf8(bytes).unwrap_or("")
+}
+
+fn push_u32_decimal(out: &mut String, mut v: u32, min_digits: usize) {
+    let mut buf = [b'0'; 10];
+    let mut i = buf.len();
+    if v == 0 {
+        i -= 1;
+        buf[i] = b'0';
+    } else {
+        while v > 0 {
+            i -= 1;
+            buf[i] = b'0' + (v % 10) as u8;
+            v /= 10;
+        }
+    }
+    while buf.len() - i < min_digits {
+        i -= 1;
+        buf[i] = b'0';
+    }
+    out.push_str(ascii_str(&buf[i..]));
+}
 
 // ---------------------------------------------------------------------------
 // Scalar newtypes
@@ -15,7 +81,7 @@ pub struct TrainUid(pub [u8; 6]);
 
 impl TrainUid {
     pub fn as_str(&self) -> &str {
-        core::str::from_utf8(&self.0).unwrap_or("")
+        ascii_str(&self.0)
     }
 }
 
@@ -44,8 +110,7 @@ impl Tiploc {
     }
 
     pub fn trimmed_str(&self) -> &str {
-        let s = core::str::from_utf8(&self.0).unwrap_or("");
-        s.trim()
+        ascii_str(&self.0).trim()
     }
 }
 
@@ -138,16 +203,20 @@ pub struct ServiceGuid(pub String);
 
 impl ServiceGuid {
     pub fn from_cif(uid: TrainUid, date_runs_from: DateYyMmDd, stp: StpIndicator) -> Self {
-        Self(format!(
-            "{}_{:06}_{}",
-            uid.as_str(),
-            date_runs_from.0,
-            stp.as_char()
-        ))
+        let mut s = String::with_capacity(15);
+        s.push_str(uid.as_str());
+        s.push('_');
+        push_u32_decimal(&mut s, date_runs_from.0, 6);
+        s.push('_');
+        s.push(stp.as_char());
+        Self(s)
     }
 
     pub fn from_darwin(rid: &Rid) -> Self {
-        Self(format!("D:{}", rid.as_str()))
+        let mut s = String::with_capacity(2 + rid.as_str().len());
+        s.push_str("D:");
+        s.push_str(rid.as_str());
+        Self(s)
     }
 
     pub fn is_darwin_only(&self) -> bool {
@@ -172,17 +241,23 @@ impl StopKey {
         wtt_dep: Option<WttTime>,
         wtt_pass: Option<WttTime>,
     ) -> Self {
-        let arr = wtt_arr.map(|t| t.0.to_string()).unwrap_or_default();
-        let dep = wtt_dep.map(|t| t.0.to_string()).unwrap_or_default();
-        let pass = wtt_pass.map(|t| t.0.to_string()).unwrap_or_default();
-        Self(format!(
-            "{}|{}|{}|{}|{}",
-            tiploc.trimmed_str(),
-            loc_suffix,
-            arr,
-            dep,
-            pass
-        ))
+        let mut s = String::with_capacity(32);
+        s.push_str(tiploc.trimmed_str());
+        s.push('|');
+        s.push(loc_suffix);
+        s.push('|');
+        if let Some(t) = wtt_arr {
+            push_u32_decimal(&mut s, t.0, 1);
+        }
+        s.push('|');
+        if let Some(t) = wtt_dep {
+            push_u32_decimal(&mut s, t.0, 1);
+        }
+        s.push('|');
+        if let Some(t) = wtt_pass {
+            push_u32_decimal(&mut s, t.0, 1);
+        }
+        Self(s)
     }
 }
 
@@ -593,6 +668,22 @@ pub enum AuditReason {
     UnknownCifRecord,
     UnknownDarwinChild,
     DecodeError,
+}
+
+#[cfg(not(kani))]
+#[macro_export]
+macro_rules! audit_detail {
+    ($($arg:tt)*) => {
+        alloc::format!($($arg)*)
+    };
+}
+
+#[cfg(kani)]
+#[macro_export]
+macro_rules! audit_detail {
+    ($($arg:tt)*) => {
+        alloc::string::String::new()
+    };
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

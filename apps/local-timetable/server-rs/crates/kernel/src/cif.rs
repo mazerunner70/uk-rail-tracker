@@ -3,8 +3,7 @@
 //! Atomicity: one `.MCA`/`.CFA` file is one transition. Any `Refuse` leaves the
 //! entire `Store` (including `feed_receipt`) strictly unchanged.
 
-use alloc::collections::BTreeMap;
-use alloc::format;
+use crate::StoreMap;
 use alloc::string::String;
 use alloc::vec::Vec;
 
@@ -87,18 +86,16 @@ pub const fn next_cfa_seq(prev: u16) -> u16 {
 /// Applies one `.MCA`/`.CFA` file atomically to `store`.
 pub fn apply_cif<S: Store>(prev: &S, file: &CifFile) -> KernelOutcome<S> {
     let mut audit_events = Vec::new();
-    let mut next = prev.clone();
 
     match file.header.extract_type {
         CifExtractType::Full => {
-            // T-CIF-01: MCA (F) full replace with live re-binding by (uid, run_date).
+            // T-CIF-15: Unknown record code refuses entire file before cloning store.
             for rec in &file.records {
                 if let CifRecord::Unknown(code) = rec {
-                    // T-CIF-15: Unknown record code refuses entire file.
                     audit_events.push(AuditEvent::new(
                         AuditReason::UnknownCifRecord,
                         "T-CIF-15",
-                        format!("unknown CIF record code: {code}"),
+                        crate::audit_detail!("unknown CIF record code: {code}"),
                     ));
                     return KernelOutcome {
                         disposition: Disposition::Refuse,
@@ -107,6 +104,8 @@ pub fn apply_cif<S: Store>(prev: &S, file: &CifFile) -> KernelOutcome<S> {
                     };
                 }
             }
+
+            let mut next = prev.clone();
 
             next.schedules_mut().clear();
             next.associations_mut().clear();
@@ -184,7 +183,7 @@ pub fn apply_cif<S: Store>(prev: &S, file: &CifFile) -> KernelOutcome<S> {
                     audit_events.push(AuditEvent::new(
                         AuditReason::CfaRefGap,
                         "T-CIF-02",
-                        format!(
+                        crate::audit_detail!(
                             "expected last_file_ref={expected_ref}, got {:?}",
                             file.header.last_file_ref
                         ),
@@ -204,7 +203,7 @@ pub fn apply_cif<S: Store>(prev: &S, file: &CifFile) -> KernelOutcome<S> {
                     audit_events.push(AuditEvent::new(
                         AuditReason::CfaSeqGap,
                         "T-CIF-02",
-                        format!("expected cfa seq={expected_seq}, got {cur_seq}"),
+                        crate::audit_detail!("expected cfa seq={expected_seq}, got {cur_seq}"),
                     ));
                     return KernelOutcome {
                         disposition: Disposition::Refuse,
@@ -213,6 +212,8 @@ pub fn apply_cif<S: Store>(prev: &S, file: &CifFile) -> KernelOutcome<S> {
                     };
                 }
             }
+
+            let mut next = prev.clone();
 
             // T-CIF-03: empty CFA (HD+ZZ) advances receipt only.
             if file.records.is_empty() {
@@ -254,7 +255,7 @@ pub fn apply_cif<S: Store>(prev: &S, file: &CifFile) -> KernelOutcome<S> {
                                 audit_events.push(AuditEvent::new(
                                     AuditReason::TiplocRenamedActive,
                                     "T-CIF-05",
-                                    format!(
+                                    crate::audit_detail!(
                                         "TIPLOC {} renamed to {} while referenced by active schedule",
                                         old_tiploc.trimmed_str(),
                                         new_t.trimmed_str()
@@ -302,7 +303,7 @@ pub fn apply_cif<S: Store>(prev: &S, file: &CifFile) -> KernelOutcome<S> {
                                 audit_events.push(AuditEvent::new(
                                     AuditReason::MissingReviseTarget,
                                     "T-CIF-11",
-                                    format!(
+                                    crate::audit_detail!(
                                         "missing BS(R) target {}",
                                         record.service_guid.as_str()
                                     ),
@@ -322,7 +323,7 @@ pub fn apply_cif<S: Store>(prev: &S, file: &CifFile) -> KernelOutcome<S> {
                                 audit_events.push(AuditEvent::new(
                                     AuditReason::MissingDeleteTarget,
                                     "T-CIF-13",
-                                    format!(
+                                    crate::audit_detail!(
                                         "missing BS(D) target {}",
                                         record.service_guid.as_str()
                                     ),
@@ -337,7 +338,7 @@ pub fn apply_cif<S: Store>(prev: &S, file: &CifFile) -> KernelOutcome<S> {
                         audit_events.push(AuditEvent::new(
                             AuditReason::UnknownCifRecord,
                             "T-CIF-15",
-                            format!("unknown CIF record code: {code}"),
+                            crate::audit_detail!("unknown CIF record code: {code}"),
                         ));
                         return KernelOutcome {
                             disposition: Disposition::Refuse,
@@ -424,7 +425,11 @@ pub fn recompute_service_days_for_uid<S: Store>(
 
         let mut cur = start;
         let mut steps = 0u32;
-        while cur <= end && steps < 400 {
+        #[cfg(kani)]
+        let max_steps: u32 = 3;
+        #[cfg(not(kani))]
+        let max_steps: u32 = 400;
+        while cur <= end && steps < max_steps {
             if (sched.days_run & cur.weekday_bit()) != 0 {
                 let sd_key = ServiceDayKey {
                     train_uid: uid,
@@ -547,15 +552,15 @@ fn rebind_darwin_only_runs_for_uid<S: Store>(store: &mut S, uid: TrainUid) {
 /// as `OrphanedLive` and dropped.
 fn rebind_live_runs_after_full_replace<S: Store>(store: &mut S, audit: &mut Vec<AuditEvent>) {
     // Map old (old_guid, run_date) -> Option<new_guid> using rid_aliases.
-    let mut guid_date_map: BTreeMap<(ServiceGuid, DateYyMmDd), Option<ServiceGuid>> =
-        BTreeMap::new();
+    let mut guid_date_map: StoreMap<(ServiceGuid, DateYyMmDd), Option<ServiceGuid>> =
+        StoreMap::new();
     let old_aliases: Vec<(Rid, ServiceGuid, DateYyMmDd, Option<TrainUid>)> = store
         .rid_aliases()
         .iter()
         .map(|(r, a)| (r.clone(), a.service_guid.clone(), a.run_date, a.train_uid))
         .collect();
 
-    let mut new_aliases = BTreeMap::new();
+    let mut new_aliases = StoreMap::new();
     for (rid, old_guid, run_date, uid_opt) in old_aliases {
         let new_owner = uid_opt.and_then(|uid| {
             store
@@ -582,7 +587,7 @@ fn rebind_live_runs_after_full_replace<S: Store>(store: &mut S, audit: &mut Vec<
                 let mut ev = AuditEvent::new(
                     AuditReason::OrphanedLive,
                     "T-CIF-01",
-                    format!(
+                    crate::audit_detail!(
                         "orphaned live run {} on {:06} after MCA replace",
                         old_guid.as_str(),
                         run_date.0

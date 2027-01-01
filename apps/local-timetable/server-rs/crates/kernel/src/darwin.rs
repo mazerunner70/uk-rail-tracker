@@ -5,7 +5,6 @@
 //! (`T-DAR-14`) leaves the entire `Store` strictly unchanged so the adapter can
 //! route the raw message to `dead_letter` and advance the offset.
 
-use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
@@ -146,7 +145,7 @@ pub fn apply_darwin<S: Store>(prev: &S, msg: &DarwinMessage) -> KernelOutcome<S>
                     let mut ev = AuditEvent::new(
                         AuditReason::MissingRunDateD4,
                         "T-DAR-05",
-                        format!("TS for rid={} missing run_date", rid.as_str()),
+                        crate::audit_detail!("TS for rid={} missing run_date", rid.as_str()),
                     );
                     ev.rid = Some(rid.clone());
                     audit_events.push(ev);
@@ -159,7 +158,11 @@ pub fn apply_darwin<S: Store>(prev: &S, msg: &DarwinMessage) -> KernelOutcome<S>
                     let mut ev = AuditEvent::new(
                         AuditReason::BindMissD0,
                         "T-DAR-02",
-                        format!("TS bind miss for rid={} on {:06}", rid.as_str(), rd.0),
+                        crate::audit_detail!(
+                            "TS bind miss for rid={} on {:06}",
+                            rid.as_str(),
+                            rd.0
+                        ),
                     );
                     ev.rid = Some(rid.clone());
                     ev.run_date = Some(rd);
@@ -182,7 +185,7 @@ pub fn apply_darwin<S: Store>(prev: &S, msg: &DarwinMessage) -> KernelOutcome<S>
                         let mut ev = AuditEvent::new(
                             AuditReason::AmbiguousStop,
                             "T-DAR-04",
-                            format!(
+                            crate::audit_detail!(
                                 "ambiguous TS stop at {} for rid={}",
                                 loc.tiploc.trimmed_str(),
                                 rid.as_str()
@@ -337,7 +340,7 @@ pub fn apply_darwin<S: Store>(prev: &S, msg: &DarwinMessage) -> KernelOutcome<S>
                         let mut ev = AuditEvent::new(
                             AuditReason::DarwinOnlyRun,
                             "T-DAR-06",
-                            format!("created Darwin-only run {}", g.as_str()),
+                            crate::audit_detail!("created Darwin-only run {}", g.as_str()),
                         );
                         ev.service_guid = Some(g.clone());
                         ev.run_date = Some(*run_date);
@@ -411,7 +414,7 @@ pub fn apply_darwin<S: Store>(prev: &S, msg: &DarwinMessage) -> KernelOutcome<S>
                     let mut ev = AuditEvent::new(
                         AuditReason::BindMissD0,
                         "T-DAR-08",
-                        format!("deactivated bind miss for rid={}", rid.as_str()),
+                        crate::audit_detail!("deactivated bind miss for rid={}", rid.as_str()),
                     );
                     ev.rid = Some(rid.clone());
                     ev.run_date = Some(*run_date);
@@ -498,7 +501,7 @@ pub fn apply_darwin<S: Store>(prev: &S, msg: &DarwinMessage) -> KernelOutcome<S>
                 audit_events.push(AuditEvent::new(
                     AuditReason::UnknownDarwinChild,
                     "T-DAR-13",
-                    format!("unknown DataResponse child: {kind}"),
+                    crate::audit_detail!("unknown DataResponse child: {kind}"),
                 ));
             }
         }
@@ -589,7 +592,7 @@ fn stale_event(
     let mut ev = AuditEvent::new(
         AuditReason::StaleTs,
         rule_id,
-        format!("stale update ignored for field group {group}"),
+        crate::audit_detail!("stale update ignored for field group {group}"),
     );
     ev.service_guid = Some(service_guid.clone());
     ev.run_date = Some(run_date);
