@@ -4,7 +4,8 @@
 # publishes custom metrics under namespace "${local.name}/feed-recorder".
 
 resource "aws_sns_topic" "alerts" {
-  name = "${local.name}-alerts"
+  name       = "${local.name}-alerts"
+  depends_on = [aws_iam_role_policy.github]
 
   tags = {
     Release = "0.7.8"

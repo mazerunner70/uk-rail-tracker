@@ -156,6 +156,8 @@ data "aws_iam_policy_document" "github_plan" {
       "cloudfront:GetDistribution",
       "cloudfront:GetOriginAccessControl",
       "cloudfront:ListTagsForResource",
+      "cloudwatch:DescribeAlarms",
+      "cloudwatch:ListTagsForResource",
       "cognito-idp:DescribeUserPool",
       "cognito-idp:DescribeUserPoolClient",
       "cognito-idp:DescribeUserPoolDomain",
@@ -169,6 +171,11 @@ data "aws_iam_policy_document" "github_plan" {
       "logs:ListTagsForResource",
       "servicediscovery:Get*",
       "servicediscovery:List*",
+      "sns:GetSubscriptionAttributes",
+      "sns:GetTopicAttributes",
+      "sns:ListSubscriptionsByTopic",
+      "sns:ListTagsForResource",
+      "sns:ListTopics",
     ]
     resources = ["*"]
   }
@@ -224,7 +231,12 @@ data "aws_iam_policy_document" "github_plan" {
       "s3:GetReplicationConfiguration",
       "s3:ListBucket",
     ]
-    resources = [aws_s3_bucket.fe.arn, aws_s3_bucket.mca.arn, aws_s3_bucket.deploy.arn]
+    resources = [
+      aws_s3_bucket.fe.arn,
+      aws_s3_bucket.mca.arn,
+      aws_s3_bucket.deploy.arn,
+      aws_s3_bucket.feed_archive.arn,
+    ]
   }
 
   statement {
@@ -260,7 +272,7 @@ data "aws_iam_policy_document" "github_apply" {
 
   statement {
     sid       = "ManageRegional"
-    actions   = ["apigateway:*", "cognito-idp:*", "ec2:*", "servicediscovery:*"]
+    actions   = ["apigateway:*", "cloudwatch:*", "cognito-idp:*", "ec2:*", "servicediscovery:*", "sns:*"]
     resources = ["*"]
     condition {
       test     = "StringEquals"
