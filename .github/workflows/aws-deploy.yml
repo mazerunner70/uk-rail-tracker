@@ -15,6 +15,14 @@ on:
         description: Runtime backend to deploy (feed-recorder stops TS to own sole KAFKA_GROUP_ID; ts is rollback)
         type: string
         default: feed-recorder
+      build_feed_recorder:
+        description: Build and ship a new feed-recorder arm64 image (set false when server-rs did not change)
+        type: boolean
+        default: true
+      build_apk:
+        description: Build and publish a new live Android APK (set false when android/contract did not change)
+        type: boolean
+        default: true
     secrets:
       # A called workflow sees an environment secret only when the caller passes it.
       AWS_KEYSTORE_B64:
@@ -34,6 +42,14 @@ on:
           - feed-recorder
           - ts
         default: feed-recorder
+      build_feed_recorder:
+        description: Build and ship a new feed-recorder arm64 image
+        type: boolean
+        default: true
+      build_apk:
+        description: Build and publish a new live Android APK
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -97,7 +113,7 @@ jobs:
   build_feed_recorder:
     name: cd-feed-recorder-image
     needs: guard
-    if: (inputs.backend || 'feed-recorder') == 'feed-recorder'
+    if: (inputs.backend || 'feed-recorder') == 'feed-recorder' && inputs.build_feed_recorder != false
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     environment: aws-deploy
@@ -126,6 +142,7 @@ jobs:
           docker save urt-lt-feed-recorder:local | gzip > "$RUNNER_TEMP/feed-recorder-image.tar.gz"
           ls -lh "$RUNNER_TEMP/feed-recorder-image.tar.gz"
           aws s3 cp "$RUNNER_TEMP/feed-recorder-image.tar.gz" "s3://$deploy_bucket/releases/feed-recorder-image-${GITHUB_SHA}.tar.gz"
+          aws s3 cp "$RUNNER_TEMP/feed-recorder-image.tar.gz" "s3://$deploy_bucket/releases/feed-recorder-image-latest.tar.gz"
 
   app:
     name: cd-app
@@ -201,7 +218,7 @@ jobs:
           [[ "$deploy_bucket" =~ ^[a-z0-9.-]+$ ]] || { echo "The deploy bucket name is not usable."; exit 1; }
           [[ "$key" =~ ^releases/urt-lt-server-[0-9a-f]+\.tar\.gz$ ]] || { echo "The release name is not usable."; exit 1; }
           image_key=""
-          if [[ "$BACKEND" == "feed-recorder" ]]; then
+          if [[ "$BACKEND" == "feed-recorder" && "${{ inputs.build_feed_recorder != false }}" == "true" ]]; then
             image_key="releases/feed-recorder-image-${GITHUB_SHA}.tar.gz"
           fi
           params="$RUNNER_TEMP/ssm.json"
@@ -242,6 +259,7 @@ jobs:
   apk:
     name: cd-apk-aws
     needs: guard
+    if: inputs.build_apk != false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: aws-apk-signing
@@ -317,6 +335,7 @@ jobs:
   publish:
     name: cd-apk-publish
     needs: [app, smoke, apk]
+    if: ${{ !cancelled() && needs.app.result == 'success' && needs.smoke.result == 'success' && needs.apk.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: aws-deploy

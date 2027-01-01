@@ -321,6 +321,8 @@ jobs:
       contents: read
       packages: write
     uses: ./.github/workflows/build-local.yml
+    with:
+      build_app: ${{ needs.changes.outputs.android == 'true' }}
     secrets:
       LOCALHOST_KEYSTORE_B64: ${{ secrets.LOCALHOST_KEYSTORE_B64 }}
       LOCALHOST_KEYSTORE_PASSWORD: ${{ secrets.LOCALHOST_KEYSTORE_PASSWORD }}
@@ -349,6 +351,10 @@ jobs:
       contents: read
       id-token: write
     uses: ./.github/workflows/aws-deploy.yml
+    with:
+      backend: feed-recorder
+      build_feed_recorder: ${{ needs.changes.outputs.server_rs == 'true' }}
+      build_apk: ${{ needs.changes.outputs.android == 'true' }}
     secrets:
       AWS_KEYSTORE_B64: ${{ secrets.AWS_KEYSTORE_B64 }}
       AWS_KEYSTORE_PASSWORD: ${{ secrets.AWS_KEYSTORE_PASSWORD }}

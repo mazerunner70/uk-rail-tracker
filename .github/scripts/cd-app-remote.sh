@@ -31,15 +31,16 @@ docker image prune -af || true
 docker builder prune -af || true
 
 if [[ "$BACKEND" == "feed-recorder" ]]; then
-  SKIP_BUILD=0
-  if [[ -n "$IMAGE_KEY" ]]; then
-    aws s3 cp "s3://$DEPLOY_BUCKET/$IMAGE_KEY" /tmp/urt-lt-feed-recorder-image.tar.gz --region "$AWS_REGION"
+  if [[ -z "$IMAGE_KEY" ]] && docker container inspect urt-lt-feed-recorder >/dev/null 2>&1; then
+    echo "feed-recorder inputs unchanged and container already running; skipping image reload"
+  else
+    PULL_KEY="${IMAGE_KEY:-releases/feed-recorder-image-latest.tar.gz}"
+    aws s3 cp "s3://$DEPLOY_BUCKET/$PULL_KEY" /tmp/urt-lt-feed-recorder-image.tar.gz --region "$AWS_REGION"
     gunzip -c /tmp/urt-lt-feed-recorder-image.tar.gz | docker load
     rm -f /tmp/urt-lt-feed-recorder-image.tar.gz
-    SKIP_BUILD=1
+    ARCHIVE_BUCKET="$ARCHIVE_BUCKET" AWS_REGION="$AWS_REGION" STOP_TS_SERVER=1 SKIP_BUILD=1 \
+      /opt/urt-lt/app/apps/local-timetable/deploy/aws/run-feed-recorder.sh
   fi
-  ARCHIVE_BUCKET="$ARCHIVE_BUCKET" AWS_REGION="$AWS_REGION" STOP_TS_SERVER=1 SKIP_BUILD="$SKIP_BUILD" \
-    /opt/urt-lt/app/apps/local-timetable/deploy/aws/run-feed-recorder.sh
   AWS_REGION="$AWS_REGION" \
     /opt/urt-lt/app/apps/local-timetable/deploy/aws/install-feed-recorder-monitoring.sh
 elif [[ "$BACKEND" == "ts" ]]; then
