@@ -90,7 +90,7 @@ Same fields as `ServiceItemWithCallingPoints` plus:
 |---------|----------------|-----------------|------------------------|--------------|------------------------------|--------------------|
 | Train UID | `BS` 4–9 | `@uid` | *(not exposed in public LDBWS)* | `journeys.train_uid` | `trainUid` | 6-char uppercase |
 | Running ID | *(absent)* | `@rid` | *(opaque `serviceID`)* | `service_aliases` (`rid`) | — | Bind key; not public LDBWS key |
-| Run date | `BS` 10–15 + `days_run` | `@ssd` (`YYYYMMDD` / `YYMMDD`) | `generatedAt` + `std` window | `service_day.calendar_date` | `runDate` | Always `YYMMDD` |
+| Run date | `BS` 10–15 + `days_run` | `@ssd` (`YYYYMMDD` / `YYMMDD`) | `generatedAt` + `std` window | `service_day.calendar_date` *(plan key uses `date_runs_from`)* | `runDate` | Always `YYMMDD` |
 | RSID | `BX` 15–22 | `@rsid` | `rsid` | *(missing → add)* | — | Trim; optional join aid |
 | Headcode | `BS` 33–36 | `@trainId` | *(absent)* | *(missing → add)* | — | 4-char `[0-9][A-Z][0-9][0-9]` |
 | TOC | `BX` 12–13 | `@toc` | `operatorCode` | `journeys.toc` | — | 2-char uppercase |

@@ -12,7 +12,7 @@
 | SLI | Unit | Exact pass condition | Error budget (`0.1%`) |
 |-----|------|----------------------|-----------------------|
 | **SLI-A (Primary — passenger-facing)** | One `(station_crs, service_instance, call_index)` row on a board snapshot | Present in both local `/board` and LDBWS; `cancelled` matches; `statusLabel` class matches; `public_arr`/`public_dep` exact; `forecast` within ±1 min (excluding in-flight 30 s race); `platform` & `platformSuppressed` exact | ≤ 1 bad row per 1,000 observed rows |
-| **SLI-B (Structural — service-day)** | One `(train_uid, calendar_date)` LM run | Exists iff LDBWS/Darwin activates or publishes it; complete ordered passenger calling pattern (no phantom/missing stops); correct origin/dest CRS; valid `rid` bind | ≤ 1 bad run per 1,000 runs (~1–2 bad runs per day across ~1,500 LM runs) |
+| **SLI-B (Structural — service-day)** | One `(train_uid, calendar_date)` run in configured TOC allow-list (LM first) | Exists iff LDBWS/Darwin activates or publishes it; complete ordered passenger calling pattern (no phantom/missing stops); correct origin/dest CRS; valid `rid` bind | ≤ 1 bad run per 1,000 runs (~1–2 bad runs per day across ~1,500 LM runs) |
 
 ### What counts as a failure vs expected tolerance
 
@@ -80,45 +80,48 @@ flowchart LR
 
 ## 4. Target architecture (aligned with Release 0.7.8)
 
-**Implementation decision:** Commit to **Rust** for the Release 0.7.8 data-accuracy kernel, all-TOC MCA/CFA ingest, daily store audit, and `investigate-journey` CLI — keeping the EC2 instance constant at **`t4g.micro` (1 GB RAM, arm64)** while expanding `root_volume_gb` to **`30 GB`** (`apps/local-timetable/deploy/aws/terraform/variables.tf`).
+**Implementation decision:** Commit to **Rust** in `apps/local-timetable/server-rs` (Cargo workspace: `kernel`, `adapters`, `server`, `detector`, `investigate-ui`, `feed-recorder`) for the Release 0.7.8 data-accuracy kernel, **all-TOC** MCA/CFA ingest, full HTTP server port (`/board`, `/service`, `/service/alternatives`, `/network`, `/network-map`, `/load`, `/pair`, `/sim/*` — wire-compatible with KDD-008), daily store audit, and web-UI investigation backend. Keep the EC2 instance constant at **`t4g.micro` (1 GB RAM, arm64)** while expanding `root_volume_gb` to **`30 GB`** (`apps/local-timetable/deploy/aws/terraform/variables.tf`). The existing TypeScript server stays deployable alongside Rust; `aws-deploy.yml` switches via `backend: ts|rust` (only one backend runs at a time).
 
 Why Rust fits this box and the all-TOC jump (**~28×–34×** over LM: 525k `BS` schedules, 7.9M stops, 10–13M `service_day` rows measured in `RJTTF021MCA-20261115.txt`):
 - **Fits `t4g.micro` (1 GB RAM):** ~30–100 MB RSS with zero GC pauses leaves the rest of RAM for SQLite's page cache.
 - **Closed alphabets & newtypes:** Exhaustive `enum`/`match` for CIF codes, STP indicators, Push Port v19 message types, and `apply | ignore | refuse` dispositions; distinct newtypes (`TrainUid`, `Rid`, `Tiploc`, `Crs`, `RunDate`, `PublicHhmm`, `WttTime`).
-- **Throughput & compaction:** Zero-copy `&[u8]` 80-byte CIF streaming, micro-batched Kafka commits, and fast daily full-store sweeps as small static arm64 binaries.
-- **All-TOC disk hygiene:** Prune/archive `applied_updates.payload_json` (24–48 h retention in SQLite; raw JSON archived to compressed files/S3) so the database stays comfortably within the 30 GB volume.
+- **Formal verification:** Pure `no_std + alloc` kernel generic over `Store`, verified with **mandatory `kani` harnesses** (auditable CI traceability matrix) and `proptest`.
+- **All-TOC disk hygiene:** Raw Darwin Kafka + MCA/CFA archived permanently in S3 (gzipped, 90-day lifecycle → Glacier/delete) by `feed-recorder`. SQLite `applied_updates.payload_json` retains 7 days where space allows on the 30 GB volume (sized in [`11-target-schema.md`](11-target-schema.md)).
 
-The core shift in Release 0.7.8 is turning ad-hoc SQLite writer logic into a **closed, testable, pure transform kernel**:
+The core shift in Release 0.7.8 is turning ad-hoc SQLite writer logic into a **closed, formally verified, pure transform kernel**:
 
 ```text
   Feed Adapter (CIF line / Push Port JSON)
         │  decodes bytes → typed Update union (outside proof)
+        │  decode error / refuse on Kafka → dead_letter table + alarm
         ▼
   ┌─────────────────────────────────────────┐
-  │  Pure Kernel: apply(store, update)      │  ← LemmaScript contracts
-  │    - closed alphabet                    │     on next state + frame
-  │    - explicit start-state classes       │
+  │  Pure Rust Kernel: apply(store, update) │  ← mandatory kani harnesses
+  │    - no_std + alloc, Store trait        │     + proptest + rule-ID matrix
+  │    - closed alphabet & rule IDs         │
   │    - apply | ignore | refuse            │
   └─────────────────────────────────────────┘
-        │  returns NextStore | Refuse
+        │  returns (NextStore | Refuse, audit_reasons)
         ▼
-  SQLite Persist Adapter + Persist Check
-        │  asserts DB projection === NextStore
+  SQLite Persist Adapter + Affected-Key Persist Check (always on)
+        │  asserts DB projection === NextStore slice (O(batch size))
         ▼
   Continuous Verification
-    ├── Daily train-by-train audit (08-daily-store-audit.md)
+    ├── Daily train-by-train audit + weekly drift (08-daily-store-audit.md)
     ├── Live accuracy detector vs LDBWS (06-accuracy-detector.md)
-    └── Side-by-side forensics CLI (07-investigation-tooling.md)
+    └── Side-by-side investigation web UI (07-investigation-tooling.md)
 ```
 
 ---
 
 ## 5. Phased roadmap to > 99.9%
 
+*(Decision: skip TS defect fixes in old Phase C and go straight to Rust; build and deploy `feed-recorder` first.)*
+
 | Phase | Deliverable | Exit criterion |
 |-------|-------------|----------------|
-| **A — Human spec (now)** | `docs/data-accuracy/*.md` (this pack) | Human review & sign-off against RSPS5046 and Push Port Issue 27 |
-| **B — Measure first** | Daily store audit (`08`) + live accuracy detector (`06`) + forensics CLI (`07`) | Baseline accuracy % measured continuously across target stations; top 20 discrepancies triaged into contract fixtures |
-| **C — Low-risk defect fixes** | Fix `AA` routing (`D-06`), `wet` leak (`D-05`), `planned_platform` (`D-08`), `atRemoved`/`etUnknown`/`delayed` (`D-04`), `TS` circular-time match (`D-03`) | Unit + contract tests green; measurable accuracy jump on detector |
-| **D — Kernel recast & CFA** | Pure `apply(store, update)` kernel (`05`), LemmaScript contracts, `.CFA` apply (`D-01`), non-destructive MCA reload, Darwin `schedule` full apply (`D-02`, `D-12`), `feed_receipt` (`D-14`) | `lsc check` green; persist check green; 7-day rolling accuracy > 99.5% |
+| **A — Human spec & schema** | `docs/data-accuracy/README.md`, `01`–`11` | Decisions closed in [`10-impl-notes.md`](10-impl-notes.md); DDL locked in [`11-target-schema.md`](11-target-schema.md) |
+| **B — Feed recorder (first)** | Standalone Rust `feed-recorder` binary (permanent) | Streaming raw Kafka + MCA/CFA copies gzipped hourly to S3 |
+| **C — Rust kernel & full server** | `server-rs` workspace (`kernel`, `adapters`, `server`) + GHA `backend: ts\|rust` switch | All `kani` harnesses + traceability matrix green; `proptest` green; `contract/board/cases` green; offline replay gate over accumulated `feed-recorder` archive shows 0 dead letters, 0 panics, and passing persist checks |
+| **D — Measure & verify** | Live accuracy detector (`06`), daily store audit + weekly drift admin UI (`08`), investigation web UI (`07`) | Baseline accuracy measured across configured TOC allow-list (LM first); top discrepancies triaged into regression fixtures |
 | **E — Completeness & SLA** | Bank Holidays (`D-07`, `D-10`), `Activity` codes (`D-09`), `JJ`/`VV` associations (`D-11`) | 30-day rolling **SLI-A ≥ 99.9%** and **SLI-B ≥ 99.9%**, zero open P0 defects |

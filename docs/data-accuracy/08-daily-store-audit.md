@@ -7,7 +7,7 @@
 ## 1. Execution & safety
 
 - Opens SQLite **read-only** (or against a WAL-safe snapshot copy) so it never blocks the HTTP server or Kafka overlay worker.
-- Runs once daily at **03:00 London time** (after nightly MCA/CFA window) and optionally **13:00 London time** (peak-day live check).
+- Runs **right after the nightly CFA/MCA load succeeds** (with a **03:30 London** fallback deadline that logs `late_dtd` if the CFA hasn't arrived yet) and optionally **13:00 London time** (peak-day live check). Live state keyed by `runDate` is re-bound by `(uid, runDate)`, so the current service day running up to `04:00` London keeps its active forecasts intact across the rebuild.
 - Emits `audit-YYYYMMDD.json` and `audit-YYYYMMDD.md` with per-check pass/fail counts, sample offending `service_guid` / `train_uid` keys (capped at 25 per check), and day-over-day trend deltas.
 
 ---
@@ -21,7 +21,7 @@
 | `REF-01` | Orphan `calling_points` | **P0** | Any `calling_points.service_guid` missing from `journeys` |
 | `REF-02` | Orphan `service_day` | **P0** | Non-null `service_day.service_guid` missing from `journeys` |
 | `REF-03` | Orphan `service_aliases` | **P0** | Any `service_aliases.service_guid` missing from `journeys` |
-| `REF-04` | Duplicate `service_guid` / CIF identity | **P0** | Violates unique `(train_uid, run_date, stp_indicator)` |
+| `REF-04` | Duplicate `service_guid` / CIF identity | **P0** | Violates unique `(train_uid, date_runs_from, stp_indicator)` |
 | `REF-05` | Missing CRS on passenger call | **P1** | `activity IN ('origin','call','destination')` and `crs IS NULL` |
 | `REF-06` | `planned_platform` coverage | **P2** | Percentage of calls with `planned_platform` drops sharply day-over-day |
 
@@ -29,7 +29,7 @@
 
 | ID | Check | Severity | Fails when |
 |----|-------|----------|------------|
-| `CIF-01` | STP overlap conflict | **P0** | More than one `P`, more than one `O`, or more than one `C` covers the same `(train_uid, calendar_date)` |
+| `CIF-01` | STP overlap conflict | **P0** | More than one `P` or more than one `O` covers the same `(train_uid, calendar_date)` *(multiple overlapping `C` rows are harmless; `N` stands alone)* |
 | `CIF-02` | `AA`-polluted TIPLOC map | **P0** | Any `tiploc` or `crs` value inserted from an `AA` record (until bug D-06 is fixed) |
 | `CIF-03` | Valid `days_run` mask | **P1** | `days_run` does not match `/^[01]{7}$/` or is `0000000` |
 | `CIF-04` | Date range sanity | **P1** | `run_date > date_runs_to` or malformed `YYMMDD` |
@@ -100,3 +100,41 @@ P0 failures: 0  |  P1 failures: 2 (CIF-01: 1, LIV-01: 1)  |  P2 warnings: 3
 - **Exit `0`:** zero P0 and zero P1 failures.
 - **Exit `1`:** one or more P1 failures (triage within 24 h; capture with `investigate-journey`).
 - **Exit `2`:** one or more P0 failures (blocks release / triggers reload or hotfix).
+
+---
+
+## 4. Weekly MCA drift detection
+
+Because a base `.MCA` plus a chain of daily `.CFA` updates is **logically equivalent** to the next day's `.MCA`, run a weekly reconciliation job to catch silent `.CFA` / parser drift before it compounds.
+
+### 4.1 Execution & comparison rules
+
+- **Cadence:** Weekly (off the hot path, e.g. Sunday after the nightly load and daily audit).
+- **Source:** Reads fresh `.MCA` files arriving in the dedicated S3 bucket **`raildata-ingest-0701`**.
+- **Method:** Shadow-parse the latest `.MCA` and diff its **logical state** against the current SQLite plan layer (do **not** compare raw line order or header bytes).
+- **Keys compared:**
+  - Schedules: CIF identity `(train_uid, date_runs_from, stp_indicator)` plus calling-point sequence.
+  - Reference map: `tiploc` in `tiploc_map`.
+  - Associations: `AA` key (base UID, assoc UID, dates, days, location, suffix, STP).
+- **Ignore expected diffs:** `HD` metadata / file references, `.REJ` pre-validation rejects, and expired schedules outside the active extract window.
+- **Categorised report:** Emit `drift-YYYYMMDD.json` grouping differences into `missing_in_store`, `extra_in_store`, `field_mismatch`, `tiploc_diff`, and `assoc_diff` with totals and sample records (capped per category).
+- **No silent auto-heal:** Drift **raises an alert for inspection** rather than automatically overwriting the store. Keep the `.CFA` sequence-gap **`refuse`** gate in place as the primary defence.
+
+---
+
+## 5. Admin web page (drift inspection & actions)
+
+To make deciding **"our bug vs. poor source data"** fast and auditable, expose a dedicated admin-only page.
+
+- **Access control:** Protected by the existing **Cognito JWT** (`apps/local-timetable/fe/src/cognitoAuth.ts`) requiring a dedicated `admin` group/role claim (local-only dev mode bypasses auth behind `localhost`). Read-only views for auditors can be separated from mutating actions.
+- **Top summary strip:**
+  - Report date, store snapshot vs. MCA `current_file_ref`, last applied `.CFA` `current_file_ref`, overall status (`Clean` / `Drift detected` / `Acknowledged`).
+  - Category counts (`missing_in_store`, `extra_in_store`, `field_mismatch`, `tiploc_diff`, `assoc_diff`) and delta vs. the prior week's report.
+- **Fast triage view:**
+  - Filter by category, `train_uid`, `TIPLOC`/`CRS`, `toc`, or `stp_indicator`.
+  - Click any row for a **side-by-side diff** (Store value vs. MCA value) with changed fields highlighted and a link to `investigate-journey` / recent `feed_receipt` history.
+- **Decision & action bar (all actions audited: actor, timestamp, report ID, note):**
+  - **Replace plan layer with MCA:** Confirmed action that loads the inspected `.MCA` into the **plan layer only** while preserving active `rid` / live overlay state.
+  - **Acknowledge as source quirk:** Marks the specific diff/category as a known upstream quirk so it doesn't re-alert unchanged next week (re-opens automatically if counts grow or new keys appear).
+  - **Flag as ingest bug:** Tags the report with a note/issue link and keeps the alert open for engineering follow-up without wiping evidence.
+  - **Download raw report:** Exports `drift-YYYYMMDD.json` for offline debugging or regression tests.
