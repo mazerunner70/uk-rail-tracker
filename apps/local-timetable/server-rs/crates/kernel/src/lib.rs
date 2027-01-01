@@ -1,22 +1,25 @@
 //! Pure `no_std + alloc` closed transform kernel for uk-rail-tracker.
 //!
-//! Implemented in Epic 2 (`SCRUM-121`) with mandatory `kani` proofs for every
-//! rule ID in `docs/data-accuracy/05-transform-and-dispositions.md`.
+//! Implements Release 0.7.8 Epic 2 (`SCRUM-121`) with mandatory `kani` proofs
+//! for every rule ID in `docs/data-accuracy/05-transform-and-dispositions.md`.
 #![no_std]
 
 extern crate alloc;
 
-/// Placeholder version helper to verify `no_std` compilation.
+pub mod cif;
+pub mod darwin;
+pub mod store;
+pub mod types;
+
+#[cfg(kani)]
+mod kani_proofs;
+
+pub use cif::{apply_cif, next_cfa_seq, CifExtractType, CifFile, CifHeader, CifRecord, CifTx};
+pub use darwin::{apply_darwin, DarwinChild, DarwinMessage, TimePatch, TsLocationUpdate};
+pub use store::{MemoryStore, Store};
+pub use types::*;
+
+/// Kernel crate version.
 pub const fn kernel_version() -> &'static str {
-    "0.1.0-scaffold"
-}
-
-#[cfg(test)]
-mod tests {
-    use super::kernel_version;
-
-    #[test]
-    fn scaffold_compiles() {
-        assert_eq!(kernel_version(), "0.1.0-scaffold");
-    }
+    "0.2.0"
 }
