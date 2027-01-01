@@ -81,8 +81,7 @@ check "download link does not read pending apps" "0" "$(grep -c 'android-pending
 check "apk job uses the signing environment" "1" "$(grep -c 'environment: aws-apk-signing' ../workflows/aws-deploy.yml)"
 check "called deploy requires the live signing key" "1" "$(grep -c '^      AWS_KEYSTORE_B64:' ../workflows/aws-deploy.yml)"
 check "called deploy requires the live signing password" "1" "$(grep -c '^      AWS_KEYSTORE_PASSWORD:' ../workflows/aws-deploy.yml)"
-check "main deploy passes the live signing key" "1" "$(grep -c 'AWS_KEYSTORE_B64: ${{ secrets.AWS_KEYSTORE_B64 }}' ../workflows/local-timetable-ci.yml)"
-check "main deploy passes the live signing password" "1" "$(grep -c 'AWS_KEYSTORE_PASSWORD: ${{ secrets.AWS_KEYSTORE_PASSWORD }}' ../workflows/local-timetable-ci.yml)"
+check "main deploy inherits secrets for aws-deploy env" "1" "$(grep -c '^    secrets: inherit$' ../workflows/local-timetable-ci.yml)"
 check "publish job uses the publish role" "1" "$(grep -c 'urt-lt-github-apk-publish' ../workflows/aws-deploy.yml)"
 check "publish waits for the live check and the pending app" "1" "$(grep -c 'needs: \[app, smoke, apk\]' ../workflows/aws-deploy.yml)"
 
