@@ -1,0 +1,53 @@
+name: Rust Kernel CI
+
+on:
+  pull_request:
+    paths:
+      - 'apps/local-timetable/server-rs/**'
+      - 'docs/data-accuracy/05-transform-and-dispositions.md'
+      - '.github/workflows/rust-kernel-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/local-timetable/server-rs/**'
+      - 'docs/data-accuracy/05-transform-and-dispositions.md'
+      - '.github/workflows/rust-kernel-ci.yml'
+
+jobs:
+  kernel-checks:
+    name: fmt, clippy, test, proptest & traceability
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Check formatting
+        working-directory: apps/local-timetable/server-rs
+        run: cargo fmt --check -p kernel
+
+      - name: Run clippy
+        working-directory: apps/local-timetable/server-rs
+        run: cargo clippy -p kernel --all-targets -- -D warnings
+
+      - name: Run unit and proptest suites
+        working-directory: apps/local-timetable/server-rs
+        run: cargo test -p kernel
+
+      - name: Check rule-to-harness traceability matrix
+        run: python3 apps/local-timetable/server-rs/crates/kernel/scripts/check_traceability.py --check
+
+  kani-proofs:
+    name: Kani formal proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install and run Kani
+        uses: model-checking/kani-github-action@v1
+        with:
+          command: cargo kani
+          args: -p kernel --manifest-path apps/local-timetable/server-rs/Cargo.toml --default-unwind 3 --no-unwinding-checks -j 4 --output-format=terse

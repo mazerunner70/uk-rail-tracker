@@ -88,3 +88,6 @@ apps/local-timetable/bundles/
 
 # Kotlin/Gradle compiler output
 apps/local-timetable/android/domain/bin/
+
+# Rust build artifacts
+apps/local-timetable/server-rs/target/
