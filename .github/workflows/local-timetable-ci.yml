@@ -315,7 +315,7 @@ jobs:
   # After the gate, so a commit that fails its checks on main gets no localhost build.
   build_local:
     name: build-local
-    needs: gate
+    needs: [gate, changes]
     if: ${{ !cancelled() && needs.gate.result == 'success' && github.event_name == 'push' }}
     permissions:
       contents: read
@@ -345,7 +345,7 @@ jobs:
   # A hand start of cd-app remains available for recovery.
   deploy_aws:
     name: cd-app
-    needs: [gate, terraform_apply]
+    needs: [gate, changes, terraform_apply]
     if: ${{ !cancelled() && needs.gate.result == 'success' && (needs.terraform_apply.result == 'success' || needs.terraform_apply.result == 'skipped') && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     permissions:
       contents: read
