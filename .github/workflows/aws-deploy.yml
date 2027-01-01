@@ -94,9 +94,43 @@ jobs:
           export ECR_URL FN_NAME
           bash .github/scripts/cd-schematic-image.sh
 
+  build_feed_recorder:
+    name: cd-feed-recorder-image
+    needs: guard
+    if: (inputs.backend || 'feed-recorder') == 'feed-recorder'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    environment: aws-deploy
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.16.5"
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: eu-west-2
+          role-to-assume: arn:aws:iam::661792079381:role/urt-lt-github-deploy
+      - name: Build native arm64 feed-recorder image and upload to S3
+        run: |
+          set -euo pipefail
+          cd "$TF_DIR"
+          terraform init -input=false -lockfile=readonly
+          deploy_bucket="$(terraform output -raw s3_deploy_bucket)"
+          cd "$GITHUB_WORKSPACE"
+          [[ -n "$deploy_bucket" && "$deploy_bucket" != null ]] || { echo "s3_deploy_bucket output is missing."; exit 1; }
+          docker build -t urt-lt-feed-recorder:local apps/local-timetable/server-rs
+          docker save urt-lt-feed-recorder:local | gzip > "$RUNNER_TEMP/feed-recorder-image.tar.gz"
+          ls -lh "$RUNNER_TEMP/feed-recorder-image.tar.gz"
+          aws s3 cp "$RUNNER_TEMP/feed-recorder-image.tar.gz" "s3://$deploy_bucket/releases/feed-recorder-image-${GITHUB_SHA}.tar.gz"
+
   app:
     name: cd-app
-    needs: schematic
+    needs: [schematic, build_feed_recorder]
+    if: ${{ !cancelled() && needs.schematic.result == 'success' && (needs.build_feed_recorder.result == 'success' || needs.build_feed_recorder.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: aws-deploy
@@ -166,17 +200,22 @@ jobs:
 
           [[ "$deploy_bucket" =~ ^[a-z0-9.-]+$ ]] || { echo "The deploy bucket name is not usable."; exit 1; }
           [[ "$key" =~ ^releases/urt-lt-server-[0-9a-f]+\.tar\.gz$ ]] || { echo "The release name is not usable."; exit 1; }
+          image_key=""
+          if [[ "$BACKEND" == "feed-recorder" ]]; then
+            image_key="releases/feed-recorder-image-${GITHUB_SHA}.tar.gz"
+          fi
           params="$RUNNER_TEMP/ssm.json"
-          python3 - "$params" "$deploy_bucket" "$key" "$AWS_REGION" "$BACKEND" "$archive_bucket" .github/scripts/cd-app-remote.sh <<'PY'
+          python3 - "$params" "$deploy_bucket" "$key" "$AWS_REGION" "$BACKEND" "$archive_bucket" "$image_key" .github/scripts/cd-app-remote.sh <<'PY'
           import json, sys
           from pathlib import Path
-          out, bucket, key, region, backend, archive_bucket, script = sys.argv[1:]
+          out, bucket, key, region, backend, archive_bucket, image_key, script = sys.argv[1:]
           lines = [
               f"export DEPLOY_BUCKET={bucket}",
               f"export RELEASE_KEY={key}",
               f"export AWS_REGION={region}",
               f"export BACKEND={backend}",
               f"export ARCHIVE_BUCKET={archive_bucket}",
+              f"export IMAGE_KEY={image_key}",
           ]
           lines.extend(Path(script).read_text().splitlines())
           Path(out).write_text(json.dumps({"commands": lines}))

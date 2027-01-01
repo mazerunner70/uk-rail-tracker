@@ -6,6 +6,7 @@ set -euo pipefail
 : "${DEPLOY_BUCKET:?}" "${RELEASE_KEY:?}" "${AWS_REGION:?}"
 BACKEND="${BACKEND:-feed-recorder}"
 ARCHIVE_BUCKET="${ARCHIVE_BUCKET:-}"
+IMAGE_KEY="${IMAGE_KEY:-}"
 
 if [[ ! -f /opt/urt-lt/bootstrap.ok ]]; then
   dnf install -y docker git awscli
@@ -30,7 +31,14 @@ docker image prune -af || true
 docker builder prune -af || true
 
 if [[ "$BACKEND" == "feed-recorder" ]]; then
-  ARCHIVE_BUCKET="$ARCHIVE_BUCKET" AWS_REGION="$AWS_REGION" STOP_TS_SERVER=1 \
+  SKIP_BUILD=0
+  if [[ -n "$IMAGE_KEY" ]]; then
+    aws s3 cp "s3://$DEPLOY_BUCKET/$IMAGE_KEY" /tmp/urt-lt-feed-recorder-image.tar.gz --region "$AWS_REGION"
+    gunzip -c /tmp/urt-lt-feed-recorder-image.tar.gz | docker load
+    rm -f /tmp/urt-lt-feed-recorder-image.tar.gz
+    SKIP_BUILD=1
+  fi
+  ARCHIVE_BUCKET="$ARCHIVE_BUCKET" AWS_REGION="$AWS_REGION" STOP_TS_SERVER=1 SKIP_BUILD="$SKIP_BUILD" \
     /opt/urt-lt/app/apps/local-timetable/deploy/aws/run-feed-recorder.sh
   AWS_REGION="$AWS_REGION" \
     /opt/urt-lt/app/apps/local-timetable/deploy/aws/install-feed-recorder-monitoring.sh
