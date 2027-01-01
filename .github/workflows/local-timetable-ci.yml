@@ -355,6 +355,4 @@ jobs:
       backend: feed-recorder
       build_feed_recorder: ${{ needs.changes.outputs.server_rs == 'true' }}
       build_apk: ${{ needs.changes.outputs.android == 'true' }}
-    secrets:
-      AWS_KEYSTORE_B64: ${{ secrets.AWS_KEYSTORE_B64 }}
-      AWS_KEYSTORE_PASSWORD: ${{ secrets.AWS_KEYSTORE_PASSWORD }}
+    secrets: inherit
