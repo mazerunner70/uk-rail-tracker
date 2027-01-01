@@ -10,8 +10,8 @@ fi
 dnf install -y docker git
 systemctl enable --now docker
 
-mkdir -p /db /mca /opt/urt-lt /opt/urt-lt/env
-chmod 755 /db /mca /opt/urt-lt
+mkdir -p /db /mca /data/spool/kafka /opt/urt-lt /opt/urt-lt/env
+chmod 755 /db /mca /data/spool /data/spool/kafka /opt/urt-lt
 
 # ec2-user may not exist on all images; ignore failure
 usermod -aG docker ec2-user 2>/dev/null || true

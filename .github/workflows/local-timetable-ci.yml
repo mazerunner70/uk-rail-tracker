@@ -21,13 +21,33 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       server: ${{ steps.detect.outputs.server }}
+      server_rs: ${{ steps.detect.outputs.server_rs }}
       web: ${{ steps.detect.outputs.web }}
       contract: ${{ steps.detect.outputs.contract }}
       android: ${{ steps.detect.outputs.android }}
       metro_layout: ${{ steps.detect.outputs.metro_layout }}
       schematic: ${{ steps.detect.outputs.schematic }}
       terraform: ${{ steps.detect.outputs.terraform }}
-      image_server: ${{ steps.detect.outputs.image_server }}
+      server_rs:
+    name: ci-server-rs
+    needs: changes
+    if: needs.changes.outputs.server_rs == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/local-timetable/server-rs
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install native build dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake build-essential pkg-config libsasl2-dev libssl-dev libz-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/local-timetable/server-rs
+      - run: cargo test --workspace
+      - run: cargo build --release -p feed-recorder
+
+  image_server: ${{ steps.detect.outputs.image_server }}
       sonar: ${{ steps.detect.outputs.sonar }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -234,6 +254,25 @@ jobs:
       - run: terraform init -backend=false -input=false -lockfile=readonly
       - run: terraform validate
 
+  server_rs:
+    name: ci-server-rs
+    needs: changes
+    if: needs.changes.outputs.server_rs == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/local-timetable/server-rs
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install native build dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake build-essential pkg-config libsasl2-dev libssl-dev libz-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/local-timetable/server-rs
+      - run: cargo test --workspace
+      - run: cargo build --release -p feed-recorder
+
   image_server:
     name: ci-image-server
     needs: changes
@@ -281,7 +320,7 @@ jobs:
   gate:
     name: ci-gate
     if: always()
-    needs: [changes, server, web, contract, android, metro_layout, schematic, terraform, image_server, sonar]
+    needs: [changes, server, server_rs, web, contract, android, metro_layout, schematic, terraform, image_server, sonar]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0

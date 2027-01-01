@@ -38,6 +38,10 @@ output "s3_deploy_bucket" {
   value = aws_s3_bucket.deploy.bucket
 }
 
+output "s3_feed_archive_bucket" {
+  value = aws_s3_bucket.feed_archive.bucket
+}
+
 output "budget_name" {
   value = aws_budgets_budget.monthly.name
 }

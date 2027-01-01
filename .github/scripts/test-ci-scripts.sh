@@ -22,10 +22,11 @@ needed_for() { # files (newline separated), then options
   printf '%s' "$files" | bash ./ci-changes.sh "$@" | sed -n 's/=true$//p' | paste -sd' ' -
 }
 
-ALL="server web contract android metro_layout schematic terraform image_server"
+ALL="server server_rs web contract android metro_layout schematic terraform image_server"
 check "documentation needs nothing" "" "$(needed_for $'docs/README.md\nREADME.md\n')"
 check "no files needs nothing" "" "$(needed_for '')"
 check "server source" "server contract image_server" "$(needed_for "$APP/server/src/httpServer.ts")"
+check "server-rs source" "server_rs" "$(needed_for "$APP/server-rs/crates/feed-recorder/src/main.rs")"
 check "web source" "web contract" "$(needed_for "$APP/fe/src/dom.ts")"
 check "android source" "android" "$(needed_for "$APP/android/app/build.gradle.kts")"
 check "contract" "server web contract android" "$(needed_for "$APP/contract/board/reasons.json")"

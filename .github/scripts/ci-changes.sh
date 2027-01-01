@@ -8,7 +8,7 @@
 set -euo pipefail
 
 APP="apps/local-timetable"
-JOBS=(server web contract android metro_layout schematic terraform image_server)
+JOBS=(server server_rs web contract android metro_layout schematic terraform image_server)
 declare -A needed
 for job in "${JOBS[@]}"; do needed[$job]=false; done
 
@@ -21,6 +21,7 @@ classify() {
     .github/workflows/* | .github/scripts/*) need "${JOBS[@]}" ;;
     stations.xml | "$APP"/contract/*) need server web contract android ;;
     "$APP"/server/*) need server contract image_server ;;
+    "$APP"/server-rs/*) need server_rs ;;
     "$APP"/fe/*) need web contract ;;
     "$APP"/android/*) need android ;;
     "$APP"/deploy/aws/terraform/*) need terraform ;;

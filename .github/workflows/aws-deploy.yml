@@ -11,6 +11,10 @@ on:
         description: Rebuild the schematic image even if its inputs are unchanged
         type: boolean
         default: false
+      backend:
+        description: Runtime backend to deploy (feed-recorder stops TS to own sole KAFKA_GROUP_ID; ts is rollback)
+        type: string
+        default: feed-recorder
     secrets:
       # A called workflow sees an environment secret only when the caller passes it.
       AWS_KEYSTORE_B64:
@@ -23,6 +27,13 @@ on:
         description: Rebuild the schematic image even if its inputs are unchanged
         type: boolean
         default: false
+      backend:
+        description: Runtime backend to deploy (feed-recorder stops TS to own sole KAFKA_GROUP_ID; ts is rollback)
+        type: choice
+        options:
+          - feed-recorder
+          - ts
+        default: feed-recorder
 
 permissions:
   contents: read
@@ -116,6 +127,8 @@ jobs:
           role-to-assume: arn:aws:iam::661792079381:role/urt-lt-github-deploy
       - name: Ship the web screen and server
         id: ship
+        env:
+          BACKEND: ${{ inputs.backend || 'feed-recorder' }}
         run: |
           set -euo pipefail
           cd "$TF_DIR"
@@ -123,6 +136,7 @@ jobs:
           instance="$(terraform output -raw instance_id)"
           fe_bucket="$(terraform output -raw s3_fe_bucket)"
           deploy_bucket="$(terraform output -raw s3_deploy_bucket)"
+          archive_bucket="$(terraform output -raw s3_feed_archive_bucket 2>/dev/null || true)"
           domain="$(terraform output -raw cloudfront_domain)"
           distribution="$(terraform output -raw cloudfront_distribution_id)"
           cognito_domain="$(terraform output -raw cognito_hosted_ui_domain)"
@@ -143,23 +157,25 @@ jobs:
 
           key="releases/urt-lt-server-${GITHUB_SHA}.tar.gz"
           tar -C apps/local-timetable -czf "$RUNNER_TEMP/server.tar.gz" \
-            --exclude=server/node_modules --exclude=server/dist \
-            server deploy/aws/run-server.sh deploy/aws/setup-host.sh \
-            deploy/aws/apply-mca-artifacts.sh deploy/aws/ingest-mca-from-s3.sh
+            --exclude=server/node_modules --exclude=server/dist --exclude=server-rs/target \
+            server server-rs deploy/aws/run-server.sh deploy/aws/run-feed-recorder.sh \
+            deploy/aws/setup-host.sh deploy/aws/apply-mca-artifacts.sh deploy/aws/ingest-mca-from-s3.sh
           aws s3 cp "$RUNNER_TEMP/server.tar.gz" "s3://$deploy_bucket/$key"
           aws s3 cp "$RUNNER_TEMP/server.tar.gz" "s3://$deploy_bucket/releases/urt-lt-server-latest.tar.gz"
 
           [[ "$deploy_bucket" =~ ^[a-z0-9.-]+$ ]] || { echo "The deploy bucket name is not usable."; exit 1; }
           [[ "$key" =~ ^releases/urt-lt-server-[0-9a-f]+\.tar\.gz$ ]] || { echo "The release name is not usable."; exit 1; }
           params="$RUNNER_TEMP/ssm.json"
-          python3 - "$params" "$deploy_bucket" "$key" "$AWS_REGION" .github/scripts/cd-app-remote.sh <<'PY'
+          python3 - "$params" "$deploy_bucket" "$key" "$AWS_REGION" "$BACKEND" "$archive_bucket" .github/scripts/cd-app-remote.sh <<'PY'
           import json, sys
           from pathlib import Path
-          out, bucket, key, region, script = sys.argv[1:]
+          out, bucket, key, region, backend, archive_bucket, script = sys.argv[1:]
           lines = [
               f"export DEPLOY_BUCKET={bucket}",
               f"export RELEASE_KEY={key}",
               f"export AWS_REGION={region}",
+              f"export BACKEND={backend}",
+              f"export ARCHIVE_BUCKET={archive_bucket}",
           ]
           lines.extend(Path(script).read_text().splitlines())
           Path(out).write_text(json.dumps({"commands": lines}))
@@ -255,6 +271,7 @@ jobs:
         env:
           SITE: ${{ needs.app.outputs.site }}
           INSTANCE: ${{ needs.app.outputs.instance }}
+          BACKEND: ${{ inputs.backend || 'feed-recorder' }}
         run: bash .github/scripts/cd-smoke.sh
 
   publish:
