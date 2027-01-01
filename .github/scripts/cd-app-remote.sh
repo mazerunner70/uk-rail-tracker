@@ -22,8 +22,37 @@ rm -rf /opt/urt-lt/app/apps
 mkdir -p /opt/urt-lt/app/apps/local-timetable
 tar -xzf /tmp/urt-lt-server.tar.gz -C /opt/urt-lt/app/apps/local-timetable
 chmod +x /opt/urt-lt/app/apps/local-timetable/deploy/aws/*.sh
-if [[ ! -f /opt/urt-lt/env/server.env ]]; then
+mkdir -p /opt/urt-lt/env
+chmod 700 /opt/urt-lt/env
+has_kafka_env=1
+for var in KAFKA_BOOTSTRAP_SERVERS KAFKA_CONSUMER_KEY KAFKA_CONSUMER_SECRET KAFKA_GROUP_ID KAFKA_TOPIC_JSON; do
+  if [[ -z "${!var:-}" ]]; then
+    has_kafka_env=0
+    break
+  fi
+done
+if [[ "$has_kafka_env" -eq 1 ]]; then
+  env_tmp="/opt/urt-lt/env/server.env.tmp"
+  {
+    printf 'TZ=Europe/London\n'
+    printf 'KAFKA_BOOTSTRAP_SERVERS=%s\n' "$KAFKA_BOOTSTRAP_SERVERS"
+    printf 'KAFKA_CONSUMER_KEY=%s\n' "$KAFKA_CONSUMER_KEY"
+    printf 'KAFKA_CONSUMER_SECRET=%s\n' "$KAFKA_CONSUMER_SECRET"
+    printf 'KAFKA_GROUP_ID=%s\n' "$KAFKA_GROUP_ID"
+    printf 'KAFKA_TOPIC_JSON=%s\n' "$KAFKA_TOPIC_JSON"
+    if [[ -n "${KAFKA_SSL_CA_LOCATION:-}" ]]; then
+      printf 'KAFKA_SSL_CA_LOCATION=%s\n' "$KAFKA_SSL_CA_LOCATION"
+    fi
+  } > "$env_tmp"
+  chmod 600 "$env_tmp"
+  mv -f "$env_tmp" /opt/urt-lt/env/server.env
+  echo "wrote /opt/urt-lt/env/server.env from deploy secrets"
+elif [[ "$BACKEND" == "feed-recorder" ]]; then
+  echo "ERROR: missing required KAFKA_* environment variables for feed-recorder" >&2
+  exit 1
+elif [[ ! -f /opt/urt-lt/env/server.env ]]; then
   printf 'TZ=Europe/London\n' > /opt/urt-lt/env/server.env
+  chmod 600 /opt/urt-lt/env/server.env
   echo "WARN: created /opt/urt-lt/env/server.env — add KAFKA_* before enabling consumer"
 fi
 # Reclaim unused Docker images/cache before building.
@@ -32,7 +61,9 @@ docker builder prune -af || true
 
 if [[ "$BACKEND" == "feed-recorder" ]]; then
   if [[ -z "$IMAGE_KEY" ]] && docker container inspect urt-lt-feed-recorder >/dev/null 2>&1; then
-    echo "feed-recorder inputs unchanged and container already running; skipping image reload"
+    echo "feed-recorder inputs unchanged and container already running; reloading with updated env"
+    ARCHIVE_BUCKET="$ARCHIVE_BUCKET" AWS_REGION="$AWS_REGION" STOP_TS_SERVER=1 SKIP_BUILD=1 \
+      /opt/urt-lt/app/apps/local-timetable/deploy/aws/run-feed-recorder.sh
   else
     PULL_KEY="${IMAGE_KEY:-releases/feed-recorder-image-latest.tar.gz}"
     aws s3 cp "s3://$DEPLOY_BUCKET/$PULL_KEY" /tmp/urt-lt-feed-recorder-image.tar.gz --region "$AWS_REGION"
