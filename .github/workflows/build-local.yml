@@ -5,6 +5,11 @@ name: build-local
 # It has no AWS access. Contract: docs/impl/v0.55/README.md.
 on:
   workflow_call:
+    inputs:
+      build_app:
+        description: Build the localhost Android APK (set false when android/contract did not change)
+        type: boolean
+        default: true
     secrets:
       LOCALHOST_KEYSTORE_B64:
         required: true
@@ -65,6 +70,7 @@ jobs:
   app:
     name: build-local-app
     needs: images
+    if: inputs.build_app != false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
