@@ -39,4 +39,6 @@ jobs:
       # This role cannot write the lock, so the plan does not take it.
       - name: Plan
         working-directory: apps/local-timetable/deploy/aws/terraform
+        env:
+          TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
         run: bash "$GITHUB_WORKSPACE/.github/scripts/terraform-plan.sh" "$RUNNER_TEMP/plan.tfplan" -lock=false

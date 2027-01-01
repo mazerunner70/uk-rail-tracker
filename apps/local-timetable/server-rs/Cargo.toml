@@ -1,0 +1,35 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/feed-recorder",
+    "crates/kernel",
+    "crates/adapters",
+    "crates/server",
+    "crates/detector",
+    "crates/investigate-ui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+anyhow = "1.0"
+aws-config = { version = "1.6", features = ["behavior-version-latest"] }
+aws-sdk-s3 = "1.78"
+chrono = { version = "0.4", features = ["serde"] }
+flate2 = "1.1"
+rdkafka = { version = "0.37", features = ["cmake-build", "ssl-vendored"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.44", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

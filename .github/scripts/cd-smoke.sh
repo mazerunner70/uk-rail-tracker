@@ -3,6 +3,7 @@
 set -euo pipefail
 : "${SITE:?}" "${INSTANCE:?}"
 region="${AWS_REGION:-eu-west-2}"
+backend="${BACKEND:-feed-recorder}"
 
 code=""
 for _ in $(seq 1 12); do
@@ -11,6 +12,28 @@ for _ in $(seq 1 12); do
   sleep 5
 done
 [[ "$code" == 200 ]] || { echo "The live screen returned ${code:-no answer}."; exit 1; }
+
+if [[ "$backend" == "feed-recorder" ]]; then
+  for _ in $(seq 1 12); do
+    command_id="$(aws ssm send-command --region "$region" --instance-ids "$INSTANCE" \
+      --document-name AWS-RunShellScript \
+      --parameters 'commands=["curl -sf http://127.0.0.1:8085/health"]' \
+      --query Command.CommandId --output text)"
+    status=""
+    for _ in $(seq 1 8); do
+      status="$(aws ssm get-command-invocation --region "$region" --command-id "$command_id" --instance-id "$INSTANCE" --query Status --output text 2>/dev/null || true)"
+      [[ "$status" == Success || "$status" == Failed || "$status" == Cancelled || "$status" == TimedOut ]] && break
+      sleep 5
+    done
+    if [[ "$status" == Success ]]; then
+      echo "feed-recorder health check passed."
+      exit 0
+    fi
+    sleep 5
+  done
+  echo "feed-recorder health check did not pass. Last result: ${status:-unknown}."
+  exit 1
+fi
 
 api="$(curl -s -o /dev/null -w '%{http_code}' "${SITE}api/network" || true)"
 [[ "$api" == 401 ]] || { echo "A request without a login returned $api, not 401."; exit 1; }

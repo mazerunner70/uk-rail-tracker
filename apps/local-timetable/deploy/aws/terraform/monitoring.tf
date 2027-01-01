@@ -1,0 +1,84 @@
+# Operational alerting for feed-recorder (E1-S5 / SCRUM-131).
+#
+# A 5-minute systemd timer on the EC2 host curls 127.0.0.1:8085/health and
+# publishes custom metrics under namespace "${local.name}/feed-recorder".
+
+resource "aws_sns_topic" "alerts" {
+  name = "${local.name}-alerts"
+
+  tags = {
+    Release = "0.7.8"
+    Purpose = "feed-recorder-alerts"
+  }
+}
+
+resource "aws_sns_topic_subscription" "alerts_email" {
+  count     = var.alert_email != "" ? 1 : 0
+  topic_arn = aws_sns_topic.alerts.arn
+  protocol  = "email"
+  endpoint  = var.alert_email
+}
+
+resource "aws_cloudwatch_metric_alarm" "feed_recorder_stalled" {
+  alarm_name          = "${local.name}-feed-recorder-stalled"
+  alarm_description   = "feed-recorder is stalled (>300s without a Kafka write), unreachable, or heartbeat timer stopped."
+  namespace           = "${local.name}/feed-recorder"
+  metric_name         = "Stalled"
+  statistic           = "Maximum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "breaching"
+
+  alarm_actions = [aws_sns_topic.alerts.arn]
+  ok_actions    = [aws_sns_topic.alerts.arn]
+}
+
+resource "aws_cloudwatch_metric_alarm" "feed_recorder_spool_high" {
+  alarm_name          = "${local.name}-feed-recorder-spool-high"
+  alarm_description   = "feed-recorder local spool exceeded 4 GiB alert threshold."
+  namespace           = "${local.name}/feed-recorder"
+  metric_name         = "SpoolBytes"
+  statistic           = "Maximum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 4294967296
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+
+  alarm_actions = [aws_sns_topic.alerts.arn]
+  ok_actions    = [aws_sns_topic.alerts.arn]
+}
+
+resource "aws_cloudwatch_metric_alarm" "feed_recorder_s3_upload_errors" {
+  alarm_name          = "${local.name}-feed-recorder-s3-upload-errors"
+  alarm_description   = "feed-recorder failed uploading hourly gzipped spool files to S3 for 2 consecutive 5-min checks."
+  namespace           = "${local.name}/feed-recorder"
+  metric_name         = "S3UploadErrorDelta"
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 2
+  threshold           = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+
+  alarm_actions = [aws_sns_topic.alerts.arn]
+  ok_actions    = [aws_sns_topic.alerts.arn]
+}
+
+resource "aws_cloudwatch_metric_alarm" "feed_recorder_mirror_errors" {
+  alarm_name          = "${local.name}-feed-recorder-mirror-errors"
+  alarm_description   = "feed-recorder failed mirroring MCA/CFA files from raildata-ingest-0701 for 2 consecutive 5-min checks."
+  namespace           = "${local.name}/feed-recorder"
+  metric_name         = "MirrorErrorDelta"
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 2
+  threshold           = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+
+  alarm_actions = [aws_sns_topic.alerts.arn]
+  ok_actions    = [aws_sns_topic.alerts.arn]
+}

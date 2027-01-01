@@ -69,3 +69,9 @@ variable "github_repository" {
   description = "GitHub repository (owner/name) whose workflows may assume the github roles."
   default     = "mazerunner70/uk-rail-tracker"
 }
+
+variable "alert_email" {
+  type        = string
+  description = "Optional email address subscribed to the SNS alerts topic for feed-recorder alarms."
+  default     = ""
+}

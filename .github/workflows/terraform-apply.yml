@@ -1,16 +1,13 @@
 name: cd-terraform-apply
 
-# Changes the AWS setup, after approval. Contract: docs/impl/v0.55/README.md.
-# Changes the AWS setup on merge to `main` (when Terraform files change) or when started by hand.
-# Read the summary of the plan job, then approve the apply job (unless `aws-terraform` has no required reviewers).
+# Changes the AWS setup after ci-gate passes on `main` (called before `cd-app` by
+# local-timetable-ci.yml when Terraform files change), or when started by hand.
+# Contract: docs/impl/v0.55/README.md.
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - apps/local-timetable/deploy/aws/terraform/**
-      - .github/scripts/terraform-*.sh
-      - .github/workflows/terraform-*.yml
+  workflow_call:
+    secrets:
+      ALERT_EMAIL:
+        required: false
   workflow_dispatch:
 
 permissions:
@@ -48,6 +45,8 @@ jobs:
       - name: Plan
         id: plan
         working-directory: ${{ env.TF_DIR }}
+        env:
+          TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
         run: bash "$GITHUB_WORKSPACE/.github/scripts/terraform-plan.sh" "$RUNNER_TEMP/plan.tfplan" -lock=false
 
   # The plan file can hold private values and artifacts here are public, so it is not passed on.
@@ -75,6 +74,8 @@ jobs:
       - name: Plan again
         id: plan
         working-directory: ${{ env.TF_DIR }}
+        env:
+          TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
         run: bash "$GITHUB_WORKSPACE/.github/scripts/terraform-plan.sh" "$RUNNER_TEMP/plan.tfplan"
       - name: Stop if this is not what was approved
         env:

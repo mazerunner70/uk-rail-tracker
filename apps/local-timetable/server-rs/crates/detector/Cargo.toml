@@ -1,0 +1,10 @@
+[package]
+name = "detector"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "detector"
+path = "src/main.rs"
