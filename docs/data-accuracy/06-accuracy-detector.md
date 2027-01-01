@@ -56,7 +56,7 @@ Unmatched local row → `PHANTOM_SERVICE`.
 | `cancelled` vs `isCancelled` | Exact bool | Yes (30 s) | **P0** |
 | `deactivated` vs dropped | Flag if deactivated locally while active on LDBWS | Yes (30 s) | **P0** |
 | `publicDep`/`publicArr` vs `std`/`sta` | Exact `HHMM` | No | **P1** |
-| `forecastDep`/`forecastArr` vs `etd`/`eta`/`at` | `±1 min`; `"On time"` = scheduled; `"Delayed"` = `delayed`/`etUnknown` | Yes (30 s) | **P1** |
+| `forecastDep`/`forecastArr` vs `etd`/`eta`/`at` | `±1 min`; `"On time"` = scheduled; `"Delayed"` = `delayed`/`etUnknown`; `"No report"` = `null`/unknown; `"Starts here"` = origin row; post-departure actuals `±1 min` | Yes (30 s) | **P1** |
 | `platform` (when `platformAvailable=true`) | Exact string; suppressed = omitted/null | Yes (30 s) | **P1** |
 | Calling points (`subsequentCallingPoints`) | Same ordered CRS list & stop-level `isCancelled` | Yes (30 s) | **P1** |
 | `statusLabel` | Bucket match (`cancelled` / `delayed` / `on time`) | Yes (30 s) | **P1** |
@@ -73,7 +73,7 @@ Discrepancy codes:
 `MISSING_SERVICE`, `PHANTOM_SERVICE`, `CANCEL_MISMATCH`, `DEACTIVATION_DIFF`, `TIME_DRIFT_SCHEDULED`, `TIME_DRIFT_FORECAST`, `PLATFORM_MISMATCH`, `PLATFORM_SUPPRESS_MISMATCH`, `STATUS_MISMATCH`, `CALLING_PATTERN_DIFF`, `LENGTH_MISMATCH`, `DELAY_REASON_DIFF`.
 
 Each run writes:
-1. `detector-YYYYMMDD-HHMM.json` — machine-readable summary (`totals`, `sli_a_pct`, `discrepancies[]` with raw local & LDBWS snapshots attached for forensics).
-2. `detector-YYYYMMDD-HHMM.md` — concise human summary: rolling 24 h / 7 d SLI-A, top discrepancy codes, and copy-pasteable `investigate-journey` commands for every P0/P1 hit.
+1. `detector-YYYYMMDD-HHMM.json` — machine-readable summary (`totals`, `sli_a_pct` both **unweighted overall** and **stratified per tier**, `discrepancies[]` with raw local & LDBWS snapshots attached for forensics).
+2. `detector-YYYYMMDD-HHMM.md` — concise human summary: rolling 24 h / 7 d SLI-A (official pass/fail uses unweighted overall SLI-A on the configured TOC allow-list), top discrepancy codes, and clickable links to the investigation web UI ([`07-investigation-tooling.md`](07-investigation-tooling.md)) for every P0/P1 hit.
 
-Exit codes: `0` (SLI-A ≥ 99.9% and 0 P0), `1` (P1 breaches budget or SLI-A < 99.9%), `2` (any persistent P0), `3` (upstream LDBWS unavailable / `areServicesAvailable=false`).
+Per-run exit codes (precedence **`3 > 2 > 1 > 0`**): `3` (upstream LDBWS unavailable / `areServicesAvailable=false`), `2` (any persistent P0), `1` (P1 breaches budget or SLI-A < 99.9%), `0` (SLI-A ≥ 99.9% and 0 P0).

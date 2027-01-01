@@ -15,7 +15,7 @@ Full refresh zip: `RJTTFnnn.ZIP`. Daily update zip: `RJTTCnnn.ZIP`. Sequence `nn
 | `.DAT` | Manifest listing every file in the zip | Per zip | Not validated | `apply` (validate completeness; `refuse` zip if any listed file missing) |
 | `.MCA` | Full Basic Timetable Detail (CIF) | Full (`F`) | Parsed via `mcaStream.ts` | `apply` (replace plan layer only; preserve active `rid`/live state) |
 | `.CFA` | Daily incremental CIF updates | Delta (`U`) | **Not implemented** | `apply` (`N`/`R`/`D` transactions when `last_file_ref` chains cleanly; `refuse` on sequence gap) |
-| `.MSN` | Master Station Names (CRS, interchange, names) | Always full | Not loaded (`stations.xml` used) | `apply` (authoritative TIPLOC→CRS/interchange supplement; §5.3.5.2) |
+| `.MSN` | Master Station Names (CRS, interchange, names) | Always full | Not loaded (`stations.xml` used) | `apply` (primary source for TIPLOC↔CRS & station names; `stations.xml` is fallback for missing TIPLOCs; `TI`/`TA`/`TD` updates `tiploc_map` incrementally) |
 | `.FLF` | Fixed Links (walk/bus/metro between stations) | Always full | Ignored | `ignore` (v1 direct services; retain for multi-leg connections) |
 | `.ALF` | Additional Fixed Links | Always full | Ignored | `ignore` (same as `.FLF`) |
 | `.TSI` | TOC-specific interchange times | Always full | Ignored | `ignore` (same as `.FLF`) |
@@ -54,7 +54,7 @@ Full refresh zip: `RJTTFnnn.ZIP`. Daily update zip: `RJTTCnnn.ZIP`. Sequence `nn
 
 ## 3. Field-by-field layouts (all records sum to 80 bytes)
 
-### 3.1 `HD` — Header (RSPS5046 §5.5.1)
+### 3.1 `HD` — Header (RSPS5046 §5.5.1) — [Glossary](#51-hd--header)
 
 | Pos (1-based) | Len | Field | Format / Values | Current | Target | Test assertion |
 |---------------|-----|-------|-----------------|---------|--------|----------------|
@@ -70,7 +70,7 @@ Full refresh zip: `RJTTFnnn.ZIP`. Daily update zip: `RJTTCnnn.ZIP`. Sequence `nn
 | 55–60 | 6 | Extract end date | `DDMMYY` (fixed quirk on `F`!) | `no` | `ignore` (for `F`) / `apply` (for `U`) | Same as above |
 | 61–80 | 20 | Spare | Spaces | `no` | `ignore` | — |
 
-### 3.2 `TI` — TIPLOC Insert (RSPS5046 §5.5.11)
+### 3.2 `TI` — TIPLOC Insert (RSPS5046 §5.5.11) — [Glossary](#52-ti--ta--td--tiploc-reference)
 
 | Pos (1-based) | Len | Field | Format / Values | Current | Target | Test assertion |
 |---------------|-----|-------|-----------------|---------|--------|----------------|
@@ -86,17 +86,17 @@ Full refresh zip: `RJTTFnnn.ZIP`. Daily update zip: `RJTTCnnn.ZIP`. Sequence `nn
 | 57–72 | 16 | Description | LENNON short name | `no` | `ignore` | — |
 | 73–80 | 8 | Spare | Spaces | `no` | `ignore` | — |
 
-### 3.3 `TA` — TIPLOC Amend (RSPS5046 §5.5.12)
+### 3.3 `TA` — TIPLOC Amend (RSPS5046 §5.5.12) — [Glossary](#52-ti--ta--td--tiploc-reference)
 
 | Pos (1-based) | Len | Field | Format / Values | Current | Target | Test assertion |
 |---------------|-----|-------|-----------------|---------|--------|----------------|
 | 1–2 | 2 | Record Identity | Constant `TA` | `yes` | `apply` | Upsert into `tiploc_map` |
 | 3–9 | 7 | TIPLOC code | Existing TIPLOC | `yes` | `apply` | Match existing row |
 | 10–72 | 63 | Same as `TI` cols 10–72 | See §3.2 | `partial` (`CRS` only) | `apply` (`CRS`) / `ignore` (rest) | Validate CRS |
-| 73–79 | 7 | New TIPLOC | Present only if renamed | `no` | `apply` | If non-blank, re-key old→new |
+| 73–79 | 7 | New TIPLOC | Present only if renamed | `no` | `apply` | Re-key `tiploc_map` **only**; historical `calling_points`/`associations` stay untouched, audit note if active schedule references old TIPLOC |
 | 80 | 1 | Spare | Space | `no` | `ignore` | — |
 
-### 3.4 `TD` — TIPLOC Delete (RSPS5046 §5.5.13)
+### 3.4 `TD` — TIPLOC Delete (RSPS5046 §5.5.13) — [Glossary](#52-ti--ta--td--tiploc-reference)
 
 | Pos (1-based) | Len | Field | Format / Values | Current | Target | Test assertion |
 |---------------|-----|-------|-----------------|---------|--------|----------------|
@@ -104,7 +104,7 @@ Full refresh zip: `RJTTFnnn.ZIP`. Daily update zip: `RJTTCnnn.ZIP`. Sequence `nn
 | 3–9 | 7 | TIPLOC code | TIPLOC to remove | `no` | `apply` | Remove key; keep history in `calling_points` |
 | 10–80 | 71 | Spare | Spaces | `no` | `ignore` | — |
 
-### 3.5 `AA` — Association (RSPS5046 §5.5.8)
+### 3.5 `AA` — Association (RSPS5046 §5.5.8) — [Glossary](#53-aa--associations)
 
 > **Critical bug fix required:** Remove `"AA"` from `TIPLOC_CODES` in `mcaLoadSteps.ts`.
 
@@ -127,7 +127,7 @@ Full refresh zip: `RJTTFnnn.ZIP`. Daily update zip: `RJTTCnnn.ZIP`. Sequence `nn
 | 49–79 | 31 | Filler | Spaces | `no` | `ignore` | — |
 | 80 | 1 | STP indicator | `C` / `N` / `O` / `P` | `no` | `apply` | Same STP precedence as `BS` |
 
-### 3.6 `BS` — Basic Schedule (RSPS5046 §5.5.2)
+### 3.6 `BS` — Basic Schedule (RSPS5046 §5.5.2) — [Glossary](#54-bs--bx--schedule-headers)
 
 | Pos (1-based) | Len | Field | Format / Values | Current | Target | Test assertion |
 |---------------|-----|-------|-----------------|---------|--------|----------------|
@@ -138,7 +138,7 @@ Full refresh zip: `RJTTFnnn.ZIP`. Daily update zip: `RJTTCnnn.ZIP`. Sequence `nn
 | 16–21 | 6 | Date Runs To | `YYMMDD` | `yes` | `apply` | `date_runs_from <= date_runs_to` |
 | 22–28 | 7 | Days Run | 7-bit `MTWTFSS` (`1`/`0`) | `yes` | `apply` | Match `/^[01]{7}$/` |
 | 29 | 1 | Bank Holiday Running | `X` no BH · `E` BH only (E&W) · `G` Glasgow BH · blank normal | `no` | `apply` | Apply UK/Scotland BH calendar in `serviceDays` |
-| 30 | 1 | Train Status | `P` Pass · `B` Bus · `F` Freight · `T` Trip · `1` Pass STP · `2`–`5` STP | `no` | `apply` | Gate passenger rail (`P`, `1`) |
+| 30 | 1 | Train Status | `P` Pass · `B` Bus · `F` Freight · `T` Trip · `1` Pass STP · `2`–`5` STP | `no` | `apply` | Gate passenger rail on `P`/`1` (keep `B`/`5` buses in separate bucket); store non-passenger as hidden rather than dropping silently |
 | 31–32 | 2 | Train Category | `XX`, `OO`, `EE`, `XC`, `BS`, etc. | `no` | `apply` | Store on `journeys.train_cat` |
 | 33–36 | 4 | Train Identity | Reporting headcode (e.g. `1H23`) | `no` | `apply` | Store on `journeys.headcode` (for Darwin/TD correlate) |
 | 37–40 | 4 | Headcode | Legacy 4-char | `no` | `ignore` | — |
@@ -158,7 +158,7 @@ Full refresh zip: `RJTTFnnn.ZIP`. Daily update zip: `RJTTCnnn.ZIP`. Sequence `nn
 | 79 | 1 | Spare | Space | `no` | `ignore` | — |
 | 80 | 1 | STP indicator | `C` Cancel · `N` New STP · `O` Overlay · `P` Permanent | `yes` | `apply` | Part of CIF identity; refuse invalid code |
 
-### 3.7 `BX` — Basic Schedule Extra Details (RSPS5046 §5.5.3)
+### 3.7 `BX` — Basic Schedule Extra Details (RSPS5046 §5.5.3) — [Glossary](#54-bs--bx--schedule-headers)
 
 | Pos (1-based) | Len | Field | Format / Values | Current | Target | Test assertion |
 |---------------|-----|-------|-----------------|---------|--------|----------------|
@@ -171,7 +171,7 @@ Full refresh zip: `RJTTFnnn.ZIP`. Daily update zip: `RJTTCnnn.ZIP`. Sequence `nn
 | 23 | 1 | Source | Unused (blank) | `no` | `ignore` | — |
 | 24–80 | 57 | Spare | Spaces | `no` | `ignore` | — |
 
-### 3.8 `LO` — Origin Location (RSPS5046 §5.5.4)
+### 3.8 `LO` — Origin Location (RSPS5046 §5.5.4) — [Glossary](#55-lo--li--lt--cr--locations--en-route-changes)
 
 | Pos (1-based) | Len | Field | Format / Values | Current | Target | Test assertion |
 |---------------|-----|-------|-----------------|---------|--------|----------------|
@@ -188,7 +188,7 @@ Full refresh zip: `RJTTFnnn.ZIP`. Daily update zip: `RJTTCnnn.ZIP`. Sequence `nn
 | 42–43 | 2 | Performance Allowance | Mins | `no` | `ignore` | — |
 | 44–80 | 37 | Spare | Spaces | `no` | `ignore` | — |
 
-### 3.9 `LI` — Intermediate Location (RSPS5046 §5.5.5)
+### 3.9 `LI` — Intermediate Location (RSPS5046 §5.5.5) — [Glossary](#55-lo--li--lt--cr--locations--en-route-changes)
 
 | Pos (1-based) | Len | Field | Format / Values | Current | Target | Test assertion |
 |---------------|-----|-------|-----------------|---------|--------|----------------|
@@ -209,7 +209,7 @@ Full refresh zip: `RJTTFnnn.ZIP`. Daily update zip: `RJTTCnnn.ZIP`. Sequence `nn
 | 59–60 | 2 | Performance Allowance | Mins | `no` | `ignore` | — |
 | 61–80 | 20 | Spare | Spaces | `no` | `ignore` | — |
 
-### 3.10 `CR` — Changes En Route (RSPS5046 §5.5.6)
+### 3.10 `CR` — Changes En Route (RSPS5046 §5.5.6) — [Glossary](#55-lo--li--lt--cr--locations--en-route-changes)
 
 Precedes the `LI` record at which the change takes effect.
 
@@ -239,7 +239,7 @@ Precedes the `LI` record at which the change takes effect.
 | 68–75 | 8 | Retail Service ID | New RSID | `no` | `apply` | Update RSID from this stop |
 | 76–80 | 5 | Spare | Spaces | `no` | `ignore` | — |
 
-### 3.11 `LT` — Terminating Location (RSPS5046 §5.5.7)
+### 3.11 `LT` — Terminating Location (RSPS5046 §5.5.7) — [Glossary](#55-lo--li--lt--cr--locations--en-route-changes)
 
 | Pos (1-based) | Len | Field | Format / Values | Current | Target | Test assertion |
 |---------------|-----|-------|-----------------|---------|--------|----------------|
@@ -267,10 +267,85 @@ Precedes the `LI` record at which the change takes effect.
 For each `(train_uid, calendar_date)`:
 
 1. Filter schedules where `date_runs_from <= calendar_date <= date_runs_to` AND `days_run[weekdayMon0(calendar_date)] === '1'`.
-2. Apply `bank_holiday_running`:
-   - `X`: exclude on bank holidays (England & Wales; Scotland if TOC/region rule).
+2. Apply `bank_holiday_running` using the committed static JSON calendar built from gov.uk `bank-holidays.json` (refreshed annually by script/PR):
+   - `X`: exclude on England & Wales bank holidays (Scotland handled by regional flag).
    - `E`: include **only** on England & Wales bank holidays.
-   - `G`: include **only** on Glasgow bank holidays.
+   - `G`: include **only** on Glasgow bank holidays list.
    - blank: ignore bank holiday flag.
-3. Precedence: **`C` (cancel) > `O` (overlay) > `P` (permanent)**, and **`N` (new STP)** stands alone.
-4. **Conflict rule:** More than one `P`, more than one `O`, or more than one `C` matching the same `(train_uid, calendar_date)` is a **data anomaly** — must be recorded in the daily store audit (`08-daily-store-audit.md`) rather than silently broken by `serviceGuid` sort order.
+3. Precedence: **`C` (cancel) > `O` (overlay) > `P` (permanent)**, and **`N` (new STP)** stands alone alongside `P`.
+4. **Conflict rule:** More than one `P` or more than one `O` matching the same `(train_uid, calendar_date)` is a **data anomaly** — recorded in the daily store audit (`CIF-01`) rather than silently broken by `serviceGuid` sort order. Multiple overlapping `C` (cancel) rows are **harmless** and are not flagged as conflicts.
+
+### 4.1 Per-file-type sequence validation
+
+Validate sequence numbers **per file type** (`MCA` sequence separately from `CFA` sequence) — do **not** require cross-file-type sequence sync between `.MCA` and `.CFA`. For `.CFA`, assert that the sequence increments by **1** each day (with `999 → 001` rollover) and that the file is processed atomically as one transaction (any `refuse` rolls back the entire file).
+
+### 4.2 Activity → public call display mapping
+
+Each `LO`/`LI`/`LT` record carries up to six 2-character activity codes. Classify passenger board visibility as follows:
+
+| Activity code(s) | Meaning | Passenger board display | Public times exposed |
+|------------------|---------|-------------------------|----------------------|
+| `TB` | Train begins (`LO`) | Origin (`origin`) | `public_dep` only (`public_arr = NULL`) |
+| `TF` | Train finishes (`LT`) | Destination (`destination`) | `public_arr` only (`public_dep = NULL`) |
+| `T ` | Normal passenger stop (take up & set down) | Calling point (`call`) | `public_arr` and `public_dep` |
+| `D ` | Set-down only | Calling point (`set_down_only`) | `public_arr` only (no departure advertised) |
+| `U ` | Pick-up only | Calling point (`pick_up_only`) | `public_dep` only (no arrival advertised) |
+| `R ` | Request stop | Calling point (`request`) | `public_arr` and `public_dep` (flagged as request) |
+| `N `, `S `, `A `, `X `, `OP`, `H `, `HH`, `K `, `KC`, `KE`, `KF`, `KS`, `L `, `RM`, `RR`, `TW`, `W ` | Operational / non-passenger stop | Hidden from passenger boards (`non_passenger`) | None (stored for internal/WTT matching only) |
+| `-D`, `-U`, `-T` | Portion detach / attach / detach-attach | Combine with passenger code at same stop | Per co-occurring passenger code; retained for `JJ`/`VV` correlation |
+
+*If a location carries both a passenger code (`T `, `D `, `U `, `R `) and an operational code, the passenger code governs board visibility. Intermediate `0000` public times normalize to `NULL` per KDD-008 BR1.1/BR1.2.*
+
+---
+
+## 5. Field glossary
+
+### 5.1 `HD` — Header
+
+- **File Identity**: Human-readable label (e.g. `DFTTISS...`) logged for diagnostics; not used by matching logic.
+- **Current / Last-file-reference**: Sequence tokens used to verify daily `.CFA` deltas chain cleanly with no missing days.
+- **Update Indicator**: `F` = full extract (`.MCA`), `U` = incremental update (`.CFA`).
+- **Extract start / end date**: On full (`F`) files these have a known DTD quirk and do **not** represent the actual schedule validity window, so they are ignored for `F`.
+
+### 5.2 `TI` / `TA` / `TD` — TIPLOC reference
+
+- **TIPLOC** (*Timing Point Location*): Internal operational identifier for any timing point on the network — stations, junctions, sidings, depots.
+- **Capitals**: Legacy 2-digit hint telling old display printers which letters to capitalise in the station name. Ignored.
+- **National Location Code (NLC)**: 6-character code from the UK rail ticketing/fares system (historically BR's accounting and fare-manual code, e.g. `107200` for London Euston). Ignored because this tracker handles timetables and live running, not fares or ticket issuing; TIPLOC and CRS already cover scheduling and passenger boards.
+- **NLC Check Character**: Single validation character for the NLC. Ignored alongside NLC.
+- **TPS Description**: Name from the *Train Planning System* (often abbreviated for planners, not passenger-friendly). Ignored in favour of `.MSN` / `stations.xml`.
+- **STANOX** (*Station Number*): 5-digit code used by **TOPS/TRUST** (Network Rail's real-time train movement reporting system). Optional/ignored for v1 because Darwin uses TIPLOC/CRS; only needed if ingesting raw TRUST feeds later.
+- **PO MCP Code**: Legacy Post Office / parcels accounting code. Ignored.
+- **CRS Code** (*Computer Reservation System*): 3-letter public station code passengers recognise (e.g. `EUS`, `PAD`, `BHM`, `EDB`).
+- **Description (LENNON short name)**: 16-char truncated name from **LENNON** (the rail ticketing/revenue system). Ignored in favour of `.MSN` / `stations.xml`.
+
+### 5.3 `AA` — Associations
+
+- **Assoc Category**: `JJ` = **Join** (two trains couple into one); `VV` = **Divide** (one train splits into two); `NP` = **Next/Previous** (same physical train turns around to form a new service — ignored for passenger boards).
+- **Base / Assoc Location Suffix**: Blank or `2` — distinguishes the 1st vs 2nd call when a train loops through and calls at the same TIPLOC twice.
+- **Association Type**: `P` = Passenger (shown on boards), `O` = Operating (internal/empty stock only — ignored).
+- **Diagram Type**: Legacy constant `T`.
+
+### 5.4 `BS` / `BX` — Schedule headers
+
+- **Train UID**: Unique 6-character timetable ID for a service (e.g. `G43966`).
+- **STP indicator** (*Short Term Plan*): Precedence layer — `P` Permanent (base timetable), `O` Overlay (temporary change), `N` New STP (one-off train), `C` Cancel.
+- **Train Identity (Reporting Headcode)**: 4-char train number used by signallers and Darwin (e.g. `1H23`).
+- **Headcode (cols 37–40)**: Legacy/unused duplicate field from older BR systems. Ignored.
+- **Course Indicator**: Legacy constant `1`. Ignored.
+- **Train Service Code**: 8-digit internal profit-centre / route-grouping code for rail finance. Ignored.
+- **Business Sector**: Legacy BR sector code used as a portion suffix. Ignored.
+- **Timing Load**: Traction/weight class used by planners to calculate running times between timing points. Ignored.
+- **Operating Chars**: Single-letter operational flags (e.g. `B` bicycle, `D` DOO, `G` guard, `M` metro). Ignored.
+- **ATOC Code**: 2-letter train operator code (e.g. `VT`, `GW`, `LM`).
+- **RSID** (*Retail Service ID*): 8-char passenger-facing service ID (e.g. `LM123400`) used to correlate CIF schedules with LDBWS/Darwin.
+- **UIC Code**: International rail operator code, only relevant for Channel Tunnel / Eurostar services. Ignored.
+
+### 5.5 `LO` / `LI` / `LT` / `CR` — Locations & en-route changes
+
+- **WTT** (*Working Timetable*): Internal planner's schedule, accurate to the half-minute (`H` = +30s).
+- **Public Arrival / Departure**: Rounded minute times shown to passengers (`0000` means not advertised / no public call).
+- **Line / Path**: Specific track/line the train uses entering or leaving a location. Ignored.
+- **Engineering / Pathing / Performance Allowance**: Extra recovery minutes hidden in the WTT for track works, congestion, or punctuality buffering. Ignored.
+- **Activity**: 2-character codes describing what happens at a stop (e.g. `TB` train begins, `TF` train finishes, `T ` normal passenger call, `D ` set-down only, `U ` pick-up only, `R ` request stop).
+- **CR** (*Changes En Route*): Precedes an `LI` record when a train changes its headcode, category, or RSID mid-journey.

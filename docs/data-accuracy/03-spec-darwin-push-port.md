@@ -109,9 +109,9 @@ All 13 child elements (each `0..unbounded`; single object or array in JSON):
 | `plat` | `PlatformData` | 0..1 | Partial | `apply` | Platform text (`""` / `#text`) + flags |
 | `suppr` | bool | 0..1 | Merged | `apply` | Separate from `platsup` (location suppressed) |
 | `length` | `TrainLengthType` | 0..1 | `yes` | `apply` | Coach count (> 0) |
-| `detachFront` | bool | 0..1 | `no` | `apply` | Store boolean flag |
+| `detachFront` | bool | 0..1 | `no` | `apply` | Store for forensics (`07`) / future UI (wire change only if already in KDD-008) |
 | `LateReason` | `DisruptionReasonType` | 0..1 | `no` | `apply` | Location-level late reason |
-| `uncertainty` | `UncertaintyStatus` (`Delay`, `Cancellation`, `Other`) | 0..1 | `no` | `apply` | Flag uncertain forecast |
+| `uncertainty` | `UncertaintyStatus` (`Delay`, `Cancellation`, `Other`) | 0..1 | `no` | `apply` | Store for forensics (`07`) / future UI; no new `/board` wire change in v1 |
 | `reason` | `DisruptionReasonType` | 0..1 | `no` | `ignore` | — |
 | `affectedBy` | string | 0..1 | `no` | `ignore` | — |
 
@@ -121,10 +121,10 @@ All 13 child elements (each `0..unbounded`; single object or array in JSON):
 |-----------|------|---------|--------|------------------------|
 | `@at` | `RTTITimeType` | `yes` | `apply` | Actual time (wins over `et`); sets `is_actual = 1` |
 | `@et` | `RTTITimeType` | `yes` | `apply` | Public estimated time (used when `@at` absent) |
-| `@wet` | `RTTITimeType` | **BUG: leaks** | `apply` (separate col) | Working estimate — **never** display as public `et` unless explicitly flagged |
+| `@wet` | `RTTITimeType` | **BUG: leaks** | `apply` (separate col) | Working estimate — **never** display on passenger `/board` or `/service` in v1 (forensics/operational views only) |
 | `@atRemoved` | bool | Tag only | `apply` | **Clears** previously stored actual time! |
 | `@atClass` | string | `no` | `ignore` | e.g. `Automatic`, `Manual` |
-| `@etmin` | `RTTITimeType` | `no` | `apply` | Lower-bound estimate constraint |
+| `@etmin` | `RTTITimeType` | `no` | `apply` | Store for forensics (`07`) / future UI; no new `/board` wire change in v1 |
 | `@etUnknown` | bool | Tag only | `apply` | Clear specific time; display `"Delayed"` |
 | `@delayed` | bool | Tag only | `apply` | Mark call delayed (even if `et` matches `pt`) |
 | `@src` | string | `no` | `ignore` | Source (`TD`, `Darwin`, `CIS`, `TRUST`) |
@@ -135,10 +135,10 @@ All 13 child elements (each `0..unbounded`; single object or array in JSON):
 | Attribute | Type | Current | Target | Rule / Test assertion |
 |-----------|------|---------|--------|------------------------|
 | `#text` / `""` | `PlatformType` | `yes` | `apply` | Platform string |
-| `@platsup` | bool | `yes` | `apply` | Platform suppressed globally |
-| `@cisPlatsup` | bool | Merged | `apply` | CIS-suppressed (separate or OR with `platsup` for public display) |
+| `@platsup` | bool | `yes` | `apply` | Platform suppressed globally (stored separately from `cisPlatsup`) |
+| `@cisPlatsup` | bool | Merged | `apply` | CIS-suppressed (stored separately; passenger display ORs `platsup \|\| cisPlatsup`) |
 | `@platsrc` | string | `no` | `ignore` | `P` / `A` / `M` |
-| `@conf` | bool | `no` | `apply` | Platform confirmed flag |
+| `@conf` | bool | `no` | `apply` | Store for forensics (`07`) / future UI; no new `/board` wire change in v1 |
 
 ### 4.2 `schedule` (`rttiPPTSchedules_v5.xsd`)
 

@@ -85,3 +85,6 @@ __pycache__/
 
 # Simulator harvested journey bundles (may contain real timetable/update snapshots)
 apps/local-timetable/bundles/
+
+# Kotlin/Gradle compiler output
+apps/local-timetable/android/domain/bin/
