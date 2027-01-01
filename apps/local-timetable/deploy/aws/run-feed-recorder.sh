@@ -17,8 +17,9 @@ SPOOL_ROOT="${SPOOL_ROOT:-/data/spool}"
 HEALTH_PORT="${HEALTH_PORT:-8085}"
 ARCHIVE_BUCKET="${ARCHIVE_BUCKET:-}"
 AWS_REGION="${AWS_REGION:-eu-west-2}"
+SKIP_BUILD="${SKIP_BUILD:-0}"
 
-if [[ ! -f "${SERVER_RS_DIR}/Dockerfile" ]]; then
+if [[ "${SKIP_BUILD}" != "1" && ! -f "${SERVER_RS_DIR}/Dockerfile" ]]; then
   echo "missing Dockerfile at ${SERVER_RS_DIR}" >&2
   exit 1
 fi
@@ -31,7 +32,9 @@ fi
 mkdir -p "${SPOOL_ROOT}/kafka"
 chmod 755 "${SPOOL_ROOT}" "${SPOOL_ROOT}/kafka"
 
-docker build -t "${IMAGE}" "${SERVER_RS_DIR}"
+if [[ "${SKIP_BUILD}" != "1" ]]; then
+  docker build -t "${IMAGE}" "${SERVER_RS_DIR}"
+fi
 
 if [[ "${STOP_TS_SERVER}" == "1" ]] && docker container inspect "${TS_CONTAINER}" >/dev/null 2>&1; then
   echo "stopping frozen TS server container ${TS_CONTAINER} to release KAFKA_GROUP_ID"
