@@ -46,6 +46,10 @@ output "sns_alerts_topic_arn" {
   value = aws_sns_topic.alerts.arn
 }
 
+output "cloudwatch_dashboard_url" {
+  value = "https://${data.aws_region.current.name}.console.aws.amazon.com/cloudwatch/home?region=${data.aws_region.current.name}#dashboards:name=${aws_cloudwatch_dashboard.feed_recorder.dashboard_name}"
+}
+
 output "budget_name" {
   value = aws_budgets_budget.monthly.name
 }

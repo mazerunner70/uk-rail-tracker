@@ -157,6 +157,8 @@ data "aws_iam_policy_document" "github_plan" {
       "cloudfront:GetOriginAccessControl",
       "cloudfront:ListTagsForResource",
       "cloudwatch:DescribeAlarms",
+      "cloudwatch:GetDashboard",
+      "cloudwatch:ListDashboards",
       "cloudwatch:ListTagsForResource",
       "cognito-idp:DescribeUserPool",
       "cognito-idp:DescribeUserPoolClient",
