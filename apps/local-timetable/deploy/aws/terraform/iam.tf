@@ -85,6 +85,18 @@ data "aws_iam_policy_document" "ec2_app" {
       "${aws_s3_bucket.feed_archive.arn}/feed-archive/*",
     ]
   }
+
+  # feed-recorder watchdog: publish custom health metrics to CloudWatch.
+  statement {
+    sid       = "CloudWatchFeedRecorderMetrics"
+    actions   = ["cloudwatch:PutMetricData"]
+    resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "cloudwatch:namespace"
+      values   = ["${local.name}/feed-recorder"]
+    }
+  }
 }
 
 resource "aws_iam_role_policy" "ec2_app" {

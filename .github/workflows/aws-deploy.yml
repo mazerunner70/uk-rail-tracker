@@ -159,6 +159,7 @@ jobs:
           tar -C apps/local-timetable -czf "$RUNNER_TEMP/server.tar.gz" \
             --exclude=server/node_modules --exclude=server/dist --exclude=server-rs/target \
             server server-rs deploy/aws/run-server.sh deploy/aws/run-feed-recorder.sh \
+            deploy/aws/publish-feed-recorder-metrics.sh deploy/aws/install-feed-recorder-monitoring.sh \
             deploy/aws/setup-host.sh deploy/aws/apply-mca-artifacts.sh deploy/aws/ingest-mca-from-s3.sh
           aws s3 cp "$RUNNER_TEMP/server.tar.gz" "s3://$deploy_bucket/$key"
           aws s3 cp "$RUNNER_TEMP/server.tar.gz" "s3://$deploy_bucket/releases/urt-lt-server-latest.tar.gz"
