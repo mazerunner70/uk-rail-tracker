@@ -24,11 +24,12 @@ on:
         type: boolean
         default: true
     secrets:
-      # A called workflow sees an environment secret only when the caller passes it.
+      # Environment secrets (aws-apk-signing / aws-deploy) are injected inside each job
+      # when called with `secrets: inherit`; runtime checks verify they are non-empty.
       AWS_KEYSTORE_B64:
-        required: true
+        required: false
       AWS_KEYSTORE_PASSWORD:
-        required: true
+        required: false
   workflow_dispatch:
     inputs:
       force_schematic:
