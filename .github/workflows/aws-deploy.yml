@@ -179,8 +179,19 @@ jobs:
         id: ship
         env:
           BACKEND: ${{ inputs.backend || 'feed-recorder' }}
+          KAFKA_BOOTSTRAP_SERVERS: ${{ secrets.KAFKA_BOOTSTRAP_SERVERS }}
+          KAFKA_CONSUMER_KEY: ${{ secrets.KAFKA_CONSUMER_KEY }}
+          KAFKA_CONSUMER_SECRET: ${{ secrets.KAFKA_CONSUMER_SECRET }}
+          KAFKA_GROUP_ID: ${{ secrets.KAFKA_GROUP_ID }}
+          KAFKA_TOPIC_JSON: ${{ secrets.KAFKA_TOPIC_JSON }}
+          KAFKA_SSL_CA_LOCATION: ${{ secrets.KAFKA_SSL_CA_LOCATION }}
         run: |
           set -euo pipefail
+          if [[ "$BACKEND" == "feed-recorder" ]]; then
+            for var in KAFKA_BOOTSTRAP_SERVERS KAFKA_CONSUMER_KEY KAFKA_CONSUMER_SECRET KAFKA_GROUP_ID KAFKA_TOPIC_JSON; do
+              [[ -n "${!var:-}" ]] || { echo "Missing required aws-deploy environment secret: $var"; exit 1; }
+            done
+          fi
           cd "$TF_DIR"
           terraform init -input=false -lockfile=readonly
           instance="$(terraform output -raw instance_id)"
@@ -222,17 +233,28 @@ jobs:
           fi
           params="$RUNNER_TEMP/ssm.json"
           python3 - "$params" "$deploy_bucket" "$key" "$AWS_REGION" "$BACKEND" "$archive_bucket" "$image_key" .github/scripts/cd-app-remote.sh <<'PY'
-          import json, sys
+          import json, os, shlex, sys
           from pathlib import Path
           out, bucket, key, region, backend, archive_bucket, image_key, script = sys.argv[1:]
           lines = [
-              f"export DEPLOY_BUCKET={bucket}",
-              f"export RELEASE_KEY={key}",
-              f"export AWS_REGION={region}",
-              f"export BACKEND={backend}",
-              f"export ARCHIVE_BUCKET={archive_bucket}",
-              f"export IMAGE_KEY={image_key}",
+              f"export DEPLOY_BUCKET={shlex.quote(bucket)}",
+              f"export RELEASE_KEY={shlex.quote(key)}",
+              f"export AWS_REGION={shlex.quote(region)}",
+              f"export BACKEND={shlex.quote(backend)}",
+              f"export ARCHIVE_BUCKET={shlex.quote(archive_bucket)}",
+              f"export IMAGE_KEY={shlex.quote(image_key)}",
           ]
+          for name in (
+              "KAFKA_BOOTSTRAP_SERVERS",
+              "KAFKA_CONSUMER_KEY",
+              "KAFKA_CONSUMER_SECRET",
+              "KAFKA_GROUP_ID",
+              "KAFKA_TOPIC_JSON",
+              "KAFKA_SSL_CA_LOCATION",
+          ):
+              val = os.environ.get(name, "")
+              if val:
+                  lines.append(f"export {name}={shlex.quote(val)}")
           lines.extend(Path(script).read_text().splitlines())
           Path(out).write_text(json.dumps({"commands": lines}))
           PY
