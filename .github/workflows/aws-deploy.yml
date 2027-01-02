@@ -79,6 +79,7 @@ jobs:
   schematic:
     name: cd-schematic-image
     needs: guard
+    if: inputs.force_schematic == true
     runs-on: ubuntu-latest
     timeout-minutes: 40
     environment: aws-deploy
@@ -117,9 +118,46 @@ jobs:
           export ECR_URL FN_NAME
           bash .github/scripts/cd-schematic-image.sh
 
+  metro_layout:
+    name: cd-metro-layout-image
+    needs: guard
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    environment: aws-deploy
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      deploy_bucket: ${{ steps.ship.outputs.deploy_bucket }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.16.5"
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: eu-west-2
+          role-to-assume: arn:aws:iam::661792079381:role/urt-lt-github-deploy
+      - name: Ship the Rust metro-layout image if it changed
+        id: ship
+        env:
+          FORCE: ${{ inputs.force_schematic && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          cd "$TF_DIR"
+          terraform init -input=false -lockfile=readonly
+          ECR_URL="$(terraform output -raw ecr_metro_layout_repository_url)"
+          FN_NAME="$(terraform output -raw metro_layout_lambda_name)"
+          DEPLOY_BUCKET="$(terraform output -raw s3_deploy_bucket)"
+          echo "deploy_bucket=$DEPLOY_BUCKET" >> "$GITHUB_OUTPUT"
+          cd "$GITHUB_WORKSPACE"
+          export ECR_URL FN_NAME
+          bash .github/scripts/cd-metro-layout-image.sh
+
   build_feed_recorder:
     name: cd-feed-recorder-image
-    needs: schematic
+    needs: metro_layout
     if: ((inputs.backend || 'feed-recorder') == 'feed-recorder' || (inputs.backend || 'feed-recorder') == 'rust') && inputs.build_feed_recorder != false
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
@@ -135,7 +173,7 @@ jobs:
           role-to-assume: arn:aws:iam::661792079381:role/urt-lt-github-deploy
       - name: Build native arm64 feed-recorder image and upload to S3
         env:
-          DEPLOY_BUCKET: ${{ needs.schematic.outputs.deploy_bucket }}
+          DEPLOY_BUCKET: ${{ needs.metro_layout.outputs.deploy_bucket }}
         run: |
           set -euo pipefail
           [[ -n "$DEPLOY_BUCKET" && "$DEPLOY_BUCKET" != null ]] || { echo "deploy_bucket output is missing."; exit 1; }
@@ -147,7 +185,7 @@ jobs:
       - name: Build native arm64 server-rs image and upload to S3
         if: (inputs.backend || 'feed-recorder') == 'rust'
         env:
-          DEPLOY_BUCKET: ${{ needs.schematic.outputs.deploy_bucket }}
+          DEPLOY_BUCKET: ${{ needs.metro_layout.outputs.deploy_bucket }}
         run: |
           set -euo pipefail
           [[ -n "$DEPLOY_BUCKET" && "$DEPLOY_BUCKET" != null ]] || { echo "deploy_bucket output is missing."; exit 1; }
@@ -159,8 +197,8 @@ jobs:
 
   app:
     name: cd-app
-    needs: [schematic, build_feed_recorder]
-    if: ${{ !cancelled() && needs.schematic.result == 'success' && (needs.build_feed_recorder.result == 'success' || needs.build_feed_recorder.result == 'skipped') }}
+    needs: [metro_layout, build_feed_recorder]
+    if: ${{ !cancelled() && needs.metro_layout.result == 'success' && (needs.build_feed_recorder.result == 'success' || needs.build_feed_recorder.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: aws-deploy

@@ -58,10 +58,22 @@ variable "schematic_lambda_image_tag" {
   default     = "latest"
 }
 
+variable "metro_layout_lambda_image_tag" {
+  type        = string
+  description = "ECR image tag for the Rust metro-layout Lambda (pushed by cd-metro-layout-image.sh)."
+  default     = "latest"
+}
+
+variable "metro_layout_tocs" {
+  type        = string
+  description = "Comma-separated TOC allow-list for Rust metro-layout schematic generation."
+  default     = "LM"
+}
+
 variable "enable_reception_s3_notification" {
   type        = bool
-  description = "Attach ObjectCreated notification on the reception bucket → schematic Lambda. Replaces that bucket's notification config."
-  default     = true
+  description = "Attach ObjectCreated notification on the reception bucket → legacy Python schematic Lambda. Disabled by default in favour of feed-recorder mirroring + Rust metro-layout."
+  default     = false
 }
 
 variable "github_repository" {

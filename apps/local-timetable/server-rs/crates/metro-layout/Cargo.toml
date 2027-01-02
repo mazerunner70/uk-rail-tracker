@@ -1,0 +1,30 @@
+[package]
+name = "metro-layout"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# Standalone crate (excluded from the parent server-rs workspace) so HiGHS C++
+# and cmake are only required when building the arm64 metro-layout Lambda image.
+[workspace]
+
+[lib]
+name = "metro_layout"
+path = "src/lib.rs"
+
+[[bin]]
+name = "metro-layout"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0"
+good_lp = { version = "1.12", default-features = false, features = ["highs"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
