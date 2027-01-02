@@ -10,6 +10,8 @@ resource "aws_ecr_repository" "metro_layout" {
   image_scanning_configuration {
     scan_on_push = false
   }
+
+  depends_on = [aws_iam_role_policy.github["apply"]]
 }
 
 resource "aws_ecr_lifecycle_policy" "metro_layout" {
