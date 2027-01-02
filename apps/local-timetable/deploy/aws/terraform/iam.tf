@@ -86,7 +86,7 @@ data "aws_iam_policy_document" "ec2_app" {
     ]
   }
 
-  # feed-recorder watchdog: publish custom health metrics to CloudWatch.
+  # feed-recorder & server-rs watchdogs: publish custom health metrics to CloudWatch.
   statement {
     sid       = "CloudWatchFeedRecorderMetrics"
     actions   = ["cloudwatch:PutMetricData"]
@@ -94,7 +94,10 @@ data "aws_iam_policy_document" "ec2_app" {
     condition {
       test     = "StringEquals"
       variable = "cloudwatch:namespace"
-      values   = ["${local.name}/feed-recorder"]
+      values = [
+        "${local.name}/feed-recorder",
+        "${local.name}/server-rs",
+      ]
     }
   }
 }
