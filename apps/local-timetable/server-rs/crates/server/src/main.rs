@@ -53,7 +53,11 @@ async fn main() -> Result<()> {
     let state = Arc::new(state);
     let metrics = Arc::clone(&state.metrics);
 
-    let health_addr = SocketAddr::from(([127, 0, 0, 1], health_port));
+    let health_bind: std::net::IpAddr = env::var("HEALTH_BIND")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or_else(|| std::net::IpAddr::from([127, 0, 0, 1]));
+    let health_addr = SocketAddr::from((health_bind, health_port));
     let health_listener = TcpListener::bind(health_addr).await?;
     info!(%health_addr, "server-rs loopback health endpoint listening");
     let health_task = tokio::spawn(async move {

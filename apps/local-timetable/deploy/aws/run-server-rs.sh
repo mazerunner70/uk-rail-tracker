@@ -58,6 +58,7 @@ docker run -d \
   -e "TZ=Europe/London" \
   -e "PORT=8080" \
   -e "HEALTH_PORT=8086" \
+  -e "HEALTH_BIND=0.0.0.0" \
   -e "SQLITE_PATH=${SQLITE_PATH}" \
   -e "SPOOL_DIR=/data/spool/kafka" \
   -e "AWS_REGION=${AWS_REGION}" \
