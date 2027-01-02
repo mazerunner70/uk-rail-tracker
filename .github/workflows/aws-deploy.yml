@@ -118,17 +118,19 @@ jobs:
           export ECR_URL FN_NAME
           bash .github/scripts/cd-schematic-image.sh
 
-  metro_layout:
-    name: cd-metro-layout-image
+  tf_outputs:
+    name: cd-tf-outputs
     needs: guard
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment: aws-deploy
     permissions:
       contents: read
       id-token: write
     outputs:
-      deploy_bucket: ${{ steps.ship.outputs.deploy_bucket }}
+      deploy_bucket: ${{ steps.out.outputs.deploy_bucket }}
+      ecr_metro_layout_repository_url: ${{ steps.out.outputs.ecr_metro_layout_repository_url }}
+      metro_layout_lambda_name: ${{ steps.out.outputs.metro_layout_lambda_name }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
@@ -139,20 +141,40 @@ jobs:
         with:
           aws-region: eu-west-2
           role-to-assume: arn:aws:iam::661792079381:role/urt-lt-github-deploy
-      - name: Ship the Rust metro-layout image if it changed
-        id: ship
-        env:
-          FORCE: ${{ inputs.force_schematic && '1' || '0' }}
+      - name: Read Terraform outputs on amd64
+        id: out
         run: |
           set -euo pipefail
           cd "$TF_DIR"
           terraform init -input=false -lockfile=readonly
-          ECR_URL="$(terraform output -raw ecr_metro_layout_repository_url)"
-          FN_NAME="$(terraform output -raw metro_layout_lambda_name)"
-          DEPLOY_BUCKET="$(terraform output -raw s3_deploy_bucket)"
-          echo "deploy_bucket=$DEPLOY_BUCKET" >> "$GITHUB_OUTPUT"
-          cd "$GITHUB_WORKSPACE"
-          export ECR_URL FN_NAME
+          echo "deploy_bucket=$(terraform output -raw s3_deploy_bucket)" >> "$GITHUB_OUTPUT"
+          echo "ecr_metro_layout_repository_url=$(terraform output -raw ecr_metro_layout_repository_url)" >> "$GITHUB_OUTPUT"
+          echo "metro_layout_lambda_name=$(terraform output -raw metro_layout_lambda_name)" >> "$GITHUB_OUTPUT"
+
+  metro_layout:
+    name: cd-metro-layout-image
+    needs: tf_outputs
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    environment: aws-deploy
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      deploy_bucket: ${{ needs.tf_outputs.outputs.deploy_bucket }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: eu-west-2
+          role-to-assume: arn:aws:iam::661792079381:role/urt-lt-github-deploy
+      - name: Ship the Rust metro-layout image if it changed
+        env:
+          FORCE: ${{ inputs.force_schematic && '1' || '0' }}
+          ECR_URL: ${{ needs.tf_outputs.outputs.ecr_metro_layout_repository_url }}
+          FN_NAME: ${{ needs.tf_outputs.outputs.metro_layout_lambda_name }}
+        run: |
+          set -euo pipefail
           bash .github/scripts/cd-metro-layout-image.sh
 
   build_feed_recorder:
