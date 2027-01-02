@@ -381,7 +381,7 @@ data "aws_iam_policy_document" "github_deploy" {
     ]
     resources = [
       aws_ecr_repository.schematic.arn,
-      aws_ecr_repository.metro_layout.arn,
+      "arn:aws:ecr:${local.region}:${local.account_id}:repository/${local.name}-metro-layout",
     ]
   }
 
