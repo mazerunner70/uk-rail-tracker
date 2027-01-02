@@ -171,7 +171,7 @@ resource "aws_cloudwatch_metric_alarm" "server_rs_cif_parse_apply_error" {
 resource "aws_cloudwatch_metric_alarm" "server_rs_mca_records_anomaly" {
   alarm_name          = "${local.name}-server-rs-mca-records-anomaly"
   alarm_description   = "Unusual .MCA record count vs CloudWatch anomaly detection band (zero/truncated or spike)."
-  comparison_operator = "LessThanLowerOrGreaterThanUpperBand"
+  comparison_operator = "LessThanLowerOrGreaterThanUpperThreshold"
   evaluation_periods  = 2
   threshold_metric_id = "ad1"
   treat_missing_data  = "notBreaching"
