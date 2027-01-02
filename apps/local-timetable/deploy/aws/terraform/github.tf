@@ -20,8 +20,9 @@ locals {
   # Written out, so the plan can show the policies that use it before it exists.
   github_provider_arn = "arn:aws:iam::${local.account_id}:oidc-provider/token.actions.githubusercontent.com"
 
-  schematic_lambda_arn = aws_lambda_function.schematic.arn
-  run_shell_document   = "arn:aws:ssm:${local.region}::document/AWS-RunShellScript"
+  schematic_lambda_arn    = aws_lambda_function.schematic.arn
+  metro_layout_lambda_arn = "arn:aws:lambda:${local.region}:${local.account_id}:function:${local.name}-metro-layout"
+  run_shell_document      = "arn:aws:ssm:${local.region}::document/AWS-RunShellScript"
 
   # `subjects` are who GitHub says the job is. A pull request from a fork cannot get a token at all.
   github_roles = {
@@ -202,7 +203,10 @@ data "aws_iam_policy_document" "github_plan" {
       "lambda:GetPolicy",
       "lambda:ListVersionsByFunction",
     ]
-    resources = [local.schematic_lambda_arn]
+    resources = [
+      local.schematic_lambda_arn,
+      local.metro_layout_lambda_arn,
+    ]
   }
 
   statement {
@@ -293,7 +297,7 @@ data "aws_iam_policy_document" "github_apply" {
     sid     = "ManageNamed"
     actions = ["ecr:*", "lambda:*", "logs:*"]
     resources = [
-      aws_ecr_repository.schematic.arn,
+      "arn:aws:ecr:${local.region}:${local.account_id}:repository/${local.name}-*",
       "arn:aws:lambda:${local.region}:${local.account_id}:function:${local.name}-*",
       "arn:aws:logs:${local.region}:${local.account_id}:log-group:/aws/lambda/${local.name}-*",
     ]
@@ -375,13 +379,19 @@ data "aws_iam_policy_document" "github_deploy" {
       "ecr:PutImage",
       "ecr:UploadLayerPart",
     ]
-    resources = [aws_ecr_repository.schematic.arn]
+    resources = [
+      aws_ecr_repository.schematic.arn,
+      aws_ecr_repository.metro_layout.arn,
+    ]
   }
 
   statement {
-    sid       = "SchematicFunction"
-    actions   = ["lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:UpdateFunctionCode"]
-    resources = [local.schematic_lambda_arn]
+    sid     = "SchematicFunction"
+    actions = ["lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:UpdateFunctionCode"]
+    resources = [
+      local.schematic_lambda_arn,
+      local.metro_layout_lambda_arn,
+    ]
   }
 }
 
@@ -437,8 +447,11 @@ data "aws_iam_policy_document" "github_ops" {
   }
 
   statement {
-    sid       = "SchematicRedraw"
-    actions   = ["lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:InvokeFunction"]
-    resources = [local.schematic_lambda_arn]
+    sid     = "SchematicRedraw"
+    actions = ["lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:InvokeFunction"]
+    resources = [
+      local.schematic_lambda_arn,
+      local.metro_layout_lambda_arn,
+    ]
   }
 }
