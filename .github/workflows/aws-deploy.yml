@@ -37,9 +37,10 @@ on:
         type: boolean
         default: false
       backend:
-        description: Runtime backend to deploy (feed-recorder stops TS to own sole KAFKA_GROUP_ID; ts is rollback)
+        description: Runtime backend to deploy (rust runs feed-recorder + server-rs; feed-recorder runs recorder only; ts is rollback)
         type: choice
         options:
+          - rust
           - feed-recorder
           - ts
         default: feed-recorder
@@ -119,7 +120,7 @@ jobs:
   build_feed_recorder:
     name: cd-feed-recorder-image
     needs: schematic
-    if: (inputs.backend || 'feed-recorder') == 'feed-recorder' && inputs.build_feed_recorder != false
+    if: ((inputs.backend || 'feed-recorder') == 'feed-recorder' || (inputs.backend || 'feed-recorder') == 'rust') && inputs.build_feed_recorder != false
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     environment: aws-deploy
@@ -143,6 +144,18 @@ jobs:
           ls -lh "$RUNNER_TEMP/feed-recorder-image.tar.gz"
           aws s3 cp "$RUNNER_TEMP/feed-recorder-image.tar.gz" "s3://$DEPLOY_BUCKET/releases/feed-recorder-image-${GITHUB_SHA}.tar.gz"
           aws s3 cp "$RUNNER_TEMP/feed-recorder-image.tar.gz" "s3://$DEPLOY_BUCKET/releases/feed-recorder-image-latest.tar.gz"
+      - name: Build native arm64 server-rs image and upload to S3
+        if: (inputs.backend || 'feed-recorder') == 'rust'
+        env:
+          DEPLOY_BUCKET: ${{ needs.schematic.outputs.deploy_bucket }}
+        run: |
+          set -euo pipefail
+          [[ -n "$DEPLOY_BUCKET" && "$DEPLOY_BUCKET" != null ]] || { echo "deploy_bucket output is missing."; exit 1; }
+          docker build -f apps/local-timetable/server-rs/Dockerfile.server-rs -t urt-lt-server-rs:local apps/local-timetable/server-rs
+          docker save urt-lt-server-rs:local | gzip > "$RUNNER_TEMP/server-rs-image.tar.gz"
+          ls -lh "$RUNNER_TEMP/server-rs-image.tar.gz"
+          aws s3 cp "$RUNNER_TEMP/server-rs-image.tar.gz" "s3://$DEPLOY_BUCKET/releases/server-rs-image-${GITHUB_SHA}.tar.gz"
+          aws s3 cp "$RUNNER_TEMP/server-rs-image.tar.gz" "s3://$DEPLOY_BUCKET/releases/server-rs-image-latest.tar.gz"
 
   app:
     name: cd-app
@@ -188,7 +201,7 @@ jobs:
           KAFKA_SSL_CA_LOCATION: ${{ secrets.KAFKA_SSL_CA_LOCATION }}
         run: |
           set -euo pipefail
-          if [[ "$BACKEND" == "feed-recorder" ]]; then
+          if [[ "$BACKEND" == "feed-recorder" || "$BACKEND" == "rust" ]]; then
             for var in KAFKA_BOOTSTRAP_SERVERS KAFKA_CONSUMER_KEY KAFKA_CONSUMER_SECRET KAFKA_GROUP_ID KAFKA_TOPIC_JSON; do
               [[ -n "${!var:-}" ]] || { echo "Missing required aws-deploy environment secret: $var"; exit 1; }
             done
@@ -220,8 +233,9 @@ jobs:
           key="releases/urt-lt-server-${GITHUB_SHA}.tar.gz"
           tar -C apps/local-timetable -czf "$RUNNER_TEMP/server.tar.gz" \
             --exclude=server/node_modules --exclude=server/dist --exclude=server-rs/target \
-            server server-rs deploy/aws/run-server.sh deploy/aws/run-feed-recorder.sh \
+            server server-rs deploy/aws/run-server.sh deploy/aws/run-feed-recorder.sh deploy/aws/run-server-rs.sh \
             deploy/aws/publish-feed-recorder-metrics.sh deploy/aws/install-feed-recorder-monitoring.sh \
+            deploy/aws/publish-server-rs-metrics.sh deploy/aws/install-server-rs-monitoring.sh \
             deploy/aws/setup-host.sh deploy/aws/apply-mca-artifacts.sh deploy/aws/ingest-mca-from-s3.sh
           aws s3 cp "$RUNNER_TEMP/server.tar.gz" "s3://$deploy_bucket/$key"
           aws s3 cp "$RUNNER_TEMP/server.tar.gz" "s3://$deploy_bucket/releases/urt-lt-server-latest.tar.gz"
@@ -229,14 +243,18 @@ jobs:
           [[ "$deploy_bucket" =~ ^[a-z0-9.-]+$ ]] || { echo "The deploy bucket name is not usable."; exit 1; }
           [[ "$key" =~ ^releases/urt-lt-server-[0-9a-f]+\.tar\.gz$ ]] || { echo "The release name is not usable."; exit 1; }
           image_key=""
-          if [[ "$BACKEND" == "feed-recorder" && "${{ inputs.build_feed_recorder != false }}" == "true" ]]; then
+          server_rs_image_key=""
+          if [[ ( "$BACKEND" == "feed-recorder" || "$BACKEND" == "rust" ) && "${{ inputs.build_feed_recorder != false }}" == "true" ]]; then
             image_key="releases/feed-recorder-image-${GITHUB_SHA}.tar.gz"
           fi
+          if [[ "$BACKEND" == "rust" && "${{ inputs.build_feed_recorder != false }}" == "true" ]]; then
+            server_rs_image_key="releases/server-rs-image-${GITHUB_SHA}.tar.gz"
+          fi
           params="$RUNNER_TEMP/ssm.json"
-          python3 - "$params" "$deploy_bucket" "$key" "$AWS_REGION" "$BACKEND" "$archive_bucket" "$image_key" .github/scripts/cd-app-remote.sh <<'PY'
+          python3 - "$params" "$deploy_bucket" "$key" "$AWS_REGION" "$BACKEND" "$archive_bucket" "$image_key" "$server_rs_image_key" .github/scripts/cd-app-remote.sh <<'PY'
           import json, os, shlex, sys
           from pathlib import Path
-          out, bucket, key, region, backend, archive_bucket, image_key, script = sys.argv[1:]
+          out, bucket, key, region, backend, archive_bucket, image_key, server_rs_image_key, script = sys.argv[1:]
           lines = [
               f"export DEPLOY_BUCKET={shlex.quote(bucket)}",
               f"export RELEASE_KEY={shlex.quote(key)}",
@@ -244,6 +262,7 @@ jobs:
               f"export BACKEND={shlex.quote(backend)}",
               f"export ARCHIVE_BUCKET={shlex.quote(archive_bucket)}",
               f"export IMAGE_KEY={shlex.quote(image_key)}",
+              f"export SERVER_RS_IMAGE_KEY={shlex.quote(server_rs_image_key)}",
           ]
           for name in (
               "KAFKA_BOOTSTRAP_SERVERS",

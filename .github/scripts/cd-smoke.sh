@@ -13,11 +13,15 @@ for _ in $(seq 1 12); do
 done
 [[ "$code" == 200 ]] || { echo "The live screen returned ${code:-no answer}."; exit 1; }
 
-if [[ "$backend" == "feed-recorder" ]]; then
+if [[ "$backend" == "feed-recorder" || "$backend" == "rust" ]]; then
+  check_cmd="curl -sf http://127.0.0.1:8085/health"
+  if [[ "$backend" == "rust" ]]; then
+    check_cmd="curl -sf http://127.0.0.1:8085/health && curl -sf http://127.0.0.1:8086/health"
+  fi
   for _ in $(seq 1 12); do
     command_id="$(aws ssm send-command --region "$region" --instance-ids "$INSTANCE" \
       --document-name AWS-RunShellScript \
-      --parameters 'commands=["curl -sf http://127.0.0.1:8085/health"]' \
+      --parameters "commands=[\"$check_cmd\"]" \
       --query Command.CommandId --output text)"
     status=""
     for _ in $(seq 1 8); do
@@ -26,12 +30,12 @@ if [[ "$backend" == "feed-recorder" ]]; then
       sleep 5
     done
     if [[ "$status" == Success ]]; then
-      echo "feed-recorder health check passed."
+      echo "$backend health check passed."
       exit 0
     fi
     sleep 5
   done
-  echo "feed-recorder health check did not pass. Last result: ${status:-unknown}."
+  echo "$backend health check did not pass. Last result: ${status:-unknown}."
   exit 1
 fi
 
