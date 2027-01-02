@@ -386,8 +386,8 @@ data "aws_iam_policy_document" "github_deploy" {
   }
 
   statement {
-    sid       = "SchematicFunction"
-    actions   = ["lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:UpdateFunctionCode"]
+    sid     = "SchematicFunction"
+    actions = ["lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:UpdateFunctionCode"]
     resources = [
       local.schematic_lambda_arn,
       local.metro_layout_lambda_arn,
@@ -447,8 +447,8 @@ data "aws_iam_policy_document" "github_ops" {
   }
 
   statement {
-    sid       = "SchematicRedraw"
-    actions   = ["lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:InvokeFunction"]
+    sid     = "SchematicRedraw"
+    actions = ["lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:InvokeFunction"]
     resources = [
       local.schematic_lambda_arn,
       local.metro_layout_lambda_arn,
