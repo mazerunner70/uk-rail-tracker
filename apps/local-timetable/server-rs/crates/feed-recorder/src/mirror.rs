@@ -41,24 +41,31 @@ impl MirrorState {
     }
 }
 
-/// Returns true for `.MCA`, `.CFA`, or timetable `.zip` keys we want mirrored.
+/// Returns true for the two inbound CIF archive objects (`timetable_full.zip`
+/// and `timetable_update.zip`).
 pub fn should_mirror_key(key: &str) -> bool {
-    let lower = key.to_ascii_lowercase();
-    lower.ends_with(".mca")
-        || lower.ends_with(".cfa")
-        || lower.ends_with(".mca.gz")
-        || lower.ends_with(".cfa.gz")
-        || lower.ends_with("timetable_full.zip")
-        || (lower.contains("timetable") && lower.ends_with(".zip"))
+    let basename = key
+        .trim_start_matches('/')
+        .rsplit('/')
+        .next()
+        .unwrap_or(key)
+        .to_ascii_lowercase();
+    basename == "timetable_full.zip" || basename == "timetable_update.zip"
 }
 
-/// Builds the destination archive key for a mirrored reception object.
-pub fn mirror_dest_key(prefix: &str, source_key: &str, now: DateTime<Utc>) -> String {
+/// Builds the flat UTC-timestamped archive key for a mirrored reception object:
+/// `{prefix}/cif/timetable_full-YYYYMMDD-HHMMSS.zip` or
+/// `{prefix}/cif/timetable_update-YYYYMMDD-HHMMSS.zip`.
+pub fn mirror_dest_key(prefix: &str, source_key: &str, last_modified: DateTime<Utc>) -> String {
     let prefix = prefix.trim_matches('/');
     let trimmed = source_key.trim_start_matches('/');
-    let day = now.format("%Y/%m/%d");
     let basename = trimmed.rsplit('/').next().unwrap_or(trimmed);
-    let rel = format!("cif/{day}/{basename}");
+    let stem = basename
+        .strip_suffix(".zip")
+        .or_else(|| basename.strip_suffix(".ZIP"))
+        .unwrap_or(basename);
+    let ts = last_modified.format("%Y%m%d-%H%M%S");
+    let rel = format!("cif/{stem}-{ts}.zip");
     if prefix.is_empty() {
         rel
     } else {
@@ -149,7 +156,11 @@ async fn mirror_once(
                 continue;
             }
 
-            let dest_key = mirror_dest_key(archive_prefix, key, now);
+            let last_modified = obj
+                .last_modified()
+                .and_then(|lm| DateTime::<Utc>::from_timestamp(lm.secs(), lm.subsec_nanos()))
+                .unwrap_or(now);
+            let dest_key = mirror_dest_key(archive_prefix, key, last_modified);
             let copy_source = format!("{reception_bucket}/{key}");
             s3.copy_object()
                 .copy_source(&copy_source)
@@ -191,19 +202,30 @@ mod tests {
     #[test]
     fn filters_cif_and_timetable_keys() {
         assert!(should_mirror_key("/timetable/timetable_full.zip"));
-        assert!(should_mirror_key("timetable/RJTTF123.MCA"));
-        assert!(should_mirror_key("updates/RJTTF124.cfa"));
-        assert!(should_mirror_key("updates/RJTTF124.cfa.gz"));
+        assert!(should_mirror_key("timetable/timetable_update.zip"));
+        assert!(should_mirror_key("timetable_full.zip"));
+        assert!(should_mirror_key("TIMETABLE_UPDATE.ZIP"));
+        assert!(!should_mirror_key("timetable/RJTTF123.MCA"));
+        assert!(!should_mirror_key("updates/RJTTF124.cfa"));
+        assert!(!should_mirror_key("timetable/other_timetable.zip"));
         assert!(!should_mirror_key("README.txt"));
         assert!(!should_mirror_key("logs/access.log"));
     }
 
     #[test]
-    fn builds_dated_mirror_dest_key() {
-        let now = Utc.with_ymd_and_hms(2026, 12, 31, 6, 0, 0).unwrap();
+    fn builds_flat_timestamped_mirror_dest_key() {
+        let lm = Utc.with_ymd_and_hms(2026, 12, 31, 6, 15, 42).unwrap();
         assert_eq!(
-            mirror_dest_key("feed-archive", "/timetable/timetable_full.zip", now),
-            "feed-archive/cif/2026/12/31/timetable_full.zip"
+            mirror_dest_key("feed-archive", "/timetable/timetable_full.zip", lm),
+            "feed-archive/cif/timetable_full-20261231-061542.zip"
+        );
+        assert_eq!(
+            mirror_dest_key("feed-archive", "timetable/timetable_update.zip", lm),
+            "feed-archive/cif/timetable_update-20261231-061542.zip"
+        );
+        assert_eq!(
+            mirror_dest_key("", "timetable_full.zip", lm),
+            "cif/timetable_full-20261231-061542.zip"
         );
     }
 }

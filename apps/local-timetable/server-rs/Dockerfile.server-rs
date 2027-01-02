@@ -1,0 +1,31 @@
+# Build arm64 release binaries for server-rs and replay (runs on t4g.micro).
+# Keeps rdkafka / libsasl2 out of the server-rs image.
+FROM rust:1.85-bookworm AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    pkg-config \
+    libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY Cargo.toml rust-toolchain.toml ./
+COPY crates ./crates
+
+RUN cargo build --release -p server --bin server-rs -p adapters --bin replay
+
+FROM debian:bookworm-slim AS runtime
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    libssl3 \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /app/target/release/server-rs /usr/local/bin/server-rs
+COPY --from=builder /app/target/release/replay /usr/local/bin/replay
+
+RUN mkdir -p /db /data/spool/kafka
+
+EXPOSE 8080 8086
+ENTRYPOINT ["/usr/local/bin/server-rs"]

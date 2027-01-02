@@ -6,6 +6,7 @@ pub mod codecs;
 pub mod darwin_decoder;
 pub mod persist;
 pub mod reference;
+pub mod replay;
 pub mod schema;
 pub mod spool_reader;
 
