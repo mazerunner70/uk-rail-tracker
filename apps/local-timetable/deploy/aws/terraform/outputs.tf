@@ -91,6 +91,14 @@ output "schematic_lambda_name" {
   value = "${local.name}-schematic-process"
 }
 
+output "ecr_metro_layout_repository_url" {
+  value = aws_ecr_repository.metro_layout.repository_url
+}
+
+output "metro_layout_lambda_name" {
+  value = "${local.name}-metro-layout"
+}
+
 output "cloudfront_distribution_id" {
   value = var.enable_front_door ? aws_cloudfront_distribution.fe[0].id : null
 }
